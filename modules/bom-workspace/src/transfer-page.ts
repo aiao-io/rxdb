@@ -50,7 +50,7 @@ import { BOM_WORKSPACE_CONFIG, type DomainImportEnvelope } from './config';
       </ol>
       <label
         >选择备份文件
-        <input [disabled]="busy()" (change)="file($event)" accept=".rxdb-backup,application/octet-stream" type="file"
+        <input [disabled]="busy()" (change)="file($event)" accept=".rx-backup,application/octet-stream" type="file"
       /></label>
       @if (incoming(); as file) {
         <p>{{ file.name }} · {{ file.size }} 字节</p>
@@ -119,7 +119,7 @@ export class TransferPage implements OnInit {
       const url = URL.createObjectURL(result.blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${this.service.databaseName()}.rxdb-backup`;
+      link.download = `${this.service.databaseName()}.rx-backup`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       this.message.set(`备份已生成，SHA-256：${result.sha256}；数据库字节数：${result.bytes}`);

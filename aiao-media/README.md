@@ -55,7 +55,7 @@ pnpm nx run aiao-media:supabase-down
 
 图片模型与旧能力目录仍可使用 JSON 批量导入。预览中的「移除」表示确认后会删除的条目。只填写一个目录时另一个目录及其凭据会保留；`[]` 会清空对应目录。日常新增一个能力请使用列表中的「新增能力」。
 
-本地开发入口会自动应用 schema 29。已有 schema 28 的独立安装可从安装页取得 `/admin/upgrade-platform-capability.sql`。该迁移新增单条 RPC 和私有请求记录，沿用已有配置行及密钥，无需重新导入。
+本地开发入口会自动应用 schema 30（本地库若还是改名前的 `rxdb_*` 平台对象名，先原地改名）。已有 schema 28 的独立安装可从安装页取得 `/admin/upgrade-platform-capability.sql`。该迁移新增单条 RPC 和私有请求记录，沿用已有配置行及密钥，无需重新导入。已有 schema 29 的独立安装用 `/admin/upgrade-rx-rename.sql` 把平台对象从 `rxdb_*` 改成 `rx_*`，必须先于新版应用执行，顺序见[平台服务配置与运维](deploy/supabase/platform-services.md#平台对象改名schema-30)。
 
 提示词模板在 Admin「模板」页编辑。在 `main` 配置分支提交并应用后，点击「发布模板到灵感页」，用户刷新即可读取新版。较早已应用的模板可在「待发布模板提交」中单独发布。新模板首次发布前须填写封面路径、替代文本、作者、来源和使用依据；已有公开版本只改标题时沿用原版署名。原创封面使用站内 /prompt-art/_.svg，社区参考封面使用 /image-examples/_.jpg 并填写 GitHub 或 X 的 HTTPS 来源链接。管理员可在「操作审计」展开模板发布记录，核对提交说明和发布时的展示字段差异。
 

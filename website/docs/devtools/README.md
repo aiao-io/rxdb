@@ -121,8 +121,8 @@ QUERY_ENTITY、事件、历史/分支与冲突载荷统一走版本化 DevTools 
 
 | 类型     | wire 表示                                                                | 说明                                     |
 | -------- | ------------------------------------------------------------------------ | ---------------------------------------- |
-| `bigint` | `{ $rxdb: 1, type: 'bigint', value }`                                    | 十进制精确字符串，无精度下降             |
-| `binary` | `{ $rxdb: 1, type: 'binary', encoding: 'base64url', value, byteLength }` | 只编码当前 `Uint8Array` 视图，不改源数组 |
+| `bigint` | `{ $rx: 1, type: 'bigint', value }`                                    | 十进制精确字符串，无精度下降             |
+| `binary` | `{ $rx: 1, type: 'binary', encoding: 'base64url', value, byteLength }` | 只编码当前 `Uint8Array` 视图，不改源数组 |
 
 - 加密字段**先遮罩再序列化**（`[encrypted]`），任何错误路径都不回退发送原值。
 - 面板区分 bigint、number、binary 与普通 object；未知 envelope 版本显示 unsupported，不猜测解码。

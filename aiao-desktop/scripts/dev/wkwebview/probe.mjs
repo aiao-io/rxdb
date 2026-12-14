@@ -88,7 +88,7 @@ function inspectArchive(archive, origin) {
   assert.equal(sha256(header), archive.subarray(-32).toString('hex'));
   const manifest = JSON.parse(header.toString());
   assert.equal(manifest.sourceOrigin, origin);
-  assert.deepEqual(manifest.entries[0].path, ['database.rxdb']);
+  assert.deepEqual(manifest.entries[0].path, ['database.rx']);
   assert.ok(manifest.entries.length > 1);
   let position = bodyStart;
   for (const { size, sha256: checksum } of manifest.entries) {

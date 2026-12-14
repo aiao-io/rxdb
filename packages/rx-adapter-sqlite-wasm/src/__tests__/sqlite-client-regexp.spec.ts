@@ -197,9 +197,9 @@ describe('SqliteClient regexp 函数', () => {
     expect(harness.result).toHaveBeenCalledWith(10, 'null');
   });
 
-  it('rxdb_fts_bigram 对 NULL 原样返回 NULL', async () => {
+  it('rx_fts_bigram 对 NULL 原样返回 NULL', async () => {
     const harness = await createFunctionHarness();
-    const ftsBigram = harness.functions.get('rxdb_fts_bigram');
+    const ftsBigram = harness.functions.get('rx_fts_bigram');
     harness.values.set(1, null);
 
     await invoke(ftsBigram!, 10, new Uint32Array([1]));

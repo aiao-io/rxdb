@@ -30,7 +30,7 @@ export interface SyncBranchesResult {
    * 一条分支被跳过，可能是它自己的问题（id 不可用、或分叉点变更还没拉到本地翻译不出本地
    * id），也可能单纯因为它的父本轮被跳过——后一种情形下这条分支自身完全合格，但父本轮
    * 不会落库，若仍然照常创建，它的 `parentId` 就是一条指向「本轮不存在的父」的悬空外键
-   * （`rxdb_branch.parentId` 是 `PRAGMA defer_foreign_keys` 延迟到 COMMIT 才检查的外键，
+   * （`rx_branch.parentId` 是 `PRAGMA defer_foreign_keys` 延迟到 COMMIT 才检查的外键，
    * 届时会回滚整个事务，连同本轮所有本该成功的分支）。三种成因统一走同一条 `skipped`
    * 通道，因为对调用方而言处理方式是一样的：这个 id 本轮没有对应的本地分支，仅此而已。
    *
@@ -57,7 +57,7 @@ export interface SyncBranchesResult {
  *
  * @remarks
  * 三种成因互斥——处理顺序保证每条被跳过的分支只会落进其中一种：
- * - `invalid-id`：分支自己的 id 落不进本地 `rxdb_branch.id`（见 {@link isUsableBranchId}）。
+ * - `invalid-id`：分支自己的 id 落不进本地 `rx_branch.id`（见 {@link isUsableBranchId}）。
  * - `unresolved-from-change-id`：分叉点变更还没拉到本地，`fromChangeId` 翻译不出本地 id。
  * - `ancestor-skipped`：分支自身没有问题，但它的**直接父**本轮已经被跳过（不管父是因为
  *   哪一种成因被跳的）。`ancestorId` 记的是那个直接父的 id，不是链路最顶端的根因——
@@ -76,7 +76,7 @@ interface RemoteBranchRow {
 }
 
 /**
- * 远端分支 id 能否落进本地 `rxdb_branch.id`。
+ * 远端分支 id 能否落进本地 `rx_branch.id`。
  *
  * @remarks
  * 判定口径**只有**核心 {@link assertUsableBranchId} 一份——这里把它的抛错翻成布尔，
@@ -98,7 +98,7 @@ function isUsableBranchId(branchId: string): boolean {
 /**
  * 把远端分支按「父在前」重排。
  *
- * `rxdb_branch.parentId` 是指向自己的外键，逐条落库时父必须先在库里。而 `pullBranches()`
+ * `rx_branch.parentId` 是指向自己的外键，逐条落库时父必须先在库里。而 `pullBranches()`
  * 返回的数组**没有顺序保证** —— 远端按 `updatedAt`、按主键、按它高兴的任何顺序返回都合法，
  * 分页更是会把父子切到不同批次。所以顺序必须由本地重建，不能指望远端。
  *

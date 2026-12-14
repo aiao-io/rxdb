@@ -8,7 +8,7 @@ epic: MEDIA-EPIC-004
 created: 2026-11-15
 updated: 2026-12-06
 dependsOn: [MEDIA-US-306, MEDIA-US-307]
-tags: [rxdb, branch, commit, sync, config, audit]
+tags: [rx, branch, commit, sync, config, audit]
 ---
 
 # 用户故事：配置分支提交与后台应用同步
@@ -26,7 +26,7 @@ tags: [rxdb, branch, commit, sync, config, audit]
 ### In Scope
 
 - Admin 编辑配置时由 working-tree 捕获业务实体变更。
-- 支持创建、切换、提交和合并配置分支，并同步 `rxdb_branch` 分支元数据。
+- 支持创建、切换、提交和合并配置分支，并同步 `rx_branch` 分支元数据。
 - 每个配置提交生成领域级 `media_config_commits` 和 `media_config_commit_changes` 投影。
 - commit projection 包含 `commitId`、`operationId`、`branchId`、`parentIds`、操作者、内容指纹、变更顺序和 patch。
 - 后台服务拉取完整 commit envelope，校验父提交、fingerprint、权限和 revision。
@@ -98,6 +98,6 @@ tags: [rxdb, branch, commit, sync, config, audit]
 ## References
 
 - [架构评审](../../plans/supabase-first-architecture-review-20261115.md#72-aiaorx-分支提交和后台同步)
-- [MEDIA-US-306 后台服务 AiaoRX 双向同步](MEDIA-US-306-backend-rxdb-sync.md)
-- [MEDIA-US-307 rx-model 驱动后台配置编辑](MEDIA-US-307-admin-rxdb-model.md)
+- [MEDIA-US-306 后台服务 AiaoRX 双向同步](MEDIA-US-306-backend-rx-sync.md)
+- [MEDIA-US-307 rx-model 驱动后台配置编辑](MEDIA-US-307-admin-rx-model.md)
 - [需求约定](../../CONVENTIONS.md)

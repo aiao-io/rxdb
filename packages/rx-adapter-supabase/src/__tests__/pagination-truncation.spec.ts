@@ -79,7 +79,7 @@ describe('SUPA-004 / SUPA-005 — 超过 PostgREST max-rows 的结果集', () =>
   afterAll(async () => {
     // 子节点由 ON DELETE CASCADE 带走；变更日志按实体清理，避免污染后续用例的变更计数
     await adapter.client.from('menu_large').delete().eq('id', rootId);
-    await getSupabaseServiceRoleClient().from('rxdb_change').delete().eq('entity', 'MenuLarge');
+    await getSupabaseServiceRoleClient().from('rx_change').delete().eq('entity', 'MenuLarge');
     childIds = [];
   }, LONG_RUNNING_MS);
 
@@ -125,12 +125,12 @@ describe('SUPA-004 / SUPA-005 — 超过 PostgREST max-rows 的结果集', () =>
     'SUPA-005：分支数超过 max-rows 时 pullBranches 不得静默截断',
     async () => {
       const branchIds = Array.from({ length: BRANCH_COUNT }, (_v, index) => `${titlePrefix}-branch-${index}`);
-      // 客户端不能直写 rxdb_branch（US-225），造数据与清场走 service_role；被测的 pullBranches 仍以测试用户身份读
+      // 客户端不能直写 rx_branch（US-225），造数据与清场走 service_role；被测的 pullBranches 仍以测试用户身份读
       const serviceRole = getSupabaseServiceRoleClient();
       try {
         for (let offset = 0; offset < branchIds.length; offset += INSERT_CHUNK) {
           const batch = branchIds.slice(offset, offset + INSERT_CHUNK).map(id => ({ id }));
-          const { error } = await serviceRole.from('rxdb_branch').insert(batch);
+          const { error } = await serviceRole.from('rx_branch').insert(batch);
           if (error) throw new Error(`创建分支失败: ${error.message}`);
         }
 
@@ -144,7 +144,7 @@ describe('SUPA-004 / SUPA-005 — 超过 PostgREST max-rows 的结果集', () =>
       } finally {
         for (let offset = 0; offset < branchIds.length; offset += INSERT_CHUNK) {
           await serviceRole
-            .from('rxdb_branch')
+            .from('rx_branch')
             .delete()
             .in('id', branchIds.slice(offset, offset + INSERT_CHUNK));
         }

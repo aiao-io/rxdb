@@ -2,7 +2,7 @@
  * @fileoverview 远端变更历史（US-229 AC#8、#9、#11、#12）—— 真实 Supabase 栈与 demo 的可见性判定
  *
  * @remarks
- * 商品的历史只对它所属租户里有 `edit` 的成员开放（`catalog-demo.sql` 覆盖的 `rxdb_caller_can_edit`，US-234），
+ * 商品的历史只对它所属租户里有 `edit` 的成员开放（`catalog-demo.sql` 覆盖的 `rx_caller_can_edit`，US-234），
  * 按每条历史记录时的行判定。
  * 写入点、列脱敏与授权由 SQL 回归 `change-history` 逐条断言；这里走适配器的 `getEntityHistory`，在真栈上复验可见性。
  *
@@ -110,9 +110,9 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端变更历史（US-229）'
     await Promise.all(databases.map(rx => rx.disconnectAll().catch(() => undefined)));
     const { error: itemError } = await service.from('catalog_items').delete().eq('id', itemId);
     expect(itemError).toBeNull();
-    const { error: logError } = await service.from('rxdb_change').delete().eq('entityId', itemId);
+    const { error: logError } = await service.from('rx_change').delete().eq('entityId', itemId);
     expect(logError).toBeNull();
-    const { error: historyError } = await service.from('rxdb_change_history').delete().eq('entityId', itemId);
+    const { error: historyError } = await service.from('rx_change_history').delete().eq('entityId', itemId);
     expect(historyError).toBeNull();
     const { error: memberError } = await service
       .from('demo_tenant_members')

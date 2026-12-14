@@ -71,7 +71,7 @@ describe('restore_entity', () => {
   // 错误场景
   // ============================================
 
-  it('changeId 对应的 RxDBChange 不存在时抛错', async () => {
+  it('changeId 对应的 AiaoRxChange 不存在时抛错', async () => {
     mockChangeRepository.find.mockResolvedValue([]);
 
     await expect(restore_entity(mockVersion, userStub(), { changeId: '7' })).rejects.toThrow(AiaoRxError);

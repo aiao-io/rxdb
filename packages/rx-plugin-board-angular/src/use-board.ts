@@ -49,14 +49,14 @@ import {
  * 撤销重做），移动与排序的写入事件经 {@link BoardWriteNotifier} 发布。
  * 命名与 React / Vue 绑定层一致（`useBoard`）。
  *
- * 板选择与恢复中状态由绑定自持：当前板记在本地（`rxdb-board-last-board`），
+ * 板选择与恢复中状态由绑定自持：当前板记在本地（`rx-board-last-board`），
  * 打开时进入上次打开的板、没有则进第一块（US-539）。
  *
  * @packageDocumentation
  */
 
 /** 上一次打开板的本地记录键（US-539：打开时进入上次打开的板）。 */
-export const LAST_BOARD_KEY = 'rxdb-board-last-board';
+export const LAST_BOARD_KEY = 'rx-board-last-board';
 
 /** 本地记录存储：记住上次打开的板（默认 localStorage，测试注入内存表）。 */
 export interface UseBoardStorage {

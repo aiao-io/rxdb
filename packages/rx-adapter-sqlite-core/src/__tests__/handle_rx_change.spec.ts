@@ -253,14 +253,14 @@ describe('handle_rx_change', () => {
     const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
     const repositorySpy = vi.spyOn(adapter, 'getRepository');
 
-    handle_rx_change(adapter, changeEvent('rxdb$rxdb_branch', SQLiteChangeType.SQLITE_DELETE, [7n]));
+    handle_rx_change(adapter, changeEvent('rx$rx_branch', SQLiteChangeType.SQLITE_DELETE, [7n]));
     await new Promise(resolve => setTimeout(resolve, 0));
 
     expect(repositorySpy).not.toHaveBeenCalled();
     expect(dispatchSpy).not.toHaveBeenCalled();
   });
 
-  it('rxdb_change 表 INSERT 按变更类型分组派发事件并追加元事件', async () => {
+  it('rx_change 表 INSERT 按变更类型分组派发事件并追加元事件', async () => {
     const rx = createAiaoRx('sqlite-core-change-log-insert');
     const adapter = new ChangeTestAdapter(rx);
     const insertChange = createChangeRef(rx, {
@@ -286,7 +286,7 @@ describe('handle_rx_change', () => {
     adapter.cacheRowIdEntity(3n, deleteChange);
     const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
-    handle_rx_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [1n, 2n, 3n]));
+    handle_rx_change(adapter, changeEvent('rx$rx_change', SQLiteChangeType.SQLITE_INSERT, [1n, 2n, 3n]));
 
     await vi.waitFor(() => expect(dispatchSpy).toHaveBeenCalledTimes(4));
     const [created, updated, removed, meta] = dispatchSpy.mock.calls.map(call => call[0]);
@@ -303,10 +303,10 @@ describe('handle_rx_change', () => {
     expect(removed).toBeInstanceOf(EntityLocalRemovedEvent);
     expect(meta).toBeInstanceOf(EntityLocalCreatedEvent);
     expect((meta as EntityLocalCreatedEvent).entities).toHaveLength(3);
-    expect((meta as EntityLocalCreatedEvent).entities[0]).toMatchObject({ namespace: 'rxdb', entity: 'RxDBChange' });
+    expect((meta as EntityLocalCreatedEvent).entities[0]).toMatchObject({ namespace: 'rx', entity: 'AiaoRxChange' });
   });
 
-  it('rxdb_change 表变更实体元数据缺失时告警并保留原值', async () => {
+  it('rx_change 表变更实体元数据缺失时告警并保留原值', async () => {
     const rx = createAiaoRx('sqlite-core-change-log-missing-meta');
     const adapter = new ChangeTestAdapter(rx);
     const change = createChangeRef(rx, {
@@ -320,7 +320,7 @@ describe('handle_rx_change', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
-    handle_rx_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [4n]));
+    handle_rx_change(adapter, changeEvent('rx$rx_change', SQLiteChangeType.SQLITE_INSERT, [4n]));
 
     await vi.waitFor(() => expect(dispatchSpy).toHaveBeenCalledTimes(2));
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Entity metadata not found'));
@@ -328,7 +328,7 @@ describe('handle_rx_change', () => {
     expect((event.entities[0].patch as { completed?: number }).completed).toBe(1);
   });
 
-  it('rxdb_change 表 UPDATE 事件派发跨 Tab 同步更新事件', async () => {
+  it('rx_change 表 UPDATE 事件派发跨 Tab 同步更新事件', async () => {
     const rx = createAiaoRx('sqlite-core-change-log-update');
     const queryHandler = vi.fn(async (sql: string): Promise<SqliteSuccessResult> => ({
       sql,
@@ -372,25 +372,25 @@ describe('handle_rx_change', () => {
     adapter.cacheRowIdEntity(5n, change);
     const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
-    handle_rx_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_UPDATE, [5n]));
+    handle_rx_change(adapter, changeEvent('rx$rx_change', SQLiteChangeType.SQLITE_UPDATE, [5n]));
 
     await vi.waitFor(() => expect(dispatchSpy).toHaveBeenCalledTimes(1));
     const event = dispatchSpy.mock.calls[0][0] as EntityLocalUpdatedEvent;
     expect(event).toBeInstanceOf(EntityLocalUpdatedEvent);
-    expect(event.entities[0]).toMatchObject({ namespace: 'rxdb', entity: 'RxDBChange', id: 5 });
+    expect(event.entities[0]).toMatchObject({ namespace: 'rx', entity: 'AiaoRxChange', id: 5 });
     expect(event.entities[0].patch).toMatchObject({ revertChangeId: 42 });
     expect(change.revertChangeId).toBe(42);
     expect(queryHandler).toHaveBeenCalledTimes(1);
   });
 
-  it('rxdb_change 表 DELETE 事件不派发任何事件', async () => {
+  it('rx_change 表 DELETE 事件不派发任何事件', async () => {
     const rx = createAiaoRx('sqlite-core-change-log-delete');
     const adapter = new ChangeTestAdapter(rx);
     const change = createChangeRef(rx, { id: 6, type: 'DELETE', patch: null, inversePatch: { title: 'y' } });
     adapter.cacheRowIdEntity(6n, change);
     const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
-    handle_rx_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_DELETE, [6n]));
+    handle_rx_change(adapter, changeEvent('rx$rx_change', SQLiteChangeType.SQLITE_DELETE, [6n]));
     await new Promise(resolve => setTimeout(resolve, 0));
 
     expect(dispatchSpy).not.toHaveBeenCalled();
@@ -535,7 +535,7 @@ describe('SQLC-011 加密列的变更事件必须解回明文', () => {
     adapter.cacheRowIdEntity(20n, change);
     const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
-    handle_rx_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [20n]));
+    handle_rx_change(adapter, changeEvent('rx$rx_change', SQLiteChangeType.SQLITE_INSERT, [20n]));
 
     await vi.waitFor(() => expect(dispatchSpy).toHaveBeenCalledTimes(2));
     const event = dispatchSpy.mock.calls[0][0] as EntityLocalUpdatedEvent;
@@ -558,7 +558,7 @@ describe('SQLC-011 加密列的变更事件必须解回明文', () => {
     adapter.cacheRowIdEntity(21n, change);
     const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
-    handle_rx_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [21n]));
+    handle_rx_change(adapter, changeEvent('rx$rx_change', SQLiteChangeType.SQLITE_INSERT, [21n]));
 
     await vi.waitFor(() => expect(dispatchSpy).toHaveBeenCalledTimes(2));
     const event = dispatchSpy.mock.calls[0][0] as EntityLocalCreatedEvent;
@@ -573,7 +573,7 @@ describe('SQLC-011 加密列的变更事件必须解回明文', () => {
     adapter.cacheRowIdEntity(22n, change);
     const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
-    handle_rx_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [22n]));
+    handle_rx_change(adapter, changeEvent('rx$rx_change', SQLiteChangeType.SQLITE_INSERT, [22n]));
 
     await vi.waitFor(() => expect(dispatchSpy).toHaveBeenCalledTimes(2));
     const event = dispatchSpy.mock.calls[0][0] as EntityLocalCreatedEvent;
@@ -661,7 +661,7 @@ describe('SQLC-012 变更处理失败必须有公开错误通道', () => {
     );
     const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
-    await handle_rx_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [11n]));
+    await handle_rx_change(adapter, changeEvent('rx$rx_change', SQLiteChangeType.SQLITE_INSERT, [11n]));
 
     expect(query).not.toHaveBeenCalled();
     expect(dispatchSpy).toHaveBeenCalledWith(

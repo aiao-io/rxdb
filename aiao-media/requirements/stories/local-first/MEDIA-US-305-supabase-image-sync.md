@@ -119,7 +119,7 @@ tags: [supabase, storage, image, sync, local-first]
 
 12 月 4 日用与桌面端相同的账号在正式 Web 验证，已能读取工作区，首次同步在读取数据库身份时收到 HTTP 404（PostgREST `PGRST202`）。安装版复验同样显示“同步未完成”。
 
-12 月 6 日正式库只读核对确认，schema 16 缺少首次同步需要的 `rxdb_backend_id()`，同步日志也缺少当前桌面客户端读取的 `bucket` 列。增量 SQL 已在隔离库验证，暂缓修改和执行。正式 Web 与 Tauri 双向原图联验待恢复。[核对结果与恢复步骤](../../plans/desktop-sync-production-follow-up-20261204.md)
+12 月 6 日正式库只读核对确认，schema 16 缺少首次同步需要的 `rx_backend_id()`，同步日志也缺少当前桌面客户端读取的 `bucket` 列。增量 SQL 已在隔离库验证，暂缓修改和执行。正式 Web 与 Tauri 双向原图联验待恢复。[核对结果与恢复步骤](../../plans/desktop-sync-production-follow-up-20261204.md)
 
 12 月 6 日在隔离环境使用产品客户端与真实本机 Supabase 完成以下验收。
 

@@ -16,13 +16,13 @@ pnpm nx serve aiao-bom
 
 ## 公共 API 与边界
 
-`rxdb.bom.resolve/expandBom/whereUsed/explodeBom/rollupCost` 共用 `ResolutionContext` 的配置、序列与批次；`manifest` 保留输入与候选。
+`rx.bom.resolve/expandBom/whereUsed/explodeBom/rollupCost` 共用 `ResolutionContext` 的配置、序列与批次；`manifest` 保留输入与候选。
 
-`rxdb.bom.exportBom(context, target, options?)` 同快照读取结构、需求与主数据，拒绝截断或未解析结构，十进制保持字符串。替代组导出保留全部有效成员，需求数量仍反映调用方选择。
+`rx.bom.exportBom(context, target, options?)` 同快照读取结构、需求与主数据，拒绝截断或未解析结构，十进制保持字符串。替代组导出保留全部有效成员，需求数量仍反映调用方选择。
 
-`rxdb.bom.importBomDraft(payload)` 接受 `kind/source_ref` 记录数组或导出载荷，返回 `{ committed, diagnostics, headerIds }`。逐行保存点收集全部诊断，任何失败回滚整批；不接收 ECN/history 旁路，不写已发布头。成功头保持草稿，由调用方显式发布；位号计数等聚合留在发布转移校验。
+`rx.bom.importBomDraft(payload)` 接受 `kind/source_ref` 记录数组或导出载荷，返回 `{ committed, diagnostics, headerIds }`。逐行保存点收集全部诊断，任何失败回滚整批；不接收 ECN/history 旁路，不写已发布头。成功头保持草稿，由调用方显式发布；位号计数等聚合留在发布转移校验。
 
-`rxdb.bom.filterByAttr(scope, filters)` 自动按属性声明确定比较类型；缺字段与 null 等价，`ne` 也不匹配；非法类型明确拒绝。
+`rx.bom.filterByAttr(scope, filters)` 自动按属性声明确定比较类型；缺字段与 null 等价，`ne` 也不匹配；非法类型明确拒绝。
 
 ## 验证记录
 

@@ -43,6 +43,32 @@ const literalAt = <T>(node: Json, key: string, field: string, expected: T): T =>
   return expected;
 };
 
+/**
+ * `@aiao/rxdb` 0.0.28 及更早写的归档用 `rxdb-backup` 作格式标识、`rxdb` 作 manifest 里的版本段键。
+ * 读取时两种都认（旧值规范化成现值），写入一律写现名；0.0.29 之前的客户端读不了新归档，升级前先用旧版导出。
+ */
+const LEGACY_BACKUP_FORMAT = 'rxdb-backup';
+const LEGACY_VERSION_SECTION_KEY = 'rxdb';
+
+/** 归档的系统 schema 版本能恢复的下界：0.0.28 发布的值；更旧的升级路径不可达。 */
+const RESTORABLE_SYSTEM_SCHEMA_MIN = 7;
+
+/**
+ * 读 manifest 的版本段：现名 `rx`，旧名 `rxdb` 只在旧归档里出现。
+ * 两者同时出现且内容不一致按 `incompatible_archive` 拒绝，不择一。
+ */
+const versionSectionAt = (root: Json): Json => {
+  const hasCurrent = 'rx' in root;
+  if (!(LEGACY_VERSION_SECTION_KEY in root)) return objectAt(root, 'rx', 'rx');
+  const legacy = objectAt(root, LEGACY_VERSION_SECTION_KEY, 'rx');
+  if (!hasCurrent) return legacy;
+  const current = objectAt(root, 'rx', 'rx');
+  for (const key of ['version', 'systemSchemaVersion', 'changeCodecVersion']) {
+    if (current[key] !== legacy[key]) throw invalid(`rx.${key}`, legacy[key]);
+  }
+  return current;
+};
+
 const stringListAt = (node: Json, key: string, field: string): string[] => {
   const value = node[key];
   if (!Array.isArray(value) || !value.every(item => typeof item === 'string')) throw invalid(field, value);
@@ -75,12 +101,13 @@ const parseEncryption = (root: Json): AiaoRxBackupManifest['encryption'] => {
  */
 export const parseAiaoRxBackupManifest = (value: unknown): AiaoRxBackupManifest => {
   if (!isObject(value)) throw invalid('manifest', value);
-  const format = literalAt(value, 'format', 'format', RX_BACKUP_FORMAT);
+  const format =
+    value['format'] === LEGACY_BACKUP_FORMAT ? RX_BACKUP_FORMAT : literalAt(value, 'format', 'format', RX_BACKUP_FORMAT);
   const formatVersion = literalAt(value, 'formatVersion', 'formatVersion', RX_BACKUP_FORMAT_VERSION);
   const createdAt = stringAt(value, 'createdAt', 'createdAt', ISO_TIMESTAMP);
   const scope = objectAt(value, 'scope', 'scope');
   const adapter = objectAt(value, 'adapter', 'adapter');
-  const rx = objectAt(value, 'rxdb', 'rxdb');
+  const rx = versionSectionAt(value);
   return {
     format,
     formatVersion,
@@ -97,10 +124,10 @@ export const parseAiaoRxBackupManifest = (value: unknown): AiaoRxBackupManifest 
       extensions: stringListAt(adapter, 'extensions', 'adapter.extensions'),
       storage: stringAt(adapter, 'storage', 'adapter.storage')
     },
-    rxdb: {
-      version: stringAt(rx, 'version', 'rxdb.version'),
-      systemSchemaVersion: integerAt(rx, 'systemSchemaVersion', 'rxdb.systemSchemaVersion'),
-      changeCodecVersion: integerAt(rx, 'changeCodecVersion', 'rxdb.changeCodecVersion')
+    rx: {
+      version: stringAt(rx, 'version', 'rx.version'),
+      systemSchemaVersion: integerAt(rx, 'systemSchemaVersion', 'rx.systemSchemaVersion'),
+      changeCodecVersion: integerAt(rx, 'changeCodecVersion', 'rx.changeCodecVersion')
     },
     schemaFingerprint: stringAt(value, 'schemaFingerprint', 'schemaFingerprint', HEX_64),
     ...parseConstraintFingerprint(value),
@@ -143,12 +170,19 @@ export const assertAiaoRxBackupCompatible = (
     ['adapter.name', expected.adapterName, manifest.adapter.name],
     ['adapter.engine', expected.engine, manifest.adapter.engine],
     ['adapter.engineCompatibility', expected.engineCompatibility, manifest.adapter.engineCompatibility],
-    ['rxdb.systemSchemaVersion', expected.systemSchemaVersion, manifest.rxdb.systemSchemaVersion],
-    ['rxdb.changeCodecVersion', expected.changeCodecVersion, manifest.rxdb.changeCodecVersion],
+    ['rx.systemSchemaVersion', expected.systemSchemaVersion, manifest.rx.systemSchemaVersion],
+    ['rx.changeCodecVersion', expected.changeCodecVersion, manifest.rx.changeCodecVersion],
     ['schemaFingerprint', expected.schemaFingerprint, manifest.schemaFingerprint]
   ];
   for (const [field, want, got] of pairs) {
-    if (want !== got) throw mismatch(field, want, got);
+    // 系统 schema 版本不要求严格相等：[0.0.28 的 7, 目标] 内的归档恢复出旧结构的库，首次 connect() 时升级。
+    // 变更编码版本没有升级阶梯（旧客户端读不懂新负载），仍严格相等。
+    const ok =
+      field === 'rx.systemSchemaVersion' ?
+        want === got ||
+        (typeof got === 'number' && typeof want === 'number' && got >= RESTORABLE_SYSTEM_SCHEMA_MIN && got < want)
+      : want === got;
+    if (!ok) throw mismatch(field, want, got);
   }
   const { constraintFingerprint } = manifest;
   if (constraintFingerprint !== undefined && constraintFingerprint !== expected.constraintFingerprint) {

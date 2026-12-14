@@ -11,7 +11,7 @@
  * 抽包时从这份里切走了一条断言：**系统 schema 水位常量的当前值**。它留在
  * `packages/rx/src/__tests__/system/migration.spec.ts`（用例「系统 schema 版本常量与水位行
  * 停在当前值」）——常量在核心，而且本包的贡献是否落地已经不看那个号了（看的是
- * `__rxdb_capability__:workingTree:N` 认领行）。留一份跨包的值断言在这里，只会让核心 bump
+ * `__rx_capability__:workingTree:N` 认领行）。留一份跨包的值断言在这里，只会让核心 bump
  * 版本时红在插件包，而红的那一侧改不动它。
  *
  * 为什么这三组断言值得写：
@@ -50,7 +50,7 @@ import { createMockAdapter } from '../fixtures/test-db-setup.js';
 /** 一个挂了 mock 适配器、尚未 `init()` 的宿主。 */
 function createDatabase(): AiaoRx {
   const database = new AiaoRx({
-    dbName: `rxdb-working-tree-migration-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-working-tree-migration-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -202,7 +202,7 @@ describe('0004-working-tree-commits 迁移', () => {
       throw failure;
     });
 
-    // 抛出去才有回滚。吞掉则认领行留在 rxdb_migration 里，下次启动直接跳过，
+    // 抛出去才有回滚。吞掉则认领行留在 rx_migration 里，下次启动直接跳过，
     // 10 张表永远建不出来，而且没有任何报错。
     await expect(createWorkingTreeCommitsMigration(entityManager).up(executor)).rejects.toThrow(failure);
   });

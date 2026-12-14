@@ -116,6 +116,7 @@ import {
   quote_sql_identifier,
   SQLITE_NOW_ISO_SQL
 } from './sqlite-core.utils.js';
+import { needsLegacySystemNameUpgrade, upgradeLegacySystemNamesInTransaction } from './system/legacy-system-upgrade.js';
 import { assertSqliteHostVersion } from './system/sqlite-version.js';
 import {
   get_table_name_by_entity_type,
@@ -226,7 +227,7 @@ const ensureAdditionalColumns = async (
 };
 
 /**
- * 在既有库上补出 `rxdb_branch.activeKey` 与它那条唯一索引，并把基数收敛到「至多一个 active」。
+ * 在既有库上补出 `rx_branch.activeKey` 与它那条唯一索引，并把基数收敛到「至多一个 active」。
  *
  * @param client - 迁移事务所在的客户端（调用方已 `BEGIN`）
  * @throws {@link AmbiguousActiveBranchError} 库里有多行 `activated` 时；一行都不改，由调用方回滚整条迁移
@@ -257,7 +258,7 @@ const ensureAdditionalColumns = async (
  * 而且没有任何东西会报错。
  *
  * **零 active 且库里连 `main` 行都没有时，这里什么都不建。** 迁移 0004 的不变量是「新库与
- * 升级库逐字段相同」——一个分支行必须连带 `rxdb_commit_branch_ref` 与 `rxdb_working_tree_state`
+ * 升级库逐字段相同」——一个分支行必须连带 `rx_commit_branch_ref` 与 `rx_working_tree_state`
  * 两行（见 `commit/branch-commit-rows.ts`），而这里是裸 SQL，造不出那两行。凭空插一行
  * `main` 等于亲手制造一个原本不存在的不一致；这种库交给实体层的 `resolve_current_branch`
  * 去建，它走的是能连带写全的那条路。空表本身不违反「至多一个」，索引照建不误。
@@ -272,7 +273,7 @@ const ensureBranchActiveKey = async (client: SqliteClientLike): Promise<void> =>
 
   const activeKeyProperty = branchMetadata.properties.find(property => property.name === 'activeKey');
   if (!activeKeyProperty) {
-    throw new AiaoRxAdapterSqliteError('RxDBBranch metadata is missing the "activeKey" property.');
+    throw new AiaoRxAdapterSqliteError('AiaoRxBranch metadata is missing the "activeKey" property.');
   }
   const branchTable = quote_sql_identifier(branchTableName);
   const activeKeyColumn = quote_sql_identifier(activeKeyProperty.columnName);
@@ -1074,20 +1075,38 @@ export abstract class AiaoRxAdapterSqliteBase extends AiaoRxAdapterLocalBase imp
     return listTableSetSuffixes(this, executor as SqliteTransactionExecutor);
   }
 
-  override async migrateSystemSchema(): Promise<void> {
+  /**
+   * 把改名之前（`rx` 改名、系统 schema 10 之前）落盘的系统对象就地升级成现名。
+   *
+   * @remarks
+   * 由 `AiaoRx.connect()` 在读迁移表之前调用。新库与已经是现名的库只问一次目录就返回（升级过的库再读一次两行的墓碑），
+   * 不开事务。要干活时在与 {@link migrateSystemSchema} 同一种独占事务里做完：拿不到锁抛
+   * {@link AiaoRxSystemMigrationLockError}、库一行未动；任一步失败整段回滚，库停在改名前的完整状态，下次连接重来。
+   * 系统 schema 水位不在这里写，由随后的 {@link migrateSystemSchema} 写。
+   *
+   * 判据（按目录、不看版本号）与改名步骤见 `system/legacy-system-upgrade.ts`，旧名清单见 `system/legacy-system-names.ts`。
+   *
+   * @throws {@link AiaoRxSystemMigrationLockError} 拿不到独占锁时
+   * @throws AiaoRxBackupError `restore_incomplete`：库里留着恢复进行中标记
+   * @throws {@link AiaoRxAdapterSqliteError} `legacy_system_names_conflict`：新旧两套系统表都有内容
+   * @throws EncryptedConfigurationError `keyring_singleton_conflict`：新旧两张密钥环表都有单例行
+   */
+  override async upgradeLegacySystemNames(): Promise<void> {
     const client = await this.#client();
     await this.#enqueue(async () => {
-      let transactionStarted = false;
-      let committed = false;
-      try {
-        const beginSql = (await client.beginSystemMigrationTransactionSql?.()) ?? 'BEGIN EXCLUSIVE;';
-        try {
-          await client.execute(beginSql);
-          transactionStarted = true;
-        } catch (cause) {
-          throw new AiaoRxSystemMigrationLockError(cause);
-        }
+      if (!(await needsLegacySystemNameUpgrade(client))) return;
+      const storage = this.backupStorage();
+      const storageLabel = storage.kind === 'persistent' ? storage.storageKey : this.name;
+      await this.#inSystemMigrationTransaction(client, async () => {
+        await upgradeLegacySystemNamesInTransaction(client, storageLabel);
+      });
+    });
+  }
 
+  override async migrateSystemSchema(): Promise<void> {
+    const client = await this.#client();
+    await this.#enqueue(() =>
+      this.#inSystemMigrationTransaction(client, async () => {
         const migrationMetadata = getEntityMetadata(AiaoRxMigration);
         const migrationTable = quote_sql_identifier(
           get_table_name_by_metadata(migrationMetadata, WorktreeTableSet.MAIN)
@@ -1142,12 +1161,12 @@ export abstract class AiaoRxAdapterSqliteBase extends AiaoRxAdapterLocalBase imp
             );
           }
 
-          // RXD-036：给 rxdb_migration."name" 补唯一索引 —— 它是「同一条迁移只跑一次」的仲裁者。
+          // RXD-036：给 rx_migration."name" 补唯一索引 —— 它是「同一条迁移只跑一次」的仲裁者。
           // 老库在旧实现下可能已经存了重名行（并发实例各写一条），不先去重，建索引这一步会直接失败
           // 并把整个升级卡死。保留最小 id 的那条：它是最先落库的，`executedAt` 也最接近真实执行时刻。
           const nameProperty = migrationMetadata.properties.find(property => property.name === 'name');
           if (!nameProperty) {
-            throw new AiaoRxAdapterSqliteError('RxDBMigration metadata is missing the "name" property.');
+            throw new AiaoRxAdapterSqliteError('AiaoRxMigration metadata is missing the "name" property.');
           }
           await client.execute(
             `DELETE FROM ${migrationTable}
@@ -1173,22 +1192,8 @@ export abstract class AiaoRxAdapterSqliteBase extends AiaoRxAdapterLocalBase imp
         }
 
         await this.#discoverTableNames(client);
-        await client.execute('COMMIT;');
-        committed = true;
-      } catch (error) {
-        if (transactionStarted && !committed) {
-          try {
-            await client.execute('ROLLBACK;');
-          } catch (rollbackError) {
-            console.error('[rx-adapter-sqlite-core] system migration ROLLBACK failed:', rollbackError);
-            await this.#invalidateClient(client).catch(disconnectError => {
-              console.error('[rx-adapter-sqlite-core] failed to discard system migration client:', disconnectError);
-            });
-          }
-        }
-        throw error;
-      }
-    });
+      })
+    );
   }
 
   /**
@@ -1410,10 +1415,10 @@ export abstract class AiaoRxAdapterSqliteBase extends AiaoRxAdapterLocalBase imp
   // 两个写方法都裹在 withTriggersDisabled 里：它们抄的是**远端副本**，不是本地变更。
   // QueryCache 同步的实体只在主表集，所以摘、挂的是主表集的触发器，挂在可写检出位上也一样（US-314 B2.1）。
   // 表上的 AFTER INSERT/UPDATE/DELETE 触发器不区分写入来源，不摘掉的话每次拉取回填都会
-  // 往 rxdb_change 里堆一批伪本地改动 —— 一旦离线写把那张表当出站队列用，
+  // 往 rx_change 里堆一批伪本地改动 —— 一旦离线写把那张表当出站队列用，
   // 这些行就会被当成待推变更再发回远端，形成 pull → log → push → pull 的回声环。
   //
-  // 但变更行同时也是实时查询**唯一**的通知来源（触发器 → rxdb_change →
+  // 但变更行同时也是实时查询**唯一**的通知来源（触发器 → rx_change →
   // handle_rx_change → EntityLocal*Event → QueryManager 增量合并）。只摘触发器不补通知，
   // 缓存写就成了静默写：库里对了，屏幕不动 —— 删掉的行还挂在列表里直到刷新页面。
   // 因此两个方法都在同事务内先预读旧行，写完再照触发器的形状把实体级事件补发出去
@@ -2033,6 +2038,46 @@ export abstract class AiaoRxAdapterSqliteBase extends AiaoRxAdapterLocalBase imp
   async #internal_exec(sql: string, bindings?: SQLiteCompatibleType[]): Promise<SqliteResult> {
     const client = await this.#client();
     return await client.execute(sql, bindings);
+  }
+
+  /**
+   * 在独占事务里跑一段系统迁移：开事务、提交，失败回滚；回滚本身失败则作废连接。
+   *
+   * @param client - 当前客户端
+   * @param work - 事务里要做的事
+   * @throws {@link AiaoRxSystemMigrationLockError} 拿不到独占锁时（一行未动）
+   *
+   * @remarks
+   * 调用方必须已经在 `#enqueue` 的任务里：这里不再排队。{@link migrateSystemSchema} 与
+   * {@link upgradeLegacySystemNames} 共用这一份收尾，两条系统迁移对「回滚失败」的处置不会分叉。
+   */
+  async #inSystemMigrationTransaction(client: SqliteClientLike, work: () => Promise<void>): Promise<void> {
+    let transactionStarted = false;
+    let committed = false;
+    try {
+      const beginSql = (await client.beginSystemMigrationTransactionSql?.()) ?? 'BEGIN EXCLUSIVE;';
+      try {
+        await client.execute(beginSql);
+        transactionStarted = true;
+      } catch (cause) {
+        throw new AiaoRxSystemMigrationLockError(cause);
+      }
+      await work();
+      await client.execute('COMMIT;');
+      committed = true;
+    } catch (error) {
+      if (transactionStarted && !committed) {
+        try {
+          await client.execute('ROLLBACK;');
+        } catch (rollbackError) {
+          console.error('[rx-adapter-sqlite-core] system migration ROLLBACK failed:', rollbackError);
+          await this.#invalidateClient(client).catch(disconnectError => {
+            console.error('[rx-adapter-sqlite-core] failed to discard system migration client:', disconnectError);
+          });
+        }
+      }
+      throw error;
+    }
   }
 
   async #invalidateClient(client: SqliteClientLike): Promise<void> {

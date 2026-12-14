@@ -1,5 +1,5 @@
 /**
- * @fileoverview 读远端变更历史（US-229）：`getEntityHistory` 怎么调 `rxdb_entity_history`、怎么交出结果
+ * @fileoverview 读远端变更历史（US-229）：`getEntityHistory` 怎么调 `rx_entity_history`、怎么交出结果
  *
  * @remarks
  * 只验适配器这一侧：参数、日期、形状与错误。可见性、脱敏与写入点由 SQL 回归 `change-history` 与真栈用例覆盖。
@@ -65,7 +65,7 @@ describe('AiaoRxAdapterSupabase.getEntityHistory（US-229）', () => {
 
     const history = await adapter.getEntityHistory(HistoryProbe, 'probe-1');
 
-    expect(rpc).toHaveBeenCalledWith('rxdb_entity_history', {
+    expect(rpc).toHaveBeenCalledWith('rx_entity_history', {
       p_namespace: 'shop',
       p_entity: 'HistoryProbe',
       p_entity_id: 'probe-1'
@@ -78,7 +78,7 @@ describe('AiaoRxAdapterSupabase.getEntityHistory（US-229）', () => {
 
     await adapter.getEntityHistory(HistoryProbe, 'probe-1', { afterId: 7, limit: 20 });
 
-    expect(rpc).toHaveBeenCalledWith('rxdb_entity_history', {
+    expect(rpc).toHaveBeenCalledWith('rx_entity_history', {
       p_namespace: 'shop',
       p_entity: 'HistoryProbe',
       p_entity_id: 'probe-1',
@@ -90,7 +90,7 @@ describe('AiaoRxAdapterSupabase.getEntityHistory（US-229）', () => {
   it('远端拒绝（例如 anon 没有执行权）时抛 SupabaseDataError', async () => {
     const { adapter } = createAdapter({
       data: null,
-      error: { code: '42501', message: 'permission denied for function rxdb_entity_history' },
+      error: { code: '42501', message: 'permission denied for function rx_entity_history' },
       status: 401
     });
 

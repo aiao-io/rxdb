@@ -4,7 +4,7 @@
  * 核心与 `@aiao/rx-plugin-sync` 之间关于「待提交写」的唯一约定面（US-025 阶段 D）。
  *
  * 出站队列（`flushQueryCacheOutbox` / `countQueryCacheOutbox` /
- * `pendingQueryCacheWriteIds`）本身是 **changelog 的第二个消费者**：它读 `rxdb_change`
+ * `pendingQueryCacheWriteIds`）本身是 **changelog 的第二个消费者**：它读 `rx_change`
  * 挑出还没回远端的行、推过去、推进 `AiaoRxSync.lastPushedChangeId` —— 与 push 共用同一条
  * 水位线。按本故事自己的规则「搬走的是消费者，不是原语」，整个队列随阶段 D 搬进 sync
  * 插件，核心只留下这里的接口与一处调用点。

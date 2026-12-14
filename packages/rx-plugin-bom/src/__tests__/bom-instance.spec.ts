@@ -205,7 +205,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           fixture.adapter.rawQuery(
             `INSERT INTO ${table(fixture)} ("id", "itemRevisionId", "installedAt", "createdAt", "updatedAt") VALUES ('${crypto.randomUUID()}', '${fixture.serialRevisionId}', '${INSTALLED.toISOString()}', '${INSTALLED.toISOString()}', '${INSTALLED.toISOString()}')`
           )
-        ).rejects.toThrow(/rxdb:bom_instance:.*SERIAL-PART/);
+        ).rejects.toThrow(/rx:bom_instance:.*SERIAL-PART/);
       });
     });
 
@@ -382,7 +382,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         for (const patch of patches) {
           await expect(
             fixture.adapter.rawQuery(`UPDATE ${table(fixture)} SET ${patch} WHERE "id" = '${part.id}'`)
-          ).rejects.toThrow(/rxdb:bom_instance:/);
+          ).rejects.toThrow(/rx:bom_instance:/);
         }
         expect(await fixture.adapter.rx.bom.expandInstance(first.id)).toEqual(original);
         part.parentInstanceId = first.id;
@@ -408,13 +408,13 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           );
         expect(error).toBeDefined();
         expect(error).not.toBeInstanceOf(BomCycleError);
-        expect((error as Error).message).toContain('rxdb:bom_instance:');
+        expect((error as Error).message).toContain('rx:bom_instance:');
         const id = crypto.randomUUID();
         await expect(
           fixture.adapter.rawQuery(
             `INSERT INTO ${table(fixture)} ("id", "itemRevisionId", "parentInstanceId", "sourceOccurrenceId", "serialNumber", "installedAt", "createdAt", "updatedAt") VALUES ('${id}', '${fixture.serialRevisionId}', '${id}', '${fixture.serialSourceId}', 'SELF', '${INSTALLED.toISOString()}', '${INSTALLED.toISOString()}', '${INSTALLED.toISOString()}')`
           )
-        ).rejects.toThrow(/rxdb:bom_instance:/);
+        ).rejects.toThrow(/rx:bom_instance:/);
         const firstId = crypto.randomUUID();
         const secondId = crypto.randomUUID();
         await expect(
@@ -423,7 +423,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           ('${firstId}', '${fixture.serialRevisionId}', '${secondId}', '${fixture.serialSourceId}', 'CYCLE-A', '${INSTALLED.toISOString()}', '${INSTALLED.toISOString()}', '${INSTALLED.toISOString()}'),
           ('${secondId}', '${fixture.serialRevisionId}', '${firstId}', '${fixture.serialSourceId}', 'CYCLE-B', '${INSTALLED.toISOString()}', '${INSTALLED.toISOString()}', '${INSTALLED.toISOString()}')`
           )
-        ).rejects.toThrow(/rxdb:bom_instance:/);
+        ).rejects.toThrow(/rx:bom_instance:/);
         expect((await fixture.adapter.rx.bom.expandInstance(device.id)).nodes).toHaveLength(3);
       });
     });

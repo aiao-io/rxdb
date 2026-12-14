@@ -11,17 +11,17 @@ import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
  *
  * @remarks
  * - 主键就是提交 id；与提交**同一事务**写入（`write-commit.ts`），只追加。
- * - **存的是位置，不是恢复数据**：与 `rxdb_branch.fromChangeId` 是同一种东西，提交的可恢复性一点都不挂在它上面
+ * - **存的是位置，不是恢复数据**：与 `rx_branch.fromChangeId` 是同一种东西，提交的可恢复性一点都不挂在它上面
  *   （`CommitChangeSet` 照旧自带完整补丁）。它指向的变更行只有删分支一条路径会删，而分叉点所在的分支在有后代时删不掉。
- * - **单独一张表而不是 `rxdb_commit` 上的一列**：插件的迁移只拿得到事务执行器，给既有表补列要各后端各写一遍 DDL；
+ * - **单独一张表而不是 `rx_commit` 上的一列**：插件的迁移只拿得到事务执行器，给既有表补列要各后端各写一遍 DDL；
  *   缺的贡献表则在连接时整表补建。提交行的内容指纹也因此不动。
  * - 没有这一行的提交（这张表出现之前的提交、metadata-only 分支首次物化写下的基线）不能拿来建分支，
  *   事后从数据推不准它的位置。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'CommitForkPoint',
-  tableName: 'rxdb_commit_fork_point',
+  tableName: 'rx_commit_fork_point',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [

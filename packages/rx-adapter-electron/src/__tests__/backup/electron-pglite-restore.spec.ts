@@ -5,7 +5,7 @@
  * 源库与目标库各在一个 host 上：源 host 备份完就连根目录一起删掉，恢复只依赖归档字节（AC#18
  * 「归档不依赖源应用数据目录仍存在」）；目标 host 恢复后关掉、再在同一根目录上起一个新 host
  * 重新连接，等同于退出应用后重新启动。同步类型为 None 的本地库没有远端可推拉，「适用的同步
- * 操作」落到同步所依赖的本地状态：`rxdb_change` 历史逐行一致、恢复不追加历史、新写入接着记账。
+ * 操作」落到同步所依赖的本地状态：`rx_change` 历史逐行一致、恢复不追加历史、新写入接着记账。
  *
  * 身份绑定（US-040）：校验在 host 的私有实例上执行，库里绑定了别的身份时同样在提交之前拒绝。
  */
@@ -149,7 +149,7 @@ describe('restoreElectronPGliteDatabase round-trip', { timeout: PGLITE_TEST_TIME
     const error = await restoreElectronPGliteDatabase(source.stream, target).catch((caught: unknown) => caught);
 
     expect(isAiaoRxBackupError(error) && error.code).toBe('target_busy');
-    expect(isAiaoRxBackupError(error) && error.details).toEqual({ field: 'rxdb', actual: target.rx.config.dbName });
+    expect(isAiaoRxBackupError(error) && error.details).toEqual({ field: 'rx', actual: target.rx.config.dbName });
     expect(source.probe.pulledBytes).toBe(0);
     expect(source.probe.cancelled).toBe(true);
     // 已连接的实例不受影响。

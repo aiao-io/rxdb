@@ -4,7 +4,7 @@ import { parsePublishedPort, readLocalStack, readStudioUrl } from './local-stack
 
 const anonKey = 'eyJhbGciOiJIUzI1NiJ9.anon.signature';
 const config = (environment = { SUPABASE_ANON_KEY: anonKey }) =>
-  JSON.stringify({ name: 'rxdb-supabase-0123456789', services: { kong: { environment } } });
+  JSON.stringify({ name: 'rx-supabase-0123456789', services: { kong: { environment } } });
 
 /** 假的 compose：按子命令返回预置输出，没有预置的子命令按「服务没在运行」失败 */
 function fakeCompose(outputs) {
@@ -18,7 +18,7 @@ function fakeCompose(outputs) {
 test('应用连接的地址取 Kong 实际发布的宿主端口，anon key 取 compose 解析后的配置', async () => {
   const compose = fakeCompose({ 'config --format json': config(), 'port kong 8000': '0.0.0.0:55001\n' });
   assert.deepEqual(await readLocalStack(compose), {
-    project: 'rxdb-supabase-0123456789',
+    project: 'rx-supabase-0123456789',
     url: 'http://localhost:55001',
     anonKey
   });

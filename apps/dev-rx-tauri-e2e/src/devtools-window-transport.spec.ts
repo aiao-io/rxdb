@@ -109,16 +109,16 @@ describe('dev 产物里的两个真实 WebView（US-905 阶段 1 AC#1 / AC#2）'
   let frontend: { close: () => Promise<void> };
   let workspace: string;
   let run: SelfCheckRun;
-  /** 文件存储的物理根：外层 `rxdb-files` 由 Rust 定，内层 `files` 由 storage 插件的 rootDir 定。 */
+  /** 文件存储的物理根：外层 `rx-files` 由 Rust 定，内层 `files` 由 storage 插件的 rootDir 定。 */
   let storageRoot: string;
 
   // 一次启动供全部断言共用：它们看的本来就是同一次启动的同一份事实。
   beforeAll(async () => {
     frontend = await serveFrontend();
-    workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-devtools-'));
+    workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-devtools-'));
     const dataDir = join(workspace, 'app-data');
     mkdirSync(dataDir);
-    storageRoot = join(dataDir, 'rxdb-files', 'files');
+    storageRoot = join(dataDir, 'rx-files', 'files');
 
     run = await runSelfCheck({
       dataDir,
@@ -165,7 +165,7 @@ describe('dev 产物里的两个真实 WebView（US-905 阶段 1 AC#1 / AC#2）'
   /**
    * AC#4：**同 label** 关掉再建一次，B 必须是另一个 UUID v4 session。
    *
-   * 关窗与重开由主进程的 `rxdb_devtools_recycle_window` 做——这套 e2e 是进程级驱动，
+   * 关窗与重开由主进程的 `rx_devtools_recycle_window` 做——这套 e2e 是进程级驱动，
    * 外面没有手能去点那个窗口的关闭按钮；那条命令 `#[cfg(dev)]` + 探针门禁两道闸，
    * release 里根本不存在。
    *
@@ -347,7 +347,7 @@ describe('dev 产物里的两个真实 WebView（US-905 阶段 1 AC#1 / AC#2）'
      * 像长什么样只能以真实档为凭——这一条就是那个凭。
      */
     it('握手帧里的 descriptors 是三个真实域，runtime 全是 tauri', () => {
-      expect(native()?.descriptorKinds).toEqual({ database: 'rxdb', files: 'native-files', settings: 'sqlite' });
+      expect(native()?.descriptorKinds).toEqual({ database: 'rx', files: 'native-files', settings: 'sqlite' });
       expect(native()?.descriptorRuntimes).toEqual({ database: 'tauri', files: 'tauri', settings: 'tauri' });
     });
 
@@ -425,10 +425,10 @@ describe('开了写入授权的那一跑（US-905 阶段 2）', () => {
 
   beforeAll(async () => {
     frontend = await serveFrontend();
-    workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-devtools-rw-'));
+    workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-devtools-rw-'));
     const dataDir = join(workspace, 'app-data');
     mkdirSync(dataDir);
-    storageRoot = join(dataDir, 'rxdb-files', 'files');
+    storageRoot = join(dataDir, 'rx-files', 'files');
 
     run = await runSelfCheck({
       dataDir,
@@ -473,7 +473,7 @@ describe('开了写入授权的那一跑（US-905 阶段 2）', () => {
    *
    * 修法落在源头而不是这两条断言上：第二代驱动本来就没有观察价值（观察者只留第一条
    * 结论），于是回收之后重开的调试窗口不再带注入脚本（`lib.rs` 的
-   * `rxdb_devtools_recycle_window`）。一个进程因此只跑一代，而那一代整个跑在
+   * `rx_devtools_recycle_window`）。一个进程因此只跑一代，而那一代整个跑在
    * `waitForNative()` 的等待里——回收、刷新、退出都插不进它的删与建之间。
    *
    * 放宽断言（改成「目录在或不在都算过」）会把这条链上一次**真实的**写入丢失一起放过去，
@@ -527,7 +527,7 @@ describe('开了写入授权的那一跑（US-905 阶段 2）', () => {
    * 两条证据分工不同：
    *
    * - `cancelledFile` 是驱动**经 wire** 去下载那个路径拿到的码，取消之后立刻问的；
-   * - 盘上的两条由 e2e 自己看：目标文件不在，且父目录里没有 host 的 `.rxdb-tmp` 残留。
+   * - 盘上的两条由 e2e 自己看：目标文件不在，且父目录里没有 host 的 `.rx-tmp` 残留。
    *
    * 临时产物那条必须由驱动在**进程还活着的时候**数一遍（`tempResidue`）：自检一上报
    * Rust 就 `app.exit`，报告写出之后就再没有一条通往 provider 的路了。
@@ -651,7 +651,7 @@ const nativeOf = (run: SelfCheckRun): DevToolsNativeProbe => {
  * 与「本进程刚建的」完全同形，`keptDirSeen` 恒为 `true`。
  *
  * 一个进程本来会跑两遍驱动（探针为 AC#4 把调试窗口关掉再以同 label 重开）。那第二遍现在
- * 不跑了：重开的窗不再带注入脚本，理由见 `lib.rs` 的 `rxdb_devtools_recycle_window`——
+ * 不跑了：重开的窗不再带注入脚本，理由见 `lib.rs` 的 `rx_devtools_recycle_window`——
  * 它的准备步骤会先删掉 `drv-kept` 再建回来，而主窗口的刷新一旦落进这两步中间，
  * 那个目录就永远停在被删除的状态。
  *
@@ -672,10 +672,10 @@ describe('跨重启的 wire 比对（US-905 阶段 2，AC#15）', () => {
    */
   it('第二次启动时，面板经真实 wire 看得见第一次留下的目录与数据', async () => {
     const frontend = await serveFrontend();
-    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-devtools-restart-'));
+    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-devtools-restart-'));
     const dataDir = join(workspace, 'app-data');
     mkdirSync(dataDir);
-    const storageRoot = join(dataDir, 'rxdb-files', 'files');
+    const storageRoot = join(dataDir, 'rx-files', 'files');
 
     try {
       // 报告路径每次换一个：复用同一条路径的话，第二次若崩在写报告之前，读回来的是第一次
@@ -738,12 +738,12 @@ describe('跨重启的 wire 比对（US-905 阶段 2，AC#15）', () => {
  * AC#11 的真实 host 半边：1001+ 个文件在真实存储根上走完整套分页。
  *
  * @remarks
- * 播种不经 wire——e2e 自己的手直接往**物理**存储根（`dataDir/rxdb-files/files`）写 1001 个
+ * 播种不经 wire——e2e 自己的手直接往**物理**存储根（`dataDir/rx-files/files`）写 1001 个
  * 小文件，应用起库之后驱动经真实 provider 走查快照。判据是「首页 ok → 翻页到 complete →
  * 记录数 ≥ 1001」：默认页大小 100，1001 条意味着**至少 11 页**，任何「只走第一页」或
  * 「数到第一页长度就停下」的实现在这里都会差 901 条。
  *
- * 文件名 `seed-NNNN` 刻意不带点：`isDesktopHostTemporaryName` 只匹配「点 + UUID + .rxdb-tmp」，
+ * 文件名 `seed-NNNN` 刻意不带点：`isDesktopHostTemporaryName` 只匹配「点 + UUID + .rx-tmp」，
  * 无后缀名不在其列；1001 条 × 几十字节远低于 32 MiB 字节上限与 100_000 记录上限，
  * 不会误触 `snapshot_too_large`。
  */
@@ -754,9 +754,9 @@ describe('真实存储根播种 1001+ 文件的快照走查（US-905 阶段 2 AC
 
   beforeAll(async () => {
     frontend = await serveFrontend();
-    workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-1001-'));
+    workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-1001-'));
     const dataDir = join(workspace, 'app-data');
-    const storageRoot = join(dataDir, 'rxdb-files', 'files');
+    const storageRoot = join(dataDir, 'rx-files', 'files');
     mkdirSync(storageRoot, { recursive: true });
     for (let index = 0; index < 1001; index += 1) {
       writeFileSync(join(storageRoot, `seed-${String(index).padStart(4, '0')}`), `seed ${index}\n`);

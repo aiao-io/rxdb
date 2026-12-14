@@ -17,7 +17,7 @@ export interface LocalPgFixture {
 
 /** 创建真实 PostgreSQL；缺少二进制或启动失败时直接让测试失败。 */
 export const createLocalPgFixture = async (): Promise<LocalPgFixture> => {
-  const root = await mkdtemp(join(tmpdir(), 'rxdb-bom-pg-'));
+  const root = await mkdtemp(join(tmpdir(), 'rx-bom-pg-'));
   const data = join(root, 'data');
   const sockets = join(root, 'socket');
   const log = join(root, 'postgres.log');
@@ -67,7 +67,7 @@ export const createLocalPgFixture = async (): Promise<LocalPgFixture> => {
         connectionTimeoutMillis: 5000,
         statement_timeout: 5000,
         query_timeout: 10000,
-        application_name: 'rxdb-bom-remote-cycle-test'
+        application_name: 'rx-bom-remote-cycle-test'
       });
       await client.connect();
       clients.add(client);

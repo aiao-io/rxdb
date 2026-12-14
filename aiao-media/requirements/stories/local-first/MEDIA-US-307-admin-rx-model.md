@@ -8,7 +8,7 @@ epic: MEDIA-EPIC-004
 created: 2026-11-15
 updated: 2026-11-16
 dependsOn: [MEDIA-US-208, MEDIA-US-306]
-tags: [rxdb, rx-model, admin, angular, forms]
+tags: [rx, rx-model, admin, angular, forms]
 ---
 
 # 用户故事：rx-model 驱动后台配置编辑
@@ -89,5 +89,5 @@ tags: [rxdb, rx-model, admin, angular, forms]
 
 - [架构评审](../../plans/supabase-first-architecture-review-20261115.md#71-使用-rx-model-做后台显示和编辑)
 - [MEDIA-US-208 Supabase 后台直连与特权 Edge Function 边界](../account/MEDIA-US-208-supabase-admin-boundary.md)
-- [MEDIA-US-306 后台服务 AiaoRX 双向同步](MEDIA-US-306-backend-rxdb-sync.md)
+- [MEDIA-US-306 后台服务 AiaoRX 双向同步](MEDIA-US-306-backend-rx-sync.md)
 - [需求约定](../../CONVENTIONS.md)

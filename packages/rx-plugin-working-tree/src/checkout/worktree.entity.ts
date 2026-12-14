@@ -35,9 +35,9 @@ export type WorktreeState = 'building' | 'ready';
  * 可写检出位丢了持有的分支就挂不上了，由 `prune()` 回收，也不靠外键。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'Worktree',
-  tableName: 'rxdb_worktree',
+  tableName: 'rx_worktree',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [

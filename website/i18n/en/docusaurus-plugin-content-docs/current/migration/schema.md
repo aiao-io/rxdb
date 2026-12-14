@@ -4,7 +4,7 @@ When an entity's structure changes (new fields, renames, data backfills), run a 
 
 ## Migration mechanism
 
-Migration scripts are declared in the `migrations` array of the `RxDB` configuration; each migration implements `MigrationType`:
+Migration scripts are declared in the `migrations` array of the `AiaoRx` configuration; each migration implements `MigrationType`:
 
 ```typescript
 import type { MigrationType, TransactionExecutor } from '@aiao/rx';
@@ -20,25 +20,25 @@ Execution rules:
 
 1. Migrations run automatically during the database connection phase (after table creation).
 2. They run sorted lexicographically by `name` — use `0001-`, `0002-` prefixes to guarantee the order.
-3. Executed migrations are recorded in the built-in `rxdb_migration` table and **never run twice**.
+3. Executed migrations are recorded in the built-in `rx_migration` table and **never run twice**.
 4. When a migration's `up()` throws, the error is recorded and the migration is aborted; fix the problem and reconnect to continue.
 
 > **Why `up()` receives `executor`**: `up()` is the only user code that can run inside the migration transaction body. All data writes in a migration must go through `executor.getRepository(X)` or `executor.query()` — calling `entity.save()` directly falls back onto the adapter queue and hangs forever (the queue's only slot is occupied by the transaction this migration runs in). The parameter may be omitted (TS allows fewer parameters); migrations that write no data need not care about it.
 
 ## Built-in system migrations
 
-The SQLite-family adapters and PGlite automatically upgrade the system tables AiaoRX maintains itself, before application migrations, business repositories, and the new change triggers are enabled. Applications do not need to write migration scripts for `rxdb_change`.
+The SQLite-family adapters and PGlite automatically upgrade the system tables AiaoRX maintains itself, before application migrations, business repositories, and the new change triggers are enabled. Applications do not need to write migration scripts for `rx_change`.
 
 - System migrations first take an exclusive upgrade lock on the backend to exclude old write transactions in flight; if the lock cannot be acquired, `connect()` aborts.
 - DDL, legacy data compatibility handling, trigger rebuilding, and the system version watermark commit in the same transaction. Any step failing rolls the whole thing back; fix the problem and reconnect to retry.
-- `__rxdb_system_schema__:` and `__rxdb_change_codec__:` are reserved migration name prefixes; application migrations must not use them.
+- `__rx_system_schema__:` and `__rx_change_codec__:` are reserved migration name prefixes; application migrations must not use them.
 - When the current client finds the database's system schema or change codec above the version it supports, it refuses to connect outright — it does not guess formats or continue reading and writing.
 
 ## Migration exclusivity and failure recovery
 
 System migrations run inside **one backend-exclusive transaction** (`BEGIN EXCLUSIVE` on SQLite; table locks + `tx` on PGlite):
 
-- If the lock cannot be acquired, `RxDBSystemMigrationLockError` is thrown and `connect()` aborts; business triggers do not start — this excludes **write transactions currently executing on the same backend**.
+- If the lock cannot be acquired, `AiaoRxSystemMigrationLockError` is thrown and `connect()` aborts; business triggers do not start — this excludes **write transactions currently executing on the same backend**.
 - DDL, legacy data compatibility handling, trigger rebuilding, and the system version watermark commit in the same transaction; any step failing rolls the whole thing back, and after a crash the database remains at its pre-transaction state — no half-migrated schema is left behind.
 - Migrations therefore have **no intermediate state needing manual cleanup**: fix the problem and reconnect to retry; no manual edits to any system table.
 
@@ -61,10 +61,10 @@ System migrations are one-way upgrades. An upgraded database is not promised to 
 ## Declaring migrations
 
 ```typescript
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
-const db = new RxDB({
+const db = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   migrations: [

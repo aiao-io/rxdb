@@ -51,7 +51,7 @@ export const runBootstrapAtomicitySuite = ({ factory }: TransactionSuiteOptions)
       expect(executed).toEqual([]);
     });
 
-    it('首装必须把每条 migration 的水位线写进 RxDBMigration 表', async () => {
+    it('首装必须把每条 migration 的水位线写进 AiaoRxMigration 表', async () => {
       // 直接查表，而不是「重连同名库再断言没重跑」—— 内存 VFS 下第二次连接其实又是一次首装，
       // 那种写法在任何实现上都会 vacuously 通过，等于假绿。
       // 水位线缺失的真实后果：下次启动读到空的已执行集合，把每条旧 migration 重新打在一个
@@ -66,7 +66,7 @@ export const runBootstrapAtomicitySuite = ({ factory }: TransactionSuiteOptions)
       const names = records.map(record => record.name);
 
       // 断言**包含**而非相等：同一张表还存放 AiaoRx 自己的系统水位线
-      // （`__rxdb_system_schema__:N` / `__rxdb_change_codec__:N`，见 system/migration.ts）。
+      // （`__rx_system_schema__:N` / `__rx_change_codec__:N`，见 system/migration.ts）。
       // 断言相等会把「系统水位线的条数」这个与本契约无关的实现细节固定在测试里。
       for (const name of MIGRATION_NAMES) expect(names).toContain(name);
     });

@@ -247,9 +247,9 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 多对多关联的推�
       const junctionIds = categoryIds.flatMap(categoryId => itemIds.map(itemId => pairId(alice, categoryId, itemId)));
       const entityIds = [userId, orderId, ...itemIds, ...categoryIds, ...junctionIds];
       const service = getSupabaseServiceRoleClient();
-      const { error: logError } = await service.from('rxdb_change').delete().in('entityId', entityIds);
+      const { error: logError } = await service.from('rx_change').delete().in('entityId', entityIds);
       if (logError) throw logError;
-      const { error: historyError } = await service.from('rxdb_change_history').delete().in('entityId', entityIds);
+      const { error: historyError } = await service.from('rx_change_history').delete().in('entityId', entityIds);
       if (historyError) throw historyError;
     } finally {
       for (const database of databases) await database.disconnectAll();

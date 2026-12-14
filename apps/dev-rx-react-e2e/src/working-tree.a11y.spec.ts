@@ -215,7 +215,7 @@ const waitForAutoEnabled = async (page: Page): Promise<void> => {
 
 /** 注册「跳过启动时的自动启用」的 init script——手动路径用例的起点。 */
 const skipAutoEnable = (page: Page) =>
-  page.addInitScript(() => window.localStorage.setItem('rxdb-e2e-skip-working-tree-auto-enable', '1'));
+  page.addInitScript(() => window.localStorage.setItem('rx-e2e-skip-working-tree-auto-enable', '1'));
 
 /**
  * 到 /todo 页写一条 Todo 再回到工作树页；面板不造数据（与功能用例同一叙事）。

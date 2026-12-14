@@ -132,7 +132,7 @@ describe('US-509 AC#13：真实 PostgreSQL 多连接环约束', () => {
     );
     await waitForAdvisoryLock(admin, secondPid.rows[0].pid);
     await first.query('COMMIT');
-    expect(await pending).toMatchObject({ code: 'P0001', message: expect.stringContaining('rxdb:bom_cycle:') });
+    expect(await pending).toMatchObject({ code: 'P0001', message: expect.stringContaining('rx:bom_cycle:') });
     await second.query('ROLLBACK');
     expect((await admin.query('SELECT count(*) AS count FROM bom.bom_line_occurrence')).rows[0].count).toBe('1');
     await assertAcyclic(admin);
@@ -146,7 +146,7 @@ describe('US-509 AC#13：真实 PostgreSQL 多连接环约束', () => {
     await insertEdge(second, pair.forward);
     await expect(insertEdge(first, pair.reverse)).rejects.toMatchObject({
       code: 'P0001',
-      message: `rxdb:bom_cycle:isolation:${isolation.toLowerCase()}`
+      message: `rx:bom_cycle:isolation:${isolation.toLowerCase()}`
     });
     await first.query('ROLLBACK');
     await assertAcyclic(admin);
@@ -164,7 +164,7 @@ describe('US-509 AC#13：真实 PostgreSQL 多连接环约束', () => {
       await first.query('SELECT count(*) FROM bom.bom_line_occurrence');
       await expect(first.query(statement, [pair.forward.lineId])).rejects.toMatchObject({
         code: 'P0001',
-        message: `rxdb:bom_cycle:isolation:${isolation.toLowerCase()}`
+        message: `rx:bom_cycle:isolation:${isolation.toLowerCase()}`
       });
       await first.query('ROLLBACK');
     }
@@ -225,7 +225,7 @@ describe('US-509 AC#13：真实 PostgreSQL 多连接环约束', () => {
     await expect(
       insertEdge(admin, { lineId: pair.forward.lineId, childItemId: pair.parentItemId })
     ).rejects.toMatchObject({
-      message: expect.stringContaining('rxdb:bom_cycle:')
+      message: expect.stringContaining('rx:bom_cycle:')
     });
     await insertEdge(admin, pair.forward);
     await insertEdge(admin, pair.reverse, 'by_product');
@@ -234,7 +234,7 @@ describe('US-509 AC#13：真实 PostgreSQL 多连接环约束', () => {
         'consume',
         pair.reverse.lineId
       ])
-    ).rejects.toMatchObject({ message: expect.stringContaining('rxdb:bom_cycle:') });
+    ).rejects.toMatchObject({ message: expect.stringContaining('rx:bom_cycle:') });
     await assertAcyclic(admin);
   });
 

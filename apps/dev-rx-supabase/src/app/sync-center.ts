@@ -183,7 +183,7 @@ export class SyncCenter {
 
   readonly $repositories = computed(() =>
     (this.repositoryStatuses.hasValue() ? this.repositoryStatuses.value() : [])
-      .filter(status => status.repository.namespace !== 'rxdb')
+      .filter(status => status.repository.namespace !== 'rx')
       .map(status => {
         const { name, page } = entityLabelOf(status.repository.entity);
         return {

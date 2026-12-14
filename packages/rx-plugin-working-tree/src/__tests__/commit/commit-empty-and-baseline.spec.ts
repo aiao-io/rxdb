@@ -44,7 +44,7 @@ const CALLER_OPERATION_ID = '00000000-0000-4000-8000-0000000000bb';
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-commit-empty-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-commit-empty-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });

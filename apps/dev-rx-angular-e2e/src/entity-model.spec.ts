@@ -184,7 +184,7 @@ test.describe('Entity Model Pages', () => {
     });
 
     test('系统表只读：无新增 / 删除入口，「查看」以 view 模式打开详情', async ({ page }) => {
-      await page.goto('/entities/rxdb/RxDBBranch');
+      await page.goto('/entities/rx/AiaoRxBranch');
       await expect(page.getByRole('button', { name: /^筛选/ })).toBeVisible();
       await expect(page.getByTestId('entity-empty-state')).toHaveCount(0);
       await expect(page.getByRole('button', { name: '+ 新增' })).toHaveCount(0);

@@ -132,7 +132,7 @@ describe('rx-plugin', () => {
   });
 
   describe('AiaoRxPluginBase 基类', () => {
-    it('应使用 rxdb 实例创建插件基类', () => {
+    it('应使用 rx 实例创建插件基类', () => {
       class TestPlugin extends AiaoRxPluginBase {
         getAiaoRx() {
           return this.rx;
@@ -144,7 +144,7 @@ describe('rx-plugin', () => {
       expect(plugin.getAiaoRx()).toBe(rx);
     });
 
-    it('应能在基类中访问 rxdb', async () => {
+    it('应能在基类中访问 rx', async () => {
       class TestPlugin extends AiaoRxPluginBase implements IAiaoRxPlugin {
         name = 'testPlugin' as const;
 
@@ -172,7 +172,7 @@ describe('rx-plugin', () => {
       expect(plugin.customMethod()).toBe('custom');
     });
 
-    it('应保护 rxdb 实例', () => {
+    it('应保护 rx 实例', () => {
       class TestPlugin extends AiaoRxPluginBase {
         tryModifyAiaoRx() {
           // rx 是只读的，本测试验证类型系统。

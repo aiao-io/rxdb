@@ -37,6 +37,7 @@ import {
   SQLITE_BACKUP_SCHEMA_ENTRY,
   SQLITE_BACKUP_SUMMARY_ENTRY,
   SQLITE_RESTORE_MARKER_TABLE,
+  SQLITE_RESTORE_MARKER_TABLES,
   type SqliteBackupObject,
   type SqliteBackupSchema,
   type SqliteBackupTable
@@ -100,7 +101,7 @@ const requireWebLocks = (operation: string): void => {
 const assertTargetDisconnected = async (rx: AiaoRx): Promise<void> => {
   if (!(await firstValueFrom(rx.connected$))) return;
   throw new AiaoRxBackupError('target_busy', `AiaoRX "${rx.config.dbName}" is already connected`, {
-    details: { field: 'rxdb', actual: rx.config.dbName }
+    details: { field: 'rx', actual: rx.config.dbName }
   });
 };
 
@@ -113,7 +114,7 @@ const acquireExclusive = async (storageKey: string): Promise<AiaoRxBackupHeldLoc
 };
 
 /**
- * 库里是否留着「恢复进行中」标记。
+ * 库里是否留着「恢复进行中」标记（现名或改名之前的旧名，见 {@link SQLITE_RESTORE_MARKER_TABLES}）。
  *
  * @param executor - 客户端
  * @returns 有标记时为 `true`
@@ -121,8 +122,8 @@ const acquireExclusive = async (storageKey: string): Promise<AiaoRxBackupHeldLoc
 export const hasSqliteRestoreMarker = async (executor: SqliteBackupExecutor): Promise<boolean> => {
   const rows = await selectSqliteRows(
     executor,
-    "SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = ?",
-    [SQLITE_RESTORE_MARKER_TABLE],
+    `SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name IN (${SQLITE_RESTORE_MARKER_TABLES.map(() => '?').join(', ')})`,
+    [...SQLITE_RESTORE_MARKER_TABLES],
     'io_error'
   );
   return rows.length > 0;
@@ -152,7 +153,7 @@ const assertTargetEmpty = async (
   blank: SqliteBlankDatabase
 ): Promise<void> => {
   const objects = await listSqliteObjects(client);
-  if (objects.includes(`table:${SQLITE_RESTORE_MARKER_TABLE}`)) {
+  if (SQLITE_RESTORE_MARKER_TABLES.some(marker => objects.includes(`table:${marker}`))) {
     throw new AiaoRxBackupError(
       'restore_incomplete',
       `A previous restore into "${storage.label}" did not finish; call cleanupIncompleteRestore()`,
@@ -453,19 +454,19 @@ const assertIdentity = async (client: SqliteClientLike, target: AiaoRx): Promise
 
 const assertVersions = async (client: SqliteClientLike, manifest: AiaoRxBackupManifest): Promise<void> => {
   const state = await readSqliteSystemVersionState(client, 'corrupt_archive');
-  if (state.schemaVersion !== manifest.rxdb.systemSchemaVersion) {
+  if (state.schemaVersion !== manifest.rx.systemSchemaVersion) {
     throw corrupt(
       'Restored database has a different system schema version',
-      'rxdb.systemSchemaVersion',
-      manifest.rxdb.systemSchemaVersion,
+      'rx.systemSchemaVersion',
+      manifest.rx.systemSchemaVersion,
       state.schemaVersion
     );
   }
-  if (state.codecVersion !== manifest.rxdb.changeCodecVersion) {
+  if (state.codecVersion !== manifest.rx.changeCodecVersion) {
     throw corrupt(
       'Restored database has a different change codec version',
-      'rxdb.changeCodecVersion',
-      manifest.rxdb.changeCodecVersion,
+      'rx.changeCodecVersion',
+      manifest.rx.changeCodecVersion,
       state.codecVersion
     );
   }

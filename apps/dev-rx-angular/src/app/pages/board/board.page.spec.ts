@@ -50,10 +50,10 @@ describe('看板宿主页的外壳配置', () => {
     expect(options.adapterName).toBe('sqlite-wasm');
     expect(options.seed).toBe(seedReleaseBoardDataset);
 
-    options.createAiaoRx('rxdb-board-restore-0');
+    options.createAiaoRx('rx-board-restore-0');
     expect(constructed.options).toEqual([
       expect.objectContaining({
-        dbName: 'rxdb-board-restore-0',
+        dbName: 'rx-board-restore-0',
         entities: [Board, Column, Task, BoardLabel, TaskLabel]
       })
     ]);

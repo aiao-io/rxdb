@@ -12,7 +12,7 @@ type AdapterMock = AiaoRxAdapterSupabase & {
   };
 };
 
-/** 参考 SQL 的 rxdb_change_broadcast 发出的一条变更：只有元数据 */
+/** 参考 SQL 的 rx_change_broadcast 发出的一条变更：只有元数据 */
 const BASE_CHANGE = {
   namespace: 'public',
   entity: 'Todo',
@@ -49,7 +49,7 @@ function dispatched(adapter: AdapterMock) {
 
 describe('handleSupabaseChanges', () => {
   it('频道与事件名与参考 SQL 的 realtime.send 一致', () => {
-    expect(RX_CHANGES_TOPIC).toBe('rxdb:changes');
+    expect(RX_CHANGES_TOPIC).toBe('rx:changes');
     expect(RX_CHANGES_EVENT).toBe('changes');
   });
 

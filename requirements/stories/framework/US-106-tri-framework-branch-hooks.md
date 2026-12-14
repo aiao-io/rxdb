@@ -32,7 +32,7 @@ tags: [framework, angular, react, vue, branch, tri-framework, admin]
 ## 现状
 
 1. **已包装的命令。** 三端 `useWorkingTree()`（`rx-plugin-working-tree-{angular,react,vue}`）的方法清单就是 [`WorkingTreeCommands`](../../../packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts)（三端的 `WorkingTreeResource` 由它与异步状态合成）：含 `switchBranch`、`checkBranchFromCommit`、`createBranchFromCommit`、导入与导出，不含 `createBranch`、`removeBranch`、`compareBranches` 与分支列表。
-2. **同步状态在框架根包。** `useSyncState` 在 `rxdb-{angular,react,vue}`，与工作树绑定分属两组包。
+2. **同步状态在框架根包。** `useSyncState` 在 `rx-{angular,react,vue}`，与工作树绑定分属两组包。
 3. **分支命令在 `VersionManager` 上。** [`VersionManager.compareBranches()`](../../../packages/rx-plugin-history/src/VersionManager.ts) 等方法只能直接调用，没有三端的异步状态。
 
 ## 范围边界

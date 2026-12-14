@@ -2,7 +2,7 @@
 
 The working tree and commit history (epic-006) were extracted from `@aiao/rx` core into a standalone plugin package, **effective from the next published version**: the ten system tables, write capture, commit graph codec, and the `0004-working-tree-commits` migration all ship with `@aiao/rx-plugin-working-tree`; core keeps only the mount/unmount port and the "unclaimed capability guard".
 
-**No data migration is involved.** The database files on disk, the table structures, the `rxdb_change` chain, and the migration names already written into `rxdb_migration` — none of them changed. What must change: the dependency list, one `use()` line, and (for databases that used the working tree) one `enable()` convergence. Under the [versioning and API stability policy](/versioning.md), breaking changes are allowed in minor versions during 0.x.
+**No data migration is involved.** The database files on disk, the table structures, the `rx_change` chain, and the migration names already written into `rx_migration` — none of them changed. What must change: the dependency list, one `use()` line, and (for databases that used the working tree) one `enable()` convergence. Under the [versioning and API stability policy](/versioning.md), breaking changes are allowed in minor versions during 0.x.
 
 ## Why split
 
@@ -27,15 +27,15 @@ Applications that do not plan to use the working tree do **not need** to install
 This is the only runtime-visible wiring change:
 
 ```typescript
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-const db = new RxDB(config);
-db.use(rxDBPluginWorkingTree); // ← must be before connect()
+const db = new AiaoRx(config);
+db.use(aiaoRxPluginWorkingTree); // ← must be before connect()
 await db.connect('sqlite-wasm');
 ```
 
-This plugin declares `system` (`RxDBSystemContribution`), and the host must read its entities, initial rows, and migrations before creating tables; a `use()` after `connect()` is too late for table creation, and core throws on the spot rather than silently skipping.
+This plugin declares `system` (`AiaoRxSystemContribution`), and the host must read its entities, initial rows, and migrations before creating tables; a `use()` after `connect()` is too late for table creation, and core throws on the spot rather than silently skipping.
 
 The type entry changes with it: `db.workingTree` is a **non-optional** member, augmented through `declare module '@aiao/rx'` — without this package, `db.workingTree` is a **compile error**, not a runtime `undefined`. Whether the plugin is installed is a build-time property; whether it is usable is a property of the database.
 
@@ -49,14 +49,14 @@ await db.workingTree.enable();
 
 Its semantics are "converge the database to the shape it should have once enabled": flip the `CommitCapabilityState` capability bit and add the commit graph root node to every local branch (same transaction). On an already-enabled database, calling again is a no-op that sends not a single statement. When the migration throws, the whole thing rolls back, the capability bit returns to not-enabled, and a retry faces the same starting point.
 
-Databases that already ran `0004-working-tree-commits` before the split do **not rerun it**: that migration's name is a historical number pinned at publish time (it still lived in core then), `rxdb_migration`'s unique index uses it as the arbitration key, and the name can never change. Old databases that never ran it (built by versions before the working tree existed) get it from the plugin-contributed migration chain at `connect()`.
+Databases that already ran `0004-working-tree-commits` before the split do **not rerun it**: that migration's name is a historical number pinned at publish time (it still lived in core then), `rx_migration`'s unique index uses it as the arbitration key, and the name can never change. Old databases that never ran it (built by versions before the working tree existed) get it from the plugin-contributed migration chain at `connect()`.
 
 ## 4. The unclaimed capability guard replaces the version lock
 
-After upgrading and calling `enable()`, the database carries a capability watermark row (`__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`). **From then on, a client without this package that opens the database is refused connection by core**, with the package name reported verbatim:
+After upgrading and calling `enable()`, the database carries a capability watermark row (`__rx_capability__:workingTree:1:@aiao/rx-plugin-working-tree`). **From then on, a client without this package that opens the database is refused connection by core**, with the package name reported verbatim:
 
 ```
-This database enabled an RxDB capability that the current process has not claimed. Without the matching plugin, writes are not governed by that capability, so the connection is refused:
+This database enabled an AiaoRx capability that the current process has not claimed. Without the matching plugin, writes are not governed by that capability, so the connection is refused:
   - workingTree v1 —— install @aiao/rx-plugin-working-tree
 ```
 
@@ -81,7 +81,7 @@ The three sides' `useWorkingTree()` share **the same name, fields, and method si
 | React     | `@aiao/rx-plugin-working-tree-react`   | `useWorkingTree()` |
 | Vue       | `@aiao/rx-plugin-working-tree-vue`     | `useWorkingTree()` |
 
-Installing the plugin still happens on the database side (`db.use(rxDBPluginWorkingTree)`); the binding packages only read and write. The ten state fields all start as `idle` (the creation entry fires not a single IO), and types and error classes are imported directly from the plugin package.
+Installing the plugin still happens on the database side (`db.use(aiaoRxPluginWorkingTree)`); the binding packages only read and write. The ten state fields all start as `idle` (the creation entry fires not a single IO), and types and error classes are imported directly from the plugin package.
 
 ## 6. The capture mount point registry is renamed and sunk into core
 
@@ -114,13 +114,13 @@ A `metadata_only` branch (pulled by `syncBranches()` but with no local data yet)
 Now `@aiao/rx-plugin-sync` registers the source automatically in `install()` of every connection epoch and revokes it on disconnect — **using both the sync plugin and this plugin is enough**, no manual wiring:
 
 ```typescript
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-db.use(rxDBPluginHistory);
-db.use(rxDBPluginSync);
-db.use(rxDBPluginWorkingTree);
+db.use(aiaoRxPluginHistory);
+db.use(aiaoRxPluginSync);
+db.use(aiaoRxPluginWorkingTree);
 await db.connect('sqlite-wasm');
 
 await db.syncManager.syncBranches();

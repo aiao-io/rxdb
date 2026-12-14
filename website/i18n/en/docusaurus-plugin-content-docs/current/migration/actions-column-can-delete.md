@@ -41,11 +41,11 @@ For an entity whose `delete` is declared with a rule (`{ requires }`, US-029), d
 ```typescript
 import { actionsColumn, deriveRowCapabilities } from '@aiao/rx-model';
 
-const context = { readOnly: rxdb.readOnly, grants: rxdb.grants.snapshot };
+const context = { readOnly: rx.readOnly, grants: rx.grants.snapshot };
 actionsColumn('Actions', 'Delete', record => deriveRowCapabilities(metadata, record, context).canDelete, 'View');
 ```
 
-Rebuild the columns when the grant snapshot changes (`rxdb.grants.snapshot$`).
+Rebuild the columns when the grant snapshot changes (`rx.grants.snapshot$`).
 
 `canDelete` is called per row; when you really need per-row decisions, read the record:
 

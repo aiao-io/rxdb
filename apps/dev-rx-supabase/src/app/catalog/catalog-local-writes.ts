@@ -23,7 +23,7 @@ type Scoped = Pick<CatalogItem, 'tenantId'>;
  *
  * @remarks
  * 改动先落在本机：留下可撤销的变更，离线也能改。撤销、重做（`history(CatalogItem)`，不会撤到别的页面）与整机的推送
- * 由页面登记到顶栏（epic-016）；推送经 `rxdb_mutations`，服务端按写后的行算区、按 RLS 裁决，被拒的修改在本地对齐成
+ * 由页面登记到顶栏（epic-016）；推送经 `rx_mutations`，服务端按写后的行算区、按 RLS 裁决，被拒的修改在本地对齐成
  * 远端的样子，清单在同步中心。推送之后、或拉到别人的修改之后，之前的修改不能再撤销。
  *
  * 写入口出自引擎（US-029）：`CatalogItem` 声明一行属于 `tenant:<tenantId>`、增删改都要 `edit`，按行能力由这份声明与

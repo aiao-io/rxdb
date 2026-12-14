@@ -133,7 +133,7 @@ export interface DevToolsFakeProviderSet {
 
 /** 各领域的默认可用 kind。 */
 const DEFAULT_KINDS = {
-  database: 'rxdb',
+  database: 'rx',
   files: 'opfs',
   settings: 'opfs'
 } as const satisfies Record<DevToolsProviderDomain, DevToolsProviderKind>;

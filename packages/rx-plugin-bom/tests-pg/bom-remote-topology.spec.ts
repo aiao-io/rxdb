@@ -50,7 +50,7 @@ describe('远端部署保护整条拓扑归属链', () => {
     ['item_revision', 'itemId', ids[2], ids[1]]
   ])('%s.%s 拒绝改指且闭包保持一致', async (table, column, id, replacement) => {
     await expect(pg.query(`UPDATE bom.${table} SET "${column}" = $1 WHERE id = $2`, [replacement, id])).rejects.toThrow(
-      `rxdb:bom_write_protocol:${column}:`
+      `rx:bom_write_protocol:${column}:`
     );
     const edges = await pg.query(`SELECT r."itemId" AS parent, o."childItemId" AS child
       FROM bom.bom_line_occurrence o JOIN bom.bom_line l ON l.id = o."lineId"

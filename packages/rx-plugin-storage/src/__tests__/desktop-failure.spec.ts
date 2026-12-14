@@ -57,7 +57,7 @@ const collectDiskNames = async (directory: string): Promise<string[]> => {
 /** 存储根下残留的临时条目；补偿走完后应当为空。 */
 const temporaryNames = async (): Promise<string[]> =>
   (await collectDiskNames(workspace))
-    .filter(name => name.includes('.rx-storage-') || name.endsWith('.rxdb-tmp'))
+    .filter(name => name.includes('.rx-storage-') || name.endsWith('.rx-tmp'))
     .sort();
 
 /** 捕获 rejected 的错误对象本身；`rejects.toThrow` 只比对消息，断言不到 `code`。 */
@@ -75,8 +75,8 @@ const textFile = (name: string, content: string): File => new File([content], na
 beforeEach(async () => {
   FakeStorageFileMeta.reset();
   faults = [];
-  workspace = await mkdtemp(join(tmpdir(), 'rxdb-desktop-fail-'));
-  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rxdb-files') });
+  workspace = await mkdtemp(join(tmpdir(), 'rx-desktop-fail-'));
+  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rx-files') });
   const transport: DesktopHostTransport = {
     request: async payload => {
       const fault = faults.find(candidate => candidate.kind === payload.kind);

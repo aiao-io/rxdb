@@ -77,10 +77,10 @@ describe('create_tables_sql', () => {
 
       // 应该包含所有表
       expect(sql).toContain('"shop"."user"');
-      expect(sql).toContain('"rxdb"."rxdb_change"');
+      expect(sql).toContain('"rx"."rx_change"');
 
       // AiaoRxChange 不应该有触发器
-      expect(sql).not.toContain('rxdb_change_change_trigger');
+      expect(sql).not.toContain('rx_change_change_trigger');
     });
   });
 

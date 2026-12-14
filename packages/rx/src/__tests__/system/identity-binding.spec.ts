@@ -135,7 +135,7 @@ describe('库内绑定的核对', () => {
   });
 
   it('库里没有绑定行：放行，返回 false（调用方据此决定要不要绑定）', () => {
-    expect(assertIdentityBinding(['0001-init', '__rxdb_system_schema__:9'], keyA)).toBe(false);
+    expect(assertIdentityBinding(['0001-init', '__rx_system_schema__:9'], keyA)).toBe(false);
   });
 
   it('库已绑定的就是本身份：放行，返回 true', () => {

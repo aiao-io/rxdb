@@ -185,7 +185,7 @@ describe('runProbe：模拟器形态下经正式 host 的分帧 FS 建库', () =
     const writeFileSync = raw.writeFileSync.bind(raw);
     raw.writeFileSync = (path, data, encoding) => {
       const result = writeFileSync(path, data, encoding);
-      if (path.endsWith('rxdb-persistence.sqlite.0')) persistedChunk = fakeForRun.files.get(path);
+      if (path.endsWith('rx-persistence.sqlite.0')) persistedChunk = fakeForRun.files.get(path);
       return result;
     };
     fake = fakeForRun;

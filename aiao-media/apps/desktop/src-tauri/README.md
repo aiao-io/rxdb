@@ -12,7 +12,7 @@ pnpm nx run aiao-media-desktop:desktop-package
 
 前端产物位于 `apps/desktop/desktop-dist/browser`，与 Web 的 `dist/browser` 分开。Rust 产物位于 `apps/desktop/src-tauri/target`；本地构建或 ad-hoc 签名不代表可公开发行，正式安装包仍需 Apple 发行签名、公证与安装升级验收。
 
-数据库在系统应用数据目录 `io.aiao.media/rxdb-data`，原图在同目录下 `rxdb-files`，工作区指针及格式标记分别为 `media-profile-v1`、`media-schema`。清理 WebView 缓存不丢失原生工作区索引。生成使用平台账号和积分，模型凭据只由服务端托管；账号会话由 SDK 保存在此应用 WebView 的本机存储中，退出会清除。设备任务令牌仅在本机，供刷新后续接，不进入图片备份。
+数据库在系统应用数据目录 `io.aiao.media/rx-data`，原图在同目录下 `rx-files`，工作区指针及格式标记分别为 `media-profile-v1`、`media-schema`。清理 WebView 缓存不丢失原生工作区索引。生成使用平台账号和积分，模型凭据只由服务端托管；账号会话由 SDK 保存在此应用 WebView 的本机存储中，退出会清除。设备任务令牌仅在本机，供刷新后续接，不进入图片备份。
 
 Web 与安装版不默认共用数据库。迁移使用不含凭据的 ZIP/旧版 JSON 备份或显式同步；原图上传需单独确认。首次绑定前必须重新确认目标和数据范围。下载通过原生保存对话框选择目标，取消和失败不确认完成；分块临时写入并在成功后原子替换。
 

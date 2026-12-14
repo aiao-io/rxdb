@@ -143,12 +143,12 @@ describe('AiaoRxAdapterPGlite mock residual paths', () => {
     expect(state.switchBranch).toHaveBeenCalled();
   });
 
-  it('switchBranch suppresses rxdb_branch change events while switching', async () => {
+  it('switchBranch suppresses rx_branch change events while switching', async () => {
     state.switchBranch.mockImplementation(async () => {
       const event: PGliteChangeEvent = {
         type: PGliteChangeType.UPDATE,
         dbName: 'test-db',
-        tableName: 'rxdb_branch',
+        tableName: 'rx_branch',
         rowIds: ['main'],
         recordAt: new Date()
       };

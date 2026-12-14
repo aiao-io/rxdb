@@ -49,7 +49,7 @@ function runCapture(appCode: string, realmModule: string, shadowGlobalThis: bool
     captured: registry.realm(),
     realmGlobal: runInContext('this', context) as object,
     leftovers: runInContext(
-      'Object.getOwnPropertyNames(Object.prototype).filter(function (name) { return name.indexOf("__rxdb") === 0; })',
+      'Object.getOwnPropertyNames(Object.prototype).filter(function (name) { return name.indexOf("__rx") === 0; })',
       context
     ) as string[]
   };

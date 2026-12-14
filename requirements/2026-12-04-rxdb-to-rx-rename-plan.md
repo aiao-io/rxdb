@@ -10,7 +10,7 @@
 - 2026-12-13 补改名：原列为阶段 B/E 豁免的 `rxdb-admin-template` 产品根（Nx 项目 `rx-admin-template`、`-angular`、`-react`、`-vue`、`-fullstack-e2e`，包名 `@aiao/rx-admin-template-*` 与 `@rx-admin-template/collaboration`）、`apps/rx-devtools-extension`（含 e2e）和 `modules/rx-devtools-panel`（含 tsconfig 别名）已改名，不再豁免。
 - 2026-12-13 第二轮（owner 拍板「全部改掉」）：公开 API 与类型的 `RxDB` 前缀改为 `AiaoRx`（`provideRxDB`→`provideAiaoRx`、`RxDBError`→`AiaoRxError`、`rxDBPluginHistory`→`aiaoRxPluginHistory`），实例属性与局部变量 `rxdb`→`rx`，文档正文的品牌词写 `AiaoRX`；Angular 选择器、`data-testid` 与 CSS 类的 `rxdb` 前缀改为 `rx`（`rx-angular` 等包的 ESLint 前缀规则同步，原 §8.1-5 待拍板项已落地）；aiao-media、aiao-desktop 产品内部带 `rxdb` 的文件名与局部变量（原 §8.5-26、27）已改；需求文档里的能力键 `rxdb:US-*` 改为 `rx:US-*`。公开名对照见站点迁移页「公开标识符改名」一节。
 - 仍保留旧名的只有落盘或跨进程的标识符，以及上游 RxDB 引用和历史证据，按 §8.6 核查：系统表 `rxdb_*`、实体名 `RxDBChange` 等与命名空间 `rxdb`、`rxdb:` 与 `rxdb$` 键、备份清单键 `rxdb`、哈希域与变更编码魔数、DevTools 线标记 `$rxdb`、`__rxdb*` 全局、桌面 IPC 与注入键、`rxdb-admin.my-changes.*`、`rxdb-devtools-theme`、`rxdb-admin-schema-version` 等浏览器键、磁盘目录名、`rxdb_caller_grants` 迁移文件名。owner 已决定这些也要改名并写迁移，方案见 [落盘与跨进程标识符改名迁移方案](2026-12-13-rx-persisted-identifier-migration-plan.md)，评审通过前保持原值。
-- `v0.0.28` 的系统 schema 和 change codec 为 7 和 1，候选源码为 9 和 1。迁移发布门禁按 Git 标签自己的包目录读取历史常量和协议文件，覆盖从 `@aiao/rxdb` 到 `@aiao/rx` 的桥接。
+- `v0.0.28` 的系统 schema 和 change codec 为 7 和 1，候选源码为 10 和 1。迁移发布门禁按 Git 标签自己的包目录读取历史常量和协议文件，覆盖从 `@aiao/rxdb` 到 `@aiao/rx` 的桥接。
 - npm registry 的 63 个候选新包都返回 404。`v0.0.28` 中有 46 个旧包对应新包，46 个指定旧版本的元数据均有 tarball shasum。GitHub 的仓库仍为 `aiao-io/rxdb`。新旧站点首页均返回 200，线上迁移页和 301 仍待部署验收。
 - `packages/` 的 69 份包清单里已无 `@aiao/rxdb` 前缀。BOM 打包报告按改名后的产物重生成，五个入口均通过体积预算。Admin 模板和 DevTools 的补改名见上一组记录。
 - 本机通过 49 条迁移发布门禁测试、680 条脚本测试和 43 条 Tauri DevTools 原生冒烟。API 面与包组合审计通过。与 `origin/main` 对照的 11 组三框架、33 份公开 API 基线在常量名归一后相同。
@@ -178,7 +178,7 @@ apps/（nx 项目名与目录）：
 ## 6. 拍板记录（2026-12-04，北京时间；review 时间戳为 UTC，相差 8 小时）
 
 1. **GitHub 仓库名**：一并改名为 `aiao-io/rx`（已实测空闲；GitHub 自动 301 旧链接；`bugs` / `repository` 字段同步更新）
-2. **首发版本号（已拍，2026-12-04）**：`@aiao/rx@0.0.29` 为「改名 + 迁移合并发布」——声明 kind=migration 并带 bridge.tag，改名与 7→9 迁移一并走 release 门禁
+2. **首发版本号（已拍，2026-12-04）**：`@aiao/rx@0.0.29` 为「改名 + 迁移合并发布」——声明 kind=migration 并带 bridge.tag，改名与 7→10 迁移一并走 release 门禁
 3. **旧包 deprecation**：新包发布验证后立即打，文案指向 `@aiao/rx`
 4. **旧域名**：rxdb.aiao.io → rx.aiao.io，301 **长期保留**
 5. **历史文档**：requirements/ 历史 rxdb 措辞**全部替换**（纯术语替换不改语义；git 历史保留原始措辞）

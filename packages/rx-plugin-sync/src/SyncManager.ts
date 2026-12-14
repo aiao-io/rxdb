@@ -56,7 +56,7 @@ const PULLABLE_REFRESH_ATTEMPTS = 3;
  *
  * @remarks
  * US-025 阶段 D 之前这些入口挂在 `@aiao/rx-plugin-history` 的 `VersionManager` 上。
- * 切开的理由是两件事的生命周期本就不同：撤销重做要在第一条 `rxdb_change` 之前就位，
+ * 切开的理由是两件事的生命周期本就不同：撤销重做要在第一条 `rx_change` 之前就位，
  * 推拉同步则只在配了远端时才有意义。
  *
  * 切开之后仍有一条**单向**耦合：一次同步往返结束时 undo 边界要作废、待拉计数要结算，

@@ -29,9 +29,9 @@ describe('Push/Pull 边界行为测试', () => {
 
   async function cleanupRemoteData(adapter: AiaoRxAdapterSupabase) {
     try {
-      // todos 上有 change 触发器：必须先删实体，再清 rxdb_change，否则会残留 DELETE change
+      // todos 上有 change 触发器：必须先删实体，再清 rx_change，否则会残留 DELETE change
       await adapter.client.from('todos').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await getSupabaseServiceRoleClient().from('rxdb_change').delete().neq('id', 0);
+      await getSupabaseServiceRoleClient().from('rx_change').delete().neq('id', 0);
     } catch (error) {
       console.warn('Cleanup warning:', error);
     }
@@ -49,7 +49,7 @@ describe('Push/Pull 边界行为测试', () => {
     });
 
     await getSupabaseServiceRoleClient()
-      .from('rxdb_change')
+      .from('rx_change')
       .insert({
         namespace: 'public',
         entity: 'Todo',

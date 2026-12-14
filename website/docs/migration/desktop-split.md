@@ -9,7 +9,7 @@
 
 以旧包名发布的最新版本是 `0.0.25`。它不会被撤回，也**不会被标记为 `deprecated`**——旧包保留在 registry 上，未来仍可能继续更新，因此不会出现「安装时报废弃警告」这回事。现有安装照常工作，迁移由本文指路而不是靠 registry 元数据推着走。按[版本与 API 稳定性策略](/versioning.md)，0.x 期间次版本即可包含破坏性变更。
 
-**不涉及数据迁移。** 磁盘上的库文件、逻辑库名的推导规则（`${dbName}.sqlite3`）、线协议版本（`1`）、preload 注入用的全局键（`__aiaoRxdbDesktopHost__`）、全部错误码——一样都没动。要改的只有 import 路径、五个符号名，以及适配器注册名。
+**不涉及数据迁移。** 磁盘上的库文件、逻辑库名的推导规则（`${dbName}.sqlite3`）、线协议版本（`1`）、全部错误码——这次拆包一样都没动。要改的只有 import 路径、五个符号名，以及适配器注册名。同一发布里另有与拆包无关的改名：preload 注入用的全局键 `__aiaoRxdbDesktopHost__` 改为 `__aiaoRxDesktopHost__`，库目录 `rxdb-data` / `rxdb-files` 改为 `rx-data` / `rx-files`（宿主首次启动时自动改名），见[落盘与跨进程标识符改名](./rx-identifier-rename.md)。
 
 ## 为什么拆
 
@@ -49,31 +49,31 @@ import { DESKTOP_ADAPTER_NAME, RxDBAdapterDesktop } from '@aiao/rxdb-adapter-des
 // DESKTOP_ADAPTER_NAME === 'desktop'
 
 // 新（Electron）
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
+import { ELECTRON_ADAPTER_NAME, AiaoRxAdapterElectron } from '@aiao/rx-adapter-electron';
 // ELECTRON_ADAPTER_NAME === 'sqlite-electron'
 
 // 新（Tauri）
-import { RxDBAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
+import { AiaoRxAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
 // TAURI_ADAPTER_NAME === 'sqlite-tauri'
 ```
 
-新名字沿用仓库里既有的 `<引擎>-<运行时>` 命名（同 `wa-sqlite-miniprogram`）。之所以不能沿用 `'desktop'`：`RxDBAdapters` 是一张以注册名为键的类型表，两个适配器类共用一个键会互相覆盖。
+新名字沿用仓库里既有的 `<引擎>-<运行时>` 命名（同 `wa-sqlite-miniprogram`）。之所以不能沿用 `'desktop'`：`AiaoRxAdapters` 是一张以注册名为键的类型表，两个适配器类共用一个键会互相覆盖。
 
 三处要一起改——注册、`sync.local.adapter`、`connect`：
 
 ```ts
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [],
   sync: { type: SyncType.None, local: { adapter: ELECTRON_ADAPTER_NAME } }
 });
 
-rxdb.adapter(ELECTRON_ADAPTER_NAME, async database => new RxDBAdapterElectron(database));
-rxdb.init();
-await rxdb.connect(ELECTRON_ADAPTER_NAME);
+rx.adapter(ELECTRON_ADAPTER_NAME, async database => new AiaoRxAdapterElectron(database));
+rx.init();
+await rx.connect(ELECTRON_ADAPTER_NAME);
 ```
 
-用常量的地方改完 import 就好了。**硬编码成字符串 `'desktop'` 的地方需要自己搜**：写在 TypeScript 里的编译器会报错（`'desktop'` 不再是 `RxDBAdapters` 的合法键），写在 JSON 配置、环境变量或模板里的编译器看不见。
+用常量的地方改完 import 就好了。**硬编码成字符串 `'desktop'` 的地方需要自己搜**：写在 TypeScript 里的编译器会报错（`'desktop'` 不再是 `AiaoRxAdapters` 的合法键），写在 JSON 配置、环境变量或模板里的编译器看不见。
 
 ## 3. 删除与更名的符号
 
@@ -82,7 +82,7 @@ await rxdb.connect(ELECTRON_ADAPTER_NAME);
 | 旧                                                | 新                                             | 说明                                                   |
 | ------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
 | `DESKTOP_ADAPTER_NAME`                            | `ELECTRON_ADAPTER_NAME` / `TAURI_ADAPTER_NAME` | 值也变了，见上一节                                     |
-| `RxDBAdapterDesktop`                              | `RxDBAdapterElectron` / `RxDBAdapterTauri`     | 一个类裂成两个，各自绑死一个运行时                     |
+| `RxDBAdapterDesktop`                                | `AiaoRxAdapterElectron` / `AiaoRxAdapterTauri`     | 一个类裂成两个，各自绑死一个运行时                     |
 | `assertSupportedDesktopStorage(runtime, storage)` | `assertDesktopSqliteStorage(storage)`          | 少一个参数；返回类型是 assertion signature，可收窄入参 |
 | `DesktopRuntime`                                  | 删除                                           | 运行时已由「你 import 的是哪个包」决定                 |
 | `SupportedDesktopStorage<TRuntime>`               | 删除                                           | 同上：泛型参数没有了可取的值                           |
@@ -101,7 +101,7 @@ await rxdb.connect(ELECTRON_ADAPTER_NAME);
 | `assertSupportedDesktopStorage`                  | `assertDesktopSqliteStorage`                       |
 | `DesktopRuntime`                                 | 删除                                               |
 
-`NodeSqliteEngine`、`RxDBAdapterDesktopError`、协议常量与协议类型在 `./host` 里都是原名。
+`NodeSqliteEngine`、`AiaoRxAdapterDesktopError`、协议常量与协议类型在 `./host` 里都是原名。
 
 ## 4. `runtime` 选项删除
 
@@ -110,7 +110,7 @@ await rxdb.connect(ELECTRON_ADAPTER_NAME);
 new RxDBAdapterDesktop(database, { runtime: 'electron', databaseName: 'app.sqlite3' });
 
 // 新
-new RxDBAdapterElectron(database, { databaseName: 'app.sqlite3' });
+new AiaoRxAdapterElectron(database, { databaseName: 'app.sqlite3' });
 ```
 
 这个字段本来就只影响连接前那次能力矩阵校验的措辞：host 从不读它，每个 host 实现自己就绑死了一个运行时。删掉它同时也消掉了一个双真相源——`runtime: 'tauri'` 配 Electron 的 host 是一种可以写出来但没有意义的组合。
@@ -119,7 +119,7 @@ Tauri 侧还有一处收紧：`TauriOptions.transport` 从可选变**必填**。
 
 ## 5. Tauri 用户：Rust 宿主仍不随包发布
 
-`@aiao/rx-adapter-tauri` 提供的只有 `createTauriHostTransport`——一根把 `invoke` / `listen` 接上协议的管子。管子那头真正开库的 `rusqlite` 宿主（`rxdb_desktop_request` 命令、引擎、会话表）**不在这个 npm 包里**，装了包的 Tauri 应用需要自备 Rust 宿主。这一点拆包前后一样，把 Rust 宿主迁进可发布 crate 是另一件尚未开始的工作。
+`@aiao/rx-adapter-tauri` 提供的只有 `createTauriHostTransport`——一根把 `invoke` / `listen` 接上协议的管子。管子那头真正开库的 `rusqlite` 宿主（`rx_desktop_request` 命令、引擎、会话表）**不在这个 npm 包里**，装了包的 Tauri 应用需要自备 Rust 宿主。这一点拆包前后一样，把 Rust 宿主迁进可发布 crate 是另一件尚未开始的工作。
 
 **升级 JS 包时请一并更新你的 Rust 宿主。** renderer 现在会在 `open` **之前**先发一次无副作用的 `handshake` 来核对协议版本（这样版本对不上时磁盘上不会留下一个空库文件）。不认识这个请求的老宿主会回 `protocol_violation: unknown request kind handshake`，适配器把它原样抛给调用方，**不会**退回去直接 `open`——版本号存在的意义正是不许降级。Electron 用户通常不会遇到：两侧来自同一个包版本，除非你的应用打包了一份更旧的主进程产物。
 
@@ -134,7 +134,7 @@ rg -l '@aiao/rxdb-adapter-desktop|Desktop(SqliteHost|FileHost)|RxDBAdapterDeskto
     -e 's#\@aiao/rxdb-adapter-desktop/host#\@aiao/rx-adapter-electron/host#g;' \
     -e 's#\@aiao/rxdb-adapter-desktop#\@aiao/rx-adapter-electron#g;' \
     -e 's#\bDESKTOP_ADAPTER_NAME\b#ELECTRON_ADAPTER_NAME#g;' \
-    -e 's#\bRxDBAdapterDesktop\b#RxDBAdapterElectron#g;' \
+    -e 's#\bRxDBAdapterDesktop\b#AiaoRxAdapterElectron#g;' \
     -e 's#\bcreateDesktopSqliteHost\b#createElectronSqliteHost#g;' \
     -e 's#\bDesktopSqliteHost(Options)?\b#ElectronSqliteHost$1#g;' \
     -e 's#\bcreateDesktopFileHost\b#createElectronFileHost#g;' \
@@ -145,7 +145,7 @@ rg -l '@aiao/rxdb-adapter-desktop|Desktop(SqliteHost|FileHost)|RxDBAdapterDeskto
 pnpm tsc --noEmit
 ```
 
-`RxDBAdapterDesktopError` 不要一起换——它没有改名。上面 `\bRxDBAdapterDesktop\b` 的词边界挡住了它（后面紧跟的 `E` 也是词字符，构不成边界），但若你把模式改宽就会误伤。
+`RxDBAdapterDesktopError` 不要一起换成 `AiaoRxAdapterElectron`——它只是随品牌改名为 `AiaoRxAdapterDesktopError`。上面 `\bRxDBAdapterDesktop\b` 的词边界挡住了它（后面紧跟的 `E` 也是词字符，构不成边界），但若你把模式改宽就会误伤。
 
 ## 参考
 

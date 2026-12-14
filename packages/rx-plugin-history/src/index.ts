@@ -6,7 +6,7 @@
  * 核心 `@aiao/rx` 只保留**原语**：三张系统表（{@link AiaoRxBranch} / `AiaoRxChange` /
  * `AiaoRxSync`）、变更编解码、冲突模型与同步资格判定。原因是这些东西并不属于历史子系统 ——
  * 变更日志触发器直接写 `branchId`，`AiaoRxChange.branch` 会生成真实的
- * `REFERENCES rxdb$rxdb_branch(id)` 外键，整条响应式增量链路都跑在 `rxdb_change` 上。
+ * `REFERENCES rx$rx_branch(id)` 外键，整条响应式增量链路都跑在 `rx_change` 上。
  *
  * 搬进本包的是**消费者**：读历史、撤销重做、建/切/合/删分支。
  *

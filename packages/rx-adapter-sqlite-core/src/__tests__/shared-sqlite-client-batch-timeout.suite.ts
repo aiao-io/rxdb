@@ -51,7 +51,7 @@ export function sqliteClientBatchTimeoutSuite(factory: AdapterFactory) {
         });
 
         try {
-          await client.execute('CREATE TABLE "rxdb$rxdb_change" (id INTEGER PRIMARY KEY, val TEXT)');
+          await client.execute('CREATE TABLE "rx$rx_change" (id INTEGER PRIMARY KEY, val TEXT)');
 
           let writing = true;
           let flushesDuringWrites = 0;
@@ -60,7 +60,7 @@ export function sqliteClientBatchTimeoutSuite(factory: AdapterFactory) {
           });
 
           for (let i = 0; i < WRITE_COUNT; i++) {
-            await client.execute('INSERT INTO "rxdb$rxdb_change" (val) VALUES (?)', [`v${i}`]);
+            await client.execute('INSERT INTO "rx$rx_change" (val) VALUES (?)', [`v${i}`]);
             await new Promise(resolve => setTimeout(resolve, WRITE_INTERVAL_MS));
           }
           // 循环结束后到达的 flush 无法区分硬上限与自然 debounce，一律不计。

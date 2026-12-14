@@ -112,7 +112,7 @@ const requireWebLocks = (operation: string): void => {
 const assertTargetDisconnected = async (rx: AiaoRx): Promise<void> => {
   if (!(await firstValueFrom(rx.connected$))) return;
   throw new AiaoRxBackupError('target_busy', `AiaoRX "${rx.config.dbName}" is already connected`, {
-    details: { field: 'rxdb', actual: rx.config.dbName }
+    details: { field: 'rx', actual: rx.config.dbName }
   });
 };
 
@@ -198,20 +198,20 @@ export const verifyPGliteRestored = async (
     });
   }
   const state = await readPGliteSystemVersionState(db);
-  if (state.schemaVersion !== manifest.rxdb.systemSchemaVersion) {
+  if (state.schemaVersion !== manifest.rx.systemSchemaVersion) {
     throw new AiaoRxBackupError('corrupt_archive', 'Restored database has a different system schema version', {
       details: {
-        field: 'rxdb.systemSchemaVersion',
-        expected: manifest.rxdb.systemSchemaVersion,
+        field: 'rx.systemSchemaVersion',
+        expected: manifest.rx.systemSchemaVersion,
         actual: state.schemaVersion
       }
     });
   }
-  if (state.codecVersion !== manifest.rxdb.changeCodecVersion) {
+  if (state.codecVersion !== manifest.rx.changeCodecVersion) {
     throw new AiaoRxBackupError('corrupt_archive', 'Restored database has a different change codec version', {
       details: {
-        field: 'rxdb.changeCodecVersion',
-        expected: manifest.rxdb.changeCodecVersion,
+        field: 'rx.changeCodecVersion',
+        expected: manifest.rx.changeCodecVersion,
         actual: state.codecVersion
       }
     });

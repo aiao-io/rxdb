@@ -67,7 +67,7 @@ const REF_TABLE = getEntityMetadata(CommitBranchRef).tableName;
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-enable-migration-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-enable-migration-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -102,7 +102,7 @@ interface Scene {
  * 造一个「建表迁移已经跑完」的库：每个分支都有一行空 ref，但都还没有根节点。
  *
  * @param branchSpecs - 分支清单，顺序即 generation 发放顺序
- * @param changeIds - `rxdb_change` 里现存的变更 id
+ * @param changeIds - `rx_change` 里现存的变更 id
  */
 function createScene(branchSpecs: readonly BranchSpec[], changeIds: readonly number[] = []): Scene {
   const entityManager = createEntityManager();
@@ -445,7 +445,7 @@ describe('replay 起点由 active 基数决定，不猜（FR-048）', () => {
 });
 
 describe('缺 ref 的本地分支由 enable() 补出来（旧版 createBranch 留下的库）', () => {
-  /** 摘掉某条分支的 ref 行：旧版 `createBranch()` 只写了 `rxdb_branch` 一行，库就长这样。 */
+  /** 摘掉某条分支的 ref 行：旧版 `createBranch()` 只写了 `rx_branch` 一行，库就长这样。 */
   function dropRef(scene: Scene, branchId: string): void {
     const refs = scene.probe.rowsOf(CommitBranchRef);
     refs.splice(

@@ -29,7 +29,7 @@ export const NO_PGLITE_SERVER_EXTENSIONS: PGliteServerExtensionRequirements = { 
  * `PGliteWorker` 把 `extensions` 留在主线程侧执行（服务端扩展在那里装不上，PGlite 只会告警），
  * 其余选项原样发给 worker；所以服务端扩展只能以普通字段的形式带过去，由 worker 入口自己装。
  */
-export const PGLITE_WORKER_BTREE_GIST_OPTION = 'rxdbBtreeGist';
+export const PGLITE_WORKER_BTREE_GIST_OPTION = 'rxBtreeGist';
 
 /**
  * 按要求展开成 PGlite 的 `extensions` 片段（与用户的 `extensions` 合并后交给构造函数）。

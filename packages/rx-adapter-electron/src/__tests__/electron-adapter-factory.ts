@@ -35,7 +35,7 @@ let running: DesktopTestHost | undefined;
 const deliveryErrors: unknown[] = [];
 
 const startHost = (): DesktopTestHost => {
-  const workspace = mkdtempSync(join(tmpdir(), 'rxdb-desktop-suite-'));
+  const workspace = mkdtempSync(join(tmpdir(), 'rx-desktop-suite-'));
   const listeners = new Set<(message: unknown) => void>();
   const host = createElectronSqliteHost({
     resolveDatabasePath: databaseName => join(workspace, databaseName),

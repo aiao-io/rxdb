@@ -56,7 +56,7 @@ const createRustBackend = (): ParityBackend => {
     name: 'tauri-rust-host',
     localAdapterName: TAURI_ADAPTER_NAME,
     async setup() {
-      workspace = await mkdtemp(join(tmpdir(), 'rxdb-tauri-parity-'));
+      workspace = await mkdtemp(join(tmpdir(), 'rx-tauri-parity-'));
       host = createRustHostTransport(workspace);
       return { filesystem: createDesktopStorageFilesystem({ transport: host.transport }) };
     },

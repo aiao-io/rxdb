@@ -66,7 +66,7 @@ describe('备份迁移页面', () => {
   });
   it('文件选择可取消，过大归档拒绝，正常文件允许恢复', async () => {
     const { page, service } = await setup();
-    const file = new File(['archive'], 'old.rxdb-backup');
+    const file = new File(['archive'], 'old.rx-backup');
     page.file({ target: { files: [], value: 'x' } } as unknown as Event);
     expect(page.incoming()).toBeNull();
     page.file({ target: { files: [{ size: 501 * 1024 * 1024 }], value: '' } } as unknown as Event);
@@ -79,7 +79,7 @@ describe('备份迁移页面', () => {
   });
   it('坏归档显示错误并保留文件，可重试', async () => {
     const { page, service } = await setup();
-    const file = new File(['bad'], 'bad.rxdb-backup');
+    const file = new File(['bad'], 'bad.rx-backup');
     page.incoming.set(file);
     service.restoreBackup.mockRejectedValueOnce(new Error('校验和错误'));
     await page.restore();

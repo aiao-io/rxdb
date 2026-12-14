@@ -192,14 +192,14 @@ for (const backend of BACKENDS) {
       batch.batchNo = `dangling-${Math.random().toString(36).slice(2, 10)}`;
       await batch.save();
       try {
-        await expect(update(`"baseQty" = '2'`)).rejects.toThrow('rxdb:bom_write_protocol:bom_header:');
-        await expect(update(`"state" = 'draft'`)).rejects.toThrow('rxdb:bom_write_protocol:bom_header:');
+        await expect(update(`"baseQty" = '2'`)).rejects.toThrow('rx:bom_write_protocol:bom_header:');
+        await expect(update(`"state" = 'draft'`)).rejects.toThrow('rx:bom_write_protocol:bom_header:');
         await expect(update(`"costLotQty" = '5'`)).resolves.toBeDefined();
       } finally {
         batch.state = 'closed';
         await batch.save();
       }
-      await expect(update(`"costLotQty" = '6'`)).rejects.toThrow('rxdb:bom_write_protocol:bom_header:');
+      await expect(update(`"costLotQty" = '6'`)).rejects.toThrow('rx:bom_write_protocol:bom_header:');
     });
 
     it('全部十进制串列：直连 SQL 写非规范串被拒并点名列，规范串放行（值域守卫照旧叠加）', async () => {
@@ -276,7 +276,7 @@ for (const backend of BACKENDS) {
         const write = (value: string): Promise<unknown> =>
           adapter.rawQuery(`UPDATE ${table(name)} SET "${column}" = '${value}' WHERE "id" = '${id}'`);
         for (const value of bad) {
-          await expect(write(value), `${column} = '${value}'`).rejects.toThrow(`rxdb:bom_decimal_format:${column}`);
+          await expect(write(value), `${column} = '${value}'`).rejects.toThrow(`rx:bom_decimal_format:${column}`);
         }
         await expect(write(good), `${column} = '${good}'`).resolves.toBeDefined();
       }
@@ -296,7 +296,7 @@ for (const backend of BACKENDS) {
       for (const { table: name, id, column, domain } of cases) {
         const write = (value: string): Promise<unknown> =>
           adapter.rawQuery(`UPDATE ${table(name)} SET "${column}" = '${value}' WHERE "id" = '${id}'`);
-        await expect(write('0'), column).rejects.toThrow(`rxdb:bom_decimal_format:${column}:${domain}必须大于 0`);
+        await expect(write('0'), column).rejects.toThrow(`rx:bom_decimal_format:${column}:${domain}必须大于 0`);
         await expect(write('0.5'), column).resolves.toBeDefined();
       }
       await expect(
@@ -304,13 +304,13 @@ for (const backend of BACKENDS) {
           `INSERT INTO ${table('item')} ("id", "itemNo", "uomConversion", "createdAt", "updatedAt") ` +
             `VALUES ('${crypto.randomUUID()}', 'guard-zero-${Math.random().toString(36).slice(2, 10)}', '0', ${stamp}, ${stamp})`
         )
-      ).rejects.toThrow('rxdb:bom_decimal_format:uomConversion:换算率必须大于 0');
+      ).rejects.toThrow('rx:bom_decimal_format:uomConversion:换算率必须大于 0');
       await expect(
         adapter.rawQuery(
           `INSERT INTO ${table('bom_header')} ("id", "parentRevisionId", "bomType", "orgId", "alternativeNo", "baseQty", "createdAt", "updatedAt") ` +
             `VALUES ('${crypto.randomUUID()}', '${header.parentRevisionId}', 'ebom', 'org-x', 2, '0', ${stamp}, ${stamp})`
         )
-      ).rejects.toThrow('rxdb:bom_decimal_format:baseQty:头基准量必须大于 0');
+      ).rejects.toThrow('rx:bom_decimal_format:baseQty:头基准量必须大于 0');
     });
   });
 }

@@ -18,6 +18,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -40,7 +41,7 @@ let templateRoot: string;
 let template: string;
 
 beforeAll(async () => {
-  templateRoot = mkdtempSync(join(tmpdir(), 'rxdb-desktop-pg-client-template-'));
+  templateRoot = mkdtempSync(join(tmpdir(), 'rx-desktop-pg-client-template-'));
   template = join(templateRoot, 'template');
   const pg = new PGlite(template);
   await pg.waitReady;
@@ -78,7 +79,7 @@ const startHost = (overrides: Partial<ElectronPgliteHostOptions> = {}): Electron
   });
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'rxdb-desktop-pg-client-backup-'));
+  root = mkdtempSync(join(tmpdir(), 'rx-desktop-pg-client-backup-'));
   runtimes = [];
   requests = [];
   intercept = () => undefined;
@@ -349,6 +350,25 @@ describe('DesktopPGliteClient.init against a restore target', () => {
     });
     expect((error as AiaoRxBackupError).message).toContain('cleanupIncompleteElectronPGliteRestore');
     expect((error as AiaoRxBackupError).cause).toBeInstanceOf(AiaoRxAdapterDesktopError);
+    expect(host.openSessionCount).toBe(0);
+  });
+
+  // 改名前的宿主把锁与标记放在 `.<目录>.rxdb-lock` 里（旧名是故意的：模拟旧宿主恢复到一半留下的文件）
+  it('reports a restore marker left in the pre-rename lock file as restore_incomplete', async () => {
+    seed();
+    const legacy = new DatabaseSync(join(root, `.${NAME}.rxdb-lock`));
+    legacy.exec(`
+      CREATE TABLE holder (id INTEGER PRIMARY KEY, pid INTEGER NOT NULL);
+      CREATE TABLE restore_marker (id INTEGER PRIMARY KEY, created_at TEXT NOT NULL);
+      INSERT INTO restore_marker (id, created_at) VALUES (1, '2026-10-01T00:00:00.000Z');
+    `);
+    legacy.close();
+    const client = new DesktopPGliteClient({ transport, dataDirectoryName: NAME });
+
+    const error = await client.init('todo', {}).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(AiaoRxBackupError);
+    expect(error).toMatchObject({ code: 'restore_incomplete' });
     expect(host.openSessionCount).toBe(0);
   });
 

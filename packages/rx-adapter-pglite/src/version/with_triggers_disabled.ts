@@ -15,7 +15,7 @@ import { generateBranchTriggerSql } from './switch_branch.js';
  * @throws 原样重抛 `body` 的错误；重挂阶段读不到持有分支时抛 `AiaoRxAdapterPGliteError`
  *
  * @remarks
- * 用于「把远端副本抄进本地表」的路径：拉取回填与 QueryCache 的缓存写入都不是本地变更，不该进 `rxdb_change`。
+ * 用于「把远端副本抄进本地表」的路径：拉取回填与 QueryCache 的缓存写入都不是本地变更，不该进 `rx_change`。
  * 与 sqlite-core 的同名函数同口径，但不需要那边「`body` 失败也要重挂」的收尾：PostgreSQL 的 DDL 随事务回滚，
  * `body` 抛错时连同摘掉的触发器一起回到事务开始前，不会提交一个没有触发器的库。
  *

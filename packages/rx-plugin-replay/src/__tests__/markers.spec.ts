@@ -30,17 +30,17 @@ describe('REPLAY_CUSTOM_EVENT_TYPE', () => {
 describe('parseReplayMarker', () => {
   it('三种标记各自解析出 { tag, payload }', () => {
     expect(parseReplayMarker(custom(REPLAY_MARKER_TAGS.commit, { commitId: 'c1', branchId: 'main' }))).toEqual({
-      tag: 'rxdb-replay:commit',
+      tag: 'rx-replay:commit',
       payload: { commitId: 'c1', branchId: 'main' }
     });
     expect(
       parseReplayMarker(custom(REPLAY_MARKER_TAGS.truncated, { code: 'session_limit', limitBytes: 1024 }))
     ).toEqual({
-      tag: 'rxdb-replay:truncated',
+      tag: 'rx-replay:truncated',
       payload: { code: 'session_limit', limitBytes: 1024 }
     });
     expect(parseReplayMarker(custom(REPLAY_MARKER_TAGS.gap, { reason: 'stash_unavailable' }))).toEqual({
-      tag: 'rxdb-replay:gap',
+      tag: 'rx-replay:gap',
       payload: { reason: 'stash_unavailable' }
     });
   });
@@ -81,11 +81,11 @@ describe('createReplayMarkerEvent', () => {
 
     expect(event).toEqual({
       type: EventType.Custom,
-      data: { tag: 'rxdb-replay:truncated', payload: { code: 'store_limit', limitBytes: 2048 } },
+      data: { tag: 'rx-replay:truncated', payload: { code: 'store_limit', limitBytes: 2048 } },
       timestamp: 42
     });
     expect(parseReplayMarker(event)).toEqual({
-      tag: 'rxdb-replay:truncated',
+      tag: 'rx-replay:truncated',
       payload: { code: 'store_limit', limitBytes: 2048 }
     });
   });

@@ -71,7 +71,7 @@ async function cleanupTodos(todos: Todo[]): Promise<void> {
     const rows = await client.from('todos').delete().in('id', chunk);
     expect(rows.error).toBeNull();
     const changes = await getSupabaseServiceRoleClient()
-      .from('rxdb_change')
+      .from('rx_change')
       .delete()
       .eq('entity', 'Todo')
       .in(

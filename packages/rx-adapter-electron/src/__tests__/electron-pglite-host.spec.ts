@@ -382,7 +382,7 @@ describe('createElectronPgliteHost', () => {
     await ok(host, 'pg.query', {
       kind: 'pg.query',
       sessionId,
-      sql: `NOTIFY rxdb_change_notify, '{"operation":"INSERT","ids":["a"]}'`,
+      sql: `NOTIFY rx_change_notify, '{"operation":"INSERT","ids":["a"]}'`,
       params: []
     });
     await new Promise(resolve => setTimeout(resolve, 50));
@@ -391,7 +391,7 @@ describe('createElectronPgliteHost', () => {
       {
         kind: 'pg.notify',
         sessionId,
-        channel: 'rxdb_change_notify',
+        channel: 'rx_change_notify',
         payload: '{"operation":"INSERT","ids":["a"]}'
       }
     ]);
@@ -399,9 +399,9 @@ describe('createElectronPgliteHost', () => {
 
   it('订阅的频道就是渲染进程那三张系统表', () => {
     expect([...DESKTOP_PGLITE_WATCH_CHANNELS]).toEqual([
-      'rxdb_change_notify',
-      'rxdb_branch_notify',
-      'rxdb_migration_notify'
+      'rx_change_notify',
+      'rx_branch_notify',
+      'rx_migration_notify'
     ]);
   });
 

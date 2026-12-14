@@ -132,10 +132,10 @@ describe('createWechatFileVFS', () => {
       expect(await handle.vfs.xOpen(0, 160, 352, flags, 0)).toBe(0);
 
       expect([...fileSystem.files.keys()]).toEqual([
-        '/data/rxdb-wa-sqlite/rxdb-a%40b.sqlite',
-        '/data/rxdb-wa-sqlite/rxdb-a_b.sqlite',
-        '/data/rxdb-wa-sqlite/rxdb-a%2540b.sqlite',
-        '/data/rxdb-wa-sqlite/rxdb-%E5%BE%85%E5%8A%9E.sqlite'
+        '/data/rx-wa-sqlite/rx-a%40b.sqlite',
+        '/data/rx-wa-sqlite/rx-a_b.sqlite',
+        '/data/rx-wa-sqlite/rx-a%2540b.sqlite',
+        '/data/rx-wa-sqlite/rx-%E5%BE%85%E5%8A%9E.sqlite'
       ]);
     } finally {
       await handle.vfs.close();
@@ -151,7 +151,7 @@ describe('createWechatFileVFS', () => {
     const names = new Map([[64, 'nested/待办@100%.sqlite']]);
     const module = createModule(names);
     const handle = createWechatFileVFS(module, { databaseName: '待办@100%.sqlite', fileSystem, wechat });
-    const expected = '/data/rxdb-wa-sqlite/rxdb-%E5%BE%85%E5%8A%9E%40100%25.sqlite';
+    const expected = '/data/rx-wa-sqlite/rx-%E5%BE%85%E5%8A%9E%40100%25.sqlite';
 
     try {
       expect(await handle.vfs.xFullPathname(0, 64, 512, 128)).toBe(0);
@@ -177,7 +177,7 @@ describe('createWechatFileVFS', () => {
     ]);
     const module = createModule(names);
     const handle = createWechatFileVFS(module, { databaseName: 'length.sqlite', fileSystem, wechat });
-    const path = '/data/rxdb-wa-sqlite/rxdb-todo.sqlite';
+    const path = '/data/rx-wa-sqlite/rx-todo.sqlite';
 
     try {
       expect(await handle.vfs.xFullPathname(0, 64, path.length, 128)).toBe(SQLITE_CANTOPEN);

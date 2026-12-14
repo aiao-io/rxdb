@@ -83,7 +83,7 @@ export interface SchemaTabChannel {
 }
 
 /** 通道名：同一个源下所有标签页共用。 */
-export const schemaTabChannelName = 'rxdb-admin-schema-version';
+export const schemaTabChannelName = 'rx-admin-schema-version';
 
 /**
  * 标签页之间的内置编号广播：本页一挂上就广播自己的编号；听到更高的编号即记下（显示刷新提示），听到更低的就回一次自己的编号，让那个先开着的

@@ -184,7 +184,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
   一致性套件接多对多时还暴露了一个既有缺陷，已一并修掉：解绑后保存，中间行留在根实体的待删集合里，切走再切回来
   那一行被切换插回，下一次哪怕只改一个标量的 `save()` 都会把它再删一遍。
 - **登记表**：[`Worktree`](../../../packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts) 定义当前字段、模式与表集标识，
-  命名空间为 `rxdb`，使用系统权限与 `log: false`。缺失的贡献表由 `AiaoRx.#ensureSystemTables` 补建。
+  命名空间为 `rx`，使用系统权限与 `log: false`。缺失的贡献表由 `AiaoRx.#ensureSystemTables` 补建。
   顺序不变量：先写登记行再建库，先删库再删登记行；不在本文复制容易随可写检出位演进而过期的字段清单。
 - **提交视图**：`selectRestoreReplayPath()` 取可达路径（取不到即 `unreachable_target`，与 restore 同口径），
   `findFirstReplayIncompatibility(path)` 预检，`assertCommitGraphIntact`。算法：先把 active 分支的 `WorkingTreeEntry` 反向，
@@ -194,14 +194,14 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
   切分支的 SQL 生成两者都吃；单元里的 `entityId` 是字符串（整数主键是编码信封），先 `decodeAiaoRxChangeEntityId` 还原再拼增量键。
   同一身份在一条分支上至多一条工作树条目（唯一索引），撤销与顺序无关；跨提交按时间编号后逆向折叠，同一行取最早的旧值。
   可达路径在建快照的那个主库事务里重新算一次：登记之后 HEAD 可能又前进了。实现：`checkout/worktree-commit-view.ts`。
-- **生命周期**：每个检出位一把**排他** Web Lock `rxdb-worktree:${主库 config.dbName}:${id}`，写登记行之前拿下、关闭或放开时还；
+- **生命周期**：每个检出位一把**排他** Web Lock `rx-worktree:${主库 config.dbName}:${id}`，写登记行之前拿下、关闭或放开时还；
   标签页关掉或崩掉，浏览器替它还锁，「锁没人持有」即「没人在用」。阶段 C 把原先的共享锁改成排他锁：快照库的存储本身是单上下文的
   （OPFS 同步访问句柄、PGlite 数据目录），一个检出位同一时刻只能在一处打开，`attach()` 拿不到锁即 `in_use`，不分后端。
   `close()` 断开、删库、删登记行再还锁；`release()` 只断开与还锁，持久归属的留给 `attach()`、会话归属的留给 `prune()`。
   `prune()` 以 `ifAvailable` 试锁，拿到且归属为 `session` 或仍是 `building` 的才回收；`persistent` 且 `ready` 的保留。
   回收前先用空实体集连一次快照库：标记迁移在不是快照库的已有库上当场失败，工厂配错指到主库存储时报错而不是把主库删掉；
   建快照失败时没连上的库一个字节都不删，理由相同，但登记行留作 `building` 交给下一次 `prune()`——适配器在连接期建库，
-  连接失败时库可能已经落盘，删了登记行就是一个谁也找不到的库。建快照的最后一步（封印之前）在快照库自己的 `rxdb_migration`
+  连接失败时库可能已经落盘，删了登记行就是一个谁也找不到的库。建快照的最后一步（封印之前）在快照库自己的 `rx_migration`
   里写一行哨兵：连一个不存在的库就是建一个空库，标记迁移在新库上不跑 `up()`，`attach()` 连上之后查不到哨兵即 `not_found`
   并连带回收登记行，而不是交回一张张空表。`refresh()` 收不干净旧视图时（删库撞上占用）把新视图一并关掉再报错。启动清理的判定放在连接期本来就开的引导事务里（`bootstrapExisting()`）：读一次登记表，再用 `navigator.locks.query()` 看候选的锁有没有人持有，确有孤儿才在适配器连上之后（`adapterConnected$`）跑一次 `prune()`。不在连上之后无条件回收：另一个连接的 `connect()` 开头先拿系统迁移的排他锁、拿不到就失败，连上之后多开的那一笔事务正赶上它时它就连不上（Angular demo 失败现场归档的第二连接因此挂过，e2e 稳定复现）。
   Node 26 起自带 `navigator.locks`（进程即会话），原先「Node 没有 Web Locks 就拒绝 `session`」不再需要；运行时真没有时报

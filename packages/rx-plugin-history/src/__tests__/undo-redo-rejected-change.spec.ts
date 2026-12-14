@@ -135,7 +135,7 @@ describe('applyUndoRedoHistories 对被拒变更', () => {
     expect(deletes[0].inversePatch).toEqual({ name: 'user-5' });
 
     // 变更行 update：revertChangeId = seq + index + 1；被拒标记不在 patch 里，也不会被清
-    const changeUpdate = options.actions.updates.get('rxdb:RxDBChange:5');
+    const changeUpdate = options.actions.updates.get('rx:AiaoRxChange:5');
     expect(changeUpdate?.patch).toMatchObject({ revertChangeId: 42 });
     expect(changeUpdate?.patch.revertChangedAt).toBeInstanceOf(Date);
     expect(changeUpdate?.patch.updatedAt).toBe(stateUpdatedAt);
@@ -160,7 +160,7 @@ describe('applyUndoRedoHistories 对被拒变更', () => {
     expect(inserts).toHaveLength(1);
     expect(inserts[0].patch).toEqual({ name: 'user-5' });
 
-    const changeUpdate = options.actions.updates.get('rxdb:RxDBChange:5');
+    const changeUpdate = options.actions.updates.get('rx:AiaoRxChange:5');
     expect(changeUpdate?.patch).toMatchObject({ revertChangeId: null });
     expect(changeUpdate?.patch.updatedAt).toBe(stateUpdatedAt);
     // redo 把变更恢复到「已应用且未回滚」，但 rejectedAt / rejection 一步都没动：

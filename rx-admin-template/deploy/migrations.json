@@ -74,12 +74,12 @@
       "forwardFix": "归档策略过激时调大 ADMIN_AUDIT_ARCHIVE_AFTER_DAYS / ADMIN_AUDIT_KEEP_LATEST；归档或分页函数有误时 CREATE OR REPLACE 修正"
     },
     {
-      "name": "202611290001_rxdb_caller_grants.sql",
-      "summary": "团队库的授权快照来源 public.rxdb_caller_grants()：按调用者自己的成员行交出 team:<团队>:app:<应用> 作用域上的六项权限，与 authorize() 同口径（成员启用、带 read、邮箱已验证），平台 Supabase 适配器在团队库连接与刷新时读它（ADMIN-US-224）",
+      "name": "202611290001_rx_caller_grants.sql",
+      "summary": "团队库的授权快照来源 public.rx_caller_grants()：按调用者自己的成员行交出 team:<团队>:app:<应用> 作用域上的六项权限，与 authorize() 同口径（成员启用、带 read、邮箱已验证），平台 Supabase 适配器在团队库连接与刷新时读它（ADMIN-US-224）",
       "reversible": true,
       "previousRelease": "兼容：只新增一个函数；上一版前端的团队库不连 Supabase 适配器，不调它",
       "dataImpact": "不存数据；删除后团队库连接报 SupabaseConfigError（没有授权函数），团队任务打不开",
-      "rollback": "可以回滚（DROP FUNCTION public.rxdb_caller_grants()），前提是前端已回到团队库不连适配器的发布；通常不需要",
+      "rollback": "可以回滚（DROP FUNCTION public.rx_caller_grants()），前提是前端已回到团队库不连适配器的发布；通常不需要",
       "forwardFix": "函数是 CREATE OR REPLACE，修正后重跑迁移即可"
     },
     {

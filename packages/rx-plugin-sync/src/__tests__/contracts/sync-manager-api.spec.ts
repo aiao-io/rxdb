@@ -216,12 +216,12 @@ describe('SyncManager 仓库级同步 API 公开契约', () => {
       });
     });
 
-    it('用户实体和 rxdb 系统实体都在结果里（不是只枚举 config.entities）', async () => {
+    it('用户实体和 rx 系统实体都在结果里（不是只枚举 config.entities）', async () => {
       const statuses = await syncManager.getAllRepositorySyncStatus();
       const ids = statuses.map(status => `${status.repository.namespace}:${status.repository.entity}`);
 
       expect(ids).toContain('public:User');
-      expect(ids).toContain('rxdb:RxDBChange');
+      expect(ids).toContain('rx:AiaoRxChange');
     });
 
     it('filter 真的被消费：syncType 命中返回全集，未命中返回空', async () => {

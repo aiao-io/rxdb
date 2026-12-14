@@ -278,7 +278,7 @@ const rx = new AiaoRx({
 - **判定不读前像**：create / update / delete 都按这一个键查快照，作用域不随行变化，update 与 delete 不读前像。快照未取到一律拒绝，批量任一行被拒整次拒绝，违规清单的形状与按属性的一样，`scope` 是本库的作用域键。
 - **两种写法二选一**：`access.scope` 只有一个键，写 `'database'` 或 `{ property, prefix }`；同一个实例里不同实体可以各用一种。同样只支持本地主端。
 - **配置错误在 `AiaoRx.init()` 报出**：实体取库级作用域而实例没给 `access.scope`、`scope` 写成别的字符串，消息指出实体与缺的配置；`access.scope` 为空串在构造时就报错。
-- **授权来源不变**：远端报告授权时来自远端（Supabase 的 `rxdb_caller_grants()` 返回 `team:<teamId>` 这一行即可），否则由应用 `rx.grants.set()` 设入。库里的数据不走日志同步、只要身份与授权时，见 Supabase 适配器的[只接身份与授权](../adapters/supabase.md#只接身份与授权)。
+- **授权来源不变**：远端报告授权时来自远端（Supabase 的 `rx_caller_grants()` 返回 `team:<teamId>` 这一行即可），否则由应用 `rx.grants.set()` 设入。库里的数据不走日志同步、只要身份与授权时，见 Supabase 适配器的[只接身份与授权](../adapters/supabase.md#只接身份与授权)。
 
 ### 判定
 
@@ -337,12 +337,12 @@ rx.grants.snapshot$.subscribe(render); // 订阅时先交出当前值，之后�
 
 | 来源     | 什么时候                                                                       | 怎么更新                                                                                   |
 | -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| 远端     | 有实体声明了作用域，且远端适配器报告授权（Supabase 读 `rxdb_caller_grants()`） | 远端连接时、同步每一轮进门时、调 `rx.grants.refresh()` 时各问一次远端；应用调 `set()` 被拒 |
+| 远端     | 有实体声明了作用域，且远端适配器报告授权（Supabase 读 `rx_caller_grants()`） | 远端连接时、同步每一轮进门时、调 `rx.grants.refresh()` 时各问一次远端；应用调 `set()` 被拒 |
 | 应用设入 | 其余情况：没有远端、远端不报告授权                                             | `await rx.grants.set([{ scope: 'tenant:a', permissions: ['read', 'edit'] }])`              |
 
 问远端之前先核对调用者身份（声明了 `AiaoRxOptions.identity` 时）：授权是要落进这个身份的库的数据。没有实体声明作用域时，远端一次都不问，没部署授权函数的旧服务端照常可用。
 
-快照写进本地库的系统表 `rxdb_grant_state`：本地库按身份分库，换身份就是换库，快照不跨库；离线关库重开，`connect()` 读回上次的快照，照样按它判定。远端在本地库之前连上时，那一次只发布、不落库，下一次刷新再落库。快照是每个实例自己的，一个标签页刷新不会推到别的标签页。
+快照写进本地库的系统表 `rx_grant_state`：本地库按身份分库，换身份就是换库，快照不跨库；离线关库重开，`connect()` 读回上次的快照，照样按它判定。远端在本地库之前连上时，那一次只发布、不落库，下一次刷新再落库。快照是每个实例自己的，一个标签页刷新不会推到别的标签页。
 
 ### 界面按行派生
 
@@ -390,9 +390,9 @@ const tenants = allTenants.filter(t => deriveCreateCapability(metadata, { tenant
 
 本机判定与服务端裁决要说同一件事，三处要对齐：
 
-1. **作用域键一致**：实体的 `access.scope`（`property: 'tenantId', prefix: 'tenant:'`）拼出的键，与写策略里的 `'tenant:' || tenant_id`、`rxdb_caller_grants()` 返回的 `scope` 是同一个字符串；整库一个作用域时是实例的 `access.scope`。
-2. **所需权限一致**：规则的 `requires: 'edit'` 与写策略判的权限相同（Supabase 参考实现：`= ANY((SELECT public.rxdb_caller_scopes('edit'))::text[])`）。
-3. **同一份授权**：快照来自 `rxdb_caller_grants()`，写策略经 `rxdb_caller_scopes()` 读的也是它，成员表改了，下一次请求两边一起变。
+1. **作用域键一致**：实体的 `access.scope`（`property: 'tenantId', prefix: 'tenant:'`）拼出的键，与写策略里的 `'tenant:' || tenant_id`、`rx_caller_grants()` 返回的 `scope` 是同一个字符串；整库一个作用域时是实例的 `access.scope`。
+2. **所需权限一致**：规则的 `requires: 'edit'` 与写策略判的权限相同（Supabase 参考实现：`= ANY((SELECT public.rx_caller_scopes('edit'))::text[])`）。
+3. **同一份授权**：快照来自 `rx_caller_grants()`，写策略经 `rx_caller_scopes()` 读的也是它，成员表改了，下一次请求两边一起变。
 
 Supabase 的参考 SQL、写策略与升级步骤见[配置成员权限](../adapters/supabase.md#配置成员权限)与[迁移说明](../migration/supabase-member-permissions.md)。
 

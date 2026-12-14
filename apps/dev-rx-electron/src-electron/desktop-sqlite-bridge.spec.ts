@@ -30,7 +30,7 @@ const appDir = resolve(import.meta.dirname, '..');
 const read = (relative: string): string => readFileSync(resolve(appDir, relative), 'utf8');
 
 /** 变更事件只在受监听的系统表上产生，因此用例必须写这张表而不是随便建一张。 */
-const CHANGE_TABLE = 'rxdb$rxdb_change';
+const CHANGE_TABLE = 'rx$rx_change';
 
 let workspace: string;
 

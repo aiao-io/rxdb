@@ -183,7 +183,7 @@ describe('status() 走常数时间摘要（SC-001）', () => {
 
     const entryQueries = [
       ...scene.probe.finds.filter(call => call.entity === 'WorkingTreeEntry'),
-      ...scene.probe.statements.filter(sql => sql.includes('rxdb_working_tree_entry'))
+      ...scene.probe.statements.filter(sql => sql.includes('rx_working_tree_entry'))
     ];
     // 扫表在单测里不会因为慢而变红，只会因为「多发了一条查询」而变红——
     // 所以这里断言的是查询形状本身。
@@ -216,7 +216,7 @@ describe('status() 走常数时间摘要（SC-001）', () => {
     expect(status.byOrigin).toEqual({ local: 1, remote_sync: 2 });
     const entryReads = [
       ...scene.probe.finds.filter(call => call.entity === 'WorkingTreeEntry'),
-      ...scene.probe.statements.filter(sql => sql.includes('rxdb_working_tree_entry'))
+      ...scene.probe.statements.filter(sql => sql.includes('rx_working_tree_entry'))
     ];
     expect(entryReads).toHaveLength(1);
   });
@@ -228,7 +228,7 @@ describe('status() 走常数时间摘要（SC-001）', () => {
 
     expect(status.byOrigin).toEqual({ local: 0, remote_sync: 0 });
     expect(scene.probe.finds.filter(call => call.entity === 'WorkingTreeEntry')).toEqual([]);
-    expect(scene.probe.statements.filter(sql => sql.includes('rxdb_working_tree_entry'))).toEqual([]);
+    expect(scene.probe.statements.filter(sql => sql.includes('rx_working_tree_entry'))).toEqual([]);
   });
 
   it('byOrigin 在有条目时按来源分组——remote_sync 不豁免（硬裁决 6）', async () => {

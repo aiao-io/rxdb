@@ -18,9 +18,9 @@ import { AiaoRxMigrationOrderByField, AiaoRxMigrationRuleGroup, AiaoRxMigrationS
  * 系统表结构版本
  *
  * @remarks
- * 2：`rxdb_migration."name"` 加唯一索引。
+ * 2：`rx_migration."name"` 加唯一索引。
  * 4：epic-006 的 10 张工作树 / 提交图表（当时长在核心）。
- * 5：`rxdb_branch.activeKey` 可空唯一列（FR-048 的「至多一个 active」那一半）。
+ * 5：`rx_branch.activeKey` 可空唯一列（FR-048 的「至多一个 active」那一半）。
  * 6：`activeKey` 就位，且 v4 那十张表**不再归核心管**——它们随
  * `@aiao/rx-plugin-working-tree` 走，认领与否改由能力水位裁决（见 `system/capability-watermark.ts`）。
  *
@@ -44,6 +44,11 @@ import { AiaoRxMigrationOrderByField, AiaoRxMigrationRuleGroup, AiaoRxMigrationS
  * 9：`AiaoRxSync` 补可空列 `remoteBackendId`，记下游标所属的远端身份。8 尚未发布也照样 bump：
  * 开发机上已经标成 8 的库不会再走升级路径，复用 8 会让它们缺这一列。旧行为 `null`，首次同步时绑定。
  *
+ * 10：系统对象从旧品牌名改成现名（系统表名、物理名、PG schema、实体名字符串、迁移表里的行名前缀）。改名本身由适配器的
+ * `upgradeLegacySystemNames()` 在读迁移表之前完成，按目录探测而不看版本号，所以停在 7、8、9 的库走同一条路径；本版本号
+ * 只负责把「已经是现名」的库标出来，让 0.0.28 的客户端（只认到 7）按 {@link UnsupportedAiaoRxSystemVersionError} 拒绝，
+ * 而不是把它当新库。旧客户端重开时读到的，是适配器在**旧名迁移表**里留下的那行水位（墓碑）。
+ *
  * 有一种库它**接不住**，要写进发布说明：抽包**之前**就启用过提交能力的库停在 4/5，十张表
  * 带着真实数据物理还在，却没有能力水位行（那是抽包之后才有的形态）。于是新客户端即便不装插件
  * 也照常打开它，写入不再经过捕获——`capability-watermark.ts` 的守卫只认得水位行，够不到这一种。
@@ -58,14 +63,14 @@ import { AiaoRxMigrationOrderByField, AiaoRxMigrationRuleGroup, AiaoRxMigrationS
  * 与水位行停在当前值」把它钉死就是为了这个——那是同一节里唯一写死版本号的一条，
  * 不要顺手改成取常量。
  */
-export const RX_SYSTEM_SCHEMA_VERSION = 9 as const;
+export const RX_SYSTEM_SCHEMA_VERSION = 10 as const;
 
 /**
  * 系统表结构水位行的名字前缀
  *
  * @remarks
- * 水位不单开一张表，而是**借 `rxdb_migration` 的一行**记录：名字形如
- * `__rxdb_system_schema__:6`，版本号编码在前缀之后。这样「读版本」和「记版本」天然复用
+ * 水位不单开一张表，而是**借 `rx_migration` 的一行**记录：名字形如
+ * `__rx_system_schema__:6`，版本号编码在前缀之后。这样「读版本」和「记版本」天然复用
  * 迁移表已有的唯一索引与事务语义——版本推进和产生它的那批 DDL 在同一个事务里落盘，
  * 不存在「DDL 成功但版本没记上」的中间态。
  *
@@ -74,18 +79,18 @@ export const RX_SYSTEM_SCHEMA_VERSION = 9 as const;
  * 改了等于既有库的水位行集体失踪，{@link isCurrentAiaoRxSystemVersion} 会把一个已经是最新的库
  * 判成需要迁移，并在补记时撞上唯一索引。
  */
-export const RX_SYSTEM_SCHEMA_WATERMARK_PREFIX = '__rxdb_system_schema__:' as const;
+export const RX_SYSTEM_SCHEMA_WATERMARK_PREFIX = '__rx_system_schema__:' as const;
 
 /**
  * 变更编解码版本水位行的名字前缀
  *
  * @remarks
  * 与 {@link RX_SYSTEM_SCHEMA_WATERMARK_PREFIX} 同一套机制、同一条「发布后不可改」的约束，
- * 但两个号**必须各占一行**：codec 版本管的是 `rxdb_change` 里已落盘负载的解码方式，
+ * 但两个号**必须各占一行**：codec 版本管的是 `rx_change` 里已落盘负载的解码方式，
  * 没有迁移阶梯（旧客户端读不懂新负载，只能升客户端）；schema 版本管的是表结构，落后可补。
  * 合成一行就没法让 {@link UnsupportedAiaoRxSystemVersionError} 回答「该升客户端还是该跑迁移」。
  */
-export const RX_CHANGE_CODEC_WATERMARK_PREFIX = '__rxdb_change_codec__:' as const;
+export const RX_CHANGE_CODEC_WATERMARK_PREFIX = '__rx_change_codec__:' as const;
 
 /**
  * 当前系统表结构水位行的完整名字，适配器 `migrateSystemSchema()` 补记时写入这一条
@@ -271,13 +276,13 @@ const readWatermarkVersion = (
 /**
  * 从迁移名集合里解出两个版本号。
  *
- * @param migrationNames - `rxdb_migration` 全表的 `name` 列，顺序无关
+ * @param migrationNames - `rx_migration` 全表的 `name` 列，顺序无关
  * @returns 两个号各自的最大值；没有对应水位行时为 `0`
  * @throws {@link UnsupportedAiaoRxSystemVersionError} 任一水位行的版本段畸形时
  *
  * @remarks
  * 取 `max` 而不是「最后一条」：水位行是历次迁移累积下来的，一个升到 6 的库里
- * `__rxdb_system_schema__:4` 那行仍在（迁移记录不删，删了等于丢掉执行历史），
+ * `__rx_system_schema__:4` 那行仍在（迁移记录不删，删了等于丢掉执行历史），
  * 而迁移表的读取顺序不保证。
  *
  * 用户自己的迁移名一律被跳过（前缀不匹配即 `undefined`），不会误判成水位。
@@ -344,9 +349,9 @@ export const isCurrentAiaoRxSystemVersion = (state: AiaoRxSystemVersionState): b
  * 并提供迁移历史的追踪能力。
  */
 @Entity({
-  namespace: 'rxdb',
-  name: 'RxDBMigration',
-  tableName: 'rxdb_migration',
+  namespace: 'rx',
+  name: 'AiaoRxMigration',
+  tableName: 'rx_migration',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [

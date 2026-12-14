@@ -124,7 +124,7 @@ describe('serializer', () => {
     it('MUST encode an invalid Date as a versioned marker instead of throwing', () => {
       const result = serialize({ type: 'TEST', when: new Date('not-a-date'), ok: 1 }, 1);
 
-      expect(result.data['when']).toEqual({ $rxdb: 1, type: 'invalid-date' });
+      expect(result.data['when']).toEqual({ $rx: 1, type: 'invalid-date' });
       expect(result.data['ok']).toBe(1);
     });
 
@@ -133,7 +133,7 @@ describe('serializer', () => {
       ['数组里', (bad: Date) => ({ items: [bad] }), 'items']
     ])('MUST encode an invalid Date nested %s', (_label, build, key) => {
       const result = serialize({ type: 'TEST', ...build(new Date(Number.NaN)) }, 1);
-      const marker = { $rxdb: 1, type: 'invalid-date' };
+      const marker = { $rx: 1, type: 'invalid-date' };
 
       expect(result.data[key]).toEqual(key === 'items' ? [marker] : { when: marker });
     });
@@ -180,7 +180,7 @@ describe('serializer', () => {
       const result = serialize({ type: 'TEST', error }, 1);
       const cause = (result.data['error'] as Record<string, unknown>)['cause'];
 
-      expect(cause).toEqual({ code: 'SQLITE_BUSY', at: { $rxdb: 1, type: 'invalid-date' } });
+      expect(cause).toEqual({ code: 'SQLITE_BUSY', at: { $rx: 1, type: 'invalid-date' } });
     });
 
     it('MUST preserve Map and Set contents', () => {
@@ -282,9 +282,9 @@ describe('serializer', () => {
         },
         1
       );
-      expect(result.data['big']).toEqual({ $rxdb: 1, type: 'bigint', value: '9007199254740993' });
+      expect(result.data['big']).toEqual({ $rx: 1, type: 'bigint', value: '9007199254740993' });
       expect(result.data['nested']).toEqual({
-        big: { $rxdb: 1, type: 'bigint', value: '-9223372036854775808' },
+        big: { $rx: 1, type: 'bigint', value: '-9223372036854775808' },
         ok: 1
       });
     });
@@ -297,7 +297,7 @@ describe('serializer', () => {
       const result = serialize({ type: 'TEST', binary: view }, 1);
 
       expect(result.data['binary']).toEqual({
-        $rxdb: 1,
+        $rx: 1,
         type: 'binary',
         encoding: 'base64url',
         value: 'AP8',
@@ -317,9 +317,9 @@ describe('serializer', () => {
         conflicts: [{ local: { patch: { value: 4n, binary } }, remote: { patch: { value: 5n, binary } } }]
       };
       const result = serializeDevToolsValue(payload);
-      const bigintValue = (value: string) => ({ $rxdb: 1, type: 'bigint', value });
+      const bigintValue = (value: string) => ({ $rx: 1, type: 'bigint', value });
       const binaryValue = {
-        $rxdb: 1,
+        $rx: 1,
         type: 'binary',
         encoding: 'base64url',
         value: 'AP8',

@@ -100,7 +100,7 @@ describe('US-905 devtools 的 release 隔离（结构证据）', () => {
     // custom-protocol 语义下编不过。这里曾用回扫启发式静态判，实测 0/8 漏报。
 
     // 全局键只存在于 `devtools_config.rs`（本身整个 #[cfg(dev)]），不该泄进接线文件。
-    expect(lib).not.toContain('__aiaoRxdbDevToolsConfig__');
+    expect(lib).not.toContain('__aiaoRxDevToolsConfig__');
   });
 
   it('没有未守卫的 devtools_config 引用：custom-protocol 语义下 cargo check 编得过（编译断言）', () => {
@@ -132,8 +132,8 @@ describe('US-905 devtools 的 release 隔离（结构证据）', () => {
     for (const name of envNames) expect(lib).not.toContain(name);
     // 驱动档位键同样只存在于 devtools_config.rs（`driver_init_script` 生成的注入脚本读它）；
     // 驱动脚本里读键的那一行随 `include_str!` 走，那条路已有 #[cfg(dev)] 用例锁着。
-    expect(config).toContain('__aiaoRxdbDevToolsDriverConfig__');
-    expect(lib).not.toContain('__aiaoRxdbDevToolsDriverConfig__');
+    expect(config).toContain('__aiaoRxDevToolsDriverConfig__');
+    expect(lib).not.toContain('__aiaoRxDevToolsDriverConfig__');
   });
 
   it('devtools 入口只在 dev 窗口加载，不进主 app 的单入口构建', () => {

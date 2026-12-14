@@ -193,7 +193,7 @@ const readBranchRow = async (executor: TransactionExecutor, branchId: string): P
     where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: branchId }] },
     limit: 1
   });
-  if (!row) throw new AiaoRxError(`分支 ${branchId} 的 rxdb_branch 行不存在，无法判定它的物化程度。`);
+  if (!row) throw new AiaoRxError(`分支 ${branchId} 的 rx_branch 行不存在，无法判定它的物化程度。`);
   return row;
 };
 

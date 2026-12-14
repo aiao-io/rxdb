@@ -59,7 +59,7 @@ export interface DemoDbSnapshot {
 }
 
 /**
- * 挂在 `window.__rxdbFailureArchive` 上的 API。
+ * 挂在 `window.__rxFailureArchive` 上的 API。
  *
  * @remarks
  * 调用串行：上一次 `archive()` 的第二实例销毁之后，下一次 `archive()` / `snapshot()` 才开始——Node 端护栏超时后
@@ -74,7 +74,7 @@ export interface FailureArchiveApi {
 
 declare global {
   interface Window {
-    __rxdbFailureArchive?: FailureArchiveApi;
+    __rxFailureArchive?: FailureArchiveApi;
   }
 }
 
@@ -130,7 +130,7 @@ function releaseSecondary(secondary: AiaoRx, connecting: Promise<unknown>): Prom
 }
 
 /**
- * 在 `window.__rxdbFailureArchive` 上安装失败现场归档 API，供 e2e fixture 在用例失败时调用。
+ * 在 `window.__rxFailureArchive` 上安装失败现场归档 API，供 e2e fixture 在用例失败时调用。
  *
  * @remarks
  * `archive()` 在同一页面里另开一个主线程 IDB 连接（{@link createMainThreadIdbAiaoRx}）连上同一个库，按截止依次
@@ -209,5 +209,5 @@ export function installFailureArchiveApi(
     };
   };
 
-  window.__rxdbFailureArchive = { dbName, archive, snapshot };
+  window.__rxFailureArchive = { dbName, archive, snapshot };
 }

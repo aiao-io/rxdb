@@ -239,7 +239,7 @@ test(
     // 新版应用的标签页一挂上就广播它的内置编号：另开一个标签页，在同一个通道上发出更高的编号
     const other = await secondTab(page);
     await other.evaluate(() => {
-      const channel = new BroadcastChannel('rxdb-admin-schema-version');
+      const channel = new BroadcastChannel('rx-admin-schema-version');
       channel.postMessage({ type: 'schema-version', version: 999 });
       channel.close();
     });

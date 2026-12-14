@@ -82,7 +82,7 @@ describe('RepositoryBase', () => {
   });
 
   describe('构造函数', () => {
-    it('应使用 rxdb 和 EntityType 初始化', () => {
+    it('应使用 rx 和 EntityType 初始化', () => {
       expect(repository.EntityType).toBe(TestEntity);
     });
   });

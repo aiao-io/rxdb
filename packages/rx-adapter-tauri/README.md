@@ -15,7 +15,7 @@ Electron 请改用 [`@aiao/rx-adapter-electron`](https://www.npmjs.com/package/@
 
 ## ⚠️ Rust 宿主：同一个项目，但不经 npm 分发
 
-本 npm 包**只有 WebView 这一侧**：`createTauriHostTransport` 是一根把 `invoke` / `listen` 接上协议的管子。管子那头真正开库的 `rusqlite` 宿主（`rxdb_desktop_request` 命令、引擎、会话表）是一个 Rust crate，随应用二进制走，npm 装不来。
+本 npm 包**只有 WebView 这一侧**：`createTauriHostTransport` 是一根把 `invoke` / `listen` 接上协议的管子。管子那头真正开库的 `rusqlite` 宿主（`rx_desktop_request` 命令、引擎、会话表）是一个 Rust crate，随应用二进制走，npm 装不来。
 
 它就在本包目录下的 [`rust/`](https://github.com/aiao-io/rx/tree/main/packages/rx-adapter-tauri/rust)（crate 名 `aiao-rx-tauri`）——线协议的两端住在同一个项目里，改一端必然看见另一端。
 
@@ -53,15 +53,17 @@ pnpm add @aiao/rx-adapter-tauri
 `aiao-rx-tauri` 是**普通 crate，不是 Tauri 插件**，命令因此由应用自己 `generate_handler!` 注册：
 
 ```rust
-use aiao_rxdb_tauri::commands::{rxdb_desktop_request, DesktopHost};
+use aiao_rx_tauri::commands::{rx_desktop_request, DesktopHost};
 use tauri::Manager;
 
 tauri::Builder::default()
-    .invoke_handler(tauri::generate_handler![rxdb_desktop_request])
+    .invoke_handler(tauri::generate_handler![rx_desktop_request])
     .setup(|app| {
         let dir = app.path().app_data_dir()?;
-        // 第三个参数是**窗口白名单**：只有这些 label 的窗口调得动 `rxdb_desktop_request`。
-        app.manage(DesktopHost::new(app.handle(), dir, &["main"]));
+        // 第三个参数是**窗口白名单**：只有这些 label 的窗口调得动 `rx_desktop_request`。
+        // 构造会先把改名前的目录布局升级成现名（见下文），失败时让 setup 失败、应用不启动。
+        let host = DesktopHost::new(app.handle(), dir, &["main"]).map_err(|error| error.to_string())?;
+        app.manage(host);
         Ok(())
     })
     // 窗口没了就回收它的会话，不等整个应用退出：挂 `Destroyed` 而不是 `CloseRequested`，
@@ -83,6 +85,11 @@ tauri::Builder::default()
     });
 ```
 
+库与文件分别落在 `app_data_dir` 下的 `rx-data/`、`rx-files/`（与 Electron 宿主的布局逐字相同）。0.0.28 及更早版本写的是
+改名前的 `rxdb-data/`、`rxdb-files/`：`DesktopHost::new` 在打开任何库之前把它们同级改名过来；两代目录都有数据时返回 `Err`、
+不择一，交人工处理；旧目录为空则直接删掉。改名前的宿主崩溃留下的 `.rxdb-tmp` 临时产物随目录搬进来，由文件宿主的启动清扫回收。
+宿主应用若自己另有同名目录常量（比如产品的工作区根），在打开它们之前先调一次 `aiao_rx_tauri::paths::upgrade_legacy_directories`。
+
 白名单没有默认值、也不可省略。应用自有命令对**每一个** webview 开放（下一段说明为什么），
 会话归属只挡得住「用别人的 sessionId」，挡不住「自己开一个新会话」——不点名 owner，
 任何一扇窗口（调试窗口、将来某个忘了排除的窗口）都能自行打开应用作用域的库。
@@ -90,9 +97,9 @@ tauri::Builder::default()
 
 做成普通 crate 而不是插件是刻意的：`generate_handler!` 注册的应用自定义命令**不受 capability 门禁约束**（只有 `core:` / `plugin:` 前缀的命令才是），于是接上桌面数据库**不需要**给应用授予 `sql` / `fs` / `shell` 任何插件权限。做成插件的话命令会带上 `plugin:` 前缀，恰好落进门禁——省下的只是上面这段样板，换掉的却是一条结构性的安全性质。
 
-不受门禁的只有 `rxdb_desktop_request` 这一条命令。**变更事件那一半仍然要过门禁**：`listen` 是 `core:event:listen`，用它的窗口需要 `core:event:default`（`core:default` 已经含了它，脚手架生成的 `default.json` 因此开箱可用）。真正会踩到的是自己裁过权限的窗口——那时症状很难看：`invoke` 通、库开得起来、查询也读得到数据，只是再也收不到变更事件，界面停在第一次查询的结果上，不报任何错。给那扇窗口的 capability 加上 `core:event:default` 即可。
+不受门禁的只有 `rx_desktop_request` 这一条命令。**变更事件那一半仍然要过门禁**：`listen` 是 `core:event:listen`，用它的窗口需要 `core:event:default`（`core:default` 已经含了它，脚手架生成的 `default.json` 因此开箱可用）。真正会踩到的是自己裁过权限的窗口——那时症状很难看：`invoke` 通、库开得起来、查询也读得到数据，只是再也收不到变更事件，界面停在第一次查询的结果上，不报任何错。给那扇窗口的 capability 加上 `core:event:default` 即可。
 
-命令名与事件名由本包的两个常量钉住（`TAURI_DESKTOP_REQUEST_COMMAND` / `TAURI_DESKTOP_CHANGE_EVENT`），改名两边就对不上。变更事件按 `sessionId` 回送，事件名为 `rxdb-desktop-change`。
+命令名与事件名由本包的两个常量钉住（`TAURI_DESKTOP_REQUEST_COMMAND` / `TAURI_DESKTOP_CHANGE_EVENT`），改名两边就对不上。变更事件按 `sessionId` 回送，事件名为 `rx-desktop-change`。
 
 ### 2. WebView 侧：像用别的适配器一样用
 

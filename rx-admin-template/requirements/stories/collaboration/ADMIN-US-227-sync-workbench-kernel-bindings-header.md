@@ -189,7 +189,7 @@ capabilities: [rx:US-306, rx:US-237, rx:US-029]
 - 已有原因码的适用命令随之扩展，登记的故事改对应行，按表中次序取第一条：ADMIN-US-256 把「更新分支」加进 `session-expired`、`offline`（这两条只对已推送的分支）、`grants-unknown`、`schema-mismatch`、`local-copy`、`running`、`diverged`；ADMIN-US-262 把「合并到主干」「送审」「请求合并」加进 `session-expired`、`offline`、`grants-unknown`、`running`（`restore-unreconciled` 随 D-29 取消，不再适用于任何命令）。
 - 追加之后的完整次序：`session-expired` → `offline` → `grants-unknown` → `no-edit` → `schema-mismatch` → `local-copy` → `worktree` → `running` → `diverged` → `change-request-open` → `branch-transferred` → `branch-deleted` → `branch-closed` → `nothing-to-push` → `push-first` → `nothing-to-merge` → `nothing-to-submit`。
 
-- AC#4 的证据分两层。浏览器用例覆盖本故事交付时能真实进入的四种：离线、进行中、从未取到授权（在线首次打开分支时拦下授权函数 `rxdb_caller_grants()`，库照常打开、快照从未取到，与 ADMIN-US-224 AC#3 离线冷启动是同一种快照状态），以及没有可推送的修改（在「我的修改」页底部的推送上验收，随 ADMIN-US-231）。没有编辑权、会话已过期、数据模式不一致、分支已合并或已归档四种在契约用例里经状态注入验证；浏览器证据分别随 ADMIN-US-231 与 ADMIN-US-233（只读成员在「我的修改」页底部的推送上即是这一情形；降权后留在工作台、带着未推送修改时同步按钮的推送态同样是）、ADMIN-US-232、ADMIN-US-246、ADMIN-US-253 补齐。
+- AC#4 的证据分两层。浏览器用例覆盖本故事交付时能真实进入的四种：离线、进行中、从未取到授权（在线首次打开分支时拦下授权函数 `rx_caller_grants()`，库照常打开、快照从未取到，与 ADMIN-US-224 AC#3 离线冷启动是同一种快照状态），以及没有可推送的修改（在「我的修改」页底部的推送上验收，随 ADMIN-US-231）。没有编辑权、会话已过期、数据模式不一致、分支已合并或已归档四种在契约用例里经状态注入验证；浏览器证据分别随 ADMIN-US-231 与 ADMIN-US-233（只读成员在「我的修改」页底部的推送上即是这一情形；降权后留在工作台、带着未推送修改时同步按钮的推送态同样是）、ADMIN-US-232、ADMIN-US-246、ADMIN-US-253 补齐。
 
 **同步按钮的判定（D-26）**
 

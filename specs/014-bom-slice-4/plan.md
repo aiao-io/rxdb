@@ -17,8 +17,8 @@
   - 新实体 `BomLineDesignator`（namespace `bom`、表 `bom_line_designator`）：属性 `designator`（string）；关系 MANY_TO_ONE → `BomLineOccurrence`（`mappedProperty: 'designators'`，onDelete `CASCADE`）；索引 `(occurrenceId, designator)` unique；`BOM_ENTITIES` 加第 7 个实体
 - `backend/bom-trigger-ddl.ts`：
   - 结构列不可改：`occurrenceId` 进 `STRUCTURAL_COLUMNS`（BomLineDesignator 行）
-  - 已发布头协议：新守卫（两后端）——位号的 i/u/d 经 `designator → occurrence → line → header` 判 released 即拒（消息 `rxdb:bom_write_protocol:bom_line_designator:…`）
-  - 发布转移校验（`bom_header` 发布触发器的守卫函数追加，两后端）：managed 发生项 `qty` 无小数点（整数）且位号数 ≠ `CAST(qty AS INTEGER)` → 拒绝，消息含 `位号数:qty` 两数（`rxdb:bom_publish_validation:bom_header:…`）
+  - 已发布头协议：新守卫（两后端）——位号的 i/u/d 经 `designator → occurrence → line → header` 判 released 即拒（消息 `rx:bom_write_protocol:bom_line_designator:…`）
+  - 发布转移校验（`bom_header` 发布触发器的守卫函数追加，两后端）：managed 发生项 `qty` 无小数点（整数）且位号数 ≠ `CAST(qty AS INTEGER)` → 拒绝，消息含 `位号数:qty` 两数（`rx:bom_publish_validation:bom_header:…`）
 
 ### 2. 七步中间值暴露（explosion.ts 扩展）
 
@@ -62,7 +62,7 @@
 - 参照 `dev-rx-angular` 接线：project.json（serve 4310 / build / lint / spec-typecheck / test）+ `reset` / `seed` target（`nx:run-commands` 跑脚本：删除 IndexedDB + 跑装载）
 - 页面：展开树（`explodeBom` 结果按路径树形渲染、选中行联动面板）、算式面板（七步 rows + 字段来源标注）、评估日输入（date input）、直连写入面板（构造一条指回 SC-100 的边直连 INSERT，显示存储层错误）
 - 位号编辑面（AC#2/#3）：PCBA 电阻三行可见可编辑位号清单；39/100 发布拒绝的错误直接展示
-- 种子经 `loadScooterDataset`；服务封装 `rxdb.bom.explodeBom`
+- 种子经 `loadScooterDataset`；服务封装 `rx.bom.explodeBom`
 
 ### 6. e2e（`apps/aiao-bom-e2e`）
 

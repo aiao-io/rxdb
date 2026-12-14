@@ -55,7 +55,7 @@ const metadata = getEntityMetadata(Todo);
 /**
  * 分支表的物理名，向生产元数据现问。
  *
- * 替身靠它认出「重挂触发器前的那次分支读」。写死 `'rxdb_branch'` 的话，改了 `@Entity` 的
+ * 替身靠它认出「重挂触发器前的那次分支读」。写死 `'rx_branch'` 的话，改了 `@Entity` 的
  * `tableName` 之后替身会安静地退回 `rows: []`，而 `readCurrentBranchId` 的 fail-fast 抛出来
  * 的是「currentBranch is undefined」——读起来像生产缺陷，其实是替身过期了。
  */

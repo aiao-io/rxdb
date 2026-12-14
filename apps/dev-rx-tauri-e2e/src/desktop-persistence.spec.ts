@@ -36,7 +36,7 @@ describe('打包产物的桌面 SQLite 持久化', () => {
   it('重启后累计启动次数递增，库文件落在被指定的应用数据目录内', async () => {
     // 目录在**用例内部**创建而不是 beforeAll：重试会重启 worker，放在外面则「这次跑的是第几次
     // 启动」取决于重试次数，1→2 这条断言随之失去意义。与 Electron 侧那条注释同源。
-    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-persist-'));
+    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-persist-'));
     const dataDir = join(workspace, 'app-data');
     mkdirSync(dataDir);
 
@@ -84,7 +84,7 @@ describe('打包产物的桌面 SQLite 持久化', () => {
   // **真实的**用户数据目录。Rust 侧的单测覆盖了 `plan_from_env` 的每条规则，但覆盖不到
   // 「这个 Err 真的变成了进程退出码，且发生在建窗之前」。这条用例补的就是那一段。
   it('只设了一半的自检变量时，在建窗之前就以配置错误码退出', async () => {
-    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-misconfig-'));
+    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-misconfig-'));
     const reportPath = join(workspace, 'never-written.json');
 
     try {

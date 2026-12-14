@@ -118,7 +118,7 @@ AC#1～14 是公共契约，从阶段 A 起执行，后续每个新增支持组�
 ### 加密与兼容性
 
 加密库允许更换设备或物理存储位置，但必须保留原数据库认证域（当前为 `rx.config.dbName`）及实体身份。
-认证域写入归档元数据，并在恢复前匹配；不匹配时拒绝。保留 `rxdb_db_keyring` 的 salt、kid、KDF 标识、verifier 等非秘密元数据。
+认证域写入归档元数据，并在恢复前匹配；不匹配时拒绝。保留 `rx_db_keyring` 的 salt、kid、KDF 标识、verifier 等非秘密元数据。
 备份和恢复不要求解锁，恢复库默认保持锁定；缺少或错误的密钥只导致解锁失败，不改变已恢复的密文。
 
 支持矩阵必须逐项列出 adapter 标识、源 / 目标存储后端、运行环境、引擎版本 / 必需扩展、AiaoRX 版本以及 system schema / change-codec 版本。
@@ -156,7 +156,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 
 阶段 A 的验收记录（测试均在 `packages/rx-adapter-pglite/src/__tests__/backup/`，Chromium 真浏览器）：
 
-- AC#1：`backup-roundtrip.spec.ts` 覆盖 memory / IndexedDB 源与目标的四种组合；`rxdb_change` 逐行一致、索引 / 触发器 / 序列集合一致，
+- AC#1：`backup-roundtrip.spec.ts` 覆盖 memory / IndexedDB 源与目标的四种组合；`rx_change` 逐行一致、索引 / 触发器 / 序列集合一致，
   恢复后唯一约束、`ON DELETE SET NULL` 与新变更的序号接续都经过验证，IndexedDB 目标断开后以新实例重开，内存目标以两个独立实例恢复同一归档。
   同步类型为 None 的库没有远端可推拉，「适用的同步操作」落到同步依赖的本地变更历史；PGlite 未启用搜索插件，没有搜索对象可验。
 - AC#2：种子数据含 bigint 边界、70 KB 二进制、日期、JSON 与空值，恢复后按 JavaScript 类型逐字段比较。
@@ -184,7 +184,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 阶段 B 的验收记录（公共契约写成 `packages/rx-adapter-sqlite-core/src/__tests__/shared-backup-*.suite.ts` 五个共享套件，
 四个 adapter 各自的 `src/__tests__/backup/*-backup.spec.ts` 与 sqlite-core 自己的 memdb 后端逐一接入，Chromium 真浏览器）：
 
-- AC#1～8、10～13：与阶段 A 同一组断言搬进共享套件——内存 / 持久化四种源目标组合、`rxdb_change` 逐行一致、
+- AC#1～8、10～13：与阶段 A 同一组断言搬进共享套件——内存 / 持久化四种源目标组合、`rx_change` 逐行一致、
   索引 / 触发器 / 视图 / FTS5 虚表及 `sqlite_sequence` 与 `user_version` 对象清单一致、恢复后唯一约束与 `ON DELETE SET NULL`、
   变更序号接续、持久化目标断开重开；兼容判定、损坏归档、空目标、能力拒绝、取消与 I/O 故障、`storage_full`、`cleanup_pending`、
   强杀恢复（真实 module Worker 在 `streaming` / `marker-written` / `rows-written` / `verified` / `persisted` / `returned` 被 `terminate()`）、
@@ -288,7 +288,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
   经规范化 JSON（键按码点排序、丢弃展示文案、bigint / 日期 / 二进制带类型标签）后 SHA-256，与实体声明顺序无关；系统实体不参与。
 - **成功提交边界**：备份在输出端 `close()` resolve 后才返回；恢复到内存目标时返回一个只能被指定库领取一次的句柄，
   恢复到 IndexedDB 目标时，验证通过之前 `RestoreIdbFs` 不落盘，提交点是 `pg.close()` 里唯一一次被等待的完整落盘。
-- **独占与中断**：Web Locks `rxdb-pglite-storage:<storageKey>` 覆盖空状态检查到失败处理结束；IndexedDB 库 `rxdb-pglite-restore`
+- **独占与中断**：Web Locks `rx-pglite-storage:<storageKey>` 覆盖空状态检查到失败处理结束；IndexedDB 库 `rx-pglite-restore`
   里的持久标记在写目标前落下、成功后删除。标记存在时连接与恢复都报 `restore_incomplete`，`cleanupIncompletePGliteRestore()` 先删数据
   再删标记。
 - **资源预算**：在途数据不超过两帧；锁等待默认 30 s（`lockTimeoutMs`），在同一 adapter 的事务回调里调用备份会等待自己，靠这个上限脱困。
@@ -303,7 +303,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 - **兼容键**：引擎 `sqlite`、兼容键 `sqlite-3`（逻辑转储只按大版本判定），归档用到的虚表模块逐项要求目标提供。
 - **空目标**：对象清单（`sqlite_schema` 里除 `sqlite_*` 以外的 `type:name`）等于客户端 `describeBlankDatabase()` 描述的新建空库，
   且不为空时连结构与全部行也一致。恢复事务里先删掉这些引擎对象，再按归档重建，引擎表里的用户数据随之往返。
-- **原子性与中断**：持久化目标在 Web Lock `rxdb-sqlite-storage:<storageKey>` 内先单独提交标记表 `rxdb$restore_in_progress`，
+- **原子性与中断**：持久化目标在 Web Lock `rx-sqlite-storage:<storageKey>` 内先单独提交标记表 `rx$restore_in_progress`，
   再在一个事务里写结构与行、核对行数 / 系统表水位 / 对象清单后提交，最后删标记。标记存在时连接与恢复都报 `restore_incomplete`，
   `adapter.cleanupIncompleteRestore()` 删掉全部对象（引擎对象在下一次连接时重建）再删标记。内存目标恢复在当前连接上，
   由下一次 `connect()` 接管。恢复期间变更事件被静音，不产生业务变更历史。
@@ -343,7 +343,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
   内存目标、Electron 的虚表库、没有开 `backup` 的 PGlite host、以及协议版本不一致的 renderer / host 组合明确拒绝。
   SQLite 引擎低于 3.43 时分页探测用的 `octet_length()` 不存在，备份以 `io_error` 失败，不产出归档。
 
-备份必须保留数据库内部状态，不能仅用 `findAll()` 导出实体后重建；否则会丢失 `rxdb_change` 等历史与同步语义。
+备份必须保留数据库内部状态，不能仅用 `findAll()` 导出实体后重建；否则会丢失 `rx_change` 等历史与同步语义。
 加密元数据结构以 [`KeyringRow`](../../../packages/rx-adapter-encrypted/src/keyring-storage.ts) 为依据，归档不导出 keyring secret。
 新增公开 API 时同步 TSDoc、API baseline、类型兼容测试与覆盖率；核心包覆盖率按 90% 门槛，其他包按 80% 门槛。
 

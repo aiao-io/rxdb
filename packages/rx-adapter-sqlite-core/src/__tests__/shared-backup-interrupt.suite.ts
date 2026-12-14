@@ -32,7 +32,7 @@ import {
   type BackupAiaoRx
 } from './backup/sqlite-backup-fixture.js';
 
-const MARKER_ONLY = { objects: ['table:rxdb$restore_in_progress'], marker: true };
+const MARKER_ONLY = { objects: ['table:rx$restore_in_progress'], marker: true };
 
 /**
  * 强杀恢复。

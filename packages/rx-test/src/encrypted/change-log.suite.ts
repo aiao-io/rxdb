@@ -41,7 +41,7 @@ export function runChangeLogSuite(options: EncryptedCrudSuiteOptions): void {
   const { factory, readDatabaseFile } = options;
   const passphrase = options.passphrase ?? DEFAULT_PASSPHRASE;
   const changeTableName =
-    options.resolveTableName?.({ namespace: 'rxdb', tableName: 'rxdb_change' }) ?? `"rxdb$rxdb_change"`;
+    options.resolveTableName?.({ namespace: 'rx', tableName: 'rx_change' }) ?? `"rx$rx_change"`;
 
   const scan = async (adapter: unknown): Promise<ReadonlyArray<string>> => {
     const bytes = await readDatabaseFile(adapter);

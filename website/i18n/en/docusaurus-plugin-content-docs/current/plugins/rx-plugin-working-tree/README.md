@@ -8,7 +8,7 @@ A database without this package installed costs **zero** — the twelve system t
 
 | Capability                 | Description                                                                                                                                                                                                                                                    |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Write capture              | User edits land in the working tree instead of directly mutating the main data; the database's own bookkeeping writes (`rxdb_change` etc.) are not captured                                                                                                    |
+| Write capture              | User edits land in the working tree instead of directly mutating the main data; the database's own bookkeeping writes (`rx_change` etc.) are not captured                                                                                                    |
 | `status()`                 | Uncommitted summary of the current branch: entry count, the three captured revisions, origin breakdown                                                                                                                                                         |
 | `diff()`                   | Per-unit uncommitted changes; `entity` / `transaction` granularity, with a paging cursor                                                                                                                                                                       |
 | `commit()`                 | Commit **all** uncommitted units in the working tree as one snapshot; a CAS failure returns instead of throwing                                                                                                                                                |
@@ -29,7 +29,7 @@ These six are not a collection of caveats — they are **six places where people
 
 `db.workingTree.enable()` once, and the whole database runs with working-tree semantics from then on — all entities, all branches. There is no "only `Article` goes through the working tree" and no "enable it only on the `feature` branch".
 
-Enabling leaves a capability watermark row in `rxdb_migration`, and **clients without this plugin refuse to connect to the database from then on** (see "The unclaimed capability guard" below). So this is not a switch you can "turn on to try": once the database is enabled, every client that accesses it must install `@aiao/rx-plugin-working-tree` — including other people's, older versions, and the ones you cannot control. v1 has **no `disable()`**.
+Enabling leaves a capability watermark row in `rx_migration`, and **clients without this plugin refuse to connect to the database from then on** (see "The unclaimed capability guard" below). So this is not a switch you can "turn on to try": once the database is enabled, every client that accesses it must install `@aiao/rx-plugin-working-tree` — including other people's, older versions, and the ones you cannot control. v1 has **no `disable()`**.
 
 ### 2. The working tree ≠ the draft cache; they are different layers and do not replace each other
 
@@ -84,7 +84,7 @@ The boundary:
 
 For commits already written into history, v1 **provides no rewriting entry point**. No `amend`, no `rebase`, no `squash`, no "edit the commit message".
 
-- Commits lost to CAS failures, and nodes left behind by deleted branches, still have their rows in the database — no ref points to them any more — "history ≠ the whole `rxdb_commit` table";
+- Commits lost to CAS failures, and nodes left behind by deleted branches, still have their rows in the database — no ref points to them any more — "history ≠ the whole `rx_commit` table";
 - When the commit graph is corrupted, the guard puts the branch into `corrupted_read_only` and leaves diagnostics, **without moving HEAD and without deleting records** (FR-022): auto-falling back to an earlier commit would keep the UI running, at the cost of swapping the user's data without their knowledge;
 - v1 also provides **no auto-baseline** (auto-merging remote changes into HEAD after a sync) — that would fabricate an implicit history of "who committed what on the user's behalf, at what moment".
 
@@ -332,7 +332,7 @@ Returns `CommitLogPage`: `branchId` (always the active branch at read time), `he
 
 `CommitLogEntry` is a subset of the `Commit` entity's columns: `commitId`, `parentIds`, `firstParentId` (`null` for the root), `kind` (`'normal' | 'baseline' | 'branch_baseline'`; the latter two are system root nodes, not user commits), `message`, `authorId`, `createdAt`, `changeSetCount`. `operationId` and `contentFingerprint` are deliberately kept off the public surface — the entity is a storage detail, and history immutability does not rely on verbal promises.
 
-> History ≠ the whole `rxdb_commit` table: commits lost to CAS failures and nodes left behind by deleted branches still have their rows, but no ref points to them.
+> History ≠ the whole `rx_commit` table: commits lost to CAS failures and nodes left behind by deleted branches still have their rows, but no ref points to them.
 
 ### `commits$`
 
@@ -481,7 +481,7 @@ if (result.ok) {
 
 When the capability is not enabled, the commit graph is corrupted, the branch id is unavailable, or a branch with that name already exists locally / remotely, it **throws** — same wording as `createBranch()`.
 
-The fork point is recorded in the same transaction as the commit (`rxdb_commit_fork_point`): the new branch hangs on the branch the commit belongs to, forking at the change where it stopped; data is folded out of the change log along the lineage. Two points are consistent with how switching branches behaves today — keep them in mind:
+The fork point is recorded in the same transaction as the commit (`rx_commit_fork_point`): the new branch hangs on the branch the commit belongs to, forking at the change where it stopped; data is folded out of the change log along the lineage. Two points are consistent with how switching branches behaves today — keep them in mind:
 
 - **Writes that do not enter the change log come along**: pulls after the commit, and expiry cleanup writing business tables with triggers off, are not undone by the switch, so the new branch carries them too.
 - **Undoing changes before the fork point on the parent branch afterwards** changes the new branch's data along with it, just like any child branch.
@@ -632,7 +632,7 @@ PGlite and the SQLite family (wa-sqlite, sqlite-wasm, sqlite, sqliteai, Electron
 
 ## The unclaimed capability guard
 
-A database that has been `enable()`d leaves a capability watermark row in `rxdb_migration` (`__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`). **When a client without this package opens the database again, core refuses the connection** and reports the package name to install, verbatim:
+A database that has been `enable()`d leaves a capability watermark row in `rx_migration` (`__rx_capability__:workingTree:1:@aiao/rx-plugin-working-tree`). **When a client without this package opens the database again, core refuses the connection** and reports the package name to install, verbatim:
 
 ```
 This database enables an AiaoRX capability the current process has not claimed; without the matching plugin, writes would not be governed by that capability, so the connection is refused:
@@ -647,8 +647,8 @@ Twelve, in creation order:
 
 `CommitCapabilityState`, `WorkingTreeActivationState`, `Commit`, `CommitChangeSet`, `CommitBranchRef`,
 `WorkingTreeState`, `WorkingTreeEntry`, `WorkingTreeRestoreSession`, `WorkingTreeMaterializationStage`,
-`WorkingTreeMaterializationPage`, `Worktree` (the read-only checkout registry, `rxdb_worktree`), `CommitForkPoint`
-(the commit's fork point, `rxdb_commit_fork_point`). None of them writes a change log.
+`WorkingTreeMaterializationPage`, `Worktree` (the read-only checkout registry, `rx_worktree`), `CommitForkPoint`
+(the commit's fork point, `rx_commit_fork_point`). None of them writes a change log.
 
 They enter core's system entity identity set through `registerSystemEntities()`, so `isSystemEntity()` recognizes them — cross-package consumers like `@aiao/rx-adapter-http` will not push them to the remote as integration-side data.
 

@@ -44,7 +44,7 @@ const containsBytes = (haystack: Uint8Array, text: string): boolean => {
 };
 
 const readKeyring = async (adapter: AiaoRxAdapterSqliteBase): Promise<unknown[][]> =>
-  rowsOf(await adapter.query('SELECT id, createdAt, kdf, salt, kid, verifier FROM rxdb_db_keyring'));
+  rowsOf(await adapter.query('SELECT id, createdAt, kdf, salt, kid, verifier FROM rx_db_keyring'));
 
 const secretsOf = async (adapter: AiaoRxAdapterSqliteBase, entities: BackupAiaoRx['entities']): Promise<string[]> => {
   const rows = await adapter.getRepository(entities[0] as typeof BackupSecret).find({

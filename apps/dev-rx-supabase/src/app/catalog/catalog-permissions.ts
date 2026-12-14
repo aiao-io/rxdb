@@ -18,7 +18,7 @@ export interface TenantGrant {
  * 授权快照里的租户作用域。
  *
  * @remarks
- * 快照来自服务端 `rxdb_caller_grants()`（Supabase 适配器读回、引擎按作用域键排好）；演示的覆盖给每个成员关系一行
+ * 快照来自服务端 `rx_caller_grants()`（Supabase 适配器读回、引擎按作用域键排好）；演示的覆盖给每个成员关系一行
  * `tenant:<租户 id>`，所以这也是当前身份所在的租户。自己的 `user:<id>` 区不是租户，不在这里。
  */
 export function tenantGrants(grants: readonly AiaoRxGrant[]): TenantGrant[] {

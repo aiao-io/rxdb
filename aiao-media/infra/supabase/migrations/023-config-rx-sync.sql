@@ -1,9 +1,9 @@
 BEGIN;
 
--- 配置实体与领域提交投影接入 RxDB 同步（MEDIA-US-307/308，Spec Kit T051）。
--- 配置实体（模板、供应商策略、平台模型）按 RxDB 形状建表，经变更日志按工作区双向同步；
--- 领域提交投影换到 RxDB 形状的新表，以查询缓存读写，状态只由服务端 RPC 推进。
--- RxDB 内部提交图（Commit / CommitChangeSet 等系统表）不进入远端。018 的旧投影表保留数据，停止接收客户端写入。
+-- 配置实体与领域提交投影接入 AiaoRx 同步（MEDIA-US-307/308，Spec Kit T051）。
+-- 配置实体（模板、供应商策略、平台模型）按 AiaoRx 形状建表，经变更日志按工作区双向同步；
+-- 领域提交投影换到 AiaoRx 形状的新表，以查询缓存读写，状态只由服务端 RPC 推进。
+-- AiaoRx 内部提交图（Commit / CommitChangeSet 等系统表）不进入远端。018 的旧投影表保留数据，停止接收客户端写入。
 -- 本地 migrate 会按序重放全部迁移，本文件必须幂等，且在 018～021 重放之后仍是最终定义。
 
 -- 1. 配置实体表 ---------------------------------------------------------------
@@ -106,9 +106,9 @@ BEGIN
 END
 $config_entities$;
 
-SELECT public.rxdb_enable_sync_for_table('media_prompt_templates', 'public', 'MediaPromptTemplate');
-SELECT public.rxdb_enable_sync_for_table('media_provider_policies', 'public', 'MediaProviderPolicy');
-SELECT public.rxdb_enable_sync_for_table('media_platform_models', 'public', 'MediaPlatformModel');
+SELECT public.rx_enable_sync_for_table('media_prompt_templates', 'public', 'MediaPromptTemplate');
+SELECT public.rx_enable_sync_for_table('media_provider_policies', 'public', 'MediaProviderPolicy');
+SELECT public.rx_enable_sync_for_table('media_platform_models', 'public', 'MediaPlatformModel');
 
 -- 2. 配置变更日志只对本工作区管理员可读 -----------------------------------------
 
@@ -123,8 +123,8 @@ $$;
 REVOKE ALL ON FUNCTION media_private.change_workspace(jsonb, jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION media_private.change_workspace(jsonb, jsonb) TO authenticated, service_role;
 
-DROP POLICY IF EXISTS media_config_changes ON public.rxdb_change;
-CREATE POLICY media_config_changes ON public.rxdb_change FOR SELECT TO authenticated USING (
+DROP POLICY IF EXISTS media_config_changes ON public.rx_change;
+CREATE POLICY media_config_changes ON public.rx_change FOR SELECT TO authenticated USING (
   namespace = 'public'
   AND entity IN ('MediaPromptTemplate', 'MediaProviderPolicy', 'MediaPlatformModel')
   AND "branchId" = 'main'
@@ -132,8 +132,8 @@ CREATE POLICY media_config_changes ON public.rxdb_change FOR SELECT TO authentic
   AND media_private.owns_workspace(media_private.change_workspace("afterData", "beforeData"))
 );
 
-DROP POLICY IF EXISTS media_config_changes_scope ON public.rxdb_change;
-CREATE POLICY media_config_changes_scope ON public.rxdb_change AS RESTRICTIVE FOR SELECT TO authenticated USING (
+DROP POLICY IF EXISTS media_config_changes_scope ON public.rx_change;
+CREATE POLICY media_config_changes_scope ON public.rx_change AS RESTRICTIVE FOR SELECT TO authenticated USING (
   namespace <> 'public'
   OR entity NOT IN ('MediaPromptTemplate', 'MediaProviderPolicy', 'MediaPlatformModel')
   OR (
@@ -270,12 +270,12 @@ CREATE OR REPLACE TRIGGER media_config_projection_commit_guard
 CREATE OR REPLACE TRIGGER media_config_projection_change_guard
   BEFORE INSERT ON public.media_config_projection_changes
   FOR EACH ROW EXECUTE FUNCTION media_private.guard_config_projection_change();
-CREATE OR REPLACE TRIGGER rxdb_timestamp_trigger
+CREATE OR REPLACE TRIGGER rx_timestamp_trigger
   BEFORE UPDATE ON public.media_config_projection_commits
-  FOR EACH ROW EXECUTE FUNCTION public.rxdb_update_timestamp_trigger();
-CREATE OR REPLACE TRIGGER rxdb_timestamp_trigger
+  FOR EACH ROW EXECUTE FUNCTION public.rx_update_timestamp_trigger();
+CREATE OR REPLACE TRIGGER rx_timestamp_trigger
   BEFORE UPDATE ON public.media_config_projection_changes
-  FOR EACH ROW EXECUTE FUNCTION public.rxdb_update_timestamp_trigger();
+  FOR EACH ROW EXECUTE FUNCTION public.rx_update_timestamp_trigger();
 
 ALTER TABLE public.media_config_projection_commits ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_config_projection_changes ENABLE ROW LEVEL SECURITY;

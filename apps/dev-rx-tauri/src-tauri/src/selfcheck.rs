@@ -65,8 +65,8 @@ pub const DEVTOOLS_PROBE_ENV: &str = "DEV_RX_TAURI_DEVTOOLS_PROBE";
 /// # 为什么归档要经 Rust 落盘，而不是交回 e2e
 ///
 /// Tauri 的窗口里没有 CDP，e2e 摸不到 renderer 的任何全局——Electron 那边「探针把整份归档以 base64
-/// 交回测试进程」的做法在这里无路可走。于是 renderer 经 [`rxdb_selfcheck_backup_archive_append`] /
-/// [`rxdb_selfcheck_backup_archive_read`] 逐块写读一个由 e2e 指定、落在应用数据目录之外的文件。
+/// 交回测试进程」的做法在这里无路可走。于是 renderer 经 [`rx_selfcheck_backup_archive_append`] /
+/// [`rx_selfcheck_backup_archive_read`] 逐块写读一个由 e2e 指定、落在应用数据目录之外的文件。
 /// 逐块而不是整块：一次交出整份归档就把 AC#9 的「流」验成了一块 `ArrayBuffer`。
 pub const BACKUP_PROBE_ENV: &str = "DEV_RX_TAURI_BACKUP_PROBE";
 
@@ -145,7 +145,7 @@ impl SelfCheckStatus {
 /// 「同一份内容还在、字节没变」的证据。
 ///
 /// 物理路径**不进**报告（AC#4：物理路径不出协议），沿用库文件名的做法 ——
-/// 读报告的一方自己去 `rxdb-files/` 下找，找错了是它自己的问题。
+/// 读报告的一方自己去 `rx-files/` 下找，找错了是它自己的问题。
 #[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StorageProbe {
@@ -328,7 +328,7 @@ pub struct DevToolsNativeProbe {
     /// 取消之后再去下载那个路径的结果码；必须是 `resource_not_found`。
     #[serde(default)]
     pub cancelled_file: Option<String>,
-    /// 全部动作跑完时，存储根里还剩几个 host 的未提交临时文件（`.rxdb-tmp`）。
+    /// 全部动作跑完时，存储根里还剩几个 host 的未提交临时文件（`.rx-tmp`）。
     ///
     /// # 为什么这条不能由 e2e 读盘去数
     ///
@@ -340,7 +340,7 @@ pub struct DevToolsNativeProbe {
     /// HANDSHAKE 帧里按域报的 provider kind（database/files/settings）。
     ///
     /// 驱动从协商帧的 `capabilities.descriptors` 里取，不另开通道。真实档是
-    /// `rxdb` / `native-files` / `sqlite`；fake 档断言镜像这份能力面；VFS 强制档下
+    /// `rx` / `native-files` / `sqlite`；fake 档断言镜像这份能力面；VFS 强制档下
     /// `files` / `settings` 换成 `opfs` 或 `idb`（idb 下 `files` 缺席——不宣告是现状行为）。
     #[serde(default)]
     pub descriptor_kinds: Option<HashMap<String, String>>,
@@ -450,7 +450,7 @@ pub struct BackupProbe {
     pub manifest_scope: BackupScope,
 }
 
-/// renderer 上报的结论，[`rxdb_selfcheck_report`] 的入参。
+/// renderer 上报的结论，[`rx_selfcheck_report`] 的入参。
 #[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SelfCheckOutcome {
@@ -482,7 +482,7 @@ pub struct SelfCheckOutcome {
 /// 「读到了变量但根本没接到 host 上」这种接线错误会静默通过，而那正是这套断言要抓的东西。
 ///
 /// 物理库文件名**不进**报告：那会绕开 AC#4 划下的边界（物理路径不出协议）。读报告的一方
-/// 自己按 `rxdb-data/<dbName>@<suffix>` 拼，拼错了是它自己的问题。
+/// 自己按 `rx-data/<dbName>@<suffix>` 拼，拼错了是它自己的问题。
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SelfCheckReport {
@@ -759,7 +759,7 @@ fn resolve_plan() -> Result<Option<SelfCheckPlan>, String> {
 
 /// 自检模式下托管在 Tauri state 里的观察者。
 ///
-/// 只在自检模式注册，因此 [`rxdb_selfcheck_report`] 用 `try_state` 取：取不到就是没开自检，
+/// 只在自检模式注册，因此 [`rx_selfcheck_report`] 用 `try_state` 取：取不到就是没开自检，
 /// 直接返回。这是「可选观察者未注册」，不是回退路径——没有第二条语义等着被兜底。
 struct SelfCheckState {
     plan: SelfCheckPlan,
@@ -861,7 +861,7 @@ fn write_report(plan: &SelfCheckPlan, report: &SelfCheckReport) -> Result<(), St
 /// 写成 `async` 是为了让 `app.exit` 发生在**非主线程**上，与看门狗那条路径一致——
 /// 同步命令跑在主线程，在事件循环里请求退出事件循环不是值得下注的事。
 #[tauri::command]
-pub async fn rxdb_selfcheck_report(outcome: SelfCheckOutcome, app: AppHandle) {
+pub async fn rx_selfcheck_report(outcome: SelfCheckOutcome, app: AppHandle) {
     finish(&app, outcome);
 }
 
@@ -871,28 +871,28 @@ pub async fn rxdb_selfcheck_report(outcome: SelfCheckOutcome, app: AppHandle) {
 /// **刻意不区分**：renderer 拿它只做一个决定（跑还是不跑），区分开来就等于把一份
 /// renderer 用不上的状态搬过去，而它迟早会被当成第二个「现在是不是自检模式」的判据。
 ///
-/// 与 [`rxdb_selfcheck_report`] 一样，renderer 无条件调用它：没开自检时查不到
+/// 与 [`rx_selfcheck_report`] 一样，renderer 无条件调用它：没开自检时查不到
 /// [`SelfCheckState`]，直接给 `None`。
 #[tauri::command]
-pub fn rxdb_selfcheck_probe_base_url(app: AppHandle) -> Option<String> {
+pub fn rx_selfcheck_probe_base_url(app: AppHandle) -> Option<String> {
     let state = app.try_state::<SelfCheckState>()?;
     state.plan.probe_base_url.clone()
 }
 
 /// renderer 问「这次要不要跑 DevTools 握手探针」（US-905 阶段 1 AC#2）。
 ///
-/// 没开自检时查不到 [`SelfCheckState`]，直接给 `false`——与 [`rxdb_selfcheck_probe_base_url`]
+/// 没开自检时查不到 [`SelfCheckState`]，直接给 `false`——与 [`rx_selfcheck_probe_base_url`]
 /// 同一形态：renderer 无条件问一次，判定的真相源只有 Rust 侧这一个。
 #[tauri::command]
-pub fn rxdb_selfcheck_devtools_probe(app: AppHandle) -> bool {
+pub fn rx_selfcheck_devtools_probe(app: AppHandle) -> bool {
     devtools_probe_armed(&app)
 }
 
 /// renderer 问「这次要不要跑备份探针，跑哪一半」（US-217 AC#18）。
 ///
-/// 与 [`rxdb_selfcheck_probe_base_url`] 同一形态：没开自检或没设 [`BACKUP_PROBE_ENV`] 都给 `None`。
+/// 与 [`rx_selfcheck_probe_base_url`] 同一形态：没开自检或没设 [`BACKUP_PROBE_ENV`] 都给 `None`。
 #[tauri::command]
-pub fn rxdb_selfcheck_backup_probe(app: AppHandle) -> Option<BackupProbeMode> {
+pub fn rx_selfcheck_backup_probe(app: AppHandle) -> Option<BackupProbeMode> {
     let state = app.try_state::<SelfCheckState>()?;
     state.plan.backup.as_ref().map(|backup| backup.mode)
 }
@@ -902,7 +902,7 @@ pub fn rxdb_selfcheck_backup_probe(app: AppHandle) -> Option<BackupProbeMode> {
 /// 只在 `restore` 模式下开门。响应走 [`tauri::ipc::Response`] 的原始字节：经 JSON 的话每一块都要
 /// 先在 Rust 侧膨胀成数字数组，再在 renderer 侧解析回来。
 #[tauri::command]
-pub async fn rxdb_selfcheck_backup_archive_read(
+pub async fn rx_selfcheck_backup_archive_read(
     app: AppHandle,
     offset: u64,
     length: u32,
@@ -915,7 +915,7 @@ pub async fn rxdb_selfcheck_backup_archive_read(
 ///
 /// 只在 `backup` 模式下开门。
 #[tauri::command]
-pub async fn rxdb_selfcheck_backup_archive_append(
+pub async fn rx_selfcheck_backup_archive_append(
     app: AppHandle,
     request: tauri::ipc::Request<'_>,
 ) -> Result<(), String> {
@@ -1011,7 +1011,7 @@ mod tests {
 
     fn temp_directory(name: &str) -> PathBuf {
         let path =
-            std::env::temp_dir().join(format!("rxdb-selfcheck-{}-{}", name, uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("rx-selfcheck-{}-{}", name, uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&path).unwrap();
         path
     }
@@ -1363,7 +1363,7 @@ mod tests {
                         cancelled_file: Some("resource_not_found".to_string()),
                         temp_residue: Some(0),
                         descriptor_kinds: Some(HashMap::from([
-                            ("database".to_string(), "rxdb".to_string()),
+                            ("database".to_string(), "rx".to_string()),
                             ("files".to_string(), "native-files".to_string()),
                             ("settings".to_string(), "sqlite".to_string()),
                         ])),
@@ -1429,7 +1429,7 @@ mod tests {
             "cancelledUpload": "ok",
             "cancelledFile": "resource_not_found",
             "tempResidue": 0,
-            "descriptorKinds": { "database": "rxdb", "files": "native-files", "settings": "sqlite" },
+            "descriptorKinds": { "database": "rx", "files": "native-files", "settings": "sqlite" },
             "descriptorRuntimes": { "database": "tauri", "files": "tauri", "settings": "tauri" },
             "snapshotFirstPage": "ok",
             "snapshotComplete": "ok",

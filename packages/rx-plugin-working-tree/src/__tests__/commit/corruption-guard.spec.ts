@@ -44,7 +44,7 @@ import { createCommitGraphProbe } from './fixtures/commit-graph-probe.js';
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-corruption-guard-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-corruption-guard-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });

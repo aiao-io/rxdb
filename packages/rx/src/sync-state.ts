@@ -110,8 +110,8 @@ export interface SyncState {
  * 两条流互相独立订阅，任何一条是冷流（或一直不发值）都不会拖住另一条 ——
  * 用 `combineLatest` 会要求两条都先发过值，接一条冷流就能让整个面板永远停在初值。
  *
- * QueryCache 的出站数不在这里：它没有天然的实时流（水位线存在 `rxdb_sync`，
- * 推进时不会写 `rxdb_change`，实时查询看不见），改由同步机制在两个已知时机主动上报，
+ * QueryCache 的出站数不在这里：它没有天然的实时流（水位线存在 `rx_sync`，
+ * 推进时不会写 `rx_change`，实时查询看不见），改由同步机制在两个已知时机主动上报，
  * 见 {@link SyncStateHub.reportOutboxCount}。
  */
 export interface SyncStateSources {

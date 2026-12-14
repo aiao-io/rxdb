@@ -9,19 +9,18 @@ import {
   getEntityMetadata,
   isAiaoRxBackupError,
   RX_CHANGE_CODEC_VERSION,
-  RX_CHANGE_CODEC_WATERMARK_PREFIX,
   RX_SYSTEM_SCHEMA_VERSION,
-  RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   WorktreeTableSet
 } from '@aiao/rx';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';
 import type { SqliteClientLike } from '../sqlite-core.types.js';
 import { AiaoRxAdapterSqliteError, quote_sql_identifier } from '../sqlite-core.utils.js';
+import { currentMigrationRowName, LEGACY_MIGRATION_TABLE } from '../system/legacy-system-names.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 import {
   assertSqliteSchemaSql,
+  isSqliteRestoreMarkerTable,
   SQLITE_BACKUP_SCHEMA_VERSION,
-  SQLITE_RESTORE_MARKER_TABLE,
   SQLITE_ROWID_KEYWORDS,
   sqliteVirtualTableModule,
   type SqliteBackupObject,
@@ -256,50 +255,69 @@ export const assertNoSqliteShadowTables = (schema: SqliteBackupSchema, adapterNa
 };
 
 /**
+ * 读库里迁移表的全部行名，行名一律按现名给出。
+ *
+ * @param executor - 客户端
+ * @param otherwise - 读失败时的分类
+ * @returns 行名（旧名库里的旧行名已换成现名，旧引导指纹行不算在内）
+ *
+ * @remarks
+ * 现名迁移表在就读它；不在而改名之前的那张在，就读旧的那张——旧客户端（0.0.28 及开发分支的 8 / 9）写的归档
+ * 恢复出来就是旧名库，要等第一次 `connect()` 才升级成现名，恢复后核对时只能先按旧名读。两张都在时现名那张说了算：
+ * 升级过的库里旧名那张是只放水位的墓碑，不是真正的迁移表。两张都不在时照常读现名表，让「表不存在」按 `otherwise` 报出来。
+ */
+const readMigrationRowNames = async (
+  executor: SqliteBackupExecutor,
+  otherwise: SqliteBackupSqlFailure
+): Promise<string[]> => {
+  const currentTable = get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN);
+  const present = await selectSqliteRows(
+    executor,
+    "SELECT name FROM sqlite_schema WHERE type = 'table' AND name IN (?, ?)",
+    [currentTable, LEGACY_MIGRATION_TABLE],
+    otherwise
+  );
+  const names = new Set(present.map(row => sqliteTextValue(row[0], 'table name')));
+  const legacy = !names.has(currentTable) && names.has(LEGACY_MIGRATION_TABLE);
+  const table = legacy ? LEGACY_MIGRATION_TABLE : currentTable;
+  const rows = await selectSqliteRows(
+    executor,
+    `SELECT "name" FROM ${quote_sql_identifier(table)}`,
+    undefined,
+    otherwise
+  );
+  const stored = rows.map(row => sqliteTextValue(row[0], 'migration name'));
+  if (!legacy) return stored;
+  return stored.flatMap(name => {
+    const current = currentMigrationRowName(name);
+    if (current === null) return [];
+    return [current ?? name];
+  });
+};
+
+/**
  * 读库里的系统表结构 / 变更编码水位。
  *
  * @param executor - 客户端
  * @param otherwise - 读失败时的分类：备份时是 `io_error`，恢复后核对时系统表缺失说明归档有问题，是 `corrupt_archive`
- * @returns 水位
+ * @returns 水位；改名之前的库按旧名迁移表读出，见 {@link readMigrationRowNames}
  */
 export const readSqliteSystemVersionState = async (
   executor: SqliteBackupExecutor,
   otherwise: SqliteBackupSqlFailure
-): Promise<AiaoRxSystemVersionState> => {
-  const migrationTable = quote_sql_identifier(
-    get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
-  );
-  const rows = await selectSqliteRows(
-    executor,
-    `SELECT "name" FROM ${migrationTable} WHERE substr("name", 1, ?) = ? OR substr("name", 1, ?) = ?`,
-    [
-      RX_SYSTEM_SCHEMA_WATERMARK_PREFIX.length,
-      RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-      RX_CHANGE_CODEC_WATERMARK_PREFIX.length,
-      RX_CHANGE_CODEC_WATERMARK_PREFIX
-    ],
-    otherwise
-  );
-  return getAiaoRxSystemVersionState(rows.map(row => sqliteTextValue(row[0], 'watermark name')));
-};
+): Promise<AiaoRxSystemVersionState> => getAiaoRxSystemVersionState(await readMigrationRowNames(executor, otherwise));
 
 /**
  * 读库里迁移表的全部行名：恢复时交给核心核对身份绑定（US-040）。迁移表只有几行。
  *
  * @param executor - 客户端
  * @param otherwise - 读失败时的分类
- * @returns `rxdb_migration."name"` 全列
+ * @returns `rx_migration."name"` 全列；改名之前的库按旧名迁移表读出并换成现名，见 {@link readMigrationRowNames}
  */
-export const readSqliteMigrationNames = async (
+export const readSqliteMigrationNames = (
   executor: SqliteBackupExecutor,
   otherwise: SqliteBackupSqlFailure
-): Promise<string[]> => {
-  const migrationTable = quote_sql_identifier(
-    get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
-  );
-  const rows = await selectSqliteRows(executor, `SELECT "name" FROM ${migrationTable}`, undefined, otherwise);
-  return rows.map(row => sqliteTextValue(row[0], 'migration name'));
-};
+): Promise<string[]> => readMigrationRowNames(executor, otherwise);
 
 /**
  * 目标侧的兼容性期望。
@@ -611,7 +629,7 @@ export const readSqliteBackupSchema = async (executor: SqliteBackupExecutor): Pr
   for (const [rawType, rawName, rawTblName, rawSql] of entries) {
     const type = sqliteTextValue(rawType, 'object type');
     const name = sqliteTextValue(rawName, 'object name');
-    if (name.toLowerCase() === SQLITE_RESTORE_MARKER_TABLE) {
+    if (isSqliteRestoreMarkerTable(name)) {
       throw new AiaoRxBackupError('restore_incomplete', 'The database carries an unfinished restore marker');
     }
     if (typeof rawSql !== 'string') throw unsupported(`Object "${name}" has no CREATE statement`, 'sql', rawSql);

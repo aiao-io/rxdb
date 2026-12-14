@@ -7,7 +7,7 @@
  * 3. 已发布头的成员写入按 US-515 写入协议拒绝（首轮无 ECN，全部拒绝，AC#10）；
  * 另加十进制值合同的格式触发器（US-511 AC#23 的存储段）。
  *
- * 消息前缀 `rxdb:<kind>:`（与 US-030 的归一约定同构），错误类归插件（见 `types.ts`）。
+ * 消息前缀 `rx:<kind>:`（与 US-030 的归一约定同构），错误类归插件（见 `types.ts`）。
  * 触发器 DDL 幂等且升级即替换：SQLite `DROP TRIGGER IF EXISTS` + `CREATE TRIGGER`，PG 函数
  * `CREATE OR REPLACE` + `DROP TRIGGER IF EXISTS`。声明只覆盖**状态转移与直连 SQL** 的判定面，跨行聚合
  * （位号计数等）随 US-507 阶段 C 接进发布转移。
@@ -58,11 +58,11 @@ import {
 
 // -----------------------------------------------------[ 消息文本 ]
 
-const WRITE_PROTOCOL = (subject: string, detail: string): string => `rxdb:bom_write_protocol:${subject}:${detail}`;
+const WRITE_PROTOCOL = (subject: string, detail: string): string => `rx:bom_write_protocol:${subject}:${detail}`;
 const PUBLISH_VALIDATION = (subject: string, detail: string): string =>
-  `rxdb:bom_publish_validation:${subject}:${detail}`;
+  `rx:bom_publish_validation:${subject}:${detail}`;
 const DECIMAL_FORMAT = (field: string, detail?: string): string =>
-  `rxdb:bom_decimal_format:${field}${detail ? `:${detail}` : ''}`;
+  `rx:bom_decimal_format:${field}${detail ? `:${detail}` : ''}`;
 
 // 头未挂路线时投料工序 / 分摊行无从解析（爆炸与卷算会静默按无工序损耗计）：发布门、已发布头的
 // 成员写入与历史通道的 routing_id 补丁三处同口径拒绝；草稿头可暂缺路线（历史装载先建行后挂路线）

@@ -22,7 +22,7 @@ export type ReplayStashClaim =
   | { readonly kind: 'invalid'; readonly sessionId: string | null; readonly error: Error };
 
 /** 暂存键：每个被录应用库一个。 */
-export const replayStashKey = (dbName: string): string => `rxdb-replay:active:${dbName}`;
+export const replayStashKey = (dbName: string): string => `rx-replay:active:${dbName}`;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 

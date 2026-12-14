@@ -44,8 +44,8 @@ interface BomInstanceTraceResult {
   matches: BomInstanceTraceMatch[];
   truncated: boolean;
 }
-rxdb.bom.expandInstance(rootId, options?): Promise<BomInstanceTreeResult>;
-rxdb.bom.whereUsedInstance(target, options?): Promise<BomInstanceTraceResult>;
+rx.bom.expandInstance(rootId, options?): Promise<BomInstanceTreeResult>;
+rx.bom.whereUsedInstance(target, options?): Promise<BomInstanceTraceResult>;
 ```
 
 - 无 asOfDate 查历史；有时点筛选 installedAt <= t 且 removedAt 为空或 > t，不读系统时钟。

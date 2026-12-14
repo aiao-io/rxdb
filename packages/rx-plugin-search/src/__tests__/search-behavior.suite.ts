@@ -130,17 +130,17 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
 
   await articleRepo.create(
     rx.entityManager.instantiate(Article, {
-      title: 'rxdb local-first guide',
-      body: 'Long form workflows for rxdb local-first search integration coverage.',
+      title: 'rx local-first guide',
+      body: 'Long form workflows for rx local-first search integration coverage.',
       category: 'tech' as const,
-      tags: ['rxdb', 'guide'],
+      tags: ['rx', 'guide'],
       authorId: 'author-1',
       viewCount: 1
     })
   );
   await articleRepo.create(
     rx.entityManager.instantiate(Article, {
-      title: 'rxdb adapters handbook',
+      title: 'rx adapters handbook',
       body: 'Focuses on adapter internals without the local first phrase.',
       category: 'tech' as const,
       tags: ['adapters', 'sqlite'],
@@ -164,8 +164,8 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
     rx.entityManager.instantiate(Article, {
       // SQLC-013：中英/数字紧邻且不带空格。unicode61 不在脚本边界切词，
       // 索引侧不补空格时整串是一个 token，查询侧却分段编译 → FTS 零召回。
-      title: 'rxdb中文混排v2',
-      body: '混排场景：rxdb搜索与sqlite全文检索，第3章节。',
+      title: 'rx中文混排v2',
+      body: '混排场景：rx搜索与sqlite全文检索，第3章节。',
       category: 'tech' as const,
       tags: ['混排', 'mixed'],
       authorId: 'author-5',
@@ -186,7 +186,7 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
   await commentRepo.create(
     rx.entityManager.instantiate(Comment, {
       articleId: 'article-a',
-      content: 'rxdb local-first comments are useful for ranking checks.',
+      content: 'rx local-first comments are useful for ranking checks.',
       authorName: 'Alice'
     })
   );
@@ -284,7 +284,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       }
     });
 
-    it('registers regexp/regexp_replace/rxdb_fts_bigram with correct arity on a live connection', async () => {
+    it('registers regexp/regexp_replace/rx_fts_bigram with correct arity on a live connection', async () => {
       const harness = await factory.createHarness();
       cleanups.push(() => harness.cleanup());
 
@@ -300,7 +300,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       expect(await firstCell("SELECT 'abc' REGEXP '^b' AS hit")).toBe(0);
       expect(await firstCell("SELECT regexp_replace('a', 'banana', 'o') AS out")).toBe('bonana');
       expect(await firstCell("SELECT regexp_replace('a', 'banana', 'o', 'g') AS out")).toBe('bonono');
-      expect(await firstCell("SELECT rxdb_fts_bigram('搜索') AS out")).toBe('搜 索 搜索');
+      expect(await firstCell("SELECT rx_fts_bigram('搜索') AS out")).toBe('搜 索 搜索');
     });
 
     it('supports English and Chinese single-character searches against real FTS', async () => {
@@ -310,7 +310,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       const english = observeHandle(harness.rx.searchCollection('Article', 'r'));
       const englishTerminal = await english.waitForTerminal();
       expect(englishTerminal.state).toBe('success');
-      expect(englishTerminal.results.some(result => result.snippet.includes('rxdb'))).toBe(true);
+      expect(englishTerminal.results.some(result => result.snippet.includes('rx'))).toBe(true);
       english.destroy();
 
       const chinese = observeHandle(harness.rx.searchCollection('Article', '数'));
@@ -333,7 +333,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
         return terminal.results.map(result => result.id).sort();
       };
 
-      expect(await search('rxdb:local')).toEqual(await search('rxdb local'));
+      expect(await search('rx:local')).toEqual(await search('rx local'));
     });
 
     // unicode61 把一整段连续中文切成单个 token，中缀查询在 FTS 层 100% 零召回，
@@ -388,7 +388,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       };
 
       // 中英紧邻：'rx搜索' 编译成 rx 前缀 AND '搜索' phrase，body 里两段紧贴
-      await expectFtsOnlyHit('rxdb搜索');
+      await expectFtsOnlyHit('rx搜索');
       // CJK 紧跟在拉丁词之后：'中文混排' 的第一个字紧贴 title 里的 'rx'
       await expectFtsOnlyHit('中文混排');
       // 数字夹在两段 CJK 中间：'第3章'
@@ -401,14 +401,14 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       const harness = await factory.createHarness();
       cleanups.push(() => harness.cleanup());
 
-      const handle = harness.rx.search('rxdb local-first', { pageSize: 1 });
+      const handle = harness.rx.search('rx local-first', { pageSize: 1 });
       const observer = observeHandle(handle);
       const firstPage = await observer.waitForTerminal();
       expect(firstPage.state).toBe('success');
       expect(firstPage.results).toHaveLength(1);
       expect(firstPage.hasMore).toBe(true);
       expect(firstPage.results[0].snippet).not.toContain('<mark>');
-      expect(firstPage.results[0].snippet).toContain('rxdb');
+      expect(firstPage.results[0].snippet).toContain('rx');
 
       await handle.loadMore();
       await vi.waitFor(() => {

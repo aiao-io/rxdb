@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
           <input
             ref="startup-file"
             type="file"
-            accept=".rxdb"
+            accept=".rx"
             hidden
             :aria-label="t('shell.startup.fileLabel')"
             data-testid="restore-file"
@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
         <input
           ref="menu-file"
           type="file"
-          accept=".rxdb"
+          accept=".rx"
           hidden
           :aria-label="t('shell.bar.fileLabel')"
           data-testid="restore-file-menu"

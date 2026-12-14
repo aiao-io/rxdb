@@ -184,7 +184,7 @@ US-306 阶段 B 只负责建表与「从已存在的 session 派生 conflicted�
 物理表名、字段、索引、FK、加密 envelope 与迁移版本以代码为准（[`@aiao/rx-plugin-working-tree`](../../packages/rx-plugin-working-tree/src/)
 的 `*.entity.ts` 与 `migrations/`），设计记录归档在 `git show f9528e8f:specs/001-working-tree-commits/data-model.md`。
 本 Epic 只定死其中一条：`WorkingTreeEntry` 是**独立表**并完整复制 patch / inverse patch，**不复用 `AiaoRxChange`**、
-也不只存其外键——`rxdb_change` 行会被删分支级联删除、[compact-changes.ts](../../packages/rx/src/sync-contract/compact-changes.ts)
+也不只存其外键——`rx_change` 行会被删分支级联删除、[compact-changes.ts](../../packages/rx/src/sync-contract/compact-changes.ts)
 压缩合并、`revertChangeId` 标记回滚与 `redoInvalidatedAt` 标记失效四条既有路径删除或失效，只引用不复制会让冷重放缺项。
 但 `WorkingTreeState` 只存计数和 revision 不算完成：必须有可枚举、可重放、按分支隔离的未提交变更单元。
 `CommitChangeSet` 必须复制完整的不可变恢复数据，不能只引用可能被 undo、清理或删分支删除的
@@ -286,7 +286,7 @@ durable domain session 派生，v1 唯一来源是 `WorkingTreeRestoreSession` �
 | QueryCache 同步类型的实体                                                                                                  | 可从远端重建的缓存，不是用户编辑的结果；混进 commit 会让一次缓存刷新把工作树永久标成 dirty                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | 实体行上的 `remoteId`、同步水位、审计时间                                                                                  | 同步机制自身的簿记字段，不表达用户意图；回填它们是对实体行的 UPDATE，但不构成业务净变化                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 插件在业务表上加装的**派生索引列**（PG FTS 的 `_fts`）                                                                     | 由数据库 trigger 从 tracked 字段实时算出的冗余投影，不是用户输入；源字段已经 tracked，再记一遍等于同一份内容进两次版本控制。列名 MUST 由插件静态声明并登记，不得由调用方任意指定                                                                                                                                                                                                                                                                                                                                                                                                     |
-| 关闭变更日志（`@Entity({ log: false })`）的实体；目前只有 storage 插件的文件元数据 `StorageFileMeta`，连同它指向的文件内容 | 写不产生 `rxdb_change`：捕获、分支投影、历史与撤销、同步推送都建在变更日志上，一个也看不见它，「净变化能由 HEAD + `WorkingTreeEntry` 重放」对它不成立；判成 tracked 只会让批量写与 raw 写被拦、事务写静默放行，违反下面第二条不变量。storage 的文件内容另落在 OPFS 或本地文件系统、不在主库事务之内，只版本化元数据会让恢复与切分支把元数据带回旧状态，内容却是按路径覆盖后的最新字节或已删除，比不版本化更糟。需要随版本回溯的附件由应用层按不可变方式使用（新内容写新路径、不覆盖不删除）；转为内容寻址的触发条件见[多检出位对 storage 的影响](#rx-plugin-storage文件不进版本控制) |
+| 关闭变更日志（`@Entity({ log: false })`）的实体；目前只有 storage 插件的文件元数据 `StorageFileMeta`，连同它指向的文件内容 | 写不产生 `rx_change`：捕获、分支投影、历史与撤销、同步推送都建在变更日志上，一个也看不见它，「净变化能由 HEAD + `WorkingTreeEntry` 重放」对它不成立；判成 tracked 只会让批量写与 raw 写被拦、事务写静默放行，违反下面第二条不变量。storage 的文件内容另落在 OPFS 或本地文件系统、不在主库事务之内，只版本化元数据会让恢复与切分支把元数据带回旧状态，内容却是按路径覆盖后的最新字节或已删除，比不版本化更糟。需要随版本回溯的附件由应用层按不可变方式使用（新内容写新路径、不覆盖不删除）；转为内容寻址的触发条件见[多检出位对 storage 的影响](#rx-plugin-storage文件不进版本控制) |
 
 草稿缓存不在本表内——它**根本没进主库**，属于上一节四层对照里的 buffer 层，不需要 untracked 豁免。
 
@@ -499,7 +499,7 @@ rx-plugin-working-tree / rx-plugin-querycache 五个包里，只扫单个包的�
 （[pull-conflict-utils.ts](../../packages/rx-plugin-sync/src/pull-conflict-utils.ts) 的 `resolveConflictsAndBuildActions`
 → `executor.mergeChanges(actions, undefined, true)`），并把落败的本地 `AiaoRxChange` 标记 superseded。
 `WorkingTreeEntry` 的主键粒度是 database + branch + unit，一个单元至多一行；其 patch / inverse patch 是完整快照、
-不引用 `rxdb_change`，因此标记 superseded 不会顺带改变条目，必须显式重算：
+不引用 `rx_change`，因此标记 superseded 不会顺带改变条目，必须显式重算：
 
 | 裁决                                                        | 业务表             | 工作树条目 | `workingTreeRevision` |
 | ----------------------------------------------------------- | ------------------ | ---------- | --------------------- |
@@ -512,7 +512,7 @@ rx-plugin-working-tree / rx-plugin-querycache 五个包里，只扫单个包的�
 patch / inverse patch 换成新的完整快照、`type` 按 baseline 与新值重判、`origin = 'remote_sync'`、来源 change ID
 指向远端 change、`sequence` 取该分支**新的最大值**；净差为空时删除该行。`sequence` 取新最大值是必需的——
 沿用旧值会让该单元在重放序中排到后续本地编辑之前，终值出错。重算后 `origin` 一律记 `remote_sync`，即使该行
-原本是 `local`：`origin` 是「这一行当前内容的来源」，不是「这个单元历史上被谁碰过」，后者由 `rxdb_change` 承担。
+原本是 `local`：`origin` 是「这一行当前内容的来源」，不是「这个单元历史上被谁碰过」，后者由 `rx_change` 承担。
 
 ### raw SQL / adapter 直写的 bypass 门禁判定
 
@@ -537,7 +537,7 @@ patch / inverse patch 换成新的完整快照、`type` 按 baseline 与新值�
 2. 非写语句（`SELECT` / `EXPLAIN` / 只读 `PRAGMA` / `WITH … SELECT`）→ 放行。
 3. 写目标表 ∩ **版本化业务实体表** ≠ ∅，**且**被写列集 ⊄ **untracked 字段域** → 抛 `commit_capability_mismatch`，
    **业务表零变化**（拒绝发生在执行前，不是写完回滚）。被写列集无法确定时按「不是子集」处理（同下方 fail-closed 口径）。
-4. 其余写目标（FTS5 虚拟表与影子表、`rxdb_*` 系统表、查询缓存实体表、临时表），以及第 3 步中**只**触及
+4. 其余写目标（FTS5 虚拟表与影子表、`rx_*` 系统表、查询缓存实体表、临时表），以及第 3 步中**只**触及
    untracked 字段域的写入 → 放行；后者放行后同样不创建工作树单元、不递增 working-tree revision。
 
 **判定里没有「受信 `intent` 豁免」这一步。** 受信调用点全部走 `switchBranch` / `mergeChanges` 这两个带类型的写原语，

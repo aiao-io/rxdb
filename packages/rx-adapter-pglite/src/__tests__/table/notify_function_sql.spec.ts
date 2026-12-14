@@ -14,10 +14,10 @@ describe('notify_function_sql', () => {
     expect(sql).toContain("TG_OP = 'DELETE'");
   });
 
-  it('uses rxdb schema for system tables and public otherwise', () => {
-    const system = generateNotifyTriggerSQL('rxdb_change');
-    expect(system).toContain("schemaname = 'rxdb'");
-    expect(system).toContain('"rxdb"."rxdb_change"');
+  it('uses rx schema for system tables and public otherwise', () => {
+    const system = generateNotifyTriggerSQL('rx_change');
+    expect(system).toContain("schemaname = 'rx'");
+    expect(system).toContain('"rx"."rx_change"');
 
     const publicTable = generateNotifyTriggerSQL('users');
     expect(publicTable).toContain("schemaname = 'public'");
@@ -25,19 +25,19 @@ describe('notify_function_sql', () => {
   });
 
   it('removes triggers with matching schema', () => {
-    expect(removeNotifyTriggerSQL('rxdb_branch')).toContain('"rxdb"."rxdb_branch"');
+    expect(removeNotifyTriggerSQL('rx_branch')).toContain('"rx"."rx_branch"');
     expect(removeNotifyTriggerSQL('orders')).toContain('"public"."orders"');
   });
 
   it('builds full infrastructure with default and custom watch tables', () => {
     const defaults = generateNotifyInfrastructureSQL();
     expect(defaults).toContain('notify_change()');
-    expect(defaults).toContain('rxdb_change_notify_trigger');
-    expect(defaults).toContain('rxdb_branch_notify_trigger');
-    expect(defaults).toContain('rxdb_migration_notify_trigger');
+    expect(defaults).toContain('rx_change_notify_trigger');
+    expect(defaults).toContain('rx_branch_notify_trigger');
+    expect(defaults).toContain('rx_migration_notify_trigger');
 
     const custom = generateNotifyInfrastructureSQL(['custom_table']);
     expect(custom).toContain('custom_table_notify_trigger');
-    expect(custom).not.toContain('rxdb_change_notify_trigger');
+    expect(custom).not.toContain('rx_change_notify_trigger');
   });
 });

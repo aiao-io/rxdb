@@ -44,7 +44,7 @@ describe('notify trigger debug', () => {
     expect(funcResult.rows.length).toBeGreaterThan(0);
   });
 
-  it('should trigger NOTIFY when inserting into RxDBChange', async () => {
+  it('should trigger NOTIFY when inserting into AiaoRxChange', async () => {
     const todo = new Todo();
     todo.title = 'test';
     await todo.save();

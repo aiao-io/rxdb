@@ -18,7 +18,7 @@ description: React Admin 应用模板（US-528）的源码基线、依赖、样�
 
 [`ENTITIES`](https://github.com/aiao-io/rx/blob/main/rx-admin-template/apps/react/src/app/entities/asset-entities.ts)
 注册资产分类、资产与维护记录。模型 UI 提供列表、详情、表单、校验和查询筛选，应用另外接线导航、全文搜索与备份恢复。
-[`createWorkbenchDatabase`](https://github.com/aiao-io/rx/blob/main/rx-admin-template/apps/react/src/app/rxdb/setup_rx.ts)
+[`createWorkbenchDatabase`](https://github.com/aiao-io/rx/blob/main/rx-admin-template/apps/react/src/app/rx/setup_rx.ts)
 使用 sqlite-wasm 主线程 IndexedDB，以满足当前搜索和备份组合。
 
 仓库内浏览器闭环由全栈用例项目 `rx-admin-template-fullstack-e2e` 覆盖（一次性 Supabase 栈，需要 Docker）：

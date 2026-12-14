@@ -75,7 +75,7 @@ describe('BoardShell（React 外壳）', () => {
 
   const chooseFile = (testId: string): void => {
     const fileInput = byTestId(testId) as HTMLInputElement;
-    Object.defineProperty(fileInput, 'files', { value: [new File(['x'], 'board.rxdb')], configurable: true });
+    Object.defineProperty(fileInput, 'files', { value: [new File(['x'], 'board.rx')], configurable: true });
     fireEvent.change(fileInput);
   };
 
@@ -129,7 +129,7 @@ describe('BoardShell（React 外壳）', () => {
     fireEvent.click(byTestId('host-confirm-yes'));
     await waitFor(() => expect(opened.length).toBe(before + 1), { timeout: 8000 });
     await waitFor(() => expect(allByTestId('task-card')).toHaveLength(12), { timeout: 8000 });
-    expect(opened.at(-1)?.config.dbName).toBe('rxdb-board-restore-1@0_1');
+    expect(opened.at(-1)?.config.dbName).toBe('rx-board-restore-1@0_1');
   });
 
   it('从备份恢复：已有看板先确认；适配器不支持恢复时如实报错、原看板留着', async () => {
@@ -175,7 +175,7 @@ describe('BoardShell（React 外壳）', () => {
     restoring.unmount();
 
     const hanging = {
-      config: { dbName: 'rxdb-board-restore-0@0_1' },
+      config: { dbName: 'rx-board-restore-0@0_1' },
       connect: () => new Promise(() => undefined),
       disconnectAll: async () => undefined
     } as unknown as AiaoRx;
@@ -184,8 +184,8 @@ describe('BoardShell（React 外壳）', () => {
         options={optionsWith({
           createAiaoRx: () => hanging,
           runtime: {
-            ...memoryRuntime({ [PENDING_SWITCH_KEY]: 'rxdb-board-restore-0' }),
-            listDatabases: async () => ['rxdb-board-restore-0']
+            ...memoryRuntime({ [PENDING_SWITCH_KEY]: 'rx-board-restore-0' }),
+            listDatabases: async () => ['rx-board-restore-0']
           }
         })}
       />

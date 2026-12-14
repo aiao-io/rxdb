@@ -114,6 +114,6 @@ describe('检出位写入隔离', () => {
     expect(database.worktreeTableSet.isMain).toBe(true);
     expect(await checkouts.list()).toEqual([]);
     const locks = await navigator.locks.query();
-    expect(locks.held?.some(item => item.name === `rxdb-worktree:${database.config.dbName}:${row.id}`)).toBe(false);
+    expect(locks.held?.some(item => item.name === `rx-worktree:${database.config.dbName}:${row.id}`)).toBe(false);
   });
 });

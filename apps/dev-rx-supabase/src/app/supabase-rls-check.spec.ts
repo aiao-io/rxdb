@@ -16,8 +16,8 @@ describe('DEMO_RLS_CHECK', () => {
 
   it('日志表、分支表、按身份分区的商品表、公开视图与订单演示的表（含证件与订单项—分类的中间表）照常自检', () => {
     expect(DEMO_RLS_CHECK.tables).toEqual([
-      { schema: 'public', table: 'rxdb_change' },
-      { schema: 'public', table: 'rxdb_branch' },
+      { schema: 'public', table: 'rx_change' },
+      { schema: 'public', table: 'rx_branch' },
       tableOf(CatalogItem),
       tableOf(PublicCatalogItem),
       tableOf(DemoOrderItem),

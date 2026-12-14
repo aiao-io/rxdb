@@ -591,7 +591,7 @@ ${className}
     const aiaoRxModule = indexDefinitionFile.addModule({
       name: '"@aiao/rx"',
       hasDeclareKeyword: true,
-      docs: ['rxdb']
+      docs: ['rx']
     });
 
     // interface（接口）
@@ -678,7 +678,7 @@ ${className}
     const aiaoRxModule = indexDefinitionFile.addModule({
       name: '"@aiao/rx"',
       hasDeclareKeyword: true,
-      docs: ['rxdb']
+      docs: ['rx']
     });
     const aiaoRxInterface = aiaoRxModule.addInterface({
       name: 'AiaoRx',

@@ -176,7 +176,10 @@ async function main(action) {
   } else if (action === 'logs' || action === 'logs-follow') {
     await compose(['--profile', 'studio', 'logs', '--tail', '60', ...(action === 'logs-follow' ? ['--follow'] : [])]);
   } else if (action === 'migrate') {
+    // 改名升级打头：0.0.29 之前建的本地库还是 rxdb_* 旧名，先原地改名，后面的新名参考 SQL 才不会另建一套空表；
+    // 新库与已改名的库上它是空操作。整批同一事务，提交前由它核对 02 / 04 / 权限脚本都已重放
     const core = [
+      'production/rx-rename-upgrade.sql',
       '01-rx-system-tables.sql',
       '02-rx-sync-functions.sql',
       '04-rx-utils-functions.sql',

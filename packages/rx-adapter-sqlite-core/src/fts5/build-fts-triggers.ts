@@ -14,7 +14,7 @@ const valueExpr = (field: FtsField, alias: 'NEW' | 'OLD', valueWrapper?: string)
 /** {@link buildFtsTriggersSql} 的可选项。 */
 export interface FtsTriggerOptions {
   /**
-   * 写入 FTS 索引前套用的 SQL 函数名（如 `rxdb_fts_bigram`）。
+   * 写入 FTS 索引前套用的 SQL 函数名（如 `rx_fts_bigram`）。
    *
    * @remarks
    * 缺省不套用，行为与历史版本完全一致——其余适配器无需注册任何自定义函数。

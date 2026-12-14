@@ -92,7 +92,7 @@ for (const committed of [false, true]) {
       const logCount = async () =>
         (
           await admin
-            .from('rxdb_change')
+            .from('rx_change')
             .select('id', { count: 'exact', head: true })
             .eq('entityId', record.data.id)
             .throwOnError()

@@ -75,31 +75,31 @@ describe('cleanup_db', () => {
   it('清空业务表与系统表', async () => {
     const { adapter, executedSql } = createCleanupAdapter([
       ['public$todos', 'CREATE TABLE "public$todos" (...)'],
-      ['rxdb$rxdb_change', 'CREATE TABLE "rxdb$rxdb_change" (...)']
+      ['rx$rx_change', 'CREATE TABLE "rx$rx_change" (...)']
     ]);
 
     await cleanup_db(adapter);
 
     expect(executedSql).toContain('DELETE FROM "public$todos";');
-    expect(executedSql).toContain('DELETE FROM "rxdb$rxdb_change";');
+    expect(executedSql).toContain('DELETE FROM "rx$rx_change";');
   });
 
   // 清库要回到的是**新库形态**。对一个没装 `@aiao/rx-plugin-working-tree` 的库而言，
   // 新库形态就是「main 分支行 + 它的激活态哨兵」，一行不多。两者必须同进同出：
   // 只补 `id='main'` 会留下一条谁也没激活的分支，`resolveCurrentBranch()` 当场读不到激活行。
   //
-  // 夹具里必须真有 `rxdb$rxdb_branch`：补回这一行的前提是刚刚清空了它。库里没这张表却照样
+  // 夹具里必须真有 `rx$rx_branch`：补回这一行的前提是刚刚清空了它。库里没这张表却照样
   // INSERT 只会得到 `no such table`，所以补不补由「这次清理是否碰了分支表」决定，而不是无条件执行。
   it('把 main 分支行连同激活态哨兵一并补回', async () => {
     const { adapter, executedSql } = createCleanupAdapter([
       ['public$todos', 'CREATE TABLE "public$todos" (...)'],
-      ['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']
+      ['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']
     ]);
 
     await cleanup_db(adapter);
 
     expect(executedSql).toContain(
-      `INSERT INTO "rxdb$rxdb_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('main',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`
+      `INSERT INTO "rx$rx_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('main',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`
     );
   });
 
@@ -127,7 +127,7 @@ describe('cleanup_db', () => {
     const { adapter, savedRows } = createCleanupAdapter(
       [
         ['public$todos', 'CREATE TABLE "public$todos" (...)'],
-        ['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']
+        ['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']
       ],
       [
         {
@@ -155,16 +155,16 @@ describe('cleanup_db', () => {
     const { adapter, executedSql } = createCleanupAdapter(
       [
         ['public$todos', 'CREATE TABLE "public$todos" (...)'],
-        ['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']
+        ['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']
       ],
       [{ createInitialRows: () => [{ id: 'wt-main' }] }]
     );
 
     await cleanup_db(adapter);
 
-    const branchInsertIndex = executedSql.findIndex(sql => sql.startsWith('INSERT INTO "rxdb$rxdb_branch"'));
+    const branchInsertIndex = executedSql.findIndex(sql => sql.startsWith('INSERT INTO "rx$rx_branch"'));
     const saveManyIndex = executedSql.indexOf('<saveMany>');
-    const switchToMainIndex = executedSql.findIndex(sql => sql.startsWith('UPDATE "rxdb$rxdb_branch"'));
+    const switchToMainIndex = executedSql.findIndex(sql => sql.startsWith('UPDATE "rx$rx_branch"'));
     expect(branchInsertIndex).toBeGreaterThanOrEqual(0);
     expect(saveManyIndex).toBeGreaterThan(branchInsertIndex);
     expect(switchToMainIndex).toBeGreaterThan(saveManyIndex);
@@ -176,7 +176,7 @@ describe('cleanup_db', () => {
   it('先 defer 外键再逐表 DELETE：sqlite_master 的顺序不是拓扑序', async () => {
     const { adapter, executedSql } = createCleanupAdapter([
       ['public$todos', 'CREATE TABLE "public$todos" (...)'],
-      ['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']
+      ['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']
     ]);
 
     await cleanup_db(adapter);
@@ -202,7 +202,7 @@ describe('cleanup_db', () => {
       ['public$docs_segdir', 'CREATE TABLE "public$docs_segdir"(level INTEGER, idx INTEGER)'],
       ['public$docs_stat', 'CREATE TABLE "public$docs_stat"(id INTEGER PRIMARY KEY, value BLOB)'],
       ['public$docs_audit', 'CREATE TABLE "public$docs_audit" (...)'],
-      ['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']
+      ['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']
     ]);
 
     await cleanup_db(adapter);
@@ -212,11 +212,11 @@ describe('cleanup_db', () => {
       'DELETE FROM "public$geo";',
       'DELETE FROM "public$docs";',
       'DELETE FROM "public$docs_audit";',
-      'DELETE FROM "rxdb$rxdb_branch";'
+      'DELETE FROM "rx$rx_branch";'
     ]);
   });
 
-  // SQLite 的内部表不属于「测试数据」。尤其是 `sqlite_sequence`：`rxdb$rxdb_change.id` 是
+  // SQLite 的内部表不属于「测试数据」。尤其是 `sqlite_sequence`：`rx$rx_change.id` 是
   // `INTEGER PRIMARY KEY AUTOINCREMENT`，产品语义是**全局单调、删行也不回收**；重置序列会让
   // 每个测试的变更 id 都从 1 重来。上一个测试的变更事件是异步投递的，它可能在 cleanAllCache()
   // 之后才把 AiaoRxChange#1 水合回身份缓存，于是下一个测试查到的第 1 条变更行会命中那个

@@ -27,9 +27,9 @@
  * 另写一套简化遍历的代价不是重复代码，是迁移期与运行期对同一个库给出两种答案：
  * 迁移放行了一条 `switchBranch` 实际走不通的分支。
  *
- * **旧 change 一行不删。** undo/redo 与 `restoreEntity` 仍然靠 `rxdb_change`（FR-018/019）；
+ * **旧 change 一行不删。** undo/redo 与 `restoreEntity` 仍然靠 `rx_change`（FR-018/019）；
  * 「既然有了 commit 历史旧 change 就是冗余」是很自然的念头，但删掉等于把既有能力换成新能力。
- * 本模块只读 `rxdb_branch` / `rxdb_change`，只写 commit 侧的表。
+ * 本模块只读 `rx_branch` / `rx_change`，只写 commit 侧的表。
  */
 
 import type { IRepository, TransactionExecutor } from '@aiao/rx';
@@ -47,11 +47,11 @@ import { writeCommit } from './write-commit.js';
 export type BranchNotMaterializableReason =
   /** 分支父链成环或指向一条不存在的父分支 */
   | 'corrupt_branch_history'
-  /** 走到该分支所需的某条 `rxdb_change` 已经不在库里 */
+  /** 走到该分支所需的某条 `rx_change` 已经不在库里 */
   | 'missing_change';
 
 /**
- * 某条**本地**分支无法沿 `rxdb_change` 链无缺口物化，整条迁移失败（FR-049）。
+ * 某条**本地**分支无法沿 `rx_change` 链无缺口物化，整条迁移失败（FR-049）。
  *
  * @remarks
  * 携带的三个值都是身份或枚举：分支 id、成因、一句人读的定位信息。**不带** patch 或
@@ -119,7 +119,7 @@ export interface EnableMigrationResult {
 
 /** 走完一遍判定所需的上下文，避免逐分支重算「当前库停在哪」。 */
 interface MaterializationContext {
-  /** 读 `rxdb_change` 用 */
+  /** 读 `rx_change` 用 */
   readonly changeRepository: IRepository<typeof AiaoRxChange>;
 
   /** 全量分支，**含远端**：父链要在完整集合上解析 */
@@ -222,7 +222,7 @@ const assertBranchReplayable = async (context: MaterializationContext, branch: A
     throw new BranchNotMaterializableError(
       branch.id,
       'missing_change',
-      `change '${missing}' is no longer in rxdb_change`
+      `change '${missing}' is no longer in rx_change`
     );
   }
 };
@@ -242,7 +242,7 @@ const assertBranchReplayable = async (context: MaterializationContext, branch: A
  * 第二条路上的 CAS 条件（`generation` / `status`）会被悄悄放宽，而放宽之后没有任何测试会红。
  *
  * ref 缺行走 {@link ensureBranchCommitRows} **补出来**，不抛错：旧版本的 `createBranch()`
- * 只写了 `rxdb_branch` 一行，这些分支上一读就抛会让整条一次性初始化迁移永久回滚——
+ * 只写了 `rx_branch` 一行，这些分支上一读就抛会让整条一次性初始化迁移永久回滚——
  * 而 `working-tree-facade.ts` 承诺的「再调一次 `enable()` 补根」正是为这种情况准备的。
  * 补建只对**本地**分支发生（`localBranches` 已经滤掉远端）。
  *

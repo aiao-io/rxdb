@@ -89,7 +89,7 @@ function createRecordingContribution(
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-create-branch-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-create-branch-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -163,7 +163,7 @@ describe('create_branch', () => {
     } as unknown as VersionManager;
   });
 
-  // 哨兵 `'*active*'` 与用户分支 id 同处 `rxdb_branch.id` 一列。校验挡在**最前面**：
+  // 哨兵 `'*active*'` 与用户分支 id 同处 `rx_branch.id` 一列。校验挡在**最前面**：
   // 排在查重之后的话，一条叫 `*active*` 的分支会先跑完本地查重、再跑一趟远端 RTT，
   // 最后才被拒——而它从第一个字符起就不可能可用。
   it('拒绝含 active 哨兵保留字符的分支 id，且不查库', async () => {

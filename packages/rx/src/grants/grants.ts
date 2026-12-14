@@ -71,9 +71,9 @@ const isOlder = (candidate: AiaoRxGrantSnapshot, current: AiaoRxGrantSnapshot): 
  * 规则形式的写权限（`permissions: { update: { requires: 'edit' } }`）按这份快照判定。
  *
  * - **来源**：有实体声明了作用域（`access`）、且远端适配器报告授权（`AiaoRxAdapterRemoteBase.callerGrants()`，
- *   Supabase 读 `rxdb_caller_grants()`）时，快照来自远端：远端连接时、同步每一轮进门时与 {@link AiaoRxGrants.refresh}
+ *   Supabase 读 `rx_caller_grants()`）时，快照来自远端：远端连接时、同步每一轮进门时与 {@link AiaoRxGrants.refresh}
  *   各问一次，{@link AiaoRxGrants.set} 被拒。否则快照由应用经 {@link AiaoRxGrants.set} 设入。一个实例只认一个来源。
- * - **落库**：快照写进本实例的本地库（`rxdb_grant_state`）。本地库按身份分库（US-035），换身份就是换库，
+ * - **落库**：快照写进本实例的本地库（`rx_grant_state`）。本地库按身份分库（US-035），换身份就是换库，
  *   快照不跨库；离线关库重开，`connect()` 读回上次的快照，照样按它判定。远端在本地库之前连上时，那一次只发布、
  *   不落库，下一次刷新再落库。
  * - **离线**：远端连接时连不上远端，沿用上次的快照；远端没部署授权函数这类配置错误让连接失败。

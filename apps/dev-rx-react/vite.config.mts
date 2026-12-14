@@ -28,7 +28,7 @@ const pwaOptions: Partial<VitePWAOptions> = {
       }
     ],
     name: 'AiaoRX React PWA',
-    short_name: 'rxdb',
+    short_name: 'rx',
     theme_color: '#ffffff'
   },
   includeAssets: ['favicon.svg', 'favicon.ico', 'robots.txt'],

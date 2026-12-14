@@ -435,7 +435,7 @@ const importInto = async (rx: AiaoRx, commits: readonly CommitExchangeRecord[]) 
 /** 当前分支的提交历史：与提交身份有关的那几列都在条目上。 */
 const commitLogOf = async (rx: AiaoRx) => (await rx.workingTree.listCommits()).entries;
 
-/** `rxdb_commit` 全表的行数：被拒的导入一个节点都不该写。 */
+/** `rx_commit` 全表的行数：被拒的导入一个节点都不该写。 */
 const commitRowCountOf = async (rx: AiaoRx): Promise<number> => {
   const adapter = await localAdapterOf(rx);
   return adapter.transaction(async executor => {

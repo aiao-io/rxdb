@@ -78,7 +78,7 @@ const query = <T extends object>(rows: readonly T[], options: QueryOptions): T[]
 };
 
 /**
- * 手写一段分支历史，并按 `rxdb_change` / `rxdb_branch` 的查询规则求值的只读仓库。
+ * 手写一段分支历史，并按 `rx_change` / `rx_branch` 的查询规则求值的只读仓库。
  *
  * @remarks
  * 变更行的补丁按「分支当时的真实状态」生成：UPDATE 的反向补丁取改之前的值，DELETE 的反向补丁是整行。

@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 立项
 
-2026-11-26 owner 授权。症状出自 `dev-rx-supabase` 的极光百货：同一租户的管理员与员工分不开。服务端收口与演示由 [US-234](../adapter/US-234-supabase-tenant-member-permissions.md) 交付，它的阶段 A 只能在应用里手写判定（读 `rxdb_caller_grants()`、按租户比对），引擎与三端组件都不知道「员工」这回事。
+2026-11-26 owner 授权。症状出自 `dev-rx-supabase` 的极光百货：同一租户的管理员与员工分不开。服务端收口与演示由 [US-234](../adapter/US-234-supabase-tenant-member-permissions.md) 交付，它的阶段 A 只能在应用里手写判定（读 `rx_caller_grants()`、按租户比对），引擎与三端组件都不知道「员工」这回事。
 
 权限模型按 [epic-015](../../epics/epic-015-identity-scoped-sync.md) 已拍板的成员权限来：一行属于一个作用域，调用者在每个作用域上有一组权限，增删改各要求其中一项。不做全局角色列表，也不单设「仅所有者」谓词：
 
@@ -58,7 +58,7 @@ INVEST 检查清单:
 
 3. **身份已经一库一个。** US-035 交付了 [`AiaoRxIdentity`](../../../packages/rx/src/system/identity-binding.ts) 与打开时核对：库按身份命名并绑定，远端会话对不上就抛 [`AiaoRxIdentityMismatchError`](../../../packages/rx/src/system/identity-binding.ts)，一个请求都不发。「一个实例一个身份」「待推变更不跨身份推送」由它覆盖（[US-035](US-035-identity-bound-local-database.md) AC#4、#6、#7）；授权快照跟着身份的库走，不需要运行时换身份。
 
-4. **读授权已经按分区。** Supabase 的读范围由 `rxdb_caller_buckets()` 裁决，同步插件每轮拉取经 [`getCallerBuckets()`](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts) 取一次（US-033）。写侧没有机器可读的授权：US-234 阶段 A 补上 `rxdb_caller_grants()`，本故事阶段 C 消费它。
+4. **读授权已经按分区。** Supabase 的读范围由 `rx_caller_buckets()` 裁决，同步插件每轮拉取经 [`getCallerBuckets()`](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts) 取一次（US-033）。写侧没有机器可读的授权：US-234 阶段 A 补上 `rx_caller_grants()`，本故事阶段 C 消费它。
 
 5. **审计字段不能当作用域。** `createdBy` / `updatedBy` 在 [`ENTITY_BASE_METADATA_OPTIONS`](../../../packages/rx/src/entity/entity-base.ts) 里可空，推送时 [`build_merge_changes_payload`](../../../packages/rx-adapter-supabase/src/supabase.merge-changes.ts) 会用推送那一刻的身份覆盖它们。作用域必须是声明过的业务属性。
 
@@ -72,7 +72,7 @@ INVEST 检查清单:
 | -------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | 远端写   | 部署方的 RLS 按 `auth.uid()` 与成员表裁决（参考实现见 US-234）                                             | 本地判定是安全边界                                            |
 | 本地写   | 声明了作用域的实体，经公开写入口的写按「行的作用域 × 所需权限 × 授权快照」判定，越权当场拒绝               | 防住直接改本地库、走适配器 / 执行器层的写                     |
-| 授权快照 | 来自远端（Supabase：`rxdb_caller_grants()`），连接时与每轮同步刷新，存进该身份的本地库，离线沿用上次取到的 | 离线时感知远端刚发生的降权：推送时由权威端裁决（US-218 回执） |
+| 授权快照 | 来自远端（Supabase：`rx_caller_grants()`），连接时与每轮同步刷新，存进该身份的本地库，离线沿用上次取到的 | 离线时感知远端刚发生的降权：推送时由权威端裁决（US-218 回执） |
 | 读       | 不变：读授权按分区（US-033）                                                                               | 按作用域在本地隐藏已经同步下来的行                            |
 | 系统写   | 同步合并、撤销 / 重做回放、外键级联、迁移都在适配器 / 执行器层，不判定                                     | —                                                             |
 
@@ -100,7 +100,7 @@ INVEST 检查清单:
 ### 授权快照
 
 - 快照是「作用域键 → 权限集合」，另有一个状态：未取到 / 已取到。
-- 来源：远端适配器报告（阶段 C：Supabase 读 `rxdb_caller_grants()`），或没有远端的应用直接设入（阶段 B，三端 demo 与单测用）。一个实例只认一个来源。
+- 来源：远端适配器报告（阶段 C：Supabase 读 `rx_caller_grants()`），或没有远端的应用直接设入（阶段 B，三端 demo 与单测用）。一个实例只认一个来源。
 - 时机：连接时、每轮同步、应用主动刷新；变化时发事件，判定与界面都跟着走。
 - 存进当前身份的本地库：离线重开沿用上次的快照；换身份就是换库（US-035），快照不跨库。
 
@@ -134,7 +134,7 @@ INVEST 检查清单:
 - `access.scope` 声明、规则形式 `{ requires }` 与 metadata-validate 校验
 - 授权快照：状态、两种来源、刷新时机、按身份落库、离线沿用
 - 全部公开写入口的规则判定：前像、换作用域、批量原子、fail-closed、违规清单
-- Supabase 授权来源：适配器读 `rxdb_caller_grants()`，连接时与每轮同步刷新；实体声明了作用域而远端没有这个函数时，连接即报错
+- Supabase 授权来源：适配器读 `rx_caller_grants()`，连接时与每轮同步刷新；实体声明了作用域而远端没有这个函数时，连接即报错
 - rx-model 行级能力派生，Angular / React / Vue 三端列表与详情；三端 demo 跑同一组 e2e
 - 文档：声明方式、快照的来源与刷新、离线与降权窗口、快速失败的定位、与 RLS 对口径的写法
 
@@ -166,9 +166,9 @@ INVEST 检查清单:
 | 11  | 快照变化：a 的 `edit` 被收回                                                                                                                                          | 再写 a 的行                                                                                             | 立即按新快照拒绝；快照事件发出一次                                                                                                                      | ✅   |
 | 12  | 实体权限为 `'both'` / `'system'` 简写                                                                                                                                 | 2 值 × 3 操作，经公开写入口与适配器 / 执行器层各写一次                                                  | 与 US-027 一致：公开写入口按声明放行或拒绝，适配器 / 执行器层一律放行                                                                                   | ✅   |
 | 13  | 本地后端                                                                                                                                                              | 在 SQLite 系与 PGlite 上跑 AC#4～11 的判定用例                                                          | 全绿，结果一致                                                                                                                                          | ✅   |
-| 14  | 真实 Supabase 栈加载 US-234 的参考 SQL；员工身份（普通 authenticated）                                                                                                | connect 后读快照；在本机改一件本租户的商品                                                              | 快照与 `rxdb_caller_grants()` 一致；本机写当场 `PermissionDeniedError`，没有待推修改                                                                    | ✅   |
+| 14  | 真实 Supabase 栈加载 US-234 的参考 SQL；员工身份（普通 authenticated）                                                                                                | connect 后读快照；在本机改一件本租户的商品                                                              | 快照与 `rx_caller_grants()` 一致；本机写当场 `PermissionDeniedError`，没有待推修改                                                                    | ✅   |
 | 15  | 管理员在本机改了商品、未推送，期间被降为员工                                                                                                                          | 推送，再同步，再在本机改                                                                                | 推送被拒、本机对齐、进被拒清单（US-218）；同步后快照刷新，之后的本机写当场被拒                                                                          | ✅   |
-| 16  | 实体声明了作用域，远端没有部署 `rxdb_caller_grants()`                                                                                                                 | connect                                                                                                 | 报错并指出缺的函数与部署文档；不静默放行，也不当成空快照                                                                                                | ✅   |
+| 16  | 实体声明了作用域，远端没有部署 `rx_caller_grants()`                                                                                                                 | connect                                                                                                 | 报错并指出缺的函数与部署文档；不静默放行，也不当成空快照                                                                                                | ✅   |
 | 17  | `website/docs`                                                                                                                                                        | 阅读                                                                                                    | 写明声明方式、快照的来源与刷新、离线与降权窗口、快速失败不是安全边界、与 RLS 对口径的写法                                                               | ✅   |
 | 18  | 三端 demo：声明了作用域的演示实体，快照里 a 可编辑、b 只读                                                                                                            | 打开列表与详情；在表单里新增到 b、再改到 a                                                              | a 的行可编辑、可删，b 的行只读、可查看（详情 view 模式）；新增保存到 b 被拒并指出缺权限的作用域，改到 a 落库；Angular / React / Vue 同一组 e2e 结果一致 | ✅   |
 | 19  | 同上，页面开着                                                                                                                                                        | 收回快照里 a 的 `edit`                                                                                  | 不刷新页面，a 的行变只读、删除入口消失；三端一致                                                                                                        | ✅   |
@@ -181,7 +181,7 @@ INVEST 检查清单:
 - AC#1～3：`packages/rx/src/__tests__/entity/entity-access-declaration.spec.ts`；`@GraphEntity` 那一条在 `packages/rx-plugin-graph/src/__tests__/permission-rules-ban.spec.ts`
 - AC#4～12：`packages/rx/src/__tests__/entity/entity-access-enforcement.spec.ts`（判定矩阵）与 `packages/rx/src/__tests__/grants/grant-snapshot.spec.ts`（快照状态、设入、事件、读回）
 - AC#13：`packages/rx-adapter-pglite/src/__tests__/entity-access-rules.spec.ts`（含 AC#1 的真实 `IdCard` / `Order`、AC#10 同名库重开）与 SQLite 系共享套件 `entityAccessRulesSuite`（`packages/rx-adapter-sqlite-core/src/__tests__/shared-entity-access-rules.suite.ts`，六个 SQLite 系后端都接入）
-- AC#14～16：真栈用例 `packages/rx-adapter-supabase/src/__tests__/caller-grants-source.spec.ts`，以普通 authenticated 测试用户运行；降权经 US-234 的 `demo_set_member_permissions` 由另一个管理员发起。AC#16 不改共享栈：客户端外套一层，把 `rxdb_caller_grants` 换成不存在的函数名，拿真栈对缺函数的真实应答（PGRST202），适配器的映射与核心的连接处置照常走一遍；对照用例证明没有实体声明作用域时不问这个函数。应答映射另有桩客户端用例 `caller-grants.spec.ts`，核心的来源规则、刷新时机与离线处置在 `packages/rx/src/__tests__/grants/grant-remote-source.spec.ts`，同步入口刷新在 `packages/rx-plugin-sync/src/__tests__/SyncManager.orchestration.spec.ts`
+- AC#14～16：真栈用例 `packages/rx-adapter-supabase/src/__tests__/caller-grants-source.spec.ts`，以普通 authenticated 测试用户运行；降权经 US-234 的 `demo_set_member_permissions` 由另一个管理员发起。AC#16 不改共享栈：客户端外套一层，把 `rx_caller_grants` 换成不存在的函数名，拿真栈对缺函数的真实应答（PGRST202），适配器的映射与核心的连接处置照常走一遍；对照用例证明没有实体声明作用域时不问这个函数。应答映射另有桩客户端用例 `caller-grants.spec.ts`，核心的来源规则、刷新时机与离线处置在 `packages/rx/src/__tests__/grants/grant-remote-source.spec.ts`，同步入口刷新在 `packages/rx-plugin-sync/src/__tests__/SyncManager.orchestration.spec.ts`
 - AC#17：`website/docs/model-definition/permissions.md`「按作用域的成员权限」（英文同名页）、`website/docs/adapters/supabase.md`「本机按成员权限判定」、`website/docs/migration/supabase-member-permissions.md` 第 3 步
 - AC#18～20：框架无关的派生在 `packages/rx-model/src/__tests__/entity-capabilities.rules.spec.ts` 与 `entity-table/columns/build-editable-columns.spec.ts`；三端组件在各自的 `entity-list.real.spec`（「US-029 规则形式的入口按行与授权快照派生」）；三端 e2e 是同一份 `apps/dev-rx-{angular,react,vue}-e2e/src/entity-access.spec.ts`（登记在 `scripts/audit/e2e-spec-copies.mjs`），在 demo 的 TenantNote 列表页经授权快照演示面板跑完 AC#18～20 并刷新核对落库。
 
@@ -191,7 +191,7 @@ INVEST 检查清单:
 | ---- | ------------------------------------------------------------------------------------------------ | ---------------------------------- | ---------------------------------------- | ------ | ---- |
 | A    | 声明与校验：`access.scope`、规则形式与 TSDoc、metadata-validate、就近继承                        | 未声明零回归；配置错误可定位       | US-027 阶段 A（Done）                    | 1～3   | ✅   |
 | B    | 授权快照与本地判定：快照状态与应用设入、按身份落库、全部公开写入口判定、前像、批量原子、违规清单 | 判定矩阵与写入口全绿；本地后端一致 | A；US-027 阶段 B（Done）；US-035（Done） | 4～13  | ✅   |
-| C    | Supabase 授权来源：适配器读 `rxdb_caller_grants()`、刷新、缺函数时连接报错；文档                 | 真实 Supabase + 普通身份全绿       | B；US-234 阶段 A                         | 14～17 | ✅   |
+| C    | Supabase 授权来源：适配器读 `rx_caller_grants()`、刷新、缺函数时连接报错；文档                 | 真实 Supabase + 普通身份全绿       | B；US-234 阶段 A                         | 14～17 | ✅   |
 | D    | 三端按行派生：rx-model 行级能力，三端列表与详情，三端 demo 的演示实体、快照开关与 e2e            | 三端同一组用例全绿                 | B；US-027 阶段 C（Done）                 | 18～20 | ✅   |
 
 一阶段一 PR，每阶段独立更新 AC 状态与 API 基线；C、D 可并行。负向用例先红后绿；核心判定代码覆盖率 ≥ 90%，其余包 ≥ 80%。阶段 C 禁止用 mock 的 `SupabaseDataError` 代替真实 RLS。
@@ -210,9 +210,9 @@ INVEST 检查清单:
 
 **plan 阶段的落点**（2026-11-27 定，不改语义）：
 
-- **快照落库**：新的核心系统表 `rxdb_grant_state`（`AiaoRxGrantState`，`log: false`），单行（主键 `current`）：`source`、`grants`（规范化后的 JSON）、`updatedAt`。「未取到」就是没有这一行，「已取到、一项授权都没有」是 `grants` 为空数组的一行。既有库由 `connect()` 的系统表补建建出，不升系统表结构版本；`connect()` 打开既有库时经引导期事务读回（普通查询的就绪门等的正是这一次 `connect()`）。读不懂的行按未取到处理（判定 fail-closed），下一次设入覆盖它。
+- **快照落库**：新的核心系统表 `rx_grant_state`（`AiaoRxGrantState`，`log: false`），单行（主键 `current`）：`source`、`grants`（规范化后的 JSON）、`updatedAt`。「未取到」就是没有这一行，「已取到、一项授权都没有」是 `grants` 为空数组的一行。既有库由 `connect()` 的系统表补建建出，不升系统表结构版本；`connect()` 打开既有库时经引导期事务读回（普通查询的就绪门等的正是这一次 `connect()`）。读不懂的行按未取到处理（判定 fail-closed），下一次设入覆盖它。
 - **快照的形状与事件**：`rx.grants`（`AiaoRxGrants`）给出 `snapshot` / `snapshot$` / `set()`；`AiaoRxGrantSnapshot` 不可变，同一作用域合并、作用域与权限名按码元排序去重，`equals()` 不比取得时间，`snapshot$` 只在内容变化时发出。`set()` 先写库再发布，写库失败快照不变。断连不清快照；多标签页不互相同步（各自设入或刷新）。
-- **两种来源**（阶段 C 落定）：远端适配器的可选能力 `AiaoRxAdapterRemoteBase.callerGrants()` 决定来源——有实体声明了 `access`、且配置的远端实现了它，快照就来自远端，`set()` 抛错并提示用 `rx.grants.refresh()`；否则来源是应用设入。没有实体声明作用域时远端一次都不问，没部署 `rxdb_caller_grants()` 的旧服务端照常可用。
+- **两种来源**（阶段 C 落定）：远端适配器的可选能力 `AiaoRxAdapterRemoteBase.callerGrants()` 决定来源——有实体声明了 `access`、且配置的远端实现了它，快照就来自远端，`set()` 抛错并提示用 `rx.grants.refresh()`；否则来源是应用设入。没有实体声明作用域时远端一次都不问，没部署 `rx_caller_grants()` 的旧服务端照常可用。
 - **远端的刷新时机**：远端 `connect()` 时（`adapter.connect()` 之后、置位已连接之前）问一次；同步插件八个公开入口（pull / push / sync、按仓库的三个、bulkSync、syncBranches）在核对远端身份之后各问一次（入口内部逐仓库的 `bulkSyncInSession` 与一轮中途的远端身份核对都不再问，免得同一轮问两次）；应用随时可调 `rx.grants.refresh()`。每次问之前先核对会话身份（授权要落进这个身份的库）。
 - **离线与配置错误**：连接时连不上远端（`isNetworkError`）沿用上次的快照、连接照常完成；缺函数（Supabase 回 PGRST202，适配器报 `SupabaseConfigError`）、应答形状不对、会话身份不符都让连接失败并撤回适配器名，与打开时身份对不上同一种处置。同步入口与 `refresh()` 的错误原样抛出。
 - **本地库还没连上**：刷新只发布、不落库，不等本地连接（并行连接、先连远端都不卡住）；下一次刷新落库。相应地，本地 `connect()` 读回改成「库里的那一行不比内存里的旧才发布」，先连远端拿到的新快照不被旧行盖掉。
@@ -239,7 +239,7 @@ INVEST 检查清单:
 | B    | `packages/rx-adapter-pglite/src/__tests__/`、`packages/rx-adapter-sqlite-core/src/__tests__/`（六个后端的 setup 接入）         | 本地后端用例                                                |
 | C    | `packages/rx/src/rx-adapter.ts`、`packages/rx/src/grants/grants.ts`、`packages/rx/src/AiaoRx.ts`                               | `callerGrants()` 契约、远端来源、刷新、连接时刷新           |
 | C    | `packages/rx-plugin-sync/src/SyncManager.ts`                                                                                   | 同步入口刷新授权快照                                        |
-| C    | `packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts`                                                                    | 读 `rxdb_caller_grants()`、缺函数时报错                     |
+| C    | `packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts`                                                                    | 读 `rx_caller_grants()`、缺函数时报错                     |
 | C    | `packages/rx-adapter-supabase/src/__tests__/`                                                                                  | 真栈普通身份用例与应答映射用例                              |
 | C    | `website/docs/`                                                                                                                | 声明方式、快照来源与刷新、离线与降权窗口、与 RLS 对口径     |
 | D    | `packages/rx-model/src/entity-capabilities.ts`、`entity-table/columns/build-editable-columns.ts`、`messages.ts`、`headless.ts` | 实体级 / 按行能力、写入口全关的原因、按行删除谓词、提示文案 |
@@ -250,7 +250,7 @@ INVEST 检查清单:
 ## References
 
 - [epic-015 按身份授权的同步与本机数据隔离](../../epics/epic-015-identity-scoped-sync.md) — 授权模型：成员权限，read 对应查看、edit 对应增删改
-- [US-234 Supabase 租户内成员权限](../adapter/US-234-supabase-tenant-member-permissions.md) — `rxdb_caller_grants()` 与参考 RLS；阶段 B 是本故事在演示里的消费方
+- [US-234 Supabase 租户内成员权限](../adapter/US-234-supabase-tenant-member-permissions.md) — `rx_caller_grants()` 与参考 RLS；阶段 B 是本故事在演示里的消费方
 - [US-027 实体操作权限模型](US-027-entity-permission-model.md) — 公开写入口、`'both' | 'system'` 与 `PermissionDeniedError` 的基线
 - [US-035 每个身份一个本地库](US-035-identity-bound-local-database.md) — 授权快照随身份的库走
 - [US-218 Supabase 远端启用 RLS 时的推送完整性](../adapter/US-218-supabase-rls-push-integrity.md) — 权威端拒绝的逐实体回执

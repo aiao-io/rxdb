@@ -586,9 +586,9 @@ describe('SyncManager 对协作模块的编排契约', () => {
     const { manager } = createHarness([AiaoRxBranch]);
 
     const graph = manager.getRepositoryDependencyGraph();
-    expect(graph.has('rxdb:RxDBBranch')).toBe(true);
+    expect(graph.has('rx:AiaoRxBranch')).toBe(true);
 
-    expect(manager.getRepositorySyncOrder('pull')).toEqual([{ namespace: 'rxdb', entity: 'RxDBBranch' }]);
+    expect(manager.getRepositorySyncOrder('pull')).toEqual([{ namespace: 'rx', entity: 'AiaoRxBranch' }]);
   });
 
   it('returns local and remote system repositories from their adapter streams', async () => {
@@ -975,7 +975,7 @@ describe('远端身份', () => {
   it.each(EXCHANGES)('$operation 刷新授权失败时停在门口，下游一步都不跑', async ({ delegate, call }) => {
     const harness = createHarness();
     doubles.remoteBackend.bind.mockResolvedValue('backend-a');
-    const failure = new AiaoRxError('rxdb_caller_grants() is missing');
+    const failure = new AiaoRxError('rx_caller_grants() is missing');
     vi.mocked(harness.rx.grants.refresh).mockRejectedValue(failure);
 
     await expect(call(harness.manager)).rejects.toBe(failure);

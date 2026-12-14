@@ -69,7 +69,7 @@ function getSqliteWasmAssetUrl(vfs: 'opfs' | 'idb'): string {
 }
 
 function getPgliteDataDir(storageName: string, opfsAvailable: boolean): string {
-  return opfsAvailable ? `opfs-ahp://rxdb-benchmarks/${storageName}/` : `idb://${storageName}`;
+  return opfsAvailable ? `opfs-ahp://rx-benchmarks/${storageName}/` : `idb://${storageName}`;
 }
 
 let opfsAvailablePromise: Promise<boolean> | undefined;
@@ -158,7 +158,7 @@ export async function createAiaoRx(dbName: string, adapter: BenchmarkSqliteAdapt
             sharedWorkerInstance: workers.trackShared(
               new SharedWorker(new URL('../sqlite-shared.worker', import.meta.url), {
                 type: 'module',
-                name: 'rxdb-shared-worker'
+                name: 'rx-shared-worker'
               })
             ),
             wasmPath: waSqliteAsync
@@ -177,7 +177,7 @@ export async function createAiaoRx(dbName: string, adapter: BenchmarkSqliteAdapt
             workerInstance: workers.track(
               new Worker(new URL('../sqlite-wasm.worker', import.meta.url), {
                 type: 'module',
-                name: 'rxdb-sqlite-wasm-worker'
+                name: 'rx-sqlite-wasm-worker'
               })
             )
           }
@@ -188,7 +188,7 @@ export async function createAiaoRx(dbName: string, adapter: BenchmarkSqliteAdapt
             sharedWorkerInstance: workers.trackShared(
               new SharedWorker(new URL('../sqlite-wasm-shared.worker', import.meta.url), {
                 type: 'module',
-                name: 'rxdb-sqlite-wasm-shared-worker'
+                name: 'rx-sqlite-wasm-shared-worker'
               })
             )
           };
@@ -205,7 +205,7 @@ export async function createAiaoRx(dbName: string, adapter: BenchmarkSqliteAdapt
         workerInstance: workers.track(
           new Worker(new URL('../sqliteai.worker', import.meta.url), {
             type: 'module',
-            name: 'rxdb-sqliteai-worker'
+            name: 'rx-sqliteai-worker'
           })
         )
       };
@@ -222,7 +222,7 @@ export async function createAiaoRx(dbName: string, adapter: BenchmarkSqliteAdapt
         workerInstance: workers.track(
           new Worker(new URL('../sqlite.worker', import.meta.url), {
             type: 'module',
-            name: 'rxdb-sqlite-worker'
+            name: 'rx-sqlite-worker'
           })
         )
       };

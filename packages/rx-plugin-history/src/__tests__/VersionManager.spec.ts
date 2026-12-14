@@ -88,7 +88,7 @@ function getLocalCreateHandler(addEventListener: AddEventListenerMock): LocalCre
 }
 
 const createAiaoRxChangeEvent = (id: number): LocalCreateEventStub => ({
-  entities: [{ namespace: 'rxdb', entity: 'RxDBChange', id }]
+  entities: [{ namespace: 'rx', entity: 'AiaoRxChange', id }]
 });
 
 const createChange = (id: number, entityId: string): AiaoRxChange =>
@@ -231,7 +231,7 @@ describe('VersionManager', () => {
       expect(mockAiaoRx.addEventListener).toHaveBeenCalledWith(ENTITY_LOCAL_CREATE_EVENT, expect.any(Function));
     });
 
-    it('should invalidate redo stack on RxDBChange creation', async () => {
+    it('should invalidate redo stack on AiaoRxChange creation', async () => {
       versionManager.init();
 
       // 找到正确的事件处理器。
@@ -243,8 +243,8 @@ describe('VersionManager', () => {
       const event = {
         entities: [
           {
-            namespace: 'rxdb',
-            entity: 'RxDBChange'
+            namespace: 'rx',
+            entity: 'AiaoRxChange'
           }
         ]
       };
@@ -267,8 +267,8 @@ describe('VersionManager', () => {
       const event = {
         entities: [
           {
-            namespace: 'rxdb',
-            entity: 'RxDBChange'
+            namespace: 'rx',
+            entity: 'AiaoRxChange'
           }
         ]
       };
@@ -281,7 +281,7 @@ describe('VersionManager', () => {
       isExecutingSpy.mockRestore();
     });
 
-    it('should not invalidate redo stack for non-RxDBChange entities', async () => {
+    it('should not invalidate redo stack for non-AiaoRxChange entities', async () => {
       await versionManager.init();
 
       const eventHandler = getLocalCreateHandler(addEventListenerMock);
@@ -323,8 +323,8 @@ describe('VersionManager', () => {
       });
       mockAdapter.switchBranch.mockImplementation(async ({ actions }: SwitchBranchInvocation) => {
         for (const [key, update] of actions.updates) {
-          if (!key.startsWith('rxdb:RxDBChange:')) continue;
-          const change = changes.find(item => item.id === Number(key.slice('rxdb:RxDBChange:'.length)));
+          if (!key.startsWith('rx:AiaoRxChange:')) continue;
+          const change = changes.find(item => item.id === Number(key.slice('rx:AiaoRxChange:'.length)));
           if (change) change.revertChangeId = update.patch.revertChangeId ?? null;
         }
       });
@@ -881,7 +881,7 @@ describe('VersionManager', () => {
     (mockAiaoRx.entityManager as unknown as { instantiate: (c: unknown) => T }).instantiate(Ctor);
 
   describe('restoreEntity', () => {
-    it('should restore a deleted entity from RxDBChange inversePatch', async () => {
+    it('should restore a deleted entity from AiaoRxChange inversePatch', async () => {
       const mockDeleteChange = {
         id: 42,
         type: 'DELETE',
@@ -924,7 +924,7 @@ describe('VersionManager', () => {
 
       await expect(
         versionManager.restoreEntity<typeof RestoreTestEntity>(instantiate(RestoreTestEntity), { changeId: '999' })
-      ).rejects.toThrow('RxDBChange not found: 999');
+      ).rejects.toThrow('AiaoRxChange not found: 999');
     });
 
     it('should throw if change type is not DELETE', async () => {

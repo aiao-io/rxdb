@@ -103,7 +103,7 @@ const exportArchive = (archivePath: string): void => {
 describe('打包产物的数据库备份与恢复（US-217 AC#18）', () => {
   it('备份 → 退出 → 删除源目录 → 在新位置恢复并启动', async () => {
     // 目录全在用例内部创建：重试会重启 worker，放在外面计数就取决于重试次数。
-    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-backup-'));
+    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-backup-'));
     const source = join(workspace, 'source-data');
     const target = join(workspace, 'target-data');
     const archivePath = join(workspace, 'desktop_demo.rx-backup');
@@ -145,7 +145,7 @@ describe('打包产物的数据库备份与恢复（US-217 AC#18）', () => {
   // 探针是追加写：归档已存在时照跑，就会把第二份归档接在第一份后面，恢复读到的是一份损坏的归档。
   // Rust 侧在建窗之前拒绝，这条用例钉住「这个 Err 真的变成了配置错误码」。
   it('备份归档已存在时，在建窗之前就以配置错误码退出', async () => {
-    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-backup-misconfig-'));
+    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-backup-misconfig-'));
     const dataDir = join(workspace, 'app-data');
     const reportPath = join(workspace, 'never-written.json');
     const archivePath = join(workspace, 'existing.rx-backup');
@@ -183,7 +183,7 @@ describe('跨 OS 恢复其他平台的归档（US-217 AC#20）', () => {
           const archivePath = join(importDir as string, archiveName(platform));
           expect(existsSync(archivePath), `缺少 ${platform} 产出的归档：${archivePath}`).toBe(true);
 
-          const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-cross-os-'));
+          const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-cross-os-'));
           const target = join(workspace, 'target-data');
           mkdirSync(target);
           try {

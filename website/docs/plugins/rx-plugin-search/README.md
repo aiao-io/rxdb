@@ -250,7 +250,7 @@ FTS5 表在首次挂载时按 `(table, field-list, normalizer-version)` 计算�
 -- 迁移记录名 = fts5__<table>__v1__<install|backfill>__<签名>；
 -- 签名是 [分词版本, [[字段, 是否数组]…]] 的 JSON（数组字段为 1）
 DROP TABLE IF EXISTS _fts_article;
-DELETE FROM rxdb_migration WHERE name IN (
+DELETE FROM rx_migration WHERE name IN (
   'fts5__article__v1__install__["unicode61+cjk-unigram-bigram-v3",[["body",0],["status",0],["tags",1],["title",0]]]',
   'fts5__article__v1__backfill__["unicode61+cjk-unigram-bigram-v3",[["body",0],["status",0],["tags",1],["title",0]]]'
 );
@@ -294,7 +294,7 @@ DELETE FROM rxdb_migration WHERE name IN (
 
 ```typescript
 // 全局排除评论；本次调用仅在 Article 上搜
-db.search('rxdb', { collections: ['Article'] });
+db.search('rx', { collections: ['Article'] });
 ```
 
 未挂载 `searchable` 字段的 collection 不会暴露 `collection.search()`，调用 `(collection as any).search` 会得到 `undefined`，可用作能力探测。

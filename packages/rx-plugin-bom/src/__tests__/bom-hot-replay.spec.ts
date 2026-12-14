@@ -103,7 +103,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
             [`bom:BomItem:${first.id}`, { patch: { ext: '{"rohs_status":"remote"}' }, inversePatch: null }]
           ])
         };
-        const changeTable = backend === 'pglite' ? '"rxdb"."rxdb_change"' : '"rxdb$rxdb_change"';
+        const changeTable = backend === 'pglite' ? '"rx"."rx_change"' : '"rx$rx_change"';
         const historyBefore = (
           await adapter.transaction(executor => executor.query(`SELECT "id" FROM ${changeTable}`), false)
         ).rows.length;

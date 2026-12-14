@@ -68,7 +68,7 @@ let bundles: { readonly directory: string; readonly entries: Map<string, string>
  * @returns 可直接 fork 的入口文件
  */
 const bundleHostProcess = (source: string, external: readonly string[]): string => {
-  bundles ??= { directory: mkdtempSync(join(tmpdir(), 'rxdb-electron-host-process-')), entries: new Map() };
+  bundles ??= { directory: mkdtempSync(join(tmpdir(), 'rx-electron-host-process-')), entries: new Map() };
   const cached = bundles.entries.get(source);
   if (cached !== undefined) return cached;
   const entry = join(bundles.directory, basename(source).replace(/\.ts$/, '.cjs'));

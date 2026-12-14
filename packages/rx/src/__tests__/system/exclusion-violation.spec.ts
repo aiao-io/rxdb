@@ -1,7 +1,7 @@
 /**
  * @fileoverview 区间排他违约的识别与归一化测试（US-030 阶段 C）。
  *
- * - SQLite：排他触发器 `rxdb:exclusion_violation:<约束名>:<JSON>`，取最后一次匹配（部分绑定回显整条 SQL）；
+ * - SQLite：排他触发器 `rx:exclusion_violation:<约束名>:<JSON>`，取最后一次匹配（部分绑定回显整条 SQL）；
  * - PG：SQLSTATE `23P01` + `constraint` 字段 + `DETAIL`（多行表达式、随会话时区的时间文本、
  *   整数范围的 `[a,b)` 规范形态），worker 只回传消息文本时 `ranges` 为空；
  * - 只有能反查到本实体声明的 `ex_` 约束才归一；`toStorageConstraintViolationError` 先 CHECK 后排他。
@@ -83,7 +83,7 @@ const pgError = (fields: Record<string, unknown>): Error =>
   Object.assign(new Error(`conflicting key value violates exclusion constraint "${constraintName}"`), fields);
 
 describe('parseExclusionViolation', () => {
-  it('SQLite：取最后一次 rxdb:exclusion_violation 出现（回显的 SQL 里有同名片段也不抢先）', () => {
+  it('SQLite：取最后一次 rx:exclusion_violation 出现（回显的 SQL 里有同名片段也不抢先）', () => {
     const payload = '[["2026-01-15T00:00:00.000Z",null,"2026-01-01T00:00:00.000Z","2026-02-01T00:00:00.000Z"]]';
     const message =
       `desktop database db failed for SQL "INSERT ... '${EXCLUSION_VIOLATION_MESSAGE_PREFIX}ex_fake:[]'": ` +

@@ -50,8 +50,8 @@
 - ✅ [MEDIA-US-302 多端草稿同步与冲突处理](stories/local-first/MEDIA-US-302-draft-sync.md)
 - 🚧 [MEDIA-US-303 平台账号与同步管理](stories/local-first/MEDIA-US-303-sync-targets.md)
 - 🚫 [MEDIA-US-305 图片原文件同步到平台 Supabase](stories/local-first/MEDIA-US-305-supabase-image-sync.md)
-- 👀 [MEDIA-US-306 后台服务 AiaoRX 双向同步](stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)
-- 👀 [MEDIA-US-307 `rx-model` 驱动后台配置编辑](stories/local-first/MEDIA-US-307-admin-rxdb-model.md)
+- 👀 [MEDIA-US-306 后台服务 AiaoRX 双向同步](stories/local-first/MEDIA-US-306-backend-rx-sync.md)
+- 👀 [MEDIA-US-307 `rx-model` 驱动后台配置编辑](stories/local-first/MEDIA-US-307-admin-rx-model.md)
 - 👀 [MEDIA-US-308 配置分支提交与后台应用同步](stories/local-first/MEDIA-US-308-config-branch-commit-sync.md)
 
 本轮实现已进入本地真实 Supabase 验证阶段：Admin Auth/普通 Supabase 直连、特权 Edge Function、后台 AiaoRX 装配、`rx-model-angular` 配置入口、commit projection、原子 apply/回滚 RPC 和 PGMQ PoC 均已有代码与证据。2026-11-15 已通过普通 JWT、workspace/RLS、Pull/Push、Realtime 恢复、revision 冲突、tombstone、PGMQ 真实入队授权和运维演练；当时尚待 Playwright、双区域、生产切换、配置投影同步和后台 UI 验收。详见[本轮验收记录](plans/requirements-completion-20261114.md#2026-11-15-supabase-first-后台与-aiaorx-收口)。

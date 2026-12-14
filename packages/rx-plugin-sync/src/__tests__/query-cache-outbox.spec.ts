@@ -3,7 +3,7 @@
  *
  * @remarks
  * 这条路径存在的前提是 W4：QueryCache 在远端不可达时经**实体仓储**落本地，触发器随之
- * 产出正常的 `rxdb_change` 行。本文件盯的是那批行怎么回到远端。
+ * 产出正常的 `rx_change` 行。本文件盯的是那批行怎么回到远端。
  *
  * 三条不变量，坏了任何一条都是静默的数据丢失或数据回滚：
  *
@@ -101,7 +101,7 @@ const BRANCH = 'main';
 let nextChangeId = 1;
 
 /**
- * 造一条触发器会写出来的 `rxdb_change` 行。
+ * 造一条触发器会写出来的 `rx_change` 行。
  *
  * @remarks
  * 用字面量而不是 `new AiaoRxChange()`：装饰器给实体构造函数装了「必须先有 EntityManager」

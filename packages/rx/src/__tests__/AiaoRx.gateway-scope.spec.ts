@@ -6,7 +6,7 @@
  * 每多一个由宿主逐条点名销毁的子系统，就多一处必须手工保持对称的拆卸。
  *
  * 点名写法还带着一个今天就踩得到的故障：`#shutdown()` 里 `this.#gateway?.destroy()`
- * 之后还有六行复位（`#rxdb_initialized` / `#shutting_down` / 适配器名解绑 / 已连接集合），
+ * 之后还有六行复位（`#rx_initialized` / `#shutting_down` / 适配器名解绑 / 已连接集合），
  * 网关销毁一抛错，这六行全部跳过，实例永久卡在停机窗口里 —— 此后每次 `init()` 都只会
  * 抛 `instance is shutting down`。作用域负责逆序释放且**不短路**，这条故障随之消失。
  */
@@ -23,7 +23,7 @@ let databaseSequence = 0;
 function createDatabase(multiInstance?: false): AiaoRx {
   databaseSequence += 1;
   const database = new AiaoRx({
-    dbName: `rxdb-gateway-scope-${databaseSequence}`,
+    dbName: `rx-gateway-scope-${databaseSequence}`,
     entities: [],
     multiInstance,
     sync: { local: { adapter: 'sqlite' }, type: SyncType.None }

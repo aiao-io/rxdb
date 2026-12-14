@@ -47,12 +47,12 @@ const constraintName = 'uq_resolver_todo_title_once_0a1b2c3d';
 describe('表名解析器：主表集与引入检出位之前逐字相同', () => {
   it('业务表与系统表的物理名：<命名空间>$<表名>', () => {
     expect(get_table_name_by_metadata(todo, WorktreeTableSet.MAIN)).toBe('public$resolver_todo');
-    expect(get_table_name_by_entity_type(AiaoRxBranch, WorktreeTableSet.MAIN)).toBe('rxdb$rxdb_branch');
+    expect(get_table_name_by_entity_type(AiaoRxBranch, WorktreeTableSet.MAIN)).toBe('rx$rx_branch');
     expect(get_table_name('resolver_todo', 'public')).toBe('public$resolver_todo');
   });
 
   it('物理名拆回命名空间与其余部分', () => {
-    expect(get_table_name_info('rxdb$rxdb_branch')).toEqual(['rxdb', 'rxdb_branch']);
+    expect(get_table_name_info('rx$rx_branch')).toEqual(['rx', 'rx_branch']);
     expect(get_table_name_info('public$resolver_todo$wt_a1')).toEqual(['public', 'resolver_todo$wt_a1']);
     expect(get_table_name_info('plain')).toEqual(['', 'plain']);
   });
@@ -84,7 +84,7 @@ describe('表名解析器：影子表集', () => {
   });
 
   it('没有副本的实体（系统表等）照旧落主表集', () => {
-    expect(get_table_name_by_entity_type(AiaoRxBranch, shadow)).toBe('rxdb$rxdb_branch');
+    expect(get_table_name_by_entity_type(AiaoRxBranch, shadow)).toBe('rx$rx_branch');
   });
 
   it('列索引名跟着物理名走', () => {

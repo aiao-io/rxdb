@@ -1,7 +1,7 @@
 /**
  * 增量合并按事件负载的形态取值，不按负载里的 `type`。
  *
- * 适配器派发 `AiaoRxChange` 元事件时（sqlite-core `build_rxdb_change_meta_event`），负载的 `type`
+ * 适配器派发 `AiaoRxChange` 元事件时（sqlite-core `build_rx_change_meta_event`），负载的 `type`
  * 写的是这条变更行记录的业务操作（`INSERT` / `UPDATE` / `DELETE`），不是这条元事件本身：
  * 记录一次业务删除的变更行，它的 CREATE 元事件 `type` 是 `'DELETE'`，而 `patch` 是完整的变更行、
  * `inversePatch` 是 `null`（CREATE 的负载契约）。`QueryManager.#serialize` 若按 `type` 取
@@ -81,14 +81,14 @@ const watchChanges = async () => {
   return seen;
 };
 
-describe('RxDBChange 元事件的增量合并', () => {
+describe('AiaoRxChange 元事件的增量合并', () => {
   it('记录业务删除的变更行以 CREATE 元事件到达（负载 type 为 DELETE）：并入的实体字段完整', async () => {
     const seen = await watchChanges();
     const row = deleteChangeRow(7);
 
     database.dispatchEvent(
       new EntityLocalCreatedEvent([
-        { type: 'DELETE', namespace: 'rxdb', entity: 'RxDBChange', id: 7, patch: row, inversePatch: null, recordAt: at }
+        { type: 'DELETE', namespace: 'rx', entity: 'AiaoRxChange', id: 7, patch: row, inversePatch: null, recordAt: at }
       ] as never)
     );
     await tick();
@@ -105,7 +105,7 @@ describe('RxDBChange 元事件的增量合并', () => {
     const row = deleteChangeRow(8);
     database.dispatchEvent(
       new EntityLocalCreatedEvent([
-        { type: 'DELETE', namespace: 'rxdb', entity: 'RxDBChange', id: 8, patch: row, inversePatch: null, recordAt: at }
+        { type: 'DELETE', namespace: 'rx', entity: 'AiaoRxChange', id: 8, patch: row, inversePatch: null, recordAt: at }
       ] as never)
     );
     await tick();
@@ -119,8 +119,8 @@ describe('RxDBChange 元事件的增量合并', () => {
       new EntityLocalUpdatedEvent([
         {
           type: 'DELETE',
-          namespace: 'rxdb',
-          entity: 'RxDBChange',
+          namespace: 'rx',
+          entity: 'AiaoRxChange',
           id: 8,
           patch: { ...row, redoInvalidatedAt: reverted, updatedAt: reverted },
           inversePatch: {},

@@ -30,7 +30,7 @@ function installWithPrimary(connecting: Promise<unknown>, startupReady: Promise<
   const primary = { connect: vi.fn(() => connecting) } as unknown as AiaoRx;
   const options = { dbName: 'db', baseHref: '/', startupReady };
   installFailureArchiveApi(primary, options);
-  const api = window.__rxdbFailureArchive;
+  const api = window.__rxFailureArchive;
   if (!api) throw new Error('failure archive api not installed');
   return api;
 }
@@ -38,7 +38,7 @@ function installWithPrimary(connecting: Promise<unknown>, startupReady: Promise<
 describe('installFailureArchiveApi archive()', () => {
   afterEach(() => {
     createSecondary.mockReset();
-    delete window.__rxdbFailureArchive;
+    delete window.__rxFailureArchive;
   });
 
   it('完整应用初始化还在进行时不建第二实例，避免 i18n 启动事务占用迁移锁', async () => {

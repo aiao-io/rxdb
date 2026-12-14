@@ -32,7 +32,7 @@ import {
 let root: string;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'rxdb-pglite-host-dir-'));
+  root = mkdtempSync(join(tmpdir(), 'rx-pglite-host-dir-'));
 });
 
 afterEach(() => {

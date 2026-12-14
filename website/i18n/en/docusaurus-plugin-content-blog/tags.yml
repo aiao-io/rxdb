@@ -1,6 +1,6 @@
-rxdb:
+rx:
   label: AiaoRX
-  permalink: /rxdb
+  permalink: /rx
   description: Updates and thoughts related to the AiaoRX project
 
 Local-first:

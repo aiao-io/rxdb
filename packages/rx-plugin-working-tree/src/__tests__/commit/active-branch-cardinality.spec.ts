@@ -45,7 +45,7 @@ import { createCommitGraphProbe } from './fixtures/commit-graph-probe.js';
 
 function createAiaoRx(): AiaoRx {
   const database = new AiaoRx({
-    dbName: `rxdb-active-branch-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-active-branch-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -229,7 +229,7 @@ describe('至多一个 active 由 schema 兜底（FR-048）', () => {
   const activeKeyProperty = () =>
     getEntityMetadata(AiaoRxBranch).properties.find(property => property.name === 'activeKey');
 
-  it('`RxDBBranch.activeKey` 是可空唯一列', () => {
+  it('`AiaoRxBranch.activeKey` 是可空唯一列', () => {
     // 与 `WorkingTreeRestoreSession.activeKey` 同一套路：`NULL` 不参与唯一比较，
     // 于是「至多一行非 NULL」在 PostgreSQL 与全部 SQLite 绑定上语义一致，
     // 不需要各后端写方言化的部分索引。

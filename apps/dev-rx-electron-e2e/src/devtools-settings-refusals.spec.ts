@@ -43,7 +43,7 @@ import {
 const INSPECTED = 'http://localhost' as const;
 
 /** 库文件在 userData 下的相对位置，与 `desktop-persistence.spec.ts` 同源。 */
-const DATABASE_FILE = join('rxdb-data', 'desktop_demo@0_1.sqlite3');
+const DATABASE_FILE = join('rx-data', 'desktop_demo@0_1.sqlite3');
 
 /** Chromium 自有存储目录，与 `storage-persistence.spec.ts` 同源。 */
 const WEB_STORAGE_DIRS = ['File System', 'IndexedDB'];

@@ -76,7 +76,7 @@ export const Entity =
         super(initData);
         // 获取实体管理器
         const em = (this as unknown as { [ENTITY_MANAGER]: EntityManagerPrivate })[ENTITY_MANAGER];
-        if (!em) throw new AiaoRxError('need init rxdb');
+        if (!em) throw new AiaoRxError('need init rx');
         // 填充默认值
         fillDefaultValue(metadata, this);
         // 填充初始值

@@ -14,7 +14,7 @@ export interface SupabaseRlsCheckTable {
 }
 
 /**
- * 一条远端变更历史：`rxdb_entity_history()` 返回的一行（US-229）
+ * 一条远端变更历史：`rx_entity_history()` 返回的一行（US-229）
  *
  * @remarks
  * 只读得到调用者**当前**能编辑的行的历史（按每条历史记录时的行判定），四个正文字段只含调用者有列权限的列。
@@ -24,7 +24,7 @@ export interface SupabaseEntityHistoryItem {
   /** 历史记录 id，按写入顺序递增；翻页时作为 {@link SupabaseEntityHistoryOptions.afterId} 传回 */
   id: number;
 
-  /** 同一次写入在同步日志 `rxdb_change` 里的 id */
+  /** 同一次写入在同步日志 `rx_change` 里的 id */
   changeId: number | null;
 
   /** 实体命名空间，即业务表所在 schema */
@@ -60,7 +60,7 @@ export interface SupabaseEntityHistoryItem {
   /** 写入时 JWT 里的角色 */
   role: string | null;
 
-  /** 写入路径：直写业务表（同步触发器）、经 `rxdb_mutations` 推送、推送里父行删除带走的子行 */
+  /** 写入路径：直写业务表（同步触发器）、经 `rx_mutations` 推送、推送里父行删除带走的子行 */
   source: 'trigger' | 'push' | 'cascade';
 
   /** 推送方的客户端 id；直写与级联为 `null` */
@@ -88,7 +88,7 @@ export interface SupabaseEntityHistoryOptions {
 }
 
 /**
- * 实体在远端的同步登记（`rxdb_entity_sync_info()` 的结果，US-033）
+ * 实体在远端的同步登记（`rx_entity_sync_info()` 的结果，US-033）
  */
 export interface SupabaseEntitySyncInfo {
   /** 实体命名空间，即业务表所在 schema */
@@ -97,15 +97,15 @@ export interface SupabaseEntitySyncInfo {
   /** 实体名 */
   entity: string;
 
-  /** 业务表名；实体没经 `rxdb_enable_sync_for_table` 登记过时为 `null` */
+  /** 业务表名；实体没经 `rx_enable_sync_for_table` 登记过时为 `null` */
   tableName: string | null;
 
-  /** 业务表有 `rxdb_bucket` 列、按授权分区同步时为 `true` */
+  /** 业务表有 `rx_bucket` 列、按授权分区同步时为 `true` */
   bucketed: boolean;
 }
 
 /**
- * 待拉数探针：`rxdb_pending_change_counts()` 的一项入参（US-236）
+ * 待拉数探针：`rx_pending_change_counts()` 的一项入参（US-236）
  *
  * @remarks
  * 数一个实体（分区实体细到一个区）在游标之后、不是本库推上去的日志条数。
@@ -164,7 +164,7 @@ export interface SupabaseAdapterOptions extends IAiaoRxAdapterOptions {
    * 连接时执行 RLS 自检。
    *
    * - `false`: 禁用自检
-   * - `true` / `undefined`: 使用默认 RPC `rxdb_check_rls`，失败时告警但不中断连接
+   * - `true` / `undefined`: 使用默认 RPC `rx_check_rls`，失败时告警但不中断连接
    * - `object`: 自定义 RPC、失败模式或检查表列表
    *
    * @remarks

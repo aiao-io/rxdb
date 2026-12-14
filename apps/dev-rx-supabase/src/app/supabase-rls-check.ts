@@ -14,8 +14,8 @@ import { ORDER_ENTITIES, ORDER_ITEM_CATEGORY_JUNCTION } from './orders/order-ent
  */
 export const DEMO_RLS_CHECK: SupabaseRlsCheckOptions = {
   tables: [
-    { schema: 'public', table: 'rxdb_change' },
-    { schema: 'public', table: 'rxdb_branch' },
+    { schema: 'public', table: 'rx_change' },
+    { schema: 'public', table: 'rx_branch' },
     ...[CatalogItem, PublicCatalogItem, ...ORDER_ENTITIES].map(entity => ({
       schema: 'public',
       table: getEntityMetadata(entity).tableName

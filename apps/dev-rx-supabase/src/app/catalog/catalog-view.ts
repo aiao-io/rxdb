@@ -19,7 +19,7 @@ interface NamedTenant {
 const TENANT_PREFIX = 'tenant:';
 
 /**
- * 商品所在的区，与服务端生成列 `rxdb_bucket` 同一口径（`docker/sql/03-business-tables.sql` 第 13 节）。
+ * 商品所在的区，与服务端生成列 `rx_bucket` 同一口径（`docker/sql/03-business-tables.sql` 第 13 节）。
  *
  * @remarks
  * 本地表不存区：同步插件按区记进度与行的归属，界面按字段推出来只用于展示。

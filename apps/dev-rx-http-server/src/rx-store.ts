@@ -37,7 +37,7 @@ export interface AiaoRxRecipeStore {
   destroy(): Promise<void>;
 }
 
-const SERVER_DB_NAME = 'rxdb-http-demo-server';
+const SERVER_DB_NAME = 'rx-http-demo-server';
 
 /** 后端对共享 {@link Recipe} 的生效同步策略：纯本地 pglite，库级默认与之相同。 */
 export const SERVER_RECIPE_SYNC = { type: SyncType.None, local: { adapter: 'pglite' } } satisfies SyncOptions;

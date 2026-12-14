@@ -88,7 +88,7 @@ describe('PGliteClient', () => {
       });
 
       // 使用客户端默认监听的系统频道发送无效 JSON
-      await errorClient.exec(`NOTIFY rxdb_change_notify, 'invalid json';`);
+      await errorClient.exec(`NOTIFY rx_change_notify, 'invalid json';`);
 
       // 等待错误处理
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -198,7 +198,7 @@ describe('PGliteClient residual notification branches', () => {
     const client = new PGliteClient();
     await client.init(`pglite-flush-${Date.now()}`, { store: 'memory' });
 
-    await client.exec(`NOTIFY rxdb_change_notify, '{"operation":"INSERT","ids":["a","b"]}';`);
+    await client.exec(`NOTIFY rx_change_notify, '{"operation":"INSERT","ids":["a","b"]}';`);
     const hadPending = await client.flushPendingNotifications();
     expect(typeof hadPending).toBe('boolean');
     await client.flushPendingNotifications();
@@ -209,7 +209,7 @@ describe('PGliteClient residual notification branches', () => {
     const client = new PGliteClient();
     await client.init(`pglite-residual-${Date.now()}`, { store: 'memory' });
 
-    await client.exec(`NOTIFY rxdb_change_notify, '';`);
+    await client.exec(`NOTIFY rx_change_notify, '';`);
     await new Promise(resolve => setTimeout(resolve, 30));
     await client.disconnect();
     await expect(client.query('SELECT 1')).rejects.toThrow();

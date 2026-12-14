@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { createDashboardServer, probeService, renderDashboard } from './dashboard.mjs';
 import { previewUrl, webUrl } from './services.mjs';
 
-const WORKSPACE = '/work/rxdb product';
+const WORKSPACE = '/work/rx product';
 
 /** 在随机端口启动服务；测试结束时连同保活连接一起关掉，避免 close 等待空闲连接。 */
 async function listen(t, server) {
@@ -53,7 +53,7 @@ test('导航页列出服务入口、常用命令与文档，并标明当前检�
     'pnpm nx run aiao-desktop-web:serve-static'
   ])
     assert.ok(html.includes(`data-copy="${command}"`), command);
-  assert.ok(html.includes('href="vscode://file/work/rxdb%20product/aiao-desktop/README.md"'));
+  assert.ok(html.includes('href="vscode://file/work/rx%20product/aiao-desktop/README.md"'));
   assert.ok(html.includes('feature/desk'));
   assert.doesNotMatch(html, /\{\{.*?\}\}/);
 });

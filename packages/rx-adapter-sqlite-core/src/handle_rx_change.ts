@@ -128,7 +128,7 @@ const emit_change_event = async (adapter: AiaoRxAdapterSqliteBase, eventData: Ai
   }
 };
 
-const build_rxdb_change_meta_event = <T extends EntityType>(
+const build_rx_change_meta_event = <T extends EntityType>(
   entity: InstanceType<T>,
   metadata: EntityMetadata
 ): AiaoRxEntityLocalCreatedEventData => ({
@@ -158,7 +158,7 @@ const handle_rx_change_table = async <T extends EntityType>(
     // 必须等解密完成再派发元事件：两者的先后顺序是既有契约（实体事件在前）
     await emit_change_event(adapter, entities);
     const aiaoRxChangeEvent = entities.map(d =>
-      build_rxdb_change_meta_event(d as unknown as InstanceType<T>, metadata)
+      build_rx_change_meta_event(d as unknown as InstanceType<T>, metadata)
     );
     adapter.rx.dispatchEvent(new EntityLocalCreatedEvent(aiaoRxChangeEvent));
     return;
@@ -272,14 +272,14 @@ export const handle_rx_change = <T extends EntityType>(
   // 或复用了这个行号的新行：测试清库裸删 main 又补回，这样一条迟到的删除会把补回的 main 从活查询里抹掉
   if (event.type === SQLiteChangeType.SQLITE_DELETE && metadata.log === false) return Promise.resolve();
   const repository = adapter.getRepository<T, SqliteRepository<T>>(EntityType);
-  const rxdb_change_meta = getEntityMetadata(AiaoRxChange);
+  const rx_change_meta = getEntityMetadata(AiaoRxChange);
 
   const { rowIds } = event;
   return repository
     .findByRowIds(rowIds, event.type === SQLiteChangeType.SQLITE_UPDATE)
     .then(async result => {
       try {
-        if (metadata === rxdb_change_meta) {
+        if (metadata === rx_change_meta) {
           await handle_rx_change_table(adapter, result, event, metadata);
         } else {
           handle_system_table(adapter, result, event, metadata);

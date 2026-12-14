@@ -29,9 +29,9 @@ import { AiaoRxSyncOrderByField, AiaoRxSyncRuleGroup } from './types.js';
  * - 是否启用同步
  */
 @Entity({
-  namespace: 'rxdb',
-  name: 'RxDBSync',
-  tableName: 'rxdb_sync',
+  namespace: 'rx',
+  name: 'AiaoRxSync',
+  tableName: 'rx_sync',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [
@@ -117,7 +117,7 @@ import { AiaoRxSyncOrderByField, AiaoRxSyncRuleGroup } from './types.js';
     {
       name: 'branch',
       kind: RelationKind.MANY_TO_ONE,
-      mappedEntity: 'RxDBBranch',
+      mappedEntity: 'AiaoRxBranch',
       mappedProperty: 'syncs',
       onDelete: OnDeleteAction.CASCADE
     }

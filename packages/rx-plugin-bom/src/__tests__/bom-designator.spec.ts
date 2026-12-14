@@ -211,7 +211,7 @@ for (const backend of BACKENDS) {
       await header.save();
       const table = backend === 'wa-sqlite' ? '"bom$bom_line_occurrence"' : '"bom"."bom_line_occurrence"';
       await expect(adapter.rawQuery(`DELETE FROM ${table} WHERE "id" = '${occurrence.id}'`)).rejects.toThrow(
-        'rxdb:bom_write_protocol:bom_line_occurrence:'
+        'rx:bom_write_protocol:bom_line_occurrence:'
       );
     });
 

@@ -22,9 +22,9 @@ import { AiaoRxBranch, Entity, OnDeleteAction, PropertyType, RelationKind, SYSTE
  *    代价与 `diff()` 同阶，摊到每次 `save()` 上会直接顶穿 SC-001 预算。这是**已知取舍**，不是遗漏。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'WorkingTreeEntry',
-  tableName: 'rxdb_working_tree_entry',
+  tableName: 'rx_working_tree_entry',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [
@@ -107,7 +107,7 @@ import { AiaoRxBranch, Entity, OnDeleteAction, PropertyType, RelationKind, SYSTE
     {
       name: 'branch',
       kind: RelationKind.MANY_TO_ONE,
-      mappedEntity: 'RxDBBranch',
+      mappedEntity: 'AiaoRxBranch',
       mappedProperty: 'workingTreeEntries',
       onDelete: OnDeleteAction.CASCADE
     }
@@ -181,7 +181,7 @@ export class WorkingTreeEntry {
    * 来源 change id——**仅诊断**
    *
    * @remarks
-   * 无外键约束，**不得作为重放数据来源**：`rxdb_change` 会被删分支级联 / 压缩合并 /
+   * 无外键约束，**不得作为重放数据来源**：`rx_change` 会被删分支级联 / 压缩合并 /
    * 回滚标记 / 失效标记清理，重放数据只能来自本行自己的 patch / inversePatch。
    */
   sourceChangeId!: number | null;

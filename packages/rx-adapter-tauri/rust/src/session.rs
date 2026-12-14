@@ -50,7 +50,7 @@ pub type ChangeDelivery = Arc<dyn Fn(Value) + Send + Sync>;
 
 /// [`Host::new`] 的入参。
 pub struct HostOptions {
-    /// 应用数据根目录；库文件落在它下面的 `rxdb-data/` 子目录里。
+    /// 应用数据根目录；库文件落在它下面的 `rx-data/` 子目录里。
     pub app_data_dir: PathBuf,
     /// 变更事件出口。
     pub deliver: ChangeDelivery,
@@ -304,7 +304,7 @@ mod tests {
     }
 
     fn harness() -> Harness {
-        let directory = std::env::temp_dir().join(format!("rxdb-session-{}", uuid::Uuid::new_v4()));
+        let directory = std::env::temp_dir().join(format!("rx-session-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&directory).unwrap();
         let (sender, events) = channel();
         let host = Host::new(HostOptions {
@@ -344,7 +344,7 @@ mod tests {
     /// 的话，目录就会凭空出现。
     #[test]
     fn handshake_reports_the_protocol_version_without_touching_the_disk() {
-        let directory = std::env::temp_dir().join(format!("rxdb-handshake-{}", uuid::Uuid::new_v4()));
+        let directory = std::env::temp_dir().join(format!("rx-handshake-{}", uuid::Uuid::new_v4()));
         let host = Host::new(HostOptions {
             app_data_dir: directory.clone(),
             deliver: Arc::new(|_| ()),
@@ -380,10 +380,10 @@ mod tests {
 
     /// 打开失败时同理：错误消息里也不得带出物理根目录，与文件宿主的
     /// `never_leaks_the_physical_root_in_a_response` 同一条约束（AC#4）。两处都会把它拼进去：
-    /// 建 `rxdb-data/` 失败时的目录路径，以及 rusqlite 接在 `SQLITE_CANTOPEN` 消息后面的库文件路径。
+    /// 建 `rx-data/` 失败时的目录路径，以及 rusqlite 接在 `SQLITE_CANTOPEN` 消息后面的库文件路径。
     #[test]
     fn never_leaks_the_physical_root_when_open_fails() {
-        // `rxdb-data` 被一个普通文件占着，目录建不出来。
+        // `rx-data` 被一个普通文件占着，目录建不出来。
         let blocked_directory = harness();
         std::fs::write(blocked_directory.directory.join(crate::paths::DATABASE_DIRECTORY), b"file").unwrap();
         // 库文件的位置上是一个目录，SQLite 打不开它。
@@ -507,8 +507,8 @@ mod tests {
     fn delivers_change_events_tagged_with_their_session() {
         let harness = harness();
         let session = open_session(&harness.host, "app.sqlite3");
-        run(&harness.host, &session, "CREATE TABLE \"rxdb$rxdb_change\" (a)");
-        run(&harness.host, &session, "INSERT INTO \"rxdb$rxdb_change\" VALUES (1)");
+        run(&harness.host, &session, "CREATE TABLE \"rx$rx_change\" (a)");
+        run(&harness.host, &session, "INSERT INTO \"rx$rx_change\" VALUES (1)");
 
         let message = harness.events.recv_timeout(Duration::from_secs(5)).unwrap();
         assert_eq!(message["kind"], "change");
@@ -516,7 +516,7 @@ mod tests {
         let event = &message["event"];
         assert_eq!(event["type"], 18);
         assert_eq!(event["dbName"], "main");
-        assert_eq!(event["tableName"], "rxdb$rxdb_change");
+        assert_eq!(event["tableName"], "rx$rx_change");
         assert_eq!(event["rowIds"], json!([{ "$bigint": "1" }]));
         assert!(event["recordAt"]["$date"].as_i64().unwrap() > 0);
     }
@@ -526,18 +526,18 @@ mod tests {
     fn pushes_nothing_for_a_muted_session_until_it_is_unmuted() {
         let harness = harness();
         let session = open_session(&harness.host, "app.sqlite3");
-        run(&harness.host, &session, "CREATE TABLE \"rxdb$rxdb_change\" (a)");
+        run(&harness.host, &session, "CREATE TABLE \"rx$rx_change\" (a)");
 
         let muted = harness
             .host
             .handle(&json!({ "kind": "mute", "sessionId": session, "muted": true }));
         assert_eq!(muted, json!({ "kind": "mute" }));
-        run(&harness.host, &session, "INSERT INTO \"rxdb$rxdb_change\" VALUES (1)");
+        run(&harness.host, &session, "INSERT INTO \"rx$rx_change\" VALUES (1)");
         let unmuted = harness
             .host
             .handle(&json!({ "kind": "mute", "sessionId": session, "muted": false }));
         assert_eq!(unmuted, json!({ "kind": "mute" }));
-        run(&harness.host, &session, "INSERT INTO \"rxdb$rxdb_change\" VALUES (2)");
+        run(&harness.host, &session, "INSERT INTO \"rx$rx_change\" VALUES (2)");
         harness.host.close_all();
 
         let delivered: Vec<Value> = harness.events.try_iter().collect();
@@ -551,13 +551,13 @@ mod tests {
         let harness = harness();
         let restoring = open_session(&harness.host, "app.sqlite3");
         let other = open_session(&harness.host, "app.sqlite3");
-        run(&harness.host, &restoring, "CREATE TABLE \"rxdb$rxdb_change\" (a)");
+        run(&harness.host, &restoring, "CREATE TABLE \"rx$rx_change\" (a)");
         harness
             .host
             .handle(&json!({ "kind": "mute", "sessionId": restoring, "muted": true }));
 
-        run(&harness.host, &restoring, "INSERT INTO \"rxdb$rxdb_change\" VALUES (1)");
-        run(&harness.host, &other, "INSERT INTO \"rxdb$rxdb_change\" VALUES (2)");
+        run(&harness.host, &restoring, "INSERT INTO \"rx$rx_change\" VALUES (1)");
+        run(&harness.host, &other, "INSERT INTO \"rx$rx_change\" VALUES (2)");
         harness.host.close_all();
 
         let delivered: Vec<Value> = harness.events.try_iter().collect();

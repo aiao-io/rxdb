@@ -94,7 +94,7 @@ describe('AiaoRxAdapterWaSqliteMiniProgram', () => {
 
     const databaseFiles = readdirSync(databaseRoot);
     expect(databaseFiles).toHaveLength(1);
-    expect(databaseFiles[0]).toMatch(/^rxdb-adapter-integration.*\.sqlite$/);
+    expect(databaseFiles[0]).toMatch(/^rx-adapter-integration.*\.sqlite$/);
 
     const second = await connectAdapter('adapter-integration', options);
     const rows = await second.adapter.query('SELECT title FROM probe ORDER BY id;');
@@ -124,8 +124,8 @@ describe('AiaoRxAdapterWaSqliteMiniProgram', () => {
     await first.adapter.writeQuery('INSERT INTO probe (title) VALUES (?);', ['from-host']);
     await first.rx.disconnectAll();
 
-    expect(readdirSync(join(userDataPath, 'rxdb-wa-sqlite'))).toEqual([
-      expect.stringMatching(/^rxdb-adapter-host.*\.sqlite$/)
+    expect(readdirSync(join(userDataPath, 'rx-wa-sqlite'))).toEqual([
+      expect.stringMatching(/^rx-adapter-host.*\.sqlite$/)
     ]);
 
     const second = await connectAdapter('adapter-host', options);

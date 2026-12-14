@@ -86,7 +86,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 级联删除同步（U
 
   async function remoteDeletes() {
     const { data, error } = await clientA.remote.client
-      .from('rxdb_change')
+      .from('rx_change')
       .select('entityId, clientId, localId')
       .eq('namespace', 'public')
       .eq('entity', 'MenuLarge')
@@ -106,7 +106,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 级联删除同步（U
       const serviceRole = getSupabaseServiceRoleClient();
       const { error: entityError } = await serviceRole.from('menu_large').delete().in('id', allEntityIds);
       if (entityError) throw entityError;
-      const { error: logError } = await serviceRole.from('rxdb_change').delete().in('entityId', allEntityIds);
+      const { error: logError } = await serviceRole.from('rx_change').delete().in('entityId', allEntityIds);
       if (logError) throw logError;
     } finally {
       for (const database of databases) await database.disconnectAll();
@@ -197,7 +197,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 级联删除同步（U
     expect(await localIds(clientA, mixedEntityIds)).toEqual([existingChildId, newChildId].sort());
 
     const { data: changes, error } = await clientA.remote.client
-      .from('rxdb_change')
+      .from('rx_change')
       .select('id, entityId, type, clientId, localId')
       .eq('namespace', 'public')
       .eq('entity', 'MenuLarge')

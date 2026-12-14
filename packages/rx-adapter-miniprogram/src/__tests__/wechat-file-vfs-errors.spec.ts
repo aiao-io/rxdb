@@ -38,7 +38,7 @@ function douyinQuotaError(): Error {
 function wechatQuotaError(): { readonly errMsg: string } {
   return { errMsg: 'writeFileSync:fail the maximum size of the file storage limit is exceeded' };
 }
-const ROOT = '/data/rxdb-wa-sqlite';
+const ROOT = '/data/rx-wa-sqlite';
 const UNKNOWN_HANDLE = 9999;
 
 /** 源码内部的 VFS 结构体比 wa-sqlite 的 `SQLiteVFS` 多出这些同步方法。 */
@@ -195,7 +195,7 @@ describe('createWechatFileVFS 引导失败', () => {
 
   it.each([
     ['not exist', 'mkdirSync:fail parent directory does not exist'],
-    ['no such file', 'mkdirSync:fail no such file or directory, mkdirSync /data/rxdb-wa-sqlite']
+    ['no such file', 'mkdirSync:fail no such file or directory, mkdirSync /data/rx-wa-sqlite']
   ])('缺失类错误（%s）不能当成「已存在」吞掉', (_label, message) => {
     expect(() =>
       createFixture('mkdir-missing.sqlite', {
@@ -235,7 +235,7 @@ describe('xOpen 失败路径', () => {
     };
 
     expect(await vfs.xOpen(0, 64, 128, READ_WRITE_CREATE, 0)).toBe(SQLITE_CANTOPEN);
-    expect(handle.lastError?.message).toContain(`accessSync ${ROOT}/rxdb-denied.sqlite`);
+    expect(handle.lastError?.message).toContain(`accessSync ${ROOT}/rx-denied.sqlite`);
     expect(handle.lastError?.message).toContain('permission denied');
   });
 
@@ -245,7 +245,7 @@ describe('xOpen 失败路径', () => {
       faults,
       names: new Map([[64, 'read-fail.sqlite']])
     });
-    fileSystem.files.set(`${ROOT}/rxdb-read-fail.sqlite`, Uint8Array.from([1]));
+    fileSystem.files.set(`${ROOT}/rx-read-fail.sqlite`, Uint8Array.from([1]));
     faults.readFileSync = () => {
       throw new Error('EIO: read failure');
     };
@@ -292,7 +292,7 @@ describe('xOpen 失败路径', () => {
     expect(await vfs.xOpen(0, 0, 128, flags, 0)).toBe(SQLITE_OK);
     const created = [...fileSystem.files.keys()];
     expect(created).toHaveLength(1);
-    expect(created[0]).toMatch(/rxdb-temporary-\d+-\d+-128$/);
+    expect(created[0]).toMatch(/rx-temporary-\d+-\d+-128$/);
 
     expect(await vfs.xClose(128)).toBe(SQLITE_OK);
     expect(fileSystem.files.size).toBe(0);
@@ -315,7 +315,7 @@ describe('base64 往返与损坏数据', () => {
     for (const [index, expected] of cases.entries()) {
       const pointer = 64 + index;
       const file = 128 + index * 8;
-      fileSystem.files.set(`${ROOT}/rxdb-case-${index}`, expected);
+      fileSystem.files.set(`${ROOT}/rx-case-${index}`, expected);
 
       expect(await vfs.xOpen(0, pointer, file, SQLITE_OPEN_READWRITE, 0)).toBe(SQLITE_OK);
       expect(await vfs.xFileSize(file, 1024)).toBe(SQLITE_OK);
@@ -329,7 +329,7 @@ describe('base64 往返与损坏数据', () => {
     const faults: FileSystemFaults = {};
     const names = new Map([[64, 'corrupt.sqlite']]);
     const { fileSystem, handle, vfs } = createFixture('corrupt.sqlite', { faults, names });
-    fileSystem.files.set(`${ROOT}/rxdb-corrupt.sqlite`, Uint8Array.from([1]));
+    fileSystem.files.set(`${ROOT}/rx-corrupt.sqlite`, Uint8Array.from([1]));
 
     faults.readFileSync = () => 'abc';
     expect(await vfs.xOpen(0, 64, 128, SQLITE_OPEN_READWRITE, 0)).toBe(SQLITE_CANTOPEN);
@@ -402,7 +402,7 @@ describe('文件句柄与只读约束', () => {
 
     expect(await vfs.xSync(128, 0)).toBe(SQLITE_FULL);
     const syncError = handle.lastError;
-    expect(syncError?.message).toContain(`${ROOT}/rxdb-quota.sqlite`);
+    expect(syncError?.message).toContain(`${ROOT}/rx-quota.sqlite`);
     expect(syncError?.message).toContain('limit');
     expect(syncError?.cause).toBe(thrown);
 
@@ -483,7 +483,7 @@ describe('读写、截断与文件大小', () => {
 
   it('截断可增长、缩短，尺寸相同则不标脏', async () => {
     const { fileSystem, module, vfs } = createFixture('truncate.sqlite', { names: new Map([[64, 'truncate.sqlite']]) });
-    const path = `${ROOT}/rxdb-truncate.sqlite`;
+    const path = `${ROOT}/rx-truncate.sqlite`;
 
     expect(await vfs.xOpen(0, 64, 128, READ_WRITE_CREATE, 0)).toBe(SQLITE_OK);
     module.HEAPU8.set([1, 2, 3, 4], 256);
@@ -506,7 +506,7 @@ describe('xDelete 与 xAccess', () => {
     const faults: FileSystemFaults = {};
     const names = new Map([[64, 'delete.sqlite']]);
     const { fileSystem, handle, vfs } = createFixture('delete.sqlite', { faults, names });
-    const path = `${ROOT}/rxdb-delete.sqlite`;
+    const path = `${ROOT}/rx-delete.sqlite`;
     fileSystem.files.set(path, Uint8Array.from([1]));
 
     expect(await vfs.xDelete(0, 64, 0)).toBe(SQLITE_OK);
@@ -524,7 +524,7 @@ describe('xDelete 与 xAccess', () => {
     const faults: FileSystemFaults = {};
     const names = new Map([[64, 'access.sqlite']]);
     const { fileSystem, handle, module, vfs } = createFixture('access.sqlite', { faults, names });
-    const path = `${ROOT}/rxdb-access.sqlite`;
+    const path = `${ROOT}/rx-access.sqlite`;
 
     expect(await vfs.xAccess(0, 64, 0, 512)).toBe(SQLITE_OK);
     expect(module.HEAP32[512 >> 2]).toBe(0);
@@ -547,15 +547,15 @@ describe('文件名编码规则', () => {
     const { fileSystem, vfs } = createFixture('tilde.sqlite', { names: new Map([[64, "sync~te'mp.sqlite"]]) });
 
     expect(await vfs.xOpen(0, 64, 128, READ_WRITE_CREATE, 0)).toBe(SQLITE_OK);
-    expect([...fileSystem.files.keys()]).toEqual([`${ROOT}/rxdb-sync%7Ete%27mp.sqlite`]);
+    expect([...fileSystem.files.keys()]).toEqual([`${ROOT}/rx-sync%7Ete%27mp.sqlite`]);
   });
 
   it('前缀相同但字符非法的路径不当作 canonical path 复用', async () => {
-    const names = new Map([[64, `${ROOT}/rxdb-bad name.sqlite`]]);
+    const names = new Map([[64, `${ROOT}/rx-bad name.sqlite`]]);
     const { fileSystem, vfs } = createFixture('canonical.sqlite', { names });
 
     expect(await vfs.xOpen(0, 64, 128, READ_WRITE_CREATE, 0)).toBe(SQLITE_OK);
-    expect([...fileSystem.files.keys()]).toEqual([`${ROOT}/rxdb-rxdb-bad%20name.sqlite`]);
+    expect([...fileSystem.files.keys()]).toEqual([`${ROOT}/rx-rx-bad%20name.sqlite`]);
   });
 });
 
@@ -648,7 +648,7 @@ describe('clear', () => {
   it('删除失败且不是缺失文件时直接抛出', () => {
     const faults: FileSystemFaults = {};
     const { fileSystem, handle } = createFixture('clear-fail.sqlite', { faults });
-    fileSystem.files.set(`${ROOT}/rxdb-clear-fail.sqlite`, Uint8Array.from([1]));
+    fileSystem.files.set(`${ROOT}/rx-clear-fail.sqlite`, Uint8Array.from([1]));
     faults.unlinkSync = () => {
       throw new Error('EACCES: permission denied');
     };

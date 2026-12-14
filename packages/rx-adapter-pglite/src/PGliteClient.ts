@@ -377,7 +377,7 @@ export function asPGliteChangeEventSource(client: IPGliteClient): PGliteChangeEv
 /**
  * PGlite 客户端：封装 `@electric-sql/pglite` 实例，提供：
  * - 统一的 query/exec/transaction API（对齐 {@link IPGliteClient}）
- * - 系统表（rxdb_change/rxdb_branch/rxdb_migration）NOTIFY 监听 + 批量分发
+ * - 系统表（rx_change/rx_branch/rx_migration）NOTIFY 监听 + 批量分发
  *   （16ms trailing 防抖，另有 max-wait 与容量上限兜底，见 {@link PGliteNotificationBatcher}）
  * - 安全的 disconnect（先 `syncToFs` 再 `close`，避免 IDBFS 关闭后回调抛错）
  * - LiveQuery 支持（依赖 init 阶段注入的 `live` extension）
@@ -598,7 +598,7 @@ export class PGliteClient extends EventDispatcher<PGliteClientEvents> implements
       this.#pglite = runtime;
 
       // 仅订阅系统表的通知，避免误处理 liveQuery 等内部频道。
-      const watchTables = ['rxdb_change', 'rxdb_branch', 'rxdb_migration'];
+      const watchTables = ['rx_change', 'rx_branch', 'rx_migration'];
       for (const table of watchTables) {
         const channel = `${table}_notify`;
         const unsubscribe = await runtime.listen(channel, payload => {

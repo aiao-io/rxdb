@@ -104,7 +104,7 @@ demo 的 [`noBabelVitePlugin()`](../../../apps/dev-rx-miniprogram/config/no-babe
 - 构建期常量（wasm 源子路径、代码包内路径、支付宝 base64 副本后缀）由本包持有副本，spec 对拍 adapter 的
   `SUBFRAME_WASM_SUBPATH` / `DEFAULT_WASM_PATH` / 抖音 host 的 `defaultWasmPath` / `ALIPAY_WASM_TEXT_COPY_SUFFIX`；adapter 不改
 - `apps/dev-rx-miniprogram`：weapp / tt 经 `plugins` 用 Taro 插件，alipay 经 `@aiao/rx-taro/vite`；删掉
-  `config/assets-vite-plugin.ts`、`config/realm-vite-plugin.ts` 与 `config/rxdb-packages-vite-plugin.ts`（glue 改写与构建目标）
+  `config/assets-vite-plugin.ts`、`config/realm-vite-plugin.ts` 与 `config/rx-packages-vite-plugin.ts`（glue 改写与构建目标）
 - demo 新增 `verify-dist` target：依赖 `build-weapp` / `build-tt`，对产物跑 AC#1～3、AC#5 的断言，由 demo 的 `build` 带起（进 `pnpm test-all`）。
   不叫 `e2e`：CI 按 `--withTarget=e2e` 自动给每个项目开 e2e job，产物断言不需要一个单独的 job
 - adapter README「抖音」「打包器注意事项」改成插件用法，「支付宝」一节的 realm 与资产改指向 `./vite`；新包 README 与 TSDoc
@@ -146,7 +146,7 @@ AC#1～3、AC#5 在 demo 产物上由 `dev-rx-miniprogram:verify-dist` 断言（
 | 2   | 同上，`outputRoot: 'dist-tt'`                                                                  | `taro build --type tt`                                                               | wasm 落在 `dist-tt/wa-sqlite/wa-sqlite.wasm`，不出现 `dist-tt/dist/`                                                                                                                | ✅   |
 | 3   | 同 #1、#2                                                                                      | 扫描产物所有 `.js`                                                                   | 不含 `import.meta`；不含 wasm 的 base64 内联（无 `AGFzbQ` 开头的长串）                                                                                                              | ✅   |
 | 4   | 构建目标仍是 Taro 写死的 `es6` / 用户经 `compiler.vitePlugins` 设了别的值                      | 单测检查插件返回的 vite 插件；构建 demo 产物                                         | `es6` 时抬到 es2020（weapp / tt）/ es2018（alipay），其余值不动；外部官方模板只加本插件的完整验收单独由 AC#10 负责                                                                  | ✅   |
-| 5   | 同 #2                                                                                          | 构建 tt                                                                              | 与改前 `realmVitePlugin('tt')` 产物等价：产物有 `rxdb-realm.js`，`app.js` 开头登记 realm，其余用到的 chunk 开头取 realm，产物里没有自由的 `globalThis`                              | ✅   |
+| 5   | 同 #2                                                                                          | 构建 tt                                                                              | 与改前 `realmVitePlugin('tt')` 产物等价：产物有 `rx-realm.js`，`app.js` 开头登记 realm，其余用到的 chunk 开头取 realm，产物里没有自由的 `globalThis`                              | ✅   |
 | 6   | `TARO_ENV` 为 `alipay` / `swan` / `qq` / `jd` / `h5` / `rn` / `harmony-hybrid`                 | 构建                                                                                 | 构建期报错，列出支持的 `weapp` / `tt` 并指向可行性矩阵；`alipay` 另指向 `@aiao/rx-taro/vite`；不存在「什么都不做继续构建」的分支                                                    | ✅   |
 | 7   | `compiler: 'webpack5'`（或缺省即 webpack5）                                                    | 构建                                                                                 | 构建期报错，说明只支持 vite 编译器                                                                                                                                                  | ✅   |
 | 8   | `plugins` 里本插件排在一个带异步 `modifyViteConfig` 的插件之后                                 | 构建 weapp                                                                           | #1～#3 结果不变（证明走的是被 await 的 `modifyRunnerOpts`）。单测钉住「只注册 `modifyRunnerOpts`」，真实构建做一次并记进技术笔记                                                    | ✅   |
@@ -171,7 +171,7 @@ AC#1～3、AC#5 在 demo 产物上由 `dev-rx-miniprogram:verify-dist` 断言（
 
 ### 包名与入口
 
-- 叫 `@aiao/rx-taro`，对齐 `rx-angular` / `rx-react` / `rx-vue` 的「rxdb-<宿主框架>」命名；**不叫** `rx-plugin-taro`——
+- 叫 `@aiao/rx-taro`，对齐 `rx-angular` / `rx-react` / `rx-vue` 的「rx-<宿主框架>」命名；**不叫** `rx-plugin-taro`——
   `rx-plugin-*` 在本仓库专指实现 `IAiaoRxPlugin` 的 AiaoRX 插件，混用会让读者以为它能 `rx.use()`。
 - 三个入口运行环境不同：`.` 与 `./vite`（Node，加载方式见「可行性结论」）与 `./runtime`（小程序逻辑层，阶段 B）。
   `./runtime` 不得引入 Node 内置模块；`.` / `./vite` 不得引入 adapter 的任何运行时入口（会拖进 sqlite-core / comlink），

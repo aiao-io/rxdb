@@ -3,8 +3,8 @@
  *
  * @remarks
  * 共享夹具 `CatalogItem`（US-234 阶段 B 起声明了 `tenant:` 作用域与增删改所需的 `edit`）连上 Supabase 之后，快照来自
- * `rxdb_caller_grants()`：连接时、同步每一轮进门时各读一次。用例以普通 authenticated 身份运行，权限只经成员表与
- * US-234 的 RPC 改，不用 mock。AC#16 不改共享栈：客户端外面套一层，把 `rxdb_caller_grants` 换成一个不存在的函数名，
+ * `rx_caller_grants()`：连接时、同步每一轮进门时各读一次。用例以普通 authenticated 身份运行，权限只经成员表与
+ * US-234 的 RPC 改，不用 mock。AC#16 不改共享栈：客户端外面套一层，把 `rx_caller_grants` 换成一个不存在的函数名，
  * 拿到的是真栈对「没有这个函数」的真实应答（PGRST202），适配器自己的映射与核心的连接处置照常走一遍。
  *
  * 每轮用带 runId 的租户与用户，结束时按 id 清理，不碰演示租户。
@@ -63,16 +63,16 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
     });
   }
 
-  /** 同一个客户端，但服务端「没有」`rxdb_caller_grants()`：调用换成一个不存在的函数名 */
+  /** 同一个客户端，但服务端「没有」`rx_caller_grants()`：调用换成一个不存在的函数名 */
   function withoutGrantsFunction(remote: SupabaseClient): SupabaseClient {
-    const missing = `rxdb_caller_grants_absent_${runId}`;
+    const missing = `rx_caller_grants_absent_${runId}`;
     return new Proxy(remote, {
       get(target, property) {
         const value: unknown = Reflect.get(target, property, target);
         if (property === 'rpc') {
           return (name: string, ...rest: unknown[]) =>
             (target.rpc as (fn: string, ...args: unknown[]) => unknown)(
-              name === 'rxdb_caller_grants' ? missing : name,
+              name === 'rx_caller_grants' ? missing : name,
               ...rest
             );
         }
@@ -82,7 +82,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
   }
 
   async function grantsOf(user: string): Promise<Grant[]> {
-    const { data, error } = await client(user).rpc('rxdb_caller_grants');
+    const { data, error } = await client(user).rpc('rx_caller_grants');
     expect(error).toBeNull();
     return data as Grant[];
   }
@@ -181,9 +181,9 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
     await Promise.all(databases.map(rx => rx.disconnectAll().catch(() => undefined)));
     const { error: itemError } = await service.from('catalog_items').delete().eq('tenantId', tenant);
     expect(itemError).toBeNull();
-    const { error: logError } = await service.from('rxdb_change').delete().in('entityId', entityIds);
+    const { error: logError } = await service.from('rx_change').delete().in('entityId', entityIds);
     expect(logError).toBeNull();
-    const { error: historyError } = await service.from('rxdb_change_history').delete().in('entityId', entityIds);
+    const { error: historyError } = await service.from('rx_change_history').delete().in('entityId', entityIds);
     expect(historyError).toBeNull();
     const { error: memberError } = await service.from('demo_tenant_members').delete().eq('tenant_id', tenant);
     expect(memberError).toBeNull();
@@ -191,7 +191,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
     expect(deleteError).toBeNull();
   });
 
-  it('AC#14：员工连接后快照与 rxdb_caller_grants() 一致；本机改本租户的商品当场被拒，没有待推修改', async () => {
+  it('AC#14：员工连接后快照与 rx_caller_grants() 一致；本机改本租户的商品当场被拒，没有待推修改', async () => {
     const id = await seed('staff-local');
     const { rx, local } = await open(client(staff));
 
@@ -252,7 +252,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
     expect(getEntityStatus(again).origin).toMatchObject({ price: 100 });
   });
 
-  it('AC#16：实体声明了作用域、远端没有 rxdb_caller_grants()：连接报错，点名函数与部署文档，快照不当成空的', async () => {
+  it('AC#16：实体声明了作用域、远端没有 rx_caller_grants()：连接报错，点名函数与部署文档，快照不当成空的', async () => {
     const rx = create(withoutGrantsFunction(client(staff)));
     await rx.connect('wa-sqlite');
 
@@ -260,7 +260,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
 
     expect(error).toBeInstanceOf(SupabaseConfigError);
     expect((error as Error).message).toMatch(
-      /rxdb_caller_grants\(\)[\s\S]*website\/docs\/migration\/supabase-member-permissions\.md/
+      /rx_caller_grants\(\)[\s\S]*website\/docs\/migration\/supabase-member-permissions\.md/
     );
     expect(rx.grants.snapshot).toBe(AiaoRxGrantSnapshot.UNKNOWN);
   });

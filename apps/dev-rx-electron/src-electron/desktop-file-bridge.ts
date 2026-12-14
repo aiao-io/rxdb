@@ -35,7 +35,7 @@ import { denyDestroyedTarget, denyForeignSession, readSessionId } from './deskto
  * 全程没有任何报错。改动前先看 `desktop-file-bridge.spec.ts` 的
  * 「文件目录名不与 Chromium 在 userData 下自用的目录重名」那条 —— 撞名单即红。
  */
-export const DESKTOP_STORAGE_DIRECTORY = 'rxdb-files';
+export const DESKTOP_STORAGE_DIRECTORY = 'rx-files';
 
 /**
  * 造一个解析文件存储根的函数。
@@ -127,8 +127,8 @@ export interface DesktopFileBridge {
  * 因此回收点放在启动：本轮的 `file.writeBegin` 等清扫结束才放行（见 {@link createDesktopFileBridge}），
  * 清扫期间盘上的临时产物必然是上一轮的遗留。
  *
- * 判据是协议的 `isDesktopHostTemporaryName`（点 + UUID + `.rxdb-tmp`），不是后缀：
- * 协议允许用户文件名以 `.rxdb-tmp` 结尾，按后缀删会在重启时删掉一份已经提交成功的文件。
+ * 判据是协议的 `isDesktopHostTemporaryName`（点 + UUID + `.rx-tmp`），不是后缀：
+ * 协议允许用户文件名以 `.rx-tmp` 结尾，按后缀删会在重启时删掉一份已经提交成功的文件。
  *
  * 前提是本应用独占这个根。这在 Electron 下成立（根在自己的 userData 下），
  * 万一有第二个实例在同时写，被删掉的临时文件会让它的 commit 以 `file_not_found` 失败 ——

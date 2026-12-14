@@ -1343,7 +1343,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
       ['option', '显示器 27 寸资产修改'],
       ['option', '旧分类分类删除']
     ]);
-    expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('list');
+    expect(window.localStorage.getItem('rx-admin.my-changes.view')).toBe('list');
     // 列表里上下方向键直接在记录之间走
     first.all('my-changes-row')[0].focus();
     press(first.all('my-changes-row')[0], 'ArrowDown');
@@ -1356,7 +1356,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(second.all('my-changes-folder')).toHaveLength(0);
     second.q('my-changes-view-mode')!.click();
     expect(second.all('my-changes-folder')).toHaveLength(2);
-    expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('tree');
+    expect(window.localStorage.getItem('rx-admin.my-changes.view')).toBe('tree');
   });
 
   /** 「隐藏相同项」开关（ui-sdk 的 Switch，`role="switch"`）。 */
@@ -1388,7 +1388,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(first.all('my-changes-folder').map(folder => folder.textContent)).toEqual(['资产（3）', '分类（1）']);
     expect(first.all('my-changes-row')[0].getAttribute('aria-selected')).toBe('true');
     expect(first.q('my-changes-detail')?.textContent).toContain('笔记本');
-    expect(window.localStorage.getItem('rxdb-admin.my-changes.hide-same')).toBe('1');
+    expect(window.localStorage.getItem('rx-admin.my-changes.hide-same')).toBe('1');
     first.dispose();
     document.body.replaceChildren();
     const second = setup({ entries: withSame(), scene: { pushable: 4 } });
@@ -1398,7 +1398,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     await flip(() => second.q('my-changes-hide-same'));
     expect(second.all('my-changes-row')).toHaveLength(4);
     expect(second.q('my-changes-hidden-note')).toBeNull();
-    expect(window.localStorage.getItem('rxdb-admin.my-changes.hide-same')).toBe('0');
+    expect(window.localStorage.getItem('rx-admin.my-changes.hide-same')).toBe('0');
   });
 
   it('隐藏相同项认的是业务字段：平台的修改单元带着 updatedAt，名称改了又改回之后只剩系统字段在变，详情写没有字段差异、开关也能收起它', async () => {
@@ -1710,7 +1710,7 @@ describe('两个页签共用改动清单与详情的状态（2026-12-11）', () 
       .find(tab => tab.dataset['tab'] === 'changes')!
       .click();
     expect(q('my-changes-view-mode')?.dataset['mode']).toBe('tree');
-    expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('tree');
+    expect(window.localStorage.getItem('rx-admin.my-changes.view')).toBe('tree');
   });
 
   it('修改都推送完了：「完整数据」不再占着右栏，之后再有修改回到字段差异', async () => {

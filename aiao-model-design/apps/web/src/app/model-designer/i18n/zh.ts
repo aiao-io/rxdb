@@ -95,7 +95,7 @@ export const ZH_TRANSLATIONS: ModelDesignerTranslations = {
     errors: '个错误',
     downloadZip: '下载 ZIP',
     packageName: '包名',
-    packageNamePlaceholder: '@scope/project-rxdb',
+    packageNamePlaceholder: '@scope/project-rx',
     archivePackage: '下载客户端包',
     archiving: '正在构建包...',
     publishPackage: '发布客户端包',

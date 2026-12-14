@@ -64,7 +64,7 @@ interface Workspace {
 let workspace: Workspace | undefined;
 
 const createWorkspace = (): Workspace => {
-  const root = mkdtempSync(join(tmpdir(), 'rxdb-desktop-pgdir-'));
+  const root = mkdtempSync(join(tmpdir(), 'rx-desktop-pgdir-'));
   let current: ElectronPgliteHost | undefined;
   const ws: Workspace = {
     root,
@@ -176,7 +176,7 @@ describe('桌面 PGlite 数据目录', () => {
     const systemTables = await rawQuery(
       host,
       session,
-      `SELECT tablename FROM pg_tables WHERE schemaname = 'rxdb' ORDER BY tablename`
+      `SELECT tablename FROM pg_tables WHERE schemaname = 'rx' ORDER BY tablename`
     );
     expect(systemTables.length).toBeGreaterThan(0);
   });

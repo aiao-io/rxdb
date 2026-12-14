@@ -97,7 +97,7 @@ export class DesktopBackup {
                    已删除的日志历史不恢复（当前无 sync / undo 消费者，审计行损失可接受；接入同步前须改为事务内摘除）。 */
                 const changeIds = getAiaoRxChangeEntityIdQueryValues([existing.id]);
                 await adapter.internalQuery(
-                  `DELETE FROM "rxdb$rxdb_change" WHERE "entityId" IN (${changeIds.map(() => '?').join(', ')})`,
+                  `DELETE FROM "rx$rx_change" WHERE "entityId" IN (${changeIds.map(() => '?').join(', ')})`,
                   changeIds
                 );
               }

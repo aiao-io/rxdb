@@ -77,4 +77,4 @@ export interface SqliteRestoreOptions extends AiaoRxRestoreOptions {
  * @param storageKey - {@link SqliteBackupStorage} 的 `storageKey`
  * @returns 锁名
  */
-export const sqliteStorageLockName = (storageKey: string): string => `rxdb-sqlite-storage:${storageKey}`;
+export const sqliteStorageLockName = (storageKey: string): string => `rx-sqlite-storage:${storageKey}`;

@@ -8,7 +8,7 @@
 
 ## Summary
 
-为 `aiao-media` 增加 TTS、ASR、音乐生成和视频生成。计划以现有 Durable Object `RelayTask`、产品 PostgreSQL 积分 RPC、Angular `/create` 创作入口和 RxDB/OPFS 本机存储为基础，扩展成按 `kind + operation` 分派的多模态任务协议。
+为 `aiao-media` 增加 TTS、ASR、音乐生成和视频生成。计划以现有 Durable Object `RelayTask`、产品 PostgreSQL 积分 RPC、Angular `/create` 创作入口和 AiaoRX/OPFS 本机存储为基础，扩展成按 `kind + operation` 分派的多模态任务协议。
 
 实现保留图片专用 `/api/models`、图片任务、图片备份、图片同步、现有数据库名和 OPFS 标识。新增 `/api/media/capabilities` 能力目录、ASR 短期输入引用、Transcript 本机实体和通用提交 journal。TTS、音乐和视频使用现有 `LocalMediaAsset` 二进制生命周期，ASR 使用独立 `LocalTranscript` 文本生命周期。四类任务共用任务 ID、幂等指纹、预占/结算/释放、刷新续接和 `needs_review` 语义。
 
@@ -18,7 +18,7 @@
 
 **Primary Dependencies**: Nx 23+，pnpm 10，`@aiao-media/api-contracts`，`@aiao-media/domain`，`@aiao/rxdb`，RxJS，Cloudflare Workers Durable Objects，Cloudflare R2，Supabase PostgreSQL RPC，Vitest，Playwright
 
-**Storage**: Worker Durable Object SQLite 保存任务状态和摘要。私有 R2 保存短期 ASR 输入和任务结果。浏览器使用现有 RxDB wa-sqlite 与 OPFS 保存音频、视频和 Transcript。现有图片表、数据库名、OPFS 根目录和图片同步表保持兼容。
+**Storage**: Worker Durable Object SQLite 保存任务状态和摘要。私有 R2 保存短期 ASR 输入和任务结果。浏览器使用现有 AiaoRX wa-sqlite 与 OPFS 保存音频、视频和 Transcript。现有图片表、数据库名、OPFS 根目录和图片同步表保持兼容。
 
 **Testing**: Vitest 单元测试，Node test 脚本测试，Vitest Browser + Playwright Chromium 本机存储测试，Playwright 产品 E2E，独立 fixture provider acceptance 和正式 provider acceptance。
 
@@ -84,7 +84,7 @@ Phase 0 没有未决的 `NEEDS CLARIFICATION`。供应商名称和模型由服�
 - [contracts/asr-input-transcript.md](./contracts/asr-input-transcript.md) 定义音频输入上传、引用、ASR 请求和 Transcript。
 - [contracts/media-result-delivery.md](./contracts/media-result-delivery.md) 定义音视频 manifest、JSON 与二进制结果和本机写入顺序。
 - [contracts/credits.md](./contracts/credits.md) 定义预占、结算、释放和幂等规则。
-- [contracts/local-delivery.md](./contracts/local-delivery.md) 定义 RxDB/OPFS、Transcript、journal、作品库和同步边界。
+- [contracts/local-delivery.md](./contracts/local-delivery.md) 定义 AiaoRX/OPFS、Transcript、journal、作品库和同步边界。
 - [quickstart.md](./quickstart.md) 定义 Nx 校验、fixture E2E、本地 Supabase 和正式 provider 验收。
 
 ## Current implementation closeout
@@ -240,7 +240,7 @@ aiao-media/
 
 - 新增 `media-generation-session.spec.ts`、`media-generation-client.spec.ts`、`transcript-result.spec.ts` 和 `media-submissions.spec.ts`
 - 扩展 `platform-generation-interactions.spec.ts`，覆盖登录、余额、目录、加载、错误、保存失败和待核查
-- 扩展 `browser-media.spec.ts` 与 `browser-media.browser.test.ts`，覆盖真实 RxDB/OPFS 音视频和 Transcript 保存、刷新、损坏、删除恢复
+- 扩展 `browser-media.spec.ts` 与 `browser-media.browser.test.ts`，覆盖真实 AiaoRX/OPFS 音视频和 Transcript 保存、刷新、损坏、删除恢复
 - 扩展 `local-collections.spec.ts` 和 `library-query.spec.ts`，验证通用任务投影不破坏图片集合
 - `local-backup.browser.test.ts` 继续证明现有图片 v1/v2 导入兼容，并明确本故事没有把原始音视频混入图片备份
 - ASR 输入删除失败时保留本机引用，只有成功或 404 才推进清理状态
@@ -259,7 +259,7 @@ aiao-media/
 | I. Code Quality                  | PASS   | 设计将 provider adapter、输入上传、任务状态、本机交付和 UI session 分开。新增公开符号的 TSDoc、strict、零 warning 和三层嵌套限制进入任务门禁。没有 any、客户端 Key 或隐藏 fallback。                    |
 | II. Testing Standards            | PASS   | 每个新 validator、状态转移、存储恢复和 UI 操作都有先失败再实现的测试位置。覆盖率按仓库脚本为准，fixture 与正式 provider 证据分开，provider acceptance 不进入默认全量测试。                              |
 | III. User Experience Consistency | PASS   | 四类能力共享目录、登录、积分、任务状态、刷新续接、保存失败和错误语义。Angular 私有 UI 在 `/create` 统一呈现，作品库为音频、视频和 Transcript 定义播放、复制、下载、删除和无障碍状态。图片入口继续兼容。 |
-| IV. Performance Requirements     | PASS   | 首屏、RxDB 事务、Worker 非供应商处理、contracts gzip 和大视频结果均有指标与验证入口。R2 结果对象避免视频经过 JSON/base64 传输。                                                                         |
+| IV. Performance Requirements     | PASS   | 首屏、AiaoRX 事务、Worker 非供应商处理、contracts gzip 和大视频结果均有指标与验证入口。R2 结果对象避免视频经过 JSON/base64 传输。                                                                         |
 
 设计后的 gate 通过。没有需要宪法例外批准的条目。
 

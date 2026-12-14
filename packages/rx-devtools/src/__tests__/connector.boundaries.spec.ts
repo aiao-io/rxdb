@@ -97,7 +97,7 @@ describe('DevToolsConnector boundaries', () => {
     dispatchRaw({
       source: RX_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
-      type: 'DISCONNECT_RXDB',
+      type: 'DISCONNECT_RX',
       payload: { requestId: 'request-1' },
       timestamp: 'invalid',
       sequence: 1
@@ -228,9 +228,9 @@ describe('DevToolsConnector boundaries', () => {
       error: null,
       data: [
         {
-          id: { $rxdb: 1, type: 'bigint', value: '9007199254740993' },
-          count: { $rxdb: 1, type: 'bigint', value: '9223372036854775807' },
-          binary: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 },
+          id: { $rx: 1, type: 'bigint', value: '9007199254740993' },
+          count: { $rx: 1, type: 'bigint', value: '9223372036854775807' },
+          binary: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 },
           secretCount: '[encrypted]',
           secretBinary: '[encrypted]'
         }
@@ -437,7 +437,7 @@ describe('DevToolsConnector boundaries', () => {
       if (entity === SecretEntity) {
         return { name: 'Secret', namespace: 'public', encryptedPropertyMap: new Map([['secret', true]]) };
       }
-      if (entity === ChangeEntity) return { name: 'RxDBChange', namespace: 'rxdb' };
+      if (entity === ChangeEntity) return { name: 'AiaoRxChange', namespace: 'rx' };
       return undefined;
     };
     connector.init(rx, getMetadata);
@@ -448,8 +448,8 @@ describe('DevToolsConnector boundaries', () => {
       type: 'ENTITY_LOCAL_CREATE',
       entities: [
         {
-          namespace: 'rxdb',
-          entity: 'RxDBChange',
+          namespace: 'rx',
+          entity: 'AiaoRxChange',
           patch: {
             namespace: 'public',
             entity: 'Secret',
@@ -468,15 +468,15 @@ describe('DevToolsConnector boundaries', () => {
     expect(event.data.entities[0]?.patch).toEqual({
       namespace: 'public',
       entity: 'Secret',
-      entityId: { $rxdb: 1, type: 'bigint', value: '9007199254740993' },
+      entityId: { $rx: 1, type: 'bigint', value: '9007199254740993' },
       patch: {
-        count: { $rxdb: 1, type: 'bigint', value: '1' },
-        binary: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 },
+        count: { $rx: 1, type: 'bigint', value: '1' },
+        binary: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 },
         secret: '[encrypted]'
       },
       inversePatch: {
-        count: { $rxdb: 1, type: 'bigint', value: '0' },
-        binary: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AQI', byteLength: 2 },
+        count: { $rx: 1, type: 'bigint', value: '0' },
+        binary: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AQI', byteLength: 2 },
         secret: '[encrypted]'
       }
     });
@@ -614,16 +614,16 @@ describe('DevToolsConnector boundaries', () => {
         namespace: 'public',
         entity: 'User',
         patch: {
-          count: { $rxdb: 1, type: 'bigint', value: '9007199254740993' },
-          binary: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 }
+          count: { $rx: 1, type: 'bigint', value: '9007199254740993' },
+          binary: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 }
         }
       },
       remote: {
         namespace: 'public',
         entity: 'User',
         inversePatch: {
-          count: { $rxdb: 1, type: 'bigint', value: '-9223372036854775808' },
-          binary: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AQI', byteLength: 2 }
+          count: { $rx: 1, type: 'bigint', value: '-9223372036854775808' },
+          binary: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AQI', byteLength: 2 }
         }
       },
       base: null
@@ -645,7 +645,7 @@ describe('DevToolsConnector boundaries', () => {
       entityManager: { getRepository: () => ({ find: () => ({ subscribe }) }) }
     });
     const getMetadata: GetEntityMetadata = entity =>
-      entity === BranchEntity ? { name: 'RxDBBranch', namespace: 'system' } : undefined;
+      entity === BranchEntity ? { name: 'AiaoRxBranch', namespace: 'system' } : undefined;
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     connector.init(rx, getMetadata);
@@ -777,7 +777,7 @@ describe('DevToolsConnector boundaries', () => {
     connector.init(createMockAiaoRx());
     postMessageSpy.mockClear();
 
-    dispatchCommand('DISCONNECT_RXDB', { requestId: 'request-1' });
+    dispatchCommand('DISCONNECT_RX', { requestId: 'request-1' });
 
     await vi.waitFor(() => {
       expect(postedMessages(postMessageSpy, 'DISCONNECT_RX_RESULT')[0]?.payload).toEqual({
@@ -789,7 +789,7 @@ describe('DevToolsConnector boundaries', () => {
     });
 
     postMessageSpy.mockClear();
-    dispatchCommand('DISCONNECT_RXDB', { requestId: 'request-2' });
+    dispatchCommand('DISCONNECT_RX', { requestId: 'request-2' });
 
     await vi.waitFor(() => {
       expect(postedMessages(postMessageSpy, 'DISCONNECT_RX_RESULT')[0]?.payload).toEqual({
@@ -1010,7 +1010,7 @@ describe('DevToolsConnector boundaries', () => {
         })
       } as unknown as MockAiaoRxShape['entityManager']
     });
-    connector.init(rx, entity => (entity === BranchEntity ? { name: 'RxDBBranch' } : undefined));
+    connector.init(rx, entity => (entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined));
     postMessageSpy.mockClear();
 
     dispatchCommand('GET_BRANCHES', null);
@@ -1043,7 +1043,7 @@ describe('DevToolsConnector boundaries', () => {
         })
       } as unknown as MockAiaoRxShape['entityManager']
     });
-    connector.init(rx, entity => (entity === BranchEntity ? { name: 'RxDBBranch' } : undefined));
+    connector.init(rx, entity => (entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined));
     postMessageSpy.mockClear();
 
     dispatchCommand('GET_BRANCHES', null);
@@ -1068,7 +1068,7 @@ describe('DevToolsConnector boundaries', () => {
         })
       }
     });
-    connector.init(rx, entity => (entity === BranchEntity ? { name: 'RxDBBranch' } : undefined));
+    connector.init(rx, entity => (entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined));
     postMessageSpy.mockClear();
 
     dispatchCommand('GET_BRANCHES', null);
@@ -1093,7 +1093,7 @@ describe('DevToolsConnector boundaries', () => {
       entityManager: { getRepository: () => ({ find: () => ({ subscribe }) }) },
       versionManager: { switchBranch, createBranch, removeBranch }
     });
-    connector.init(rx, entity => (entity === BranchEntity ? { name: 'RxDBBranch' } : undefined));
+    connector.init(rx, entity => (entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined));
 
     postMessageSpy.mockClear();
     dispatchCommand('SWITCH_BRANCH', 'feature');
@@ -1122,20 +1122,20 @@ describe('DevToolsConnector boundaries', () => {
       config: { entities: [BranchEntity] },
       entityManager: { getRepository: () => ({ find: () => ({ subscribe }) }) }
     });
-    connector.init(rx, entity => (entity === BranchEntity ? { name: 'RxDBBranch' } : undefined));
+    connector.init(rx, entity => (entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined));
     dispatchCommand('HANDSHAKE_ACK', null);
     postMessageSpy.mockClear();
 
     rx.emit('SWITCH_BRANCH_COMMIT', { type: 'SWITCH_BRANCH_COMMIT' });
     rx.emit('ENTITY_LOCAL_REMOVE', {
       type: 'ENTITY_LOCAL_REMOVE',
-      entities: [{ entity: 'RxDBBranch', ids: ['feature-1'] }]
+      entities: [{ entity: 'AiaoRxBranch', ids: ['feature-1'] }]
     });
     rx.emit('ENTITY_REMOTE_REMOVE', {
       type: 'ENTITY_REMOTE_REMOVE',
       entities: [
         { entity: 'Todo', ids: ['t-1'] },
-        { entity: 'RxDBBranch', ids: ['feature-2'] }
+        { entity: 'AiaoRxBranch', ids: ['feature-2'] }
       ]
     });
 
@@ -1145,7 +1145,7 @@ describe('DevToolsConnector boundaries', () => {
   it.each([
     ['空 entities 列表', []],
     ['与分支无关的实体', [{ entity: 'Todo', ids: ['t-1'] }]],
-    ['同名但别的 namespace', [{ entity: 'RxDBBranch', namespace: 'tenant-b', ids: ['x'] }]],
+    ['同名但别的 namespace', [{ entity: 'AiaoRxBranch', namespace: 'tenant-b', ids: ['x'] }]],
     ['形状不合预期的元素', ['not-a-record', null, { ids: ['t-1'] }]]
   ])('MUST NOT refresh branches when a remove event carries %s', (_label, entities) => {
     class BranchEntity {}
@@ -1154,7 +1154,7 @@ describe('DevToolsConnector boundaries', () => {
       config: { entities: [BranchEntity] },
       entityManager: { getRepository: () => ({ find }) }
     });
-    connector.init(rx, entity => (entity === BranchEntity ? { name: 'RxDBBranch' } : undefined));
+    connector.init(rx, entity => (entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined));
     dispatchCommand('HANDSHAKE_ACK', null);
     find.mockClear();
     postMessageSpy.mockClear();
@@ -1182,7 +1182,7 @@ describe('DevToolsConnector boundaries', () => {
 
     rx.emit('ENTITY_LOCAL_REMOVE', {
       type: 'ENTITY_LOCAL_REMOVE',
-      entities: [{ entity: 'RxDBBranch', ids: ['feature-1'] }]
+      entities: [{ entity: 'AiaoRxBranch', ids: ['feature-1'] }]
     });
 
     expect(find).not.toHaveBeenCalled();
@@ -1315,17 +1315,17 @@ describe('DevToolsConnector boundaries', () => {
       config: { entities: [BranchEntity] },
       entityManager: { getRepository: () => ({ find }) }
     });
-    connector.init(rx, entity => (entity === BranchEntity ? { name: 'RxDBBranch' } : undefined));
+    connector.init(rx, entity => (entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined));
     postMessageSpy.mockClear();
 
     rx.emit('ENTITY_LOCAL_REMOVE', {
       type: 'ENTITY_LOCAL_REMOVE',
-      entities: [{ entity: 'RxDBBranch', ids: ['feature-1'] }]
+      entities: [{ entity: 'AiaoRxBranch', ids: ['feature-1'] }]
     });
     rx.emit('SWITCH_BRANCH_COMMIT', { type: 'SWITCH_BRANCH_COMMIT' });
     rx.emit('ENTITY_REMOTE_REMOVE', {
       type: 'ENTITY_REMOTE_REMOVE',
-      entities: [{ entity: 'RxDBBranch', ids: ['feature-2'] }]
+      entities: [{ entity: 'AiaoRxBranch', ids: ['feature-2'] }]
     });
 
     expect(find).not.toHaveBeenCalled();
@@ -1345,18 +1345,18 @@ describe('DevToolsConnector boundaries', () => {
       config: { entities: [BranchEntity] },
       entityManager: { getRepository: () => ({ find }) }
     });
-    connector.init(rx, entity => (entity === BranchEntity ? { name: 'RxDBBranch' } : undefined));
+    connector.init(rx, entity => (entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined));
     dispatchCommand('HANDSHAKE_ACK', null);
     postMessageSpy.mockClear();
     find.mockClear();
 
     rx.emit('ENTITY_LOCAL_REMOVE', {
       type: 'ENTITY_LOCAL_REMOVE',
-      entities: [{ entity: 'RxDBBranch', ids: ['feature-1'] }]
+      entities: [{ entity: 'AiaoRxBranch', ids: ['feature-1'] }]
     });
     rx.emit('ENTITY_REMOTE_REMOVE', {
       type: 'ENTITY_REMOTE_REMOVE',
-      entities: [{ entity: 'RxDBBranch', ids: ['feature-2'] }]
+      entities: [{ entity: 'AiaoRxBranch', ids: ['feature-2'] }]
     });
 
     expect(find).toHaveBeenCalledTimes(1);
@@ -1367,7 +1367,7 @@ describe('DevToolsConnector boundaries', () => {
 
   describe('capability tiers', () => {
     class BranchEntity {}
-    const branchMetadata: GetEntityMetadata = entity => (entity === BranchEntity ? { name: 'RxDBBranch' } : undefined);
+    const branchMetadata: GetEntityMetadata = entity => (entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined);
 
     function initWith(capabilities: 'none' | 'readonly' | 'full'): {
       rx: MockAiaoRx;
@@ -1443,10 +1443,10 @@ describe('DevToolsConnector boundaries', () => {
       expect(postMessageSpy).not.toHaveBeenCalled();
     });
 
-    it('MUST silently drop DISCONNECT_RXDB at the readonly tier', async () => {
+    it('MUST silently drop DISCONNECT_RX at the readonly tier', async () => {
       const { rx } = initWith('readonly');
 
-      dispatchCommand('DISCONNECT_RXDB', { requestId: 'request-1' });
+      dispatchCommand('DISCONNECT_RX', { requestId: 'request-1' });
       await Promise.resolve();
 
       expect(rx.disconnectAll).not.toHaveBeenCalled();
@@ -1457,7 +1457,7 @@ describe('DevToolsConnector boundaries', () => {
       initWith('none');
 
       inspectDb();
-      dispatchCommand('QUERY_ENTITY', { entityName: 'RxDBBranch' });
+      dispatchCommand('QUERY_ENTITY', { entityName: 'AiaoRxBranch' });
       dispatchCommand('GET_BRANCHES', null);
 
       expect(postMessageSpy).not.toHaveBeenCalled();
@@ -1519,8 +1519,8 @@ describe('DevToolsConnector boundaries', () => {
       postMessageSpy.mockClear();
 
       const first = helper.disconnectAiaoRx(5000);
-      dispatchCommand('DISCONNECT_RXDB', { requestId: 'request-1' });
-      dispatchCommand('DISCONNECT_RXDB', { requestId: 'request-2' });
+      dispatchCommand('DISCONNECT_RX', { requestId: 'request-1' });
+      dispatchCommand('DISCONNECT_RX', { requestId: 'request-2' });
       const second = helper.disconnectAiaoRx(5000);
 
       // 并发的断开请求必须复用同一次 disconnectAll：四路各调一次会让适配器

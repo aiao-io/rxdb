@@ -21,7 +21,7 @@ import { Post, TEST_ENTITIES, User } from './fixtures/test-entities.js';
 const databases = new Set<AiaoRx>();
 let databaseSequence = 0;
 
-const isBootstrapFingerprintRow = (record: { name: string }): boolean => record.name.startsWith('__rxdb_bootstrap__');
+const isBootstrapFingerprintRow = (record: { name: string }): boolean => record.name.startsWith('__rx_bootstrap__');
 
 /** 造一个「表已存在」的库，并给 `AiaoRxMigration` 换一份**有存储**的仓库桩。 */
 const createExistingDatabase = (
@@ -31,7 +31,7 @@ const createExistingDatabase = (
 ) => {
   databaseSequence += 1;
   const database = new AiaoRx({
-    dbName: `rxdb-bootstrap-fp-${databaseSequence}`,
+    dbName: `rx-bootstrap-fp-${databaseSequence}`,
     entities: TEST_ENTITIES,
     sync: { local: { adapter: 'local' }, type: SyncType.None } as AiaoRxOptions['sync'],
     migrations,
@@ -98,7 +98,7 @@ describe('引导指纹', () => {
     expect(adapter.isTableExisted.mock.calls.length).toBeGreaterThan(1);
     // 指纹行随完整引导写进迁移表
     expect(migrationRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ name: expect.stringMatching(/^__rxdb_bootstrap__/) }) as never
+      expect.objectContaining({ name: expect.stringMatching(/^__rx_bootstrap__/) }) as never
     );
   });
 
@@ -305,7 +305,7 @@ describe('computeBootstrapFingerprint / readBootstrapFingerprints', () => {
     expect(computeBootstrapFingerprint({ ...base, systemMigrations: ['0001-a'] })).not.toBe(fingerprint);
     expect(computeBootstrapFingerprint({ ...base, userMigrations: [] })).not.toBe(fingerprint);
     // 解析：多条指纹行都读出来，非指纹行不混入
-    expect(readBootstrapFingerprints(['__rxdb_bootstrap__abc', '0001-a', '__rxdb_bootstrap__def'])).toEqual(
+    expect(readBootstrapFingerprints(['__rx_bootstrap__abc', '0001-a', '__rx_bootstrap__def'])).toEqual(
       new Set(['abc', 'def'])
     );
   });

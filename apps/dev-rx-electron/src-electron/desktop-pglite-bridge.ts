@@ -37,7 +37,7 @@ import { DESKTOP_HOST_CHANGE_CHANNEL } from './ipc-contract.js';
  * 那个名字，启动时会清掉其中没在它的元数据里登记过的文件——而 PGlite 的数据目录整棵树
  * 在它眼里都是没登记过的。撞名的表征是「重启后数据没了」，且不报任何错。
  */
-export const DESKTOP_PGLITE_DIRECTORY = 'rxdb-pglite';
+export const DESKTOP_PGLITE_DIRECTORY = 'rx-pglite';
 
 /**
  * 把应用数据目录解析成 PGlite 数据根。

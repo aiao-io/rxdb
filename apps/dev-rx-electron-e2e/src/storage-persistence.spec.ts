@@ -22,14 +22,14 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  *
  * @remarks
  * 由两段拼成，各有出处：
- * - `rxdb-files/` —— `desktop-file-bridge.ts` 的 `DESKTOP_STORAGE_DIRECTORY`，与 `rxdb-data/` 同级
+ * - `rx-files/` —— `desktop-file-bridge.ts` 的 `DESKTOP_STORAGE_DIRECTORY`，与 `rx-data/` 同级
  * - `files/` —— demo 传给插件的 `DESKTOP_STORAGE_ROOT_DIR`（`setup_rx_desktop.ts`）
  *
  * 写死而不 import：本文件跑在打包产物之外的纯 Node 进程里，import 这两个常量要把
  * Electron 主进程与 `@aiao/rx-plugin-storage` 一起拖进 e2e 的依赖里。写死也不会悄悄放行 ——
  * 值一旦对不上，下面「物理文件在不在」的断言直接红。
  */
-const STORAGE_DIR = join('rxdb-files', 'files');
+const STORAGE_DIR = join('rx-files', 'files');
 
 /**
  * Chromium 自己在 userData 下用的存储目录。
@@ -93,12 +93,12 @@ function directorySize(directory: string): number {
 const webStorageSize = (userDataDir: string): number =>
   WEB_STORAGE_DIRS.reduce((total, directory) => total + directorySize(join(userDataDir, directory)), 0);
 
-/** 列出存储根下所有未提交的临时文件（host 写入用的 `.<uuid>.rxdb-tmp`）。 */
+/** 列出存储根下所有未提交的临时文件（host 写入用的 `.<uuid>.rx-tmp`）。 */
 function temporaryFiles(userDataDir: string): string[] {
   const root = join(userDataDir, STORAGE_DIR);
   if (!existsSync(root)) return [];
   return readdirSync(root, { withFileTypes: true, recursive: true })
-    .filter(entry => entry.isFile() && entry.name.endsWith('.rxdb-tmp'))
+    .filter(entry => entry.isFile() && entry.name.endsWith('.rx-tmp'))
     .map(entry => join(entry.parentPath, entry.name));
 }
 
@@ -324,7 +324,7 @@ test.describe('打包产物的本地文件存储', () => {
       // 之前，目标必须是逐字节完好的旧内容；极端快盘上 rename 可能抢在信号送达前完成，
       // 那目标也必须是逐字节完好的新内容。两种完整终态都接受，唯独不能是半写。
       // **不断言临时文件已被清掉**：SIGKILL 之后没有任何代码有机会删它，除非另加一次
-      // 启动扫描（本轮 Out of Scope）。残留的 `.rxdb-tmp` 是设计内的垃圾，不是半写文件。
+      // 启动扫描（本轮 Out of Scope）。残留的 `.rx-tmp` 是设计内的垃圾，不是半写文件。
       const newSize = 60 * BYTES_PER_MIB;
       const sizeAfterKill = statSync(targetPath).size;
       expect([BYTES_PER_MIB, newSize], `目标路径必须是旧内容或新内容的完整大小，实际 ${sizeAfterKill} 字节`).toContain(

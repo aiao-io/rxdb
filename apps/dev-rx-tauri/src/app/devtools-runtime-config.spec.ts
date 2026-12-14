@@ -40,8 +40,8 @@ describe('DevTools 授权档的页内读取', () => {
 
   it('驱动档位键与授权键是两把不同的全局键', () => {
     // 驱动跑在调试窗口、授权跑在主窗口；同名会让驱动把授权档读成自己的档位。
-    expect(RUST_SOURCE).toContain('pub const DRIVER_CONFIG_GLOBAL_KEY: &str = "__aiaoRxdbDevToolsDriverConfig__";');
-    expect(DEVTOOLS_RUNTIME_CONFIG_KEY).not.toBe('__aiaoRxdbDevToolsDriverConfig__');
+    expect(RUST_SOURCE).toContain('pub const DRIVER_CONFIG_GLOBAL_KEY: &str = "__aiaoRxDevToolsDriverConfig__";');
+    expect(DEVTOOLS_RUNTIME_CONFIG_KEY).not.toBe('__aiaoRxDevToolsDriverConfig__');
   });
 
   it('没有注入配置时返回空对象，而不是一份默认档', () => {

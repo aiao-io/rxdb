@@ -60,7 +60,7 @@ function createRacingRepo(participants: number) {
   const create = vi.fn(async (record: AiaoRxSync): Promise<AiaoRxSync> => {
     if (store.has(record.id)) {
       // 真实适配器在这里报的是主键冲突：`id` 就是 `${namespace}:${entity}:${branchId}`
-      throw new Error(`UNIQUE constraint failed: RxDBSync.id (${record.id})`);
+      throw new Error(`UNIQUE constraint failed: AiaoRxSync.id (${record.id})`);
     }
     store.set(record.id, record);
     return record;

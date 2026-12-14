@@ -311,8 +311,11 @@ export const get_primary_key_column = (metadata: EntityMetadata): string =>
  * AiaoRx SQLite 适配器错误类
  */
 export class AiaoRxAdapterSqliteError extends Error {
-  /** 适配器已断开，或独立连接尚未取得写锁便超过等待上限。 */
-  readonly code?: 'adapter_disconnected' | 'lock_timeout';
+  /**
+   * 适配器已断开，或独立连接尚未取得写锁便超过等待上限；
+   * `legacy_system_names_conflict`：库里同时有改名前后的两套系统表且都有内容，升级不替人挑一套。
+   */
+  readonly code?: 'adapter_disconnected' | 'lock_timeout' | 'legacy_system_names_conflict';
 
   constructor(message: string, options?: ErrorOptions & { code?: AiaoRxAdapterSqliteError['code'] }) {
     super(message, options);

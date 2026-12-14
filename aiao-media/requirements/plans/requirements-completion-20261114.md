@@ -225,7 +225,7 @@ MEDIA-US-108 全部 7 条、MEDIA-US-206 全部 5 条 AC 通过并进入 In Revi
 
 ## 2026-11-15 Supabase-first 后台与 AiaoRX 收口
 
-本轮 Spec Kit 特性 `001-supabase-rxdb-backend` 已完成代码实现和关键本地验收。权限边界固定为：普通业务表与 RPC 由 Admin/后台使用 Supabase 直连；Auth Admin API、封禁/解禁用户及所有 service role 操作只经 `admin-api` Edge Function。浏览器 bundle 安全扫描通过，未发现 service role、secret、静态 JWT 或旧 Admin 登录调用方。
+本轮 Spec Kit 特性 `001-supabase-rx-backend` 已完成代码实现和关键本地验收。权限边界固定为：普通业务表与 RPC 由 Admin/后台使用 Supabase 直连；Auth Admin API、封禁/解禁用户及所有 service role 操作只经 `admin-api` Edge Function。浏览器 bundle 安全扫描通过，未发现 service role、secret、静态 JWT 或旧 Admin 登录调用方。
 
 后台 Node 服务已经接入 AiaoRX 本地 PGlite、Supabase remote adapter、history、sync、working-tree 和生命周期管理。后台同步使用普通 JWT，拒绝 service role 作为同步身份，并固定 workspace/entity filter。真实本地 Supabase 集成验证了普通 JWT RLS、Pull/Push、重复批次、两个后台节点的 Realtime、Realtime 断线后的 REST 恢复、revision 冲突和删除 tombstone；冲突与断线日志是预期测试信号，测试最终通过。
 
@@ -237,7 +237,7 @@ PGMQ 只作为隔离 PoC 实施：最小消息、事务入队、匿名/普通身
 
 - `aiao-media:requirements-check`：17 tests passed。
 - `aiao-media-api:lint`、`typecheck`、`test`：通过；API Node tests 18 passed、1 skipped，Vitest 配置测试 4 passed，2 个本地集成测试按环境跳过。
-- `aiao-media:backend-rxdb-local-test`：PGMQ 本地集成 2 passed；后台 AiaoRX 本地 Supabase 集成 2 passed。
+- `aiao-media:backend-rx-local-test`：PGMQ 本地集成 2 passed；后台 AiaoRX 本地 Supabase 集成 2 passed。
 - Admin lint、domain lint/typecheck/test、domain coverage gate 和 Admin bundle security scan：通过；domain coverage statements 84.52%、branches 98.03%、functions 93.33%、lines 83.78%。
 
 当时仍未关闭的 T035、T036、T041、T044、T046、T051、T052 已于 2026-11-16 完成，见[配置同步交付记录](config-sync-delivery-20261116.md)；正式双区域与生产切换验收仍待完成。

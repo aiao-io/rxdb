@@ -9,7 +9,7 @@
  * 由本包的 search-parity 快照测试固定行为。
  */
 
-const TECH_TERMS = ['typescript', 'rxjs', 'sqlite', 'fts5', 'angular', 'react', 'vue', 'rxdb'];
+const TECH_TERMS = ['typescript', 'rxjs', 'sqlite', 'fts5', 'angular', 'react', 'vue', 'rx'];
 const LIFE_TERMS = ['coffee', 'reading', 'cooking', 'gardening'];
 const TRAVEL_TERMS = ['kyoto', 'paris', 'iceland', 'patagonia'];
 

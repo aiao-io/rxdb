@@ -112,11 +112,11 @@ ASR 不复用 TTS 的请求类型。ASR 请求包含服务端生成的音频输�
 - 保留 `LocalImageWork`、数据库名、OPFS 根目录和既有图片路径。
 - TTS、音乐和视频继续使用 `LocalMediaAsset` 和 `saving`、`ready`、`deleting`、`broken` 阶段。
 - `LocalMediaAsset.request.operation` 区分 TTS、音乐和视频。
-- 新增 `LocalTranscript` RxDB 实体承载 ASR 文本、语言信息、输入摘要、文本摘要和删除阶段。
+- 新增 `LocalTranscript` AiaoRX 实体承载 ASR 文本、语言信息、输入摘要、文本摘要和删除阶段。
 - 新增通用提交 journal，保留 `audio-submissions` 和 `video-submissions` 的版本 1 读取路径，避免旧待处理意图被覆盖。
 - 音视频原文件和 ASR 文本首阶段只进入当前设备本机历史，不扩展现有图片远端同步和图片 Storage 表。
 
-**Rationale**：现有二进制保存代码已经验证了 RxDB、OPFS、摘要、回读、损坏恢复和删除顺序。ASR 文本没有 fileId 和 OPFS 文件，不应强行塞进二进制实体。保留旧图片表和标识可以满足 Never break userspace。
+**Rationale**：现有二进制保存代码已经验证了 AiaoRX、OPFS、摘要、回读、损坏恢复和删除顺序。ASR 文本没有 fileId 和 OPFS 文件，不应强行塞进二进制实体。保留旧图片表和标识可以满足 Never break userspace。
 
 **Alternatives considered**：
 

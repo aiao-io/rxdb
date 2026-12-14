@@ -10,13 +10,14 @@ import { AiaoRxAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { acquirePgliteDirectoryLock, pgliteLockPathOf } from '../pglite-host/pglite-host-lock.js';
 
 let root: string;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'rxdb-pglite-host-lock-'));
+  root = mkdtempSync(join(tmpdir(), 'rx-pglite-host-lock-'));
 });
 
 afterEach(() => {
@@ -35,7 +36,7 @@ const desktopCode = (run: () => unknown): string => {
 
 describe('pgliteLockPathOf', () => {
   it('锁文件与数据目录同级、以点开头，不会与任何合法库名撞车', () => {
-    expect(pgliteLockPathOf(join(root, 'app-pgdata'))).toBe(join(root, '.app-pgdata.rxdb-lock'));
+    expect(pgliteLockPathOf(join(root, 'app-pgdata'))).toBe(join(root, '.app-pgdata.rx-lock'));
   });
 });
 
@@ -126,5 +127,82 @@ describe('acquirePgliteDirectoryLock', () => {
     expect(desktopCode(() => lock.hasMarker())).toBe('host_internal_error');
     expect(desktopCode(() => lock.markRestoring())).toBe('host_internal_error');
     expect(desktopCode(() => lock.clearRestoring())).toBe('host_internal_error');
+  });
+});
+
+/**
+ * `@aiao/rxdb` 时代的宿主把锁与恢复标记放在 `.<目录>.rxdb-lock` 里（本节的旧名是故意的：它模拟旧宿主留下的文件）。
+ * 窗口期内取锁先认旧锁：旧锁被占着说明旧宿主还开着这个目录；旧锁里的标记带进新锁，之后旧锁文件删掉。
+ */
+describe('acquirePgliteDirectoryLock with a pre-rename lock file', () => {
+  const legacyLockPathOf = (dir: string): string => join(root, `.${dir.slice(root.length + 1)}.rxdb-lock`);
+
+  /** 照旧宿主的取锁脚本建一个旧锁文件；`hold` 为真时连接不关，模拟旧宿主正开着这个目录。 */
+  const createLegacyLock = (dir: string, options: { marker: boolean; hold?: boolean }): DatabaseSync => {
+    const db = new DatabaseSync(legacyLockPathOf(dir));
+    db.exec(`
+      PRAGMA locking_mode = EXCLUSIVE;
+      PRAGMA journal_mode = DELETE;
+      BEGIN EXCLUSIVE;
+      CREATE TABLE IF NOT EXISTS holder (id INTEGER PRIMARY KEY, pid INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS restore_marker (id INTEGER PRIMARY KEY, created_at TEXT NOT NULL);
+    `);
+    if (options.marker) db.exec(`INSERT INTO restore_marker (id, created_at) VALUES (1, '2026-10-01T00:00:00.000Z')`);
+    db.exec('COMMIT');
+    if (!options.hold) db.close();
+    return db;
+  };
+
+  it('旧锁里留着恢复标记：视为未完成恢复；标记带进新锁，旧锁文件删掉，清除后不再出现', () => {
+    const dir = join(root, 'db');
+    createLegacyLock(dir, { marker: true });
+
+    const lock = acquirePgliteDirectoryLock(dir);
+    expect(lock.hasMarker()).toBe(true);
+    expect(existsSync(legacyLockPathOf(dir))).toBe(false);
+    lock.clearRestoring();
+    lock.release();
+
+    const reopened = acquirePgliteDirectoryLock(dir);
+    expect(reopened.hasMarker()).toBe(false);
+    reopened.release();
+  });
+
+  it('旧锁没有标记：取锁后旧锁文件删掉，只剩新锁', () => {
+    const dir = join(root, 'db');
+    createLegacyLock(dir, { marker: false });
+
+    const lock = acquirePgliteDirectoryLock(dir);
+    expect(lock.hasMarker()).toBe(false);
+    expect(existsSync(legacyLockPathOf(dir))).toBe(false);
+    expect(existsSync(pgliteLockPathOf(dir))).toBe(true);
+    lock.release();
+  });
+
+  it('旧锁正被旧宿主持有：撞锁（database_busy），不建新锁；旧宿主放手后才能取到', () => {
+    const dir = join(root, 'db');
+    const oldHost = createLegacyLock(dir, { marker: false, hold: true });
+
+    expect(desktopCode(() => acquirePgliteDirectoryLock(dir))).toBe('database_busy');
+    expect(existsSync(pgliteLockPathOf(dir))).toBe(false);
+
+    oldHost.close();
+    const lock = acquirePgliteDirectoryLock(dir);
+    expect(existsSync(legacyLockPathOf(dir))).toBe(false);
+    lock.release();
+  });
+
+  it('新锁被占着：旧锁与它的标记原样留着，下一次再迁', () => {
+    const dir = join(root, 'db');
+    const holder = acquirePgliteDirectoryLock(dir);
+    createLegacyLock(dir, { marker: true });
+
+    expect(desktopCode(() => acquirePgliteDirectoryLock(dir))).toBe('database_busy');
+    expect(existsSync(legacyLockPathOf(dir))).toBe(true);
+
+    holder.release();
+    const lock = acquirePgliteDirectoryLock(dir);
+    expect(lock.hasMarker()).toBe(true);
+    lock.release();
   });
 });

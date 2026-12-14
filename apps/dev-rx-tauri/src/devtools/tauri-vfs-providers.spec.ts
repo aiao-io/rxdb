@@ -33,9 +33,9 @@ describe('mapWaSqliteBackendToProviders', () => {
     expect(providers.settings.runtime).toBe(runtime);
   };
 
-  it('OPFSCoopSyncVFS：database=rxdb、files=opfs、settings=opfs', () => {
+  it('OPFSCoopSyncVFS：database=rx、files=opfs、settings=opfs', () => {
     const providers = mapWaSqliteBackendToProviders('OPFSCoopSyncVFS', 'browser');
-    expect(providers.database.kind).toBe('rxdb');
+    expect(providers.database.kind).toBe('rx');
     expect(providers.files.kind).toBe('opfs');
     expect(providers.settings.kind).toBe('opfs');
     // files 声明了 download/upload，传输上限必须大于 0（descriptor guard 的硬约束）。
@@ -45,9 +45,9 @@ describe('mapWaSqliteBackendToProviders', () => {
     assertRuntimePassesThrough('OPFSCoopSyncVFS', 'tauri');
   });
 
-  it('IDBBatchAtomicVFS：database=rxdb、files=unavailable、settings=idb', () => {
+  it('IDBBatchAtomicVFS：database=rx、files=unavailable、settings=idb', () => {
     const providers = mapWaSqliteBackendToProviders('IDBBatchAtomicVFS', 'browser');
-    expect(providers.database.kind).toBe('rxdb');
+    expect(providers.database.kind).toBe('rx');
     expect(providers.files.kind).toBe('unavailable');
     expect(providers.settings.kind).toBe('idb');
     // unavailable 必须无操作、带结构化 reason，且不带传输上限。

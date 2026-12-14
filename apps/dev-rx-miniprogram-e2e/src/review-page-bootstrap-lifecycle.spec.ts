@@ -57,7 +57,7 @@ function createPageHarness() {
       inspectMiniProgramRuntime: () => [],
       getMiniProgramRuntimeReferences: () => ({})
     },
-    '../../rxdb-demo': {
+    '../../rx-demo': {
       openMiniProgramAiaoRxDemo: () => {
         calls.open += 1;
         return opening;

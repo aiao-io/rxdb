@@ -37,7 +37,7 @@ export const cleanup_db = async (adapter: AiaoRxAdapterWaSqlite) => {
       // 两列同进同出：写 `activated` 就必须写 `activeKey`，否则这一行退出
       // 「至多一个 active」的唯一约束管辖，而且不报任何错。
       await tx.execute(
-        `INSERT INTO "rxdb$rxdb_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('main',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`
+        `INSERT INTO "rx$rx_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('main',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`
       );
     } catch {
       //

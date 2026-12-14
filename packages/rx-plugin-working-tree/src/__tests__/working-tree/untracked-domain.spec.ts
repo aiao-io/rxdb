@@ -137,7 +137,7 @@ describe('第三类 untracked — 插件静态声明的派生索引列', () => {
 
 describe('第四类 untracked — 关闭变更日志（log: false）的实体', () => {
   it('整个实体不进版本化域', () => {
-    // 它的写不产生 `rxdb_change`：挂载点 1 读不到，分支投影、历史与同步推送也都看不见它。
+    // 它的写不产生 `rx_change`：挂载点 1 读不到，分支投影、历史与同步推送也都看不见它。
     // 判成 tracked 的话，批量写与 raw 写按版本化表被拦，事务写却静默放行。
     expect(domain().classifyEntity('FileMeta')).toBe('untracked');
   });
@@ -364,7 +364,7 @@ describe('命名空间限定 — 同名不同 namespace 的两个实体各判各
    * @remarks
    * 裸名索引是这份清单里唯一可能把两个实体折成一个的地方。折了的后果不是判错一次，而是
    * 「谁先登记」决定了另一个进不进版本控制——顺序敏感、无报错形态。真实形态就是这个名字：
-   * epic-006 的系统表里有一张 `rxdb:Commit`，接入方拿 `Commit` 当业务实体名是完全合法的。
+   * epic-006 的系统表里有一张 `rx:Commit`，接入方拿 `Commit` 当业务实体名是完全合法的。
    */
   const COLLIDING_INPUT: readonly VersionedDomainEntityInput[] = [
     entity({ entityName: 'Commit', derivedIndexColumns: ['title_norm'] }),

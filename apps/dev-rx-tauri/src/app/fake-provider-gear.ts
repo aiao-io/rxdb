@@ -126,7 +126,7 @@ export function createFakeProviderGear(
   const clock = createScenarioClock(scenario);
   const gear = createFakeProviders({
     runtime: 'tauri',
-    kinds: { database: 'rxdb', files: 'native-files', settings: 'sqlite' },
+    kinds: { database: 'rx', files: 'native-files', settings: 'sqlite' },
     maxTransferBytes: DEVTOOLS_MAX_TRANSFER_BYTES_LIMIT,
     failures: {
       'database.inspect': { origin: 'rust', error: { kind: 'NotConnected' } }

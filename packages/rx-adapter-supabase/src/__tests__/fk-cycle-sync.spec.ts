@@ -162,9 +162,9 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 双向一对一的推�
       if (cardError) throw cardError;
       const service = getSupabaseServiceRoleClient();
       const entityIds = [...userIds, ...cardIds];
-      const { error: logError } = await service.from('rxdb_change').delete().in('entityId', entityIds);
+      const { error: logError } = await service.from('rx_change').delete().in('entityId', entityIds);
       if (logError) throw logError;
-      const { error: historyError } = await service.from('rxdb_change_history').delete().in('entityId', entityIds);
+      const { error: historyError } = await service.from('rx_change_history').delete().in('entityId', entityIds);
       if (historyError) throw historyError;
     } finally {
       for (const database of databases) await database.disconnectAll();

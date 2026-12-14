@@ -11,10 +11,10 @@ import { SupabaseConfigError } from './errors.js';
  * @remarks
  * 批量直写（`saveMany` / `mutations`）与单实体 CRUD 写的是同一张业务表，后者按 columnName 解析主键；
  * 前者的载荷却以 `id` 键定位行：`saveMany` 展开实体交给 PostgREST upsert，`mutations` 交给
- * `ON CONFLICT (id)`、按 `id` 取实体键与列类型的 `rxdb_mutations` 一族。自定义主键列照常下发的结局是
+ * `ON CONFLICT (id)`、按 `id` 取实体键与列类型的 `rx_mutations` 一族。自定义主键列照常下发的结局是
  * PostgREST 报列不存在，或在服务端写到一半才失败，所以在发请求前就拒绝。
  *
- * 同步推送 `mergeChanges` 不调用本断言：同步协议两端（变更日志触发器 `NEW.id`、`rxdb_mutations`）都绑定
+ * 同步推送 `mergeChanges` 不调用本断言：同步协议两端（变更日志触发器 `NEW.id`、`rx_mutations`）都绑定
  * 业务表的 `id` 列、从不读实体主键的 columnName，只在本地改了主键列名的同步实体本来就能推送。
  */
 export function assert_batch_primary_key_column(metadata: EntityMetadata, operation: string): void {
@@ -56,7 +56,7 @@ export type UpsertMode = 'insert' | 'update';
  * @param entityMap - 按实体类型分组的待写入实体
  * @param userId - 当前用户；不传则不注入审计字段
  * @param mode - 写入语义，默认 `'insert'`。`'update'` 下无论有没有 `userId` 都**不下发** `createdBy`，避免覆写原作者
- * @returns `rxdb_mutations` RPC 的 upsert 参数数组
+ * @returns `rx_mutations` RPC 的 upsert 参数数组
  */
 export function build_upsert_params<T extends EntityType>(
   entityMap: Map<T, Set<InstanceType<T>>>,
@@ -84,7 +84,7 @@ export function build_upsert_params<T extends EntityType>(
  * @param entity - 待写入实体
  * @param userId - 当前用户；不传则不注入 `createdBy` / `updatedBy`
  * @param mode - `'insert'` 注入 `createdBy` + `updatedBy`；`'update'` 只注入 `updatedBy`，且无论有没有 `userId` 都**移除** `createdBy`
- * @returns 可直接下发给 `rxdb_mutations` 的行数据
+ * @returns 可直接下发给 `rx_mutations` 的行数据
  *
  * @remarks
  * 修改走普通 UPDATE，`SET` 覆盖载荷里出现的每一列。更新路径只要把 `createdBy` 送上去，原作者就会被

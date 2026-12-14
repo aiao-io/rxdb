@@ -108,7 +108,7 @@ export async function createAiaoRx() {
   });
 
   rx.adapter('pglite', async db => {
-    const pg = await PGlite.create({ dataDir: `idb://rxdb-${db.dbName}` });
+    const pg = await PGlite.create({ dataDir: `idb://rx-${db.dbName}` });
     return new AiaoRxAdapterPGlite(db, pg);
   });
 

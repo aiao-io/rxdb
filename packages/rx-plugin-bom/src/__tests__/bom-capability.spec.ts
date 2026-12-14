@@ -112,7 +112,7 @@ describe('cycleConstraintDdlForRemotePg（AC#7）', () => {
     expect(ddl).toContain('bom_cycle_guard_remote');
     expect(ddl).toContain('WITH RECURSIVE');
     expect(ddl).toContain('bom_line_occurrence_cycle_remote_trg');
-    expect(ddl).toContain('rxdb:bom_cycle:');
+    expect(ddl).toContain('rx:bom_cycle:');
   });
 });
 

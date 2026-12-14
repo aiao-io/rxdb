@@ -25,11 +25,11 @@ Applications that do not use trees do **not need** to install it, and see no beh
 ## 2. `use()` must come before `init()`
 
 ```typescript
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 
-const db = new RxDB(config);
-db.use(rxDBPluginTree); // ← must be before connect() / init()
+const db = new AiaoRx(config);
+db.use(aiaoRxPluginTree); // ← must be before connect() / init()
 await db.connect('sqlite-wasm');
 ```
 
@@ -37,7 +37,7 @@ await db.connect('sqlite-wasm');
 
 ```
 Repository 'TreeRepository' not found for entity 'Menu'. Registered repositories: Repository, GraphRepository.
-This repository is registered by a plugin; make sure you called rxdb.use(...) for the plugin before init().
+This repository is registered by a plugin; make sure you called rx.use(...) for the plugin before init().
 ```
 
 ## 3. Symbol relocation table
@@ -123,13 +123,13 @@ No repository generator registered for "TreeRepository" (entity Menu). Add "@aia
 
 `@GraphEntity` is analogous: declare `'@aiao/rx-plugin-graph/generator#GraphRepositoryGenerator'`. Projects that only use `@Entity` are unaffected — the default `Repository` generator is still built in.
 
-If you use `RxDBClientGenerator` directly in code (rather than the CLI), change to:
+If you use `AiaoRxClientGenerator` directly in code (rather than the CLI), change to:
 
 ```diff
-  import { RxDBClientGenerator } from '@aiao/rx-client-generator';
+  import { AiaoRxClientGenerator } from '@aiao/rx-client-generator';
 + import { TreeRepositoryGenerator } from '@aiao/rx-plugin-tree/generator';
 
-  const generator = new RxDBClientGenerator();
+  const generator = new AiaoRxClientGenerator();
 + generator.registerRepositoryGenerator(new TreeRepositoryGenerator());
   generator.addEntity(Menu);
   generator.exec();
@@ -157,7 +157,7 @@ Callers that depend on the old default must pass `level: 0` explicitly:
 To read a whole subtree or a whole ancestor chain, omit `level`; to limit to direct children or the parent, pass `level: 1`. `find*` keeps the anchor; `count*` with an `entityId` does not count the anchor, so the count with `level: 0` is 0.
 
 - `TREE_MAX_LEVEL` was removed; there is no global cap on user query depth anymore. Do not treat the old constant as "unlimited depth" — omitting `level` is how you get unlimited depth.
-- `assertTreeLevel` returns `number | undefined`; omitting returns `undefined`, and explicit values must be non-negative safe integers — negatives, decimals, `NaN`, infinities, non-numbers, and unsafe integers all throw `RxDBError`, never clipped or rewritten to a default.
+- `assertTreeLevel` returns `number | undefined`; omitting returns `undefined`, and explicit values must be non-negative safe integers — negatives, decimals, `NaN`, infinities, non-numbers, and unsafe integers all throw `AiaoRxError`, never clipped or rewritten to a default.
 - `assertTreeLevel` is only provided by `@aiao/rx-plugin-tree`; core exports no tree domain APIs. Plugins, adapters, and core pagination share the generic validation `assertOptionalNonNegativeSafeInteger`; adapters do not need to load the tree plugin at runtime.
 - PGlite / SQLite keep an internal 1,000-level recursion guard when `level` is omitted; the local incremental merge terminates through the visited-node set and has no corresponding depth cap. Data beyond 1,000 levels or containing cycles is outside the current consistency guarantees; this change does not address that boundary.
 

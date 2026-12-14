@@ -48,7 +48,7 @@ describe('拉变更日志超过 PostgREST max-rows', () => {
         type: 'INSERT',
         patch: { value: 'x' }
       }));
-      const { error } = await service.from('rxdb_change').insert(rows);
+      const { error } = await service.from('rx_change').insert(rows);
       if (error) throw new Error(`插入日志失败: ${error.message}`);
     }
   }
@@ -81,7 +81,7 @@ describe('拉变更日志超过 PostgREST max-rows', () => {
 
   afterAll(async () => {
     await rx?.disconnectAll();
-    const { error } = await service.from('rxdb_change').delete().eq('branchId', branchId);
+    const { error } = await service.from('rx_change').delete().eq('branchId', branchId);
     expect(error).toBeNull();
   }, LONG_RUNNING_MS);
 
@@ -114,7 +114,7 @@ describe('拉变更日志超过 PostgREST max-rows', () => {
   );
 
   it(
-    'pullChanges 带同步规则（rxdb_pull_changes）：同样一条不少',
+    'pullChanges 带同步规则（rx_pull_changes）：同样一条不少',
     async () => {
       const changes = await adapter.pullChanges(
         0,
@@ -150,7 +150,7 @@ describe('拉变更日志超过 PostgREST max-rows', () => {
   );
 
   it(
-    'pullBucketChanges（rxdb_pull_bucket_changes）：一个区的日志超过 max-rows 时一条不少',
+    'pullBucketChanges（rx_pull_bucket_changes）：一个区的日志超过 max-rows 时一条不少',
     async () => {
       const changes = await adapter.pullBucketChanges(
         0,

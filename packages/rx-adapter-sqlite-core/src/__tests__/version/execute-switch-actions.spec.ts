@@ -407,7 +407,7 @@ describe('execute_switch_actions', () => {
 
     await execute_switch_actions(adapter, emptySwitchAction(), true, localChanges);
 
-    const localChangesSql = calls.find(sql => sql.startsWith('INSERT INTO "rxdb$rxdb_change"'));
+    const localChangesSql = calls.find(sql => sql.startsWith('INSERT INTO "rx$rx_change"'));
     expect(localChangesSql).toBeDefined();
     expect(localChangesSql).toContain('1|AGCM256|encrypted');
     expect(localChangesSql).toContain('visible');
@@ -417,7 +417,7 @@ describe('execute_switch_actions', () => {
     expect(encrypt).toHaveBeenCalledTimes(2);
     // 触发器按当前分支（feature）重挂；分支表不写（US-314 B1.3）
     expect(calls.some(sql => sql.includes('CREATE TRIGGER') && sql.includes(`'feature'`))).toBe(true);
-    expect(calls.some(sql => sql.includes('UPDATE "rxdb$rxdb_branch"'))).toBe(false);
+    expect(calls.some(sql => sql.includes('UPDATE "rx$rx_branch"'))).toBe(false);
   });
 
   it('派发删除、创建和更新事件时覆盖缺失 change 与缺失 SELECT 结果', async () => {

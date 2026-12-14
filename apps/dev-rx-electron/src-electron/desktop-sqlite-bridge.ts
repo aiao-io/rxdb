@@ -34,13 +34,13 @@ import { DESKTOP_HOST_CHANGE_CHANNEL } from './ipc-contract';
  * 它的存储层启动时会把目录里没有登记过的文件全部删掉 —— 我们的库文件正是「没登记过的」。
  * 实测（打包产物，macOS，同一个 `--user-data-dir` 连开两次）：
  * 第一次启动写入的行、连同手工放进去的 `MARKER.txt` 与一份 `.sqlite3` 拷贝，
- * 在第二次启动时被整体清空；同一层级另建的 `rxdb-data/MARKER.txt` 毫发无损。
+ * 在第二次启动时被整体清空；同一层级另建的 `rx-data/MARKER.txt` 毫发无损。
  * 全程没有任何报错：应用照常显示「已连接」，照常写入，只是上一次的数据没了。
  *
  * 因此这个名字不是随便取的，改动前先看 `desktop-sqlite-bridge.spec.ts`
  * 「库目录名不与 Chromium 在 userData 下自用的目录重名」那条 —— 撞名单即红。
  */
-export const DESKTOP_DATABASE_DIRECTORY = 'rxdb-data';
+export const DESKTOP_DATABASE_DIRECTORY = 'rx-data';
 
 /**
  * 造一个把逻辑库名解析成绝对路径的函数。

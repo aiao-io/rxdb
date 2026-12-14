@@ -94,7 +94,7 @@ describe('Supabase transient write retry', () => {
     const { adapter, rpc } = createRpcAdapter([{ data: 'PostgreSQL 17.4 on x86_64', error: null }]);
 
     await expect(adapter.version()).resolves.toBe('PostgreSQL 17.4 on x86_64');
-    expect(rpc).toHaveBeenCalledWith('rxdb_server_version');
+    expect(rpc).toHaveBeenCalledWith('rx_server_version');
   });
 
   it.each([null, undefined, '', 17, {}])('version rejects an invalid RPC response: %s', async data => {

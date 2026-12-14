@@ -387,7 +387,7 @@ interface ForeignKeyEdge {
  * 按外键给回执的远端：子行新建时父行必须已在远端，父行删除时远端不能还有引用它的子行。
  *
  * @remarks
- * 模拟 Supabase `rxdb_mutations` 把 23503 记成 `reason: 'dependency'`。本文件的用例里每个实体只有一条源变更，
+ * 模拟 Supabase `rx_mutations` 把 23503 记成 `reason: 'dependency'`。本文件的用例里每个实体只有一条源变更，
  * 逐条判定不会把同一实体拆成一半 applied、一半被拒。
  */
 const foreignKeyReceipt = (edges: readonly ForeignKeyEdge[], remote = new Map<string, Record<string, unknown>>()) => {

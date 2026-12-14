@@ -1,7 +1,7 @@
 import { computed, Injectable, OnDestroy, signal } from '@angular/core';
 import type { Theme } from '../types/devtools.types';
 
-const THEME_STORAGE_KEY = 'rxdb-devtools-theme';
+const THEME_STORAGE_KEY = 'rx-devtools-theme';
 
 /**
  * 主题管理服务

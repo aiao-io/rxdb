@@ -3,7 +3,7 @@
  *
  * @remarks
  * 商品（`catalog_items`）按授权分区同步：公开商品在 `public` 区，租户内部商品在 `tenant:<租户>` 区。
- * 成员在本地改商品、推送经 `rxdb_mutations`：服务端按写后的行算区、分区日志不带正文、换区时旧区记移除，
+ * 成员在本地改商品、推送经 `rx_mutations`：服务端按写后的行算区、分区日志不带正文、换区时旧区记移除，
  * 写不写得进去由 `catalog-demo.sql` 的写策略按成员在该租户的权限裁决：本文件的成员都有 `edit`（US-234）。
  *
  * 每轮用带 runId 的租户、分类与用户：租户、成员关系与种子行经 service_role 直写，结束时按 id 清理，
@@ -135,16 +135,16 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
   async function remoteRow(id: string) {
     const { data, error } = await service
       .from('catalog_items')
-      .select('id, name, price, cost, visibility, "tenantId", rxdb_bucket')
+      .select('id, name, price, cost, visibility, "tenantId", rx_bucket')
       .eq('id', id)
       .maybeSingle();
     expect(error).toBeNull();
-    return data as (Omit<SeedRow, 'category'> & { rxdb_bucket: string }) | null;
+    return data as (Omit<SeedRow, 'category'> & { rx_bucket: string }) | null;
   }
 
   async function latestLog(id: string) {
     const { data, error } = await service
-      .from('rxdb_change')
+      .from('rx_change')
       .select('type, bucket, patch, "inversePatch", "beforeData", "afterData"')
       .eq('entityId', id)
       .order('id', { ascending: false });
@@ -172,7 +172,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
     await Promise.all(databases.map(rx => rx.disconnectAll().catch(() => undefined)));
     const { error: itemError } = await service.from('catalog_items').delete().eq('tenantId', tenant);
     expect(itemError).toBeNull();
-    const { error: logError } = await service.from('rxdb_change').delete().in('entityId', entityIds);
+    const { error: logError } = await service.from('rx_change').delete().in('entityId', entityIds);
     expect(logError).toBeNull();
     const { error: memberError } = await service.from('demo_tenant_members').delete().eq('tenant_id', tenant);
     expect(memberError).toBeNull();
@@ -194,7 +194,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
     const result = await push(rx);
 
     expect(result).toMatchObject({ pushed: 1, rejected: 0, failures: [] });
-    expect(await remoteRow(internal.id)).toMatchObject({ price: 188, rxdb_bucket: `tenant:${tenant}` });
+    expect(await remoteRow(internal.id)).toMatchObject({ price: 188, rx_bucket: `tenant:${tenant}` });
     const [log] = await latestLog(internal.id);
     expect(log).toEqual({
       type: 'UPDATE',
@@ -227,7 +227,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
     const result = await push(rx);
 
     expect(result).toMatchObject({ pushed: 1, rejected: 0, failures: [] });
-    expect(await remoteRow(id)).toMatchObject({ price: 66, rxdb_bucket: `tenant:${tenant}` });
+    expect(await remoteRow(id)).toMatchObject({ price: 66, rx_bucket: `tenant:${tenant}` });
     const [log] = await latestLog(id);
     expect(log).toMatchObject({ type: 'INSERT', bucket: `tenant:${tenant}`, patch: null, afterData: null });
   });
@@ -248,7 +248,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
     await sync(visitor.rx);
 
     expect(await localIds(visitor.local)).toEqual([]);
-    expect(await remoteRow(shared.id)).toMatchObject({ visibility: 'tenant', rxdb_bucket: `tenant:${tenant}` });
+    expect(await remoteRow(shared.id)).toMatchObject({ visibility: 'tenant', rx_bucket: `tenant:${tenant}` });
     expect((await latestLog(shared.id)).slice(0, 2).map(log => [log['type'], log['bucket']])).toEqual(
       expect.arrayContaining([
         ['DELETE', 'public'],

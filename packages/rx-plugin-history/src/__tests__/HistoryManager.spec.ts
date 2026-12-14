@@ -758,7 +758,7 @@ describe('HistoryManager - Class Methods', () => {
       await expect(firstValueFrom(history.undoCount$.pipe(filter(count => count === 1)))).resolves.toBe(1);
       await history.undo();
       expect(reverted).toBe(true);
-      const undoPatch = adapter.switchBranch.mock.calls[0][0].actions.updates.get('rxdb:RxDBChange:1').patch;
+      const undoPatch = adapter.switchBranch.mock.calls[0][0].actions.updates.get('rx:AiaoRxChange:1').patch;
       expect(undoPatch.updatedAt).toEqual(persistedUndoUpdatedAt);
 
       cachedChanges$.next([{ ...change, revertChangeId: 2, updatedAt: persistedUndoUpdatedAt }]);
@@ -1047,7 +1047,7 @@ describe('HistoryManager - Class Methods', () => {
 
   /**
    * histories$ / count$ / undoHistories$ 等派生流用的是无 refCount 的 shareReplay(1)：
-   * 一旦被订阅过，上游那条 RxDBChange 活查询就被永久固定，订阅者归零也不释放，
+   * 一旦被订阅过，上游那条 AiaoRxChange 活查询就被永久固定，订阅者归零也不释放，
    * destroy() 也不碰它。VersionManager 销毁 / 断连重连每走一次就泄漏一条查询管道。
    */
   describe('destroy() 的订阅生命周期', () => {
@@ -1065,7 +1065,7 @@ describe('HistoryManager - Class Methods', () => {
       return state;
     };
 
-    it('destroy() 必须断开上游 RxDBChange 活查询', () => {
+    it('destroy() 必须断开上游 AiaoRxChange 活查询', () => {
       const tracked = trackFindAll();
       const manager = new HistoryManager(mockAiaoRx);
       const sub = manager.histories$.subscribe();

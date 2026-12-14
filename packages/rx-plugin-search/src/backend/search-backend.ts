@@ -69,7 +69,7 @@ export interface SearchBackend {
   compile(query: string): CompiledQuery | null;
 
   /**
-   * 该后端在 `rxdb_migration` 表中使用的 install 记录前缀。
+   * 该后端在 `rx_migration` 表中使用的 install 记录前缀。
    *
    * 两套后端各占一个命名空间，避免同名记录被互相误读为「已安装」。
    *
@@ -81,7 +81,7 @@ export interface SearchBackend {
    * 对着**活连接**实测后端所需的存储能力，缺失即抛。
    *
    * 这是两层守卫的第二层：第一层（注册表）只能判断 adapter 属于哪个引擎家族，
-   * 判断不了这个具体构建有没有编进 FTS5、有没有注册 `rxdb_fts_bigram` 这类自定义函数。
+   * 判断不了这个具体构建有没有编进 FTS5、有没有注册 `rx_fts_bigram` 这类自定义函数。
    *
    * @param executor - 引导期 SQL 执行器
    * @param adapter - 当前 adapter 名（仅用于错误归因）

@@ -121,7 +121,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 推送按外键依赖�
       const { error: userError } = await remote.schema('shop').from('user').delete().in('id', userIds);
       if (userError) throw userError;
       const { error: logError } = await getSupabaseServiceRoleClient()
-        .from('rxdb_change')
+        .from('rx_change')
         .delete()
         .in('entityId', [...userIds, ...orderIds]);
       if (logError) throw logError;

@@ -196,7 +196,7 @@ for (const backend of BACKENDS) {
         )
       );
       expect(direct.ok).toBe(false);
-      expect(String((direct as { error: Error }).error.message)).toContain('rxdb:bom_write_protocol');
+      expect(String((direct as { error: Error }).error.message)).toContain('rx:bom_write_protocol');
 
       await expect(makeOccurrence(line, child, { effectiveFrom: day('2026-02-01') }).save()).rejects.toBeInstanceOf(
         BomWriteProtocolError
@@ -207,7 +207,7 @@ for (const backend of BACKENDS) {
         adapter.rawQuery(`DELETE FROM ${tableRef(backend, 'bom_line')} WHERE "id" = '${line.id}'`)
       );
       expect(directDelete.ok).toBe(false);
-      expect(String((directDelete as { error: Error }).error.message)).toContain('rxdb:bom_write_protocol');
+      expect(String((directDelete as { error: Error }).error.message)).toContain('rx:bom_write_protocol');
     });
 
     it('修订必须属于子件（AC#11）', async () => {
@@ -237,13 +237,13 @@ for (const backend of BACKENDS) {
         )
       );
       expect(revisionMove.ok).toBe(false);
-      expect(String((revisionMove as { error: Error }).error.message)).toContain('rxdb:bom_write_protocol:itemId');
+      expect(String((revisionMove as { error: Error }).error.message)).toContain('rx:bom_write_protocol:itemId');
 
       const headerMove = await settled(
         adapter.rawQuery(`UPDATE ${tableRef(backend, 'bom_header')} SET "orgId" = 'org-y' WHERE "id" = '${header.id}'`)
       );
       expect(headerMove.ok).toBe(false);
-      expect(String((headerMove as { error: Error }).error.message)).toContain('rxdb:bom_write_protocol:orgId');
+      expect(String((headerMove as { error: Error }).error.message)).toContain('rx:bom_write_protocol:orgId');
     });
 
     it('已发布修订除状态转移外不可改（AC#14）', async () => {
@@ -271,7 +271,7 @@ for (const backend of BACKENDS) {
         )
       );
       expect(phantom.ok).toBe(false);
-      expect(String((phantom as { error: Error }).error.message)).toContain('rxdb:bom_write_protocol');
+      expect(String((phantom as { error: Error }).error.message)).toContain('rx:bom_write_protocol');
       const back = await settled(
         adapter.rawQuery(
           `UPDATE ${tableRef(backend, 'item_revision')} SET "state" = 'draft' WHERE "id" = '${revision.id}'`
@@ -332,7 +332,7 @@ for (const backend of BACKENDS) {
           )
         );
         expect(result.ok, bad).toBe(false);
-        expect(String((result as { error: Error }).error.message)).toContain('rxdb:bom_decimal_format:qty');
+        expect(String((result as { error: Error }).error.message)).toContain('rx:bom_decimal_format:qty');
       }
     });
 
@@ -378,7 +378,7 @@ for (const backend of BACKENDS) {
         expect(result.ok, `'${candidate}'`).toBe(DECIMAL_CANONICAL_RE.test(candidate));
         if (!result.ok) {
           expect(String((result as { error: Error }).error.message), `'${candidate}'`).toContain(
-            'rxdb:bom_decimal_format:qty'
+            'rx:bom_decimal_format:qty'
           );
         }
       }

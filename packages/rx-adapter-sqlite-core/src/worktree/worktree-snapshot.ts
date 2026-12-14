@@ -26,7 +26,7 @@ interface SqliteSnapshotRows {
 }
 
 /** 读页时 rowid 的列名：不会与实体列撞名。 */
-const ROWID_COLUMN = '__rxdb_worktree_rowid__';
+const ROWID_COLUMN = '__rx_worktree_rowid__';
 
 /**
  * 读一页存储形态的行。

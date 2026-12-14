@@ -188,7 +188,7 @@ export class VersionManager {
    * 变更喂给一条已 complete 的流。
    *
    * 不发任何适配器读写，也不会把实例连起来（分支流等 `connected$` 为真才查），因此可以
-   * （也必须）早于引导链跑：`HistoryManager` 的分支流要赶在第一条 `rxdb_change` 事件之前
+   * （也必须）早于引导链跑：`HistoryManager` 的分支流要赶在第一条 `rx_change` 事件之前
    * 订阅上，装晚了那一批变更就不进历史。
    */
   init() {
@@ -243,7 +243,7 @@ export class VersionManager {
       const currentBranchId = this.historyManager.currentUndoBranchId;
       const rxChanges =
         event.entities?.filter(e => {
-          if (e.namespace !== 'rxdb' || e.entity !== 'RxDBChange') return false;
+          if (e.namespace !== 'rx' || e.entity !== 'AiaoRxChange') return false;
           const branchId = getAiaoRxChangeEventBranchId(e);
           return currentBranchId === null || branchId === null || branchId === currentBranchId;
         }) ?? [];

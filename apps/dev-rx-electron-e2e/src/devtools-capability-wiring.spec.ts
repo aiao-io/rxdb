@@ -90,7 +90,7 @@ function runtimeConfig(app: ElectronApplication, port: number): Promise<unknown>
     async ({ BrowserWindow }, origin) => {
       const win = BrowserWindow.getAllWindows().find(candidate => candidate.webContents.getURL().startsWith(origin));
       if (!win) throw new Error('找不到 http renderer 窗口');
-      return win.webContents.executeJavaScript('globalThis.__aiaoRxdbDevToolsConfig__ ?? null');
+      return win.webContents.executeJavaScript('globalThis.__aiaoRxDevToolsConfig__ ?? null');
     },
     `http://localhost:${String(port)}`
   );

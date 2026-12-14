@@ -20,7 +20,7 @@
   - AC#21 `tier_columns_shape`：`or(and(tier null, from null, to null), and(tier notNull, from notNull))`
 - 所有新十进制列沿用既有格式触发器（`BOM_DECIMAL_FIELDS` 清单扩展）；良率制损耗域（AC#12）与阶梯边界域（AC#25/#26）是**条件谓词**，不走既有全字段格式触发器：
   - `bom_line_occurrence` 新触发器：`componentScrapConvention = 'yield'` 时 `componentScrap` 必须 `= '0' OR substr(·,1,2) = '0.'`（装配损耗同型触发器在 `bom_header`）
-  - `lotsize_from` / `lotsize_to`：15 位有效数字 + 整数部分 ≤ 15 位 + 小数部分 ≤ 15 位（逐字节 `length` 谓词），两后端同消息 `rxdb:bom_decimal_format:lotsize_*:…`
+  - `lotsize_from` / `lotsize_to`：15 位有效数字 + 整数部分 ≤ 15 位 + 小数部分 ≤ 15 位（逐字节 `length` 谓词），两后端同消息 `rx:bom_decimal_format:lotsize_*:…`
 
 ### 2. 十进制 kernel（`src/quantity/decimal.ts`）
 
@@ -57,7 +57,7 @@
 
 ### 6. 阶梯切片发布校验（`backend/bom-trigger-ddl.ts` 扩展）
 
-- `bom_header` 发布转移触发器（两后端）追加：同 `(headerId, tierGroupNo)` 组内两条阶梯行，`生效域相交 AND 批量区间相交`（批量比较：SQLite `CAST(... AS REAL)`、PG `::numeric`，15 位域内结论一致）→ `rxdb:bom_publish_validation:…` 点名组号、两个发生项 id、日期段与批量段（AC#24）
+- `bom_header` 发布转移触发器（两后端）追加：同 `(headerId, tierGroupNo)` 组内两条阶梯行，`生效域相交 AND 批量区间相交`（批量比较：SQLite `CAST(... AS REAL)`、PG `::numeric`，15 位域内结论一致）→ `rx:bom_publish_validation:…` 点名组号、两个发生项 id、日期段与批量段（AC#24）
 - 边界域触发器（见 §1，保存期拒绝 AC#25/#26）
 
 ### 7. 插件接线（`plugin.ts` / `index.ts`）

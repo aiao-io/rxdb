@@ -913,7 +913,7 @@ describe('DesignerStateService — 空目标、可选数据和计算状态', () 
 
     activeDesignSignal.set(null);
     expect(service.activeDesignName()).toBe('');
-    expect(service.clientPackageName()).toBe('@aiao/model-rxdb');
+    expect(service.clientPackageName()).toBe('@aiao/model-rx');
     await service.onArchiveClientPackage();
     service.onGenerateSql();
     expect(service.generatedFiles()[0]?.path).toBe('model.sql');

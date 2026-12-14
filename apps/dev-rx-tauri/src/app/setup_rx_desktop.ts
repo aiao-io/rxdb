@@ -38,7 +38,7 @@ import { DesktopLaunch } from './desktop-launch.entity';
  * 文件内容在存储根下的子目录名（US-505）。
  *
  * @remarks
- * 物理位置是 `<AppData>/io.aiao.dev-rx-tauri/rxdb-files/<此值>/`：外层由 Rust 侧的
+ * 物理位置是 `<AppData>/io.aiao.dev-rx-tauri/rx-files/<此值>/`：外层由 Rust 侧的
  * `storage_root()` 写死，内层由 storage 插件的 `rootDir` 决定。与 Electron demo 取同一个
  * 名字 —— 两个 demo 的磁盘布局一致，才谈得上「换掉的只是宿主」。
  */
@@ -282,7 +282,7 @@ export const archiveOps: BackupProbeArchiveOps = {
  *
  * @remarks
  * US-210：与 `setup_rx_wa-sqlite.ts` 同构 —— 相同实体集、同样纯本地。数据落在
- * `<AppData>/io.aiao.dev-rx-tauri/rxdb-data/desktop_demo@0_1.sqlite3`，
+ * `<AppData>/io.aiao.dev-rx-tauri/rx-data/desktop_demo@0_1.sqlite3`，
  * 一个可备份、可迁移的真实文件（AC#1）；wa-sqlite 那份落在 WebView 的 OPFS/IDB 里。
  *
  * `dbName` **刻意与浏览器预览那份不同**（US-207 E9）：两个后端对着两份永不互通的数据，
@@ -330,7 +330,7 @@ export default async () => {
     target: getCurrentWebviewWindow().label,
     // 事件通道注册失败意味着响应式查询永远不刷新，在 UI 上表现为「数据没变」
     // ——所有故障形态里最难查的一种。默认行为是抛到全局，这里补一条明确的日志。
-    onListenError: error => console.error('rxdb desktop change channel failed to register', error)
+    onListenError: error => console.error('rx desktop change channel failed to register', error)
   });
 
   // US-505：文件内容也交给 Rust 宿主写成应用数据目录下的原生文件。`use()` 必须排在

@@ -271,9 +271,9 @@ describe('getAllRepositorySyncStatus 一轮数清（US-236）', () => {
       ['AllRemote', 2],
       ['AllLocal', 0],
       ['AllNone', 0],
-      ['RxDBBranch', 0],
-      ['RxDBChange', 0],
-      ['RxDBSync', 0]
+      ['AiaoRxBranch', 0],
+      ['AiaoRxChange', 0],
+      ['AiaoRxSync', 0]
     ]);
     expect(harness.getChangeCount.mock.calls.map(call => call[1])).toEqual([['public:AllFull'], ['public:AllRemote']]);
   });

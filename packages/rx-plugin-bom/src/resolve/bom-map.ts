@@ -284,7 +284,7 @@ export const saveMapping = async (adapter: BomLocalAdapter, input: MappingSaveIn
   }
   if (path !== null) await assertSourcePath(adapter, scope, path, sourceLineId);
   const factory = adapter.rx?.entityManager;
-  if (factory === undefined) throw new BomMapError('adapter', '保存映射需要实体构造门面（adapter.rxdb.entityManager）');
+  if (factory === undefined) throw new BomMapError('adapter', '保存映射需要实体构造门面（adapter.rx.entityManager）');
   const mapping = factory.instantiate(BomMap);
   mapping.scopeId = input.scopeId;
   mapping.relation = input.relation;

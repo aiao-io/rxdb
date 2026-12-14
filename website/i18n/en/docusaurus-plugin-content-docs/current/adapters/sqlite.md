@@ -404,7 +404,7 @@ async function initDatabase({ experimentalOPFS = false } = {}) {
         worker: true,
         workerInstance: new Worker(new URL('./sqlite.worker', import.meta.url), {
           type: 'module',
-          name: 'rxdb-worker'
+          name: 'rx-worker'
         }),
         wasmPath: '/wa-sqlite/wa-sqlite.wasm',
         cacheSizeKb: 51200
@@ -415,7 +415,7 @@ async function initDatabase({ experimentalOPFS = false } = {}) {
         sharedWorker: true,
         sharedWorkerInstance: new SharedWorker(new URL('./sqlite-shared.worker', import.meta.url), {
           type: 'module',
-          name: 'rxdb-shared-worker'
+          name: 'rx-shared-worker'
         }),
         wasmPath: '/wa-sqlite/wa-sqlite-async.wasm'
       };

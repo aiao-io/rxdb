@@ -35,7 +35,7 @@ const productRelations = `
   WHERE c.relkind IN ('r', 'v', 'p')
     AND (n.nspname = 'admin_private' OR (n.nspname = 'public' AND (c.relname LIKE 'admin\\_%' OR c.relname = 'shared_records')))
   ORDER BY 1, 2`;
-/** 目录快照：策略、授权、publication 成员、专用角色属性与产品函数（定义的摘要；含团队库的授权快照来源 `public.rxdb_caller_grants()`）。 */
+/** 目录快照：策略、授权、publication 成员、专用角色属性与产品函数（定义的摘要；含团队库的授权快照来源 `public.rx_caller_grants()`）。 */
 const catalogQueries = {
   policies: `SELECT schemaname, tablename, policyname, permissive, roles::text, cmd, qual, with_check FROM pg_policies
     WHERE schemaname IN ('admin_private', 'public') OR (schemaname = 'realtime' AND tablename = 'messages') ORDER BY 1, 2, 3`,
@@ -57,7 +57,7 @@ const catalogQueries = {
       coalesce(array_to_string(p.proacl, ','), '') AS acl
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'admin_private'
-      OR (n.nspname = 'public' AND (p.proname LIKE 'admin\\_%' OR p.proname = 'rxdb_caller_grants')) ORDER BY 1, 2, 3`
+      OR (n.nspname = 'public' AND (p.proname LIKE 'admin\\_%' OR p.proname = 'rx_caller_grants')) ORDER BY 1, 2, 3`
 };
 
 async function catalog(owner) {

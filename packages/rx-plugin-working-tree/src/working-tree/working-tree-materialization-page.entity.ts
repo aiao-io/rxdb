@@ -15,9 +15,9 @@ import { WorkingTreeMaterializationStage } from './working-tree-materialization-
  * 否则下一次续用判定会读到不属于任何 attempt 的半份 payload。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'WorkingTreeMaterializationPage',
-  tableName: 'rxdb_working_tree_materialization_page',
+  tableName: 'rx_working_tree_materialization_page',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [

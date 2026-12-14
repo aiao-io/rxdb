@@ -5,7 +5,7 @@
  * 覆盖键：有值时 dev 应用打开这个库（而不是默认库 / e2e 隔离库），并强制 IDB + SharedWorker——导入经主线程 IDB
  * 连接写入，只有同一 VFS 读得到。
  */
-export const IMPORTED_DB_NAME_STORAGE_KEY = 'rxdb-demo-imported-db-name';
+export const IMPORTED_DB_NAME_STORAGE_KEY = 'rx-demo-imported-db-name';
 
 /**
  * 当前打开的导入库名；没有导入库时为 `null`。

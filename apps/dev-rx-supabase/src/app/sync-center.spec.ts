@@ -29,7 +29,7 @@ const status = (namespace: string, entity: string, pushableCount: number, pullab
 const statuses = [
   status('public', 'DemoCustomer', 1, 0),
   status('public', 'CatalogItem', 0, 2),
-  status('rxdb', 'RxDBBranch', 1, 0)
+  status('rx', 'AiaoRxBranch', 1, 0)
 ];
 
 function render(

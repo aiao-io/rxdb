@@ -16,7 +16,7 @@ before(async () => {
     CREATE SCHEMA auth;
     CREATE TABLE auth.users (id uuid PRIMARY KEY);
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claim.sub',true),''),'${userId}')::uuid $$;
-    CREATE TABLE public.rxdb_change (namespace text,entity text,"entityId" text,"branchId" text,"beforeData" jsonb,"afterData" jsonb,"snapshotComplete" boolean NOT NULL DEFAULT true);
+    CREATE TABLE public.rx_change (namespace text,entity text,"entityId" text,"branchId" text,"beforeData" jsonb,"afterData" jsonb,"snapshotComplete" boolean NOT NULL DEFAULT true);
     CREATE SCHEMA storage;
     CREATE TABLE storage.buckets (id text PRIMARY KEY, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text, name text, owner uuid, metadata jsonb);
@@ -213,7 +213,7 @@ test('匿名、其他账号与已停用账号不能预览、确认或完成删�
 test('不完整历史拒绝删除；迁移回填保留旧摘要且重复执行不丢已有引用', async () => {
   const opaque = await fixture();
   await db.query(
-    `INSERT INTO public.rxdb_change(namespace,entity,"entityId","branchId","snapshotComplete") VALUES ('public','MediaSyncRecord',$1,'main',false)`,
+    `INSERT INTO public.rx_change(namespace,entity,"entityId","branchId","snapshotComplete") VALUES ('public','MediaSyncRecord',$1,'main',false)`,
     [opaque.workId]
   );
   assert.equal((await preview(opaque)).unknownHistory, 1);
@@ -221,7 +221,7 @@ test('不完整历史拒绝删除；迁移回填保留旧摘要且重复执行�
   const r = await fixture();
   const oldPayload = JSON.stringify({ ...JSON.parse(r.payload), sha256: 'b'.repeat(64) });
   await db.query(
-    `INSERT INTO public.rxdb_change(namespace,entity,"entityId","branchId","beforeData","afterData","snapshotComplete") VALUES ('public','MediaSyncRecord',$1,'main',$2,$3,true)`,
+    `INSERT INTO public.rx_change(namespace,entity,"entityId","branchId","beforeData","afterData","snapshotComplete") VALUES ('public','MediaSyncRecord',$1,'main',$2,$3,true)`,
     [
       r.workId,
       JSON.stringify({ kind: 'work', payload: oldPayload }),
@@ -270,7 +270,7 @@ test('冲突解决时远端修订改变不释放引用，上传未发生的冲�
 test('标为完整但缺失或损坏的历史快照仍拒绝物理删除，不猜测旧文件引用', async () => {
   const r = await fixture();
   await db.query(
-    `INSERT INTO public.rxdb_change(namespace,entity,"entityId","branchId","beforeData","snapshotComplete") VALUES ('public','MediaSyncRecord',$1,'main',$2,true)`,
+    `INSERT INTO public.rx_change(namespace,entity,"entityId","branchId","beforeData","snapshotComplete") VALUES ('public','MediaSyncRecord',$1,'main',$2,true)`,
     [r.workId, JSON.stringify({ kind: 'work', payload: 'broken JSON' })]
   );
   assert.equal((await preview(r)).unknownHistory, 1);
@@ -280,7 +280,7 @@ test('标为完整但缺失或损坏的历史快照仍拒绝物理删除，不�
 test('AiaoRx 创建日志的 JSON null 前值是明确缺席，合法完整快照不被误判为未知历史', async () => {
   const r = await fixture();
   await db.query(
-    `INSERT INTO public.rxdb_change(namespace,entity,"entityId","branchId","beforeData","afterData","snapshotComplete") VALUES ('public','MediaSyncRecord',$1,'main','null'::jsonb,$2,true)`,
+    `INSERT INTO public.rx_change(namespace,entity,"entityId","branchId","beforeData","afterData","snapshotComplete") VALUES ('public','MediaSyncRecord',$1,'main','null'::jsonb,$2,true)`,
     [r.workId, JSON.stringify({ kind: 'work', payload: r.payload })]
   );
   assert.equal((await preview(r)).unknownHistory, 0);

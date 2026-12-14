@@ -713,7 +713,7 @@ export class HistoryManager {
         const { adapter } = await this.rx.versionManager.getLocalRepositories();
 
         redoableChanges.forEach(change => {
-          const changeKey = `rxdb:RxDBChange:${change.id}`;
+          const changeKey = `rx:AiaoRxChange:${change.id}`;
           actions.updates.set(changeKey, {
             patch: {
               redoInvalidatedAt: now

@@ -84,7 +84,7 @@ describe('BoardShell（Vue 外壳）', () => {
   };
 
   const chooseFile = async (input: ReturnType<ReturnType<typeof mountShell>['$']>): Promise<void> => {
-    Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'board.rxdb')], configurable: true });
+    Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'board.rx')], configurable: true });
     await input.trigger('change');
   };
 
@@ -133,7 +133,7 @@ describe('BoardShell（Vue 外壳）', () => {
     await $('host-confirm-yes').trigger('click');
     await vi.waitFor(() => expect(opened.length).toBe(before + 1), { timeout: 8000 });
     await vi.waitFor(() => expect($$('task-card')).toHaveLength(12), { timeout: 8000 });
-    expect(opened.at(-1)?.config.dbName).toBe('rxdb-board-restore-1@0_1');
+    expect(opened.at(-1)?.config.dbName).toBe('rx-board-restore-1@0_1');
   });
 
   it('从备份恢复：已有看板先确认；适配器不支持恢复时如实报错、原看板留着', async () => {
@@ -172,15 +172,15 @@ describe('BoardShell（Vue 外壳）', () => {
     await vi.waitFor(() => expect(restoring.$('restoring-page').text()).toContain('恢复中：全部写入口已暂停。'));
 
     const hanging = {
-      config: { dbName: 'rxdb-board-restore-0@0_1' },
+      config: { dbName: 'rx-board-restore-0@0_1' },
       connect: () => new Promise(() => undefined),
       disconnectAll: async () => undefined
     } as unknown as AiaoRx;
     const switching = mountShell({
       createAiaoRx: () => hanging,
       runtime: {
-        ...memoryRuntime({ [PENDING_SWITCH_KEY]: 'rxdb-board-restore-0' }),
-        listDatabases: async () => ['rxdb-board-restore-0']
+        ...memoryRuntime({ [PENDING_SWITCH_KEY]: 'rx-board-restore-0' }),
+        listDatabases: async () => ['rx-board-restore-0']
       }
     });
     await vi.waitFor(() => expect(switching.$('restoring-page').text()).toContain('正在打开恢复的看板…'));

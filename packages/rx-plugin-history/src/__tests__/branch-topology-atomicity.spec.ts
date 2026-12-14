@@ -209,7 +209,7 @@ class FakeLocalDatabase {
     if (this.branches.some(existed => existed.id === row.id)) {
       throw new AiaoRxError(`duplicate branch id '${row.id}'`);
     }
-    // 自引用外键也是真的：`rxdb_branch.parentId → rxdb_branch.id`。
+    // 自引用外键也是真的：`rx_branch.parentId → rx_branch.id`。
     // RXD-035 的子分支先于父分支落库，撞的正是这一条。
     const parentId = row.parentId ?? null;
     if (parentId !== null && !this.branches.some(existed => existed.id === parentId)) {

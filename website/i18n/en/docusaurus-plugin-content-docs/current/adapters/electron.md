@@ -105,7 +105,7 @@ The transport has only two methods, so the renderer never gets the raw `ipcRende
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 
 // Must match the adapter's DESKTOP_HOST_TRANSPORT_KEY verbatim.
-contextBridge.exposeInMainWorld('__aiaoRxdbDesktopHost__', {
+contextBridge.exposeInMainWorld('__aiaoRxDesktopHost__', {
   request: (payload: unknown) => ipcRenderer.invoke('desktop-sqlite:request', payload),
   subscribe: (listener: (message: unknown) => void) => {
     // Forward the message body only: IpcRendererEvent carries the sender, and handing it to the renderer would hand over channel capabilities too.

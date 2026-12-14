@@ -91,7 +91,7 @@ describe('switch_branch pure unit edges', () => {
     expect(sql).toContain('TRUE');
   });
 
-  it('generateSwitchBranchSql skips log:false entities (RxDBBranch)', () => {
+  it('generateSwitchBranchSql skips log:false entities (AiaoRxBranch)', () => {
     const sql = generateSwitchBranchSql(
       makeAdapter({ rx: { config: { entities: [AiaoRxBranch] }, dispatchEvent: vi.fn() } }) as never,
       'b-log-false'
@@ -267,7 +267,7 @@ describe('switch_branch pure unit edges', () => {
     //    而那正是两事务版本留下的那个窗口。排在它前面的只有一次只读：目标分支有没有被持有。
     await expect(switch_branch(adapter as never, options)).rejects.toBe(rejection);
     expect(adapter.query.mock.calls).toEqual([
-      ['SELECT "activeKey" FROM "rxdb"."rxdb_branch" WHERE id = $1::text', ['feature']]
+      ['SELECT "activeKey" FROM "rx"."rx_branch" WHERE id = $1::text', ['feature']]
     ]);
   });
 
@@ -313,7 +313,7 @@ describe('switch_branch pure unit edges', () => {
 
     expect(prepare).toHaveBeenCalledWith({ executor: expect.anything(), targetBranchId: 'feature' });
     const statements = adapter.query.mock.calls.map(call => String(call[0]));
-    expect(statements.some(sql => sql.includes('"rxdb"."rxdb_branch"') && !sql.startsWith('SELECT'))).toBe(false);
+    expect(statements.some(sql => sql.includes('"rx"."rx_branch"') && !sql.startsWith('SELECT'))).toBe(false);
     expect(statements.some(sql => sql.includes('CREATE') && sql.includes('feature'))).toBe(true);
     expect(adapter.rx.dispatchEvent).not.toHaveBeenCalled();
   });

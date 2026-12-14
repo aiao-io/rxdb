@@ -227,7 +227,7 @@ export async function applyUndoRedoHistories(
       const revertChangedAt = new Date();
 
       changes.forEach((change, index) => {
-        const changeKey = `rxdb:RxDBChange:${change.id}`;
+        const changeKey = `rx:AiaoRxChange:${change.id}`;
         const existingUpdate = actions.updates.get(changeKey) || { patch: {}, inversePatch: null };
         actions.updates.set(changeKey, {
           patch: {
@@ -244,7 +244,7 @@ export async function applyUndoRedoHistories(
       redoInvalidationFloor = seq + changes.length;
     } else {
       changes.forEach(change => {
-        const changeKey = `rxdb:RxDBChange:${change.id}`;
+        const changeKey = `rx:AiaoRxChange:${change.id}`;
         const existingUpdate = actions.updates.get(changeKey) || { patch: {}, inversePatch: null };
         actions.updates.set(changeKey, {
           patch: {

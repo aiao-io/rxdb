@@ -41,7 +41,7 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
     id: 'alice',
     label: 'Alice',
     email: 'alice@example.com',
-    password: 'rxdb-demo-alice',
+    password: 'rx-demo-alice',
     tenantId: 'xinghe',
     tenantName: '星河零售'
   },
@@ -49,7 +49,7 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
     id: 'bob',
     label: 'Bob',
     email: 'bob@example.com',
-    password: 'rxdb-demo-bob',
+    password: 'rx-demo-bob',
     tenantId: 'jiguang',
     tenantName: '极光百货'
   }

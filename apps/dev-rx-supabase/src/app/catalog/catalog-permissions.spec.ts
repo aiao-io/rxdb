@@ -39,7 +39,7 @@ describe('成员权限的预设与名字（US-234）', () => {
   });
 });
 
-describe('从授权快照（rx.grants，来自 rxdb_caller_grants()）读出租户上的权限', () => {
+describe('从授权快照（rx.grants，来自 rx_caller_grants()）读出租户上的权限', () => {
   it('只取租户作用域，保持服务端的顺序；user 区不算租户', () => {
     expect(tenantGrants(alice)).toEqual([
       { tenantId: 'jiguang', permissions: ['read'] },

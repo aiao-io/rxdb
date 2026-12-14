@@ -51,7 +51,7 @@ capabilities: []
 
 验收证据（按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase)，验收环境是本机的自托管 Supabase 预演栈 `deploy/local/`；证据目录 `rx-admin-template/deploy/evidence/local-preview-2026-11-29/`，从零建栈，发布 `r20261129-062347-de83d51`，各条的数字见[部署手册](../../../deploy/README.md)「本地预演复验（2026-11-29）」一节）：
 
-- AC#1：`rx-admin-template:migration-check` 在干净栈上连续两次执行产品迁移，第二次不报错；整库与产品结构导出逐字节相同，目录快照（RLS、策略、授权、publication、专用角色与产品函数，含 `public.rxdb_caller_grants()`）与数据摘要都不变，产品表全部开着 RLS、都不在 publication 里。
+- AC#1：`rx-admin-template:migration-check` 在干净栈上连续两次执行产品迁移，第二次不报错；整库与产品结构导出逐字节相同，目录快照（RLS、策略、授权、publication、专用角色与产品函数，含 `public.rx_caller_grants()`）与数据摘要都不变，产品表全部开着 RLS、都不在 publication 里。
 - AC#2：`deploy-local` 按八步发布（迁移 → 专用角色口令 → 函数 → 初始化 → 三端构建 → 发布目录 → 健康检查 → 原子切换），每次发布有 release ID 与逐步记录；`failure-drill` 依次在第 1～8 步注入失败，每次都停在失败处、补偿成功，函数与三端仍是上一版。
 - AC#3：`env-check` 与 `secrets-check` 对发布出去的三端产物、仓库文件与各容器环境逐字节查密钥原值与规则，零命中；服务端密钥只在需要它的容器里，三端下发的公开配置只有地址与 anon key。仓库侧的密钥扫描门禁是 `pnpm nx run rx-admin-template:secrets-check`（先构建三端，再扫产品根被跟踪的文件与三端产物）。规则：服务端角色 JWT、`sb_secret_` 密钥、带密码的数据库连接串、PEM 私钥、JWK 形态的私钥（含 `d` 的 EC / RSA / OKP、含 `k` 的 `oct`，本产品签名私钥 `JWT_KEYS` 的实际形态，公钥 JWK 不算）；产物里另禁服务端变量名（出现即说明服务端模块被打进前端包，清单含全栈用例与部署环境里的服务端密钥变量）；报告只带打码前缀。规则用例在 `secrets-test`，并入产品根 `test`；被跟踪文件的扫描不需要构建，单列为 `secrets-check-tracked`，同样并入产品根 `test`，每个 PR 都跑。
 - AC#4：`e2e-local -- --otp 20`：GoTrue 经 SMTP 按产品模板把验证码发到预演栈的收件服务，三端各用它登录成功；有效期配成 20 秒，到期之后提交被拒、重新请求的码可用。

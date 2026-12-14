@@ -67,14 +67,14 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 | `adapter.engine` / `adapter.engineCompatibility`       | 引擎与数据兼容键（`sqlite` / `sqlite-3`，`postgres` / `postgres-<大版本>`） | 相等                              |
 | `adapter.extensions`                                   | 源库加载的扩展                                                              | 目标须提供归档用到的全部          |
 | `adapter.engineVersion` / `adapter.storage`            | 引擎完整版本、源存储后端                                                    | 仅记录                            |
-| `rxdb.version`                                         | 源 AiaoRX 版本                                                              | 仅记录                            |
-| `rxdb.systemSchemaVersion` / `rxdb.changeCodecVersion` | 内部版本                                                                    | 相等                              |
+| `rx.version`                                         | 源 AiaoRX 版本                                                              | 仅记录                            |
+| `rx.systemSchemaVersion` / `rx.changeCodecVersion` | 内部版本                                                                    | 相等                              |
 | `schemaFingerprint`                                    | 实体结构指纹                                                                | 相等                              |
 | `encryption.authDomain`                                | 加密认证域（无加密为 `null`）                                               | 相等，否则 `auth_domain_mismatch` |
 
 ### schema 指纹
 
-`computeAiaoRxSchemaFingerprint(entities)` 把用户实体的 `namespace` / `name` / `tableName` / `extends` / 属性 / 计算属性 / 关系 / 索引 / 外键 / 特性等存储相关字段，经规范化 JSON（键按码点排序、丢弃 `displayName` / `description` 等展示文案、bigint / 日期 / 二进制带类型标签）后 SHA-256。与实体声明顺序无关；系统实体不参与（系统表结构由 `rxdb.systemSchemaVersion` 单独把关）。
+`computeAiaoRxSchemaFingerprint(entities)` 把用户实体的 `namespace` / `name` / `tableName` / `extends` / 属性 / 计算属性 / 关系 / 索引 / 外键 / 特性等存储相关字段，经规范化 JSON（键按码点排序、丢弃 `displayName` / `description` 等展示文案、bigint / 日期 / 二进制带类型标签）后 SHA-256。与实体声明顺序无关；系统实体不参与（系统表结构由 `rx.systemSchemaVersion` 单独把关）。
 
 备份与恢复两端都自动计算指纹并比较，**正常流程不需要调用它**。它从 `@aiao/rx` 导出，供工具链或测试使用：
 
@@ -90,8 +90,8 @@ const fingerprint = computeAiaoRxSchemaFingerprint([Todo, Tag]);
 
 恢复与正常连接之间需要跨上下文互斥，由两层结构保证：
 
-- **Web Locks**（`tryAcquireAiaoRxBackupLock`）：恢复拿 `exclusive` 锁、正常连接拿 `shared` 锁，锁名 `rxdb-sqlite-storage:<storageKey>`（SQLite）或 `rxdb-pglite-storage:<storageKey>`（PGlite）。拿不到就**立即**报 `target_busy`，不排队——排队意味着恢复要等一个可能永远不断开的连接。环境不提供 Web Locks 时报 `unsupported_combination`。
-- **库内标记**：SQLite 持久化目标先单独提交标记表 `rxdb$restore_in_progress`，写完并核对后再删；PGlite IndexedDB 目标先落 `rxdb-pglite-restore` 标记，验证与持久化完成后删除。标记存在时，普通连接与恢复都报 `restore_incomplete`，必须先清理。
+- **Web Locks**（`tryAcquireAiaoRxBackupLock`）：恢复拿 `exclusive` 锁、正常连接拿 `shared` 锁，锁名 `rx-sqlite-storage:<storageKey>`（SQLite）或 `rx-pglite-storage:<storageKey>`（PGlite）。拿不到就**立即**报 `target_busy`，不排队——排队意味着恢复要等一个可能永远不断开的连接。环境不提供 Web Locks 时报 `unsupported_combination`。
+- **库内标记**：SQLite 持久化目标先单独提交标记表 `rx$restore_in_progress`，写完并核对后再删；PGlite IndexedDB 目标先落 `rx-pglite-restore` 标记，验证与持久化完成后删除。标记存在时，普通连接与恢复都报 `restore_incomplete`，必须先清理。
 
 备份等待一致性锁的上限由 `lockTimeoutMs` 控制，默认 30 秒（`PGLITE_BACKUP_LOCK_TIMEOUT_MS` / `SQLITE_BACKUP_LOCK_TIMEOUT_MS` 均为 `30_000`），超时报 `lock_timeout`。在同一 adapter 的事务回调里调用备份会等待自己，只能靠这个上限脱困。
 

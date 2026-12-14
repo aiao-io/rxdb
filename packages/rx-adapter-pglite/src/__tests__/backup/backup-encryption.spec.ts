@@ -53,7 +53,7 @@ interface KeyringRow {
 }
 
 const readKeyring = async (adapter: AiaoRxAdapterPGlite): Promise<KeyringRow[]> =>
-  (await adapter.query<KeyringRow>('SELECT kdf, salt, kid, verifier FROM rxdb_db_keyring')).rows;
+  (await adapter.query<KeyringRow>('SELECT kdf, salt, kid, verifier FROM rx_db_keyring')).rows;
 
 const secretsOf = async (adapter: AiaoRxAdapterPGlite, entities: BackupAiaoRx['entities']): Promise<string[]> => {
   const rows = await adapter.getRepository(entities[0] as typeof BackupSecret).find({

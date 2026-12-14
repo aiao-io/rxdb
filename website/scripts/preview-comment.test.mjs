@@ -8,12 +8,12 @@ const published = {
   number: '224',
   sha,
   state: 'open',
-  aliasUrl: 'https://pr-224.rxdb.pages.dev',
-  deploymentUrl: 'https://abc123.rxdb.pages.dev',
+  aliasUrl: 'https://pr-224.rx.pages.dev',
+  deploymentUrl: 'https://abc123.rx.pages.dev',
   runId: '123'
 };
 const pull = { state: 'open', head: { sha } };
-const marker = '<!-- rxdb-website-preview -->';
+const marker = '<!-- rx-website-preview -->';
 
 function apiMock(t, replies) {
   const calls = [];
@@ -102,8 +102,8 @@ test('GitHub 拒绝写评论时报告失败', async t => {
 test('预览 URL 包含外站或 Markdown 注入时不发送评论', async t => {
   for (const aliasUrl of [
     'https://evil.example',
-    'https://pr-224.rxdb.pages.dev/](https://evil.example)',
-    'https://pr-225.rxdb.pages.dev'
+    'https://pr-224.rx.pages.dev/](https://evil.example)',
+    'https://pr-225.rx.pages.dev'
   ]) {
     const calls = apiMock(t, [{ endpoint: '/pulls/224', result: pull }]);
     await assert.rejects(updatePreviewComment(credentials, { ...published, aliasUrl }), /无效的 Pages 预览 URL/);

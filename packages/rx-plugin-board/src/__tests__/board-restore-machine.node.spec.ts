@@ -32,14 +32,14 @@ const memoryStorage = (): BoardStorage & { data: Map<string, string> } => {
 describe('restoreStateMachine（US-537 AC#10）', () => {
   const drive = (inputs: Parameters<typeof restoreStateMachine>[1][], from: RestoreSnapshot = initialRestoreSnapshot) =>
     inputs.reduce((snapshot, input) => restoreStateMachine(snapshot, input), from);
-  const selectArchive = { kind: 'archive_selected', targetDbName: 'rxdb-board-restore-0' } as const;
+  const selectArchive = { kind: 'archive_selected', targetDbName: 'rx-board-restore-0' } as const;
 
   it('目标库名随恢复与切换携带，读回成功后仍指向新库；失败与取消即清空', () => {
     const restoring = drive([{ kind: 'choose_restore' }, selectArchive]);
-    expect(restoring.targetDbName).toBe('rxdb-board-restore-0');
+    expect(restoring.targetDbName).toBe('rx-board-restore-0');
     const switching = restoreStateMachine(restoring, { kind: 'restore_succeeded' });
-    expect(switching.targetDbName).toBe('rxdb-board-restore-0');
-    expect(restoreStateMachine(switching, { kind: 'readback_succeeded' }).targetDbName).toBe('rxdb-board-restore-0');
+    expect(switching.targetDbName).toBe('rx-board-restore-0');
+    expect(restoreStateMachine(switching, { kind: 'readback_succeeded' }).targetDbName).toBe('rx-board-restore-0');
 
     expect(restoreStateMachine(restoring, { kind: 'restore_failed', reason: 'io_error' }).targetDbName).toBeNull();
     expect(restoreStateMachine(switching, { kind: 'readback_failed', reason: 'io_error' }).targetDbName).toBeNull();
@@ -122,23 +122,23 @@ describe('restoreStateMachine（US-537 AC#10）', () => {
     expect(readActiveDbName(storage)).toBeNull();
     expect(readRestoringMarker(storage)).toBe(false);
 
-    writeActiveDbName(storage, 'rxdb-board-0');
-    expect(readActiveDbName(storage)).toBe('rxdb-board-0');
+    writeActiveDbName(storage, 'rx-board-0');
+    expect(readActiveDbName(storage)).toBe('rx-board-0');
 
     writeRestoringMarker(storage);
     expect(readRestoringMarker(storage)).toBe(true);
     clearRestoringMarker(storage);
     expect(readRestoringMarker(storage)).toBe(false);
 
-    writePendingSwitch(storage, 'rxdb-board-restore-0');
-    expect(readPendingSwitch(storage)).toBe('rxdb-board-restore-0');
+    writePendingSwitch(storage, 'rx-board-restore-0');
+    expect(readPendingSwitch(storage)).toBe('rx-board-restore-0');
     clearPendingSwitch(storage);
     expect(readPendingSwitch(storage)).toBeNull();
   });
 
   it('新库名不与活动位置冲突', () => {
-    expect(nextRestoreDbName(null)).toBe('rxdb-board-restore-0');
-    expect(nextRestoreDbName('rxdb-board-restore-0')).toBe('rxdb-board-restore-1');
-    expect(nextRestoreDbName(null, ['rxdb-board-restore-0', 'rxdb-board-restore-1'])).toBe('rxdb-board-restore-2');
+    expect(nextRestoreDbName(null)).toBe('rx-board-restore-0');
+    expect(nextRestoreDbName('rx-board-restore-0')).toBe('rx-board-restore-1');
+    expect(nextRestoreDbName(null, ['rx-board-restore-0', 'rx-board-restore-1'])).toBe('rx-board-restore-2');
   });
 });

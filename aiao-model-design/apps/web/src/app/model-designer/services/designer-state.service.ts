@@ -584,7 +584,7 @@ export class DesignerStateService {
       .replace(/[^a-zA-Z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
       .toLowerCase();
-    return `@aiao/${project || 'model'}-rxdb`;
+    return `@aiao/${project || 'model'}-rx`;
   }
 
   #clientPackageRequest(design: { name: string; description?: string | null } | null): ClientPackageRequest {

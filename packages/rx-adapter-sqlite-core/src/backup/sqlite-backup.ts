@@ -206,7 +206,7 @@ const dumpDatabase = async (
       extensions: sqliteArchiveExtensions(plan.schema),
       storage: input.storage.label
     },
-    rxdb: {
+    rx: {
       version: rx.version,
       systemSchemaVersion: versions.schemaVersion,
       changeCodecVersion: versions.codecVersion

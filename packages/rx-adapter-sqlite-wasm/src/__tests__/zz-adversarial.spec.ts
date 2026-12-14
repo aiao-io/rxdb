@@ -4,7 +4,7 @@ import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { describe, expect, it, vi } from 'vitest';
 import { SqliteClient } from '../SqliteClient.js';
 
-const TABLE = 'rxdb$rxdb_change';
+const TABLE = 'rx$rx_change';
 
 async function openClient(vfs: 'memory' | 'idb', batchTimeout = 16): Promise<SqliteClient> {
   const client = new SqliteClient();

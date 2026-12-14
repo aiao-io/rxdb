@@ -95,7 +95,7 @@ export const CommitErrorCode = {
    *
    * @remarks
    * 与 {@link CommitErrorCode.ambiguous_active_branch} 是同一条基数不变量的两侧，但只有
-   * 这一侧非它不可：「至多一个」由 `rxdb_branch.activeKey` 的唯一约束在 schema 层拦住，
+   * 这一侧非它不可：「至多一个」由 `rx_branch.activeKey` 的唯一约束在 schema 层拦住，
    * 「至少一个」是一张**空表**也满足的条件，任何列约束都表达不了。
    *
    * 只有**运行期**入口抛本码。迁移期不抛：那一侧沿用既有 `resolve_current_branch` 语义

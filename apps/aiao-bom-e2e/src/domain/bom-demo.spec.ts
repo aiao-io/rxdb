@@ -154,9 +154,9 @@ test.describe('BOM demo（US-525 阶段 A）', () => {
     await openDetails(page, '查看直接写入结果');
     const raw = page.getByTestId('raw-cycle-result');
     await expect(raw.locator('pre')).toBeVisible();
-    await expect(raw).toContainText('rxdb:bom_cycle:', { timeout: 30000 });
+    await expect(raw).toContainText('rx:bom_cycle:', { timeout: 30000 });
     const rawText = await raw.textContent();
-    const rawPath = (rawText ?? '').match(/rxdb:bom_cycle:([^\s"']+)/)?.[1] ?? '';
+    const rawPath = (rawText ?? '').match(/rx:bom_cycle:([^\s"']+)/)?.[1] ?? '';
     await clickButton(page, '通过表单写入循环引用');
     await openDetails(page, '查看表单写入结果');
     const form = page.getByTestId('form-cycle-result');

@@ -119,7 +119,7 @@ test.describe('EntityList 行级键盘入口（US-546）', () => {
   });
 
   test('只读行（系统表）：键盘走不到删除入口，Enter 以查看方式打开详情，关闭后焦点回到该行', async ({ page }) => {
-    await page.goto('/entities/rxdb/RxDBBranch');
+    await page.goto('/entities/rx/AiaoRxBranch');
     const row = page.getByTestId('entity-row');
     await expect(row).toHaveAttribute('aria-label', /^第 1 行/);
     await tabToRow(page);

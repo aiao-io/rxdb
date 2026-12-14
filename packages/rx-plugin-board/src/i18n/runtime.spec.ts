@@ -59,7 +59,7 @@ describe('中文值与 e2e 断言逐字一致', () => {
 
   it('启动 / 恢复 / 准备中文案', () => {
     expect(zh('shell.startup.hint')).toBe('选择如何开始；选择前不会连接或创建任何数据。');
-    expect(zh('shell.startup.restoreDesc')).toBe('选择 .rxdb 备份文件，恢复到新库后打开');
+    expect(zh('shell.startup.restoreDesc')).toBe('选择 .rx 备份文件，恢复到新库后打开');
     expect(zh('shell.loading')).toBe('正在准备看板数据…');
     expect(zh('shell.restoring.switching')).toBe('正在打开恢复的看板…');
     expect(zh('shell.restoring.status')).toBe('恢复中：全部写入口已暂停。');

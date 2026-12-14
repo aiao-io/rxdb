@@ -74,7 +74,7 @@ export function useDemoPlugins(rx: AiaoRx, createOptions: () => Promise<SqliteOp
     .use(aiaoRxPluginWorkspace)
     // 只装不手动启用：`workingTree.enable()` 是数据库级的一次性开关（v1 无 `disable()`），
     // 按在这里等于替所有 demo 页做了这个决定。空库由启动时的 `enableIfEmpty()` 自动启用
-    // （见 setup 里 `rxdb.init()` 之后那一行）；有内容的库保持未启用，启用走 /working-tree 面板的显式点击。
+    // （见 setup 里 `rx.init()` 之后那一行）；有内容的库保持未启用，启用走 /working-tree 面板的显式点击。
     .use(aiaoRxPluginWorkingTree)
     .adapter(
       DEMO_ADAPTER_NAME,

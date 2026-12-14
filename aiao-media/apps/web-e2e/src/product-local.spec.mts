@@ -307,7 +307,7 @@ test('同步管理：导出、配额与逻辑删除保留本机草稿、历史�
   const draft = json.records.find(record => record.kind === 'draft')!;
   expect(draft.payload).toContain(text);
   expect(JSON.stringify(json)).not.toMatch(/access_token|refresh_token|data:image/);
-  const history = () => admin.from('rxdb_change').select('id').eq('entityId', draft.id).order('id').throwOnError();
+  const history = () => admin.from('rx_change').select('id').eq('entityId', draft.id).order('id').throwOnError();
   const before = (await history()).data!;
   expect(before.length).toBeGreaterThan(0);
 
@@ -357,7 +357,7 @@ for (const operation of ['导出远端元数据', '重新扫描远程记录']) {
     const release = deferredSignal();
     const finished = deferredSignal();
     const rescan = operation === '重新扫描远程记录';
-    const pattern = rescan ? '**/rest/v1/rxdb_change?**' : '**/rest/v1/rpc/media_export_sync';
+    const pattern = rescan ? '**/rest/v1/rx_change?**' : '**/rest/v1/rpc/media_export_sync';
     await page.route(pattern, async route => {
       if (rescan && new URL(route.request().url()).searchParams.get('id') !== 'gt.0') return route.continue();
       try {
@@ -1032,7 +1032,7 @@ test('明确重新扫描重放旧日志，保留未上传修订和删除冲突�
     const scans: string[] = [];
     second.on('request', request => {
       const url = new URL(request.url());
-      if (url.pathname === '/rest/v1/rxdb_change' && url.searchParams.get('id') === 'gt.0') scans.push(url.pathname);
+      if (url.pathname === '/rest/v1/rx_change' && url.searchParams.get('id') === 'gt.0') scans.push(url.pathname);
     });
     second.once('dialog', dialog => dialog.dismiss());
     await second.getByRole('button', { name: '重新扫描远程记录', exact: true }).click();

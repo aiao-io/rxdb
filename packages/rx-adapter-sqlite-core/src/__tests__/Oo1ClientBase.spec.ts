@@ -184,7 +184,7 @@ describe('Oo1ClientBase', () => {
       expect(runtime.dbs[0].closed).toBe(true);
       // 失败清理阶段会注册一次 noop update hook；触发它应该不产生任何事件
       expect(runtime.getHookSetCount()).toBe(1);
-      expect(() => runtime.emitChange(SQLiteChangeType.SQLITE_INSERT, 'main', 'rxdb$rxdb_change', 1n)).not.toThrow();
+      expect(() => runtime.emitChange(SQLiteChangeType.SQLITE_INSERT, 'main', 'rx$rx_change', 1n)).not.toThrow();
 
       runtime.options.execError = undefined;
       await client.init('mydb');
@@ -339,7 +339,7 @@ describe('Oo1ClientBase', () => {
       expect(runtime.getHookSetCount()).toBe(2);
       expect(runtime.dbs[0].closed).toBe(true);
       // disconnect 后 hook 已替换为 noop，触发它不应再收集事件
-      runtime.emitChange(SQLiteChangeType.SQLITE_INSERT, 'main', 'rxdb$rxdb_change', 1n);
+      runtime.emitChange(SQLiteChangeType.SQLITE_INSERT, 'main', 'rx$rx_change', 1n);
       expect(events).toHaveLength(0);
     });
 
@@ -356,7 +356,7 @@ describe('Oo1ClientBase', () => {
   });
 
   describe('变更事件批量派发', () => {
-    const WATCHED_TABLE = 'rxdb$rxdb_change';
+    const WATCHED_TABLE = 'rx$rx_change';
 
     it('应该在 batchTimeout 后按 rowIds 批量派发一次', async () => {
       const { runtime, client } = createClient();
@@ -396,14 +396,14 @@ describe('Oo1ClientBase', () => {
       runtime.emitChange(SQLiteChangeType.SQLITE_INSERT, 'main', WATCHED_TABLE, 1n);
       runtime.emitChange(SQLiteChangeType.SQLITE_INSERT, 'main', WATCHED_TABLE, 2n);
       runtime.emitChange(SQLiteChangeType.SQLITE_UPDATE, 'main', WATCHED_TABLE, 3n);
-      runtime.emitChange(SQLiteChangeType.SQLITE_DELETE, 'main', 'rxdb$rxdb_branch', 4n);
+      runtime.emitChange(SQLiteChangeType.SQLITE_DELETE, 'main', 'rx$rx_branch', 4n);
 
       vi.advanceTimersByTime(16);
 
       expect(events).toHaveLength(3);
       expect(events[0].rowIds).toEqual([1n, 2n]);
       expect(events[1]).toMatchObject({ type: SQLiteChangeType.SQLITE_UPDATE, rowIds: [3n] });
-      expect(events[2]).toMatchObject({ tableName: 'rxdb$rxdb_branch', rowIds: [4n] });
+      expect(events[2]).toMatchObject({ tableName: 'rx$rx_branch', rowIds: [4n] });
     });
 
     it('非监听表与空表名应该被忽略', async () => {
@@ -645,14 +645,14 @@ describe('Oo1ClientBase', () => {
     });
 
     // OO1 缺省按 `xFunc.length - 1` 推导 arity，rest 参数回调 length 恒为 1，
-    // 被误判成零参函数，`SELECT rxdb_fts_bigram('probe')` 因参数个数不符被拒。必须显式传 arity。
+    // 被误判成零参函数，`SELECT rx_fts_bigram('probe')` 因参数个数不符被拒。必须显式传 arity。
     it('应该按显式 arity 注册三个自定义函数', async () => {
       const { runtime, client } = createClient();
       await client.init('mydb');
 
       expect(runtime.dbs[0].functionArities.get('regexp')).toBe(2);
       expect(runtime.dbs[0].functionArities.get('regexp_replace')).toBe(-1);
-      expect(runtime.dbs[0].functionArities.get('rxdb_fts_bigram')).toBe(1);
+      expect(runtime.dbs[0].functionArities.get('rx_fts_bigram')).toBe(1);
     });
   });
 });

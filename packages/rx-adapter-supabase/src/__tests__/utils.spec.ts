@@ -128,7 +128,7 @@ describe('AiaoRxAdapterSupabase.utils', () => {
     });
 
     /**
-     * 服务端 `rxdb_batch_upsert` 是 `ON CONFLICT (id) DO UPDATE SET <除 id 外全部键>`，
+     * 服务端 `rx_batch_upsert` 是 `ON CONFLICT (id) DO UPDATE SET <除 id 外全部键>`，
      * 更新已存在的行时把 `createdBy` 一起送上去 = 原作者被当前用户覆写。
      * 若 RLS 依赖 `createdBy` 判归属，这等于**所有权转移**。
      * `mergeChanges` 一直是对的（更新只注 `updatedBy`），此处必须对齐。

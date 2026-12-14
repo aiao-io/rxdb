@@ -22,7 +22,7 @@ import {
   UnsupportedAiaoRxSystemVersionError
 } from '../../system/migration.js';
 
-describe('RxDBMigration', () => {
+describe('AiaoRxMigration', () => {
   describe('系统 schema 水位', () => {
     // 本节唯一写死版本号的一条，与紧随其后那些「取自常量」的断言是**两种**测试，不要合并：
     //
@@ -33,11 +33,11 @@ describe('RxDBMigration', () => {
     // 编译失败，而停住的后果是既有库永远不进升级路径，且没有任何报错。
     //
     // 它钉的是**当前值**，不是某一次 bump：改了常量就该来改这一行，这一行存在的意义就是
-    // 强迫那次改动被人看见一次。上一次是 8 → 9：`AiaoRxSync` 补 `remoteBackendId`，
-    // 游标与它所属的远端身份同行存放。
+    // 强迫那次改动被人看见一次。上一次是 9 → 10：系统对象从旧品牌名改成现名（表、物理名、schema、
+    // 实体名、迁移表行名前缀），旧库由适配器的 `upgradeLegacySystemNames()` 就地升级。
     it('系统 schema 版本常量与水位行停在当前值', () => {
-      expect(RX_SYSTEM_SCHEMA_VERSION).toBe(9);
-      expect(RX_SYSTEM_SCHEMA_WATERMARK).toBe(`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}9`);
+      expect(RX_SYSTEM_SCHEMA_VERSION).toBe(10);
+      expect(RX_SYSTEM_SCHEMA_WATERMARK).toBe(`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}10`);
     });
 
     // 版本号取自常量而非写死：写死会在下一次 bump 时把「当前版本」测成「历史版本」，
@@ -88,7 +88,7 @@ describe('RxDBMigration', () => {
   describe('实体元数据', () => {
     it('应当定义正确的实体名称', () => {
       const meta = getEntityMetadata(AiaoRxMigration);
-      expect(meta.name).toBe('RxDBMigration');
+      expect(meta.name).toBe('AiaoRxMigration');
     });
 
     it('应当禁用日志', () => {

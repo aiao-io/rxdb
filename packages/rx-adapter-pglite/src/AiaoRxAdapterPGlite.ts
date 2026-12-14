@@ -89,7 +89,8 @@ import { resolveQueryCacheTarget, resolveUpdatedAtColumn } from './query-cache/q
 import { buildQueryCacheUpsertStatements } from './query-cache/upsert_many_sql.js';
 import { PGliteRepository } from './repository/PGliteRepository.js';
 import { PGliteTreeRepository } from './repository/PGliteTreeRepository.js';
-import { migrateSystemSchema } from './system/migrate_system_schema.js';
+import { migrateSystemSchema, type SystemSchemaMigrationHost } from './system/migrate_system_schema.js';
+import { upgradeLegacySystemNames } from './system/upgrade_legacy_system_names.js';
 import { getSchemaName } from './table-name-resolver.js';
 import { check_entity_constraints_pglite } from './table/check-entity-constraints.js';
 import { create_table_indexes_sql } from './table/create_table_sql.js';
@@ -433,7 +434,7 @@ export class AiaoRxAdapterPGlite extends AiaoRxAdapterLocalBase implements IAiao
    * 「有没有开始写」之前给出 —— 读者看到错误时数据库连 `BEGIN` 都没发过，
    * 「一行都没有落地」这句话才是能自证的。
    *
-   * 写的时候摘掉主表集的触发器：抄的是远端副本，不是本地变更，记进 `rxdb_change` 就会被出站队列当离线写推回远端。
+   * 写的时候摘掉主表集的触发器：抄的是远端副本，不是本地变更，记进 `rx_change` 就会被出站队列当离线写推回远端。
    * QueryCache 同步的实体只在主表集，挂在可写检出位上摘的也是主表集（US-314 B2.1）。摘掉触发器之后活查询收不到
    * 变更行的通知，同事务里读回写入前后的行，提交之后补刷缓存、补发事件（`query_cache_events.ts`）。
    */
@@ -507,7 +508,7 @@ export class AiaoRxAdapterPGlite extends AiaoRxAdapterLocalBase implements IAiao
    * 契约对齐 sqlite_sequence：返回最后已用 id；`is_called=false` 时减 1。
    */
   async getAiaoRxChangeSequence(): Promise<number> {
-    const sequenceName = '"rxdb"."rxdb_change_id_seq"';
+    const sequenceName = '"rx"."rx_change_id_seq"';
     const client = await this.#getClient();
     const result = await client.query<{ last_value: number | string; is_called: boolean }>(
       `SELECT last_value, is_called FROM ${sequenceName}`
@@ -525,7 +526,7 @@ export class AiaoRxAdapterPGlite extends AiaoRxAdapterLocalBase implements IAiao
    */
   async setAiaoRxChangeSequence(sequence: number): Promise<void> {
     const sql = sequence >= 1 ? `SELECT setval($1::regclass, $2, true)` : `SELECT setval($1::regclass, 1, false)`;
-    const params = sequence >= 1 ? ['rxdb.rxdb_change_id_seq', sequence] : ['rxdb.rxdb_change_id_seq'];
+    const params = sequence >= 1 ? ['rx.rx_change_id_seq', sequence] : ['rx.rx_change_id_seq'];
     await this.transaction(executor => executor.query(sql, params), false);
   }
   /**
@@ -682,16 +683,16 @@ export class AiaoRxAdapterPGlite extends AiaoRxAdapterLocalBase implements IAiao
     }
   }
 
-  /** 切换分支期间抑制 `rxdb_branch` NOTIFY。 */
+  /** 切换分支期间抑制 `rx_branch` NOTIFY。 */
   async switchBranch(options: SwitchBranchOptions): Promise<void> {
     const tableSet = this.tableSet;
-    this.#suppressedChangeTables.add('rxdb_branch');
+    this.#suppressedChangeTables.add('rx_branch');
     try {
       await this.#flushPendingChangePipeline();
       await switch_branch(this, options, tableSet);
       await this.#flushPendingChangePipeline();
     } finally {
-      this.#suppressedChangeTables.delete('rxdb_branch');
+      this.#suppressedChangeTables.delete('rx_branch');
     }
   }
 
@@ -760,7 +761,7 @@ export class AiaoRxAdapterPGlite extends AiaoRxAdapterLocalBase implements IAiao
       for (const statement of statements) {
         await (executor as PGliteTransactionExecutor).queryRaw(statement);
       }
-      for (const tableName of ['rxdb_change', 'rxdb_branch', 'rxdb_migration']) {
+      for (const tableName of ['rx_change', 'rx_branch', 'rx_migration']) {
         await (executor as PGliteTransactionExecutor).queryRaw(generateNotifyTriggerSQL(tableName));
       }
       // 必须用 executor 的门面读写，不能用 `this`：队列只有一个槽位，正被本事务占着，
@@ -857,13 +858,18 @@ export class AiaoRxAdapterPGlite extends AiaoRxAdapterLocalBase implements IAiao
   }
 
   override async migrateSystemSchema(): Promise<void> {
-    await migrateSystemSchema({
-      entities: this.rx.config.entities,
-      encryptionContext: this.encryptionContext,
-      queue: this.#queue,
-      suppressedChangeTables: this.#suppressedChangeTables,
-      getClient: () => this.#getClient()
-    });
+    await migrateSystemSchema(this.#systemSchemaHost());
+  }
+
+  /**
+   * 把 `@aiao/rxdb` 时代的旧名系统对象（schema `rxdb`、表 `rxdb.rxdb_*`、旧名密钥环）就地改成现名。
+   *
+   * @remarks
+   * 由 `AiaoRx.connect()` 在读迁移表之前调用；做法、四种目录状态与失败语义见 `system/upgrade_legacy_system_names.ts`。
+   * 新库与已升级的库上只做一次目录查询（升级过的库再读一次两行的墓碑表）。
+   */
+  override async upgradeLegacySystemNames(): Promise<void> {
+    await upgradeLegacySystemNames(this.#systemSchemaHost());
   }
 
   /**
@@ -1218,6 +1224,17 @@ export class AiaoRxAdapterPGlite extends AiaoRxAdapterLocalBase implements IAiao
       get clientPromise(): Promise<IPGliteClient> | undefined {
         return this.adapter.#client_promise;
       }
+    };
+  }
+
+  /** 系统表升级（系统 schema 迁移、旧名升级）共用的宿主视图。 */
+  #systemSchemaHost(): SystemSchemaMigrationHost {
+    return {
+      entities: this.rx.config.entities,
+      encryptionContext: this.encryptionContext,
+      queue: this.#queue,
+      suppressedChangeTables: this.#suppressedChangeTables,
+      getClient: () => this.#getClient()
     };
   }
 

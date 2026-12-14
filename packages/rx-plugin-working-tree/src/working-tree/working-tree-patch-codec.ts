@@ -2,7 +2,7 @@
  * @fileoverview 工作树 / 提交变更集的 patch 编解码绑定（data-model.md §4）
  *
  * @remarks
- * 本文件**不实现编解码**，只把 `rxdb_working_tree_entry` 与 `rxdb_commit_change_set`
+ * 本文件**不实现编解码**，只把 `rx_working_tree_entry` 与 `rx_commit_change_set`
  * 的 `patch` / `inversePatch` 两列接到 `../system/change-codec.ts` 的同一对
  * {@link encodeAiaoRxChangePatch} / {@link decodeAiaoRxChangePatch} 上。
  * data-model.md §4 第一条写的是「**复用** change-codec.ts 的同一份 encode / decode，
@@ -23,7 +23,7 @@
  *   字段会以未编码形态进 json 列，全程零报错，故障要到冷重放（SC-009）少一个字段时才浮现。
  * - 解码可能发生在**没有注册该实体**的进程里（另一个 Tab / 另一个宿主只装了部分实体）。
  *   缺元数据就没有"哪几列是特殊类型"的依据，猜着解只会把值改坏，因此原样返回——
- *   与 `change-row.ts` 对 `rxdb_change` 的既有口径一致。
+ *   与 `change-row.ts` 对 `rx_change` 的既有口径一致。
  *
  * 加密列（`PropertyType.encrypted === true`）由底层 codec 自己跳过，本文件不重复判定：
  * 重复一遍就等于多一处会漂的真相。

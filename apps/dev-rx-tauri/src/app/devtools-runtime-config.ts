@@ -20,7 +20,7 @@
  * 页面与 Rust 分属两条工具链，这里只能写字面量；由 `devtools-runtime-config.spec.ts`
  * 的一条用例读 Rust 源码把两处钉在一起。Electron 侧同名同值，页内读法因此两端一致。
  */
-export const DEVTOOLS_RUNTIME_CONFIG_KEY = '__aiaoRxdbDevToolsConfig__';
+export const DEVTOOLS_RUNTIME_CONFIG_KEY = '__aiaoRxDevToolsConfig__';
 
 /** provider 源档位的两个取值，与 Rust `PROVIDER_SOURCES` 逐字一致。 */
 export type DevToolsProviderSource = 'real' | 'fake';

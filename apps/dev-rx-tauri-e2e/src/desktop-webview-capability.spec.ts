@@ -50,7 +50,7 @@ const ALLOWED_ROUTE = '/allowed';
 const DENIED_ROUTE = '/denied';
 
 /** 两条路由的响应体；内容本身不重要，重要的是它有确定的长度。 */
-const PROBE_BODY = Buffer.from('rxdb-webview-probe');
+const PROBE_BODY = Buffer.from('rx-webview-probe');
 
 /** 一个可关闭的本地探针服务，外加它各条路由被真的打中过几次。 */
 interface ProbeServer {
@@ -242,7 +242,7 @@ describe('打包产物里的 webview 能力', () => {
   // Angular bootstrap + 建库，而它们看的本来就是同一次启动的同一份事实。
   beforeAll(async () => {
     server = await startProbeServer();
-    workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-webview-'));
+    workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-webview-'));
     const dataDir = join(workspace, 'app-data');
     mkdirSync(dataDir);
 

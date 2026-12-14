@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -20,13 +20,13 @@ import {
   verifyMigrationWorkspace
 } from './migration-fixture.mjs';
 
-const dbName = 'rxdb-data/aiao-desktop.sqlite';
-const bodies = 'rxdb-files/aiao-desktop-files';
+const dbName = 'rx-data/aiao-desktop.sqlite';
+const bodies = 'rx-files/aiao-desktop-files';
 function fixture(t, { id = 'io.aiao.desktop.workspace-test', active = false, version = schemaSnapshot.version } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'adesk-migration-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const source = join(root, id, 'workspace');
-  mkdirSync(join(source, 'rxdb-data'), { recursive: true });
+  mkdirSync(join(source, 'rx-data'), { recursive: true });
   mkdirSync(join(source, bodies), { recursive: true });
   writeFileSync(join(source, bodies, 'fixture.bin'), 'Only synthetic content.');
   using registry = new DatabaseSync(join(source, 'workspace-state.sqlite'));
@@ -99,6 +99,56 @@ test('即使版本号匹配也拒绝不完整的版本记录', t => {
   assert.throws(() => prepareMigrationFixtures(source, join(root, 'output')), /schema/u);
 });
 
+/** 改名前的产品版本写下的目录名（旧版现场，刻意保留旧名）。 */
+const LEGACY_DATABASE_DIR = 'rxdb-data';
+const LEGACY_FILES_DIR = 'rxdb-files';
+const preRenameDirectories = [
+  ['rx-data', LEGACY_DATABASE_DIR],
+  ['rx-files', LEGACY_FILES_DIR]
+];
+/** 把工作区摆成改名前的产品版本退出后的样子。 */
+const toPreRenameLayout = workspace => {
+  for (const [current, legacy] of preRenameDirectories) renameSync(join(workspace, current), join(workspace, legacy));
+};
+/** 新版宿主首次打开工作区时做的那一步：旧目录名同级改名成现名（`src-tauri/src/workspace.rs`）。 */
+const upgradeDirectories = workspace => {
+  for (const [current, legacy] of preRenameDirectories) renameSync(join(workspace, legacy), join(workspace, current));
+};
+
+test('改名前候选的隔离工作区（旧目录名）照样生成夹具，夹具保留它原来的布局', t => {
+  const { root, source } = fixture(t);
+  toPreRenameLayout(source);
+  const output = join(root, 'output');
+  const report = prepareMigrationFixtures(source, output);
+  assert.equal(report.fixtureVersion, 2026112101);
+  for (const name of ['blocked', 'retry']) {
+    using db = new DatabaseSync(join(output, name, LEGACY_DATABASE_DIR, 'aiao-desktop.sqlite'));
+    assert.equal(migrationRecord(db), 2026112101);
+    assert.equal(
+      readFileSync(join(output, name, LEGACY_FILES_DIR, 'aiao-desktop-files/fixture.bin'), 'utf8'),
+      'Only synthetic content.'
+    );
+  }
+});
+
+test('新旧两代目录并存的工作区拒绝取证，与宿主拒绝打开它一致', t => {
+  const { root, source } = fixture(t);
+  mkdirSync(join(source, LEGACY_FILES_DIR));
+  assert.throws(() => prepareMigrationFixtures(source, join(root, 'output')), /pre-rename and current/u);
+});
+
+test('改名前的旧版退出后按旧目录名取基线，新版首次打开改名目录后照样核对', t => {
+  const { source, pin } = crossSchemaFixture(t);
+  toPreRenameLayout(source);
+  const baseline = captureCrossSchemaSource(source, pin);
+  upgradeDirectories(source);
+  activate(source, 2026120502);
+  const result = verifyCrossSchemaUpgrade(source, pin, baseline);
+  assert.deepEqual(result.base, baseline.base);
+  assert.equal(result.active.schema, 2026120502);
+  assert.equal(result.active.probeBodySha256, result.base.probeBodySha256);
+});
+
 test('拒绝正式标识、已迁移源、残留 WAL、目录链接以及把夹具写回源', t => {
   const { root, source } = fixture(t);
   const output = join(root, 'output');
@@ -115,8 +165,8 @@ test('拒绝正式标识、已迁移源、残留 WAL、目录链接以及把夹�
 });
 
 const generation = '0123456789ab';
-const activeDb = `rxdb-data/aiao-desktop-${generation}.sqlite`;
-const activeBodies = `rxdb-files/aiao-desktop-files-${generation}`;
+const activeDb = `rx-data/aiao-desktop-${generation}.sqlite`;
+const activeBodies = `rx-files/aiao-desktop-files-${generation}`;
 
 function lifecycleFixture(t) {
   const { root, source } = fixture(t);
@@ -237,7 +287,7 @@ test('真实跨库验收按旧版关机时基线取证，再核对新版的独�
 
 test('跨库验收允许已清空的备份暂存目录，拒绝残留归档、额外集合和链接', t => {
   const { source, pin } = crossSchemaFixture(t);
-  const stage = join(source, 'rxdb-files', 'aiao-desktop-backup-export');
+  const stage = join(source, 'rx-files', 'aiao-desktop-backup-export');
   mkdirSync(stage);
   const baseline = captureCrossSchemaSource(source, pin);
   const archive = join(stage, 'archive');
@@ -252,7 +302,7 @@ test('跨库验收允许已清空的备份暂存目录，拒绝残留归档、�
   writeFileSync(stage, 'Not a directory');
   assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /backup export staging directory/u);
   rmSync(stage);
-  const stray = join(source, 'rxdb-files', 'unexpected-collection');
+  const stray = join(source, 'rx-files', 'unexpected-collection');
   mkdirSync(stray);
   assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /Unexpected file body generation/u);
   rmSync(stray, { recursive: true });
@@ -481,7 +531,7 @@ function macCrossSchemaFixture(t) {
   }
   rmSync(join(source, bodies, 'fixture.bin'));
   for (const [name, text] of bodyFiles) writeFileSync(join(source, bodies, name), text);
-  mkdirSync(join(source, 'rxdb-files/aiao-desktop-backup-export'));
+  mkdirSync(join(source, 'rx-files/aiao-desktop-backup-export'));
   const bodyIndex = bodyFiles.map(([name, text]) => [name, sha256(text)]);
   const evidence = {
     source: {

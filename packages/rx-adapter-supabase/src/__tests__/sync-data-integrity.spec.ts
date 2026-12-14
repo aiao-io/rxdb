@@ -35,9 +35,9 @@ describe('Pull/Push 数据完整性测试', () => {
 
   async function cleanupRemoteData(adapter: AiaoRxAdapterSupabase) {
     try {
-      // todos 上有 change 触发器：必须先删实体，再清 rxdb_change，否则会残留 DELETE change
+      // todos 上有 change 触发器：必须先删实体，再清 rx_change，否则会残留 DELETE change
       await adapter.client.from('todos').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await getSupabaseServiceRoleClient().from('rxdb_change').delete().neq('id', 0);
+      await getSupabaseServiceRoleClient().from('rx_change').delete().neq('id', 0);
     } catch (error) {
       console.warn('Cleanup warning:', error);
     }
@@ -60,7 +60,7 @@ describe('Pull/Push 数据完整性测试', () => {
     if (error) throw error;
 
     const { data: changeData, error: changeError } = await getSupabaseServiceRoleClient()
-      .from('rxdb_change')
+      .from('rx_change')
       .insert({
         namespace: 'public',
         entity: 'Todo',
@@ -157,7 +157,7 @@ describe('Pull/Push 数据完整性测试', () => {
   // 1. Push 后远程数据验证
   // ========================================
   describe('Push 后远程数据验证', () => {
-    it('push 后远程 RxDBChange 表应该有对应记录', async () => {
+    it('push 后远程 AiaoRxChange 表应该有对应记录', async () => {
       const todo = new Todo();
       todo.title = `${testPrefix}-push-verify-1`;
       await todo.save();
@@ -166,7 +166,7 @@ describe('Pull/Push 数据完整性测试', () => {
 
       // 验证远程 AiaoRxChange 表
       const { data: remoteChanges } = await remoteAdapter.client
-        .from('rxdb_change')
+        .from('rx_change')
         .select('*')
         .eq('entityId', todo.id)
         .order('id', { ascending: true });
@@ -208,7 +208,7 @@ describe('Pull/Push 数据完整性测试', () => {
       expect(updatedLastPushedId).toBeGreaterThan(initialLastPushedId ?? 0);
     });
 
-    it('push UPDATE 后远程应该有 UPDATE 类型的 RxDBChange', async () => {
+    it('push UPDATE 后远程应该有 UPDATE 类型的 AiaoRxChange', async () => {
       // 创建并 push
       const todo = new Todo();
       todo.title = `${testPrefix}-push-update-1`;
@@ -222,7 +222,7 @@ describe('Pull/Push 数据完整性测试', () => {
 
       // 验证远程有 UPDATE 类型的 change
       const { data: remoteChanges } = await remoteAdapter.client
-        .from('rxdb_change')
+        .from('rx_change')
         .select('*')
         .eq('entityId', todo.id)
         .eq('type', 'UPDATE');
@@ -252,7 +252,7 @@ describe('Pull/Push 数据完整性测试', () => {
 
       // 验证远程有 DELETE 类型的 change
       const { data: deleteChanges } = await remoteAdapter.client
-        .from('rxdb_change')
+        .from('rx_change')
         .select('*')
         .eq('entityId', todo.id)
         .eq('type', 'DELETE');
@@ -264,7 +264,7 @@ describe('Pull/Push 数据完整性测试', () => {
   // 2. Pull 后本地数据验证
   // ========================================
   describe('Pull 后本地数据验证', () => {
-    it('pull 后本地 RxDBChange 表不应该有从远程拉下来的记录', async () => {
+    it('pull 后本地 AiaoRxChange 表不应该有从远程拉下来的记录', async () => {
       // 清理之前测试留下的本地 changes
       await cleanupLocalChanges();
       await rx.syncManager.push();
@@ -368,7 +368,7 @@ describe('Pull/Push 数据完整性测试', () => {
   // 3. remoteId 过滤验证
   // ========================================
   describe('remoteId 过滤验证', () => {
-    it('pull 来的数据不应该出现在本地 RxDBChange 表中', async () => {
+    it('pull 来的数据不应该出现在本地 AiaoRxChange 表中', async () => {
       // 清理之前测试留下的本地 changes
       await cleanupLocalChanges();
       await rx.syncManager.push();
@@ -434,7 +434,7 @@ describe('Pull/Push 数据完整性测试', () => {
       expect(pushResult.pushed).toBe(1);
 
       const { data: remoteChanges } = await remoteAdapter.client
-        .from('rxdb_change')
+        .from('rx_change')
         .select('*')
         .eq('entityId', todo.id)
         .order('id', { ascending: true });
@@ -463,7 +463,7 @@ describe('Pull/Push 数据完整性测试', () => {
 
       // 验证远程没有记录
       const { data: remoteChanges } = await remoteAdapter.client
-        .from('rxdb_change')
+        .from('rx_change')
         .select('*')
         .eq('entityId', todo.id);
       expect(remoteChanges?.length).toBe(0);

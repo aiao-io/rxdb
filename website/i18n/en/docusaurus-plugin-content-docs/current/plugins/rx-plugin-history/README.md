@@ -4,7 +4,7 @@
 
 History, undo/redo, and branches. Install it and `rx.versionManager` exists.
 
-Core `@aiao/rx` keeps the **primitives**: three system tables (`AiaoRxBranch` / `AiaoRxChange` / `AiaoRxSync`), change encoding, the conflict model, sync eligibility checks, and `getCurrentBranch()`. These are not exclusive to the history subsystem — change log triggers write `branchId` directly, `AiaoRxChange.branch` generates a real `REFERENCES rxdb$rxdb_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rxdb_change`. What moved into this package are the **consumers**: reading history, undo/redo, and creating / switching / merging / removing branches.
+Core `@aiao/rx` keeps the **primitives**: three system tables (`AiaoRxBranch` / `AiaoRxChange` / `AiaoRxSync`), change encoding, the conflict model, sync eligibility checks, and `getCurrentBranch()`. These are not exclusive to the history subsystem — change log triggers write `branchId` directly, `AiaoRxChange.branch` generates a real `REFERENCES rx$rx_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rx_change`. What moved into this package are the **consumers**: reading history, undo/redo, and creating / switching / merging / removing branches.
 
 Push-pull sync scheduling is **not here** — it lives in [@aiao/rx-plugin-sync](../rx-plugin-sync/README.md): `rx.syncManager.push()` / `.pull()` / `.sync()`. That plugin declares `inject: ['plugin:history']`, and the dependency is one-directional — this package does not know about the sync package.
 
@@ -75,7 +75,7 @@ The plugin declares `lifecycle: 'scoped'`; all three host mutations are register
 
 This package declares **no `inject`**, so it finishes installing during `init()`; `@aiao/rx-plugin-sync` declares `inject: ['plugin:history']` and waits for this package — that slot only exists after `await connect()`.
 
-The plugin declares **no `inject`**: `VersionManager.init()` only attaches listeners and subscriptions and issues not a single adapter read or write. Declaring `adapter:local` would push installation behind the bootstrap chain, but the branch stream must be subscribed before the first `rxdb_change` event arrives.
+The plugin declares **no `inject`**: `VersionManager.init()` only attaches listeners and subscriptions and issues not a single adapter read or write. Declaring `adapter:local` would push installation behind the bootstrap chain, but the branch stream must be subscribed before the first `rx_change` event arrives.
 
 ## Migration
 

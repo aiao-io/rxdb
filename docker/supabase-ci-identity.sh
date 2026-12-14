@@ -24,12 +24,12 @@ else
 fi
 
 export SUPABASE_CI_ID="$_supabase_ci_id"
-export SUPABASE_CI_PROJECT_NAME="rxdb-supabase-${_supabase_ci_id}"
-export SUPABASE_DB_CONTAINER="rxdb-supabase-db-${_supabase_ci_id}"
-export SUPABASE_KONG_CONTAINER="rxdb-supabase-kong-${_supabase_ci_id}"
-export SUPABASE_AUTH_CONTAINER="rxdb-supabase-auth-${_supabase_ci_id}"
-export SUPABASE_REST_CONTAINER="rxdb-supabase-rest-${_supabase_ci_id}"
-export SUPABASE_REALTIME_CONTAINER="rxdb-supabase-realtime-${_supabase_ci_id}"
+export SUPABASE_CI_PROJECT_NAME="rx-supabase-${_supabase_ci_id}"
+export SUPABASE_DB_CONTAINER="rx-supabase-db-${_supabase_ci_id}"
+export SUPABASE_KONG_CONTAINER="rx-supabase-kong-${_supabase_ci_id}"
+export SUPABASE_AUTH_CONTAINER="rx-supabase-auth-${_supabase_ci_id}"
+export SUPABASE_REST_CONTAINER="rx-supabase-rest-${_supabase_ci_id}"
+export SUPABASE_REALTIME_CONTAINER="rx-supabase-realtime-${_supabase_ci_id}"
 # 起容器前先占住 0（让 docker 分配空闲端口），真正的端口由 supabase-ci-up.sh
 # 在 up 之后用 `docker compose port kong 8000` 查出来，写进这个状态文件。
 export SUPABASE_KONG_PORT=0

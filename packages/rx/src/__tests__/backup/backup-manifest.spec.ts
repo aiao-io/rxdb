@@ -78,10 +78,10 @@ describe('parseAiaoRxBackupManifest', () => {
     'adapter.engineCompatibility',
     'adapter.extensions',
     'adapter.storage',
-    'rxdb',
-    'rxdb.version',
-    'rxdb.systemSchemaVersion',
-    'rxdb.changeCodecVersion',
+    'rx',
+    'rx.version',
+    'rx.systemSchemaVersion',
+    'rx.changeCodecVersion',
     'schemaFingerprint',
     'encryption'
   ])('缺少 %s', path => {
@@ -94,8 +94,8 @@ describe('parseAiaoRxBackupManifest', () => {
     ['scope.database', 'scope.database', 'partial'],
     ['scope.externalFiles', 'scope.externalFiles', 'included'],
     ['adapter.extensions', 'adapter.extensions', ['ok', 3]],
-    ['rxdb.systemSchemaVersion', 'rxdb.systemSchemaVersion', '6'],
-    ['rxdb.changeCodecVersion', 'rxdb.changeCodecVersion', 1.5],
+    ['rx.systemSchemaVersion', 'rx.systemSchemaVersion', '6'],
+    ['rx.changeCodecVersion', 'rx.changeCodecVersion', 1.5],
     ['schemaFingerprint', 'schemaFingerprint', 'not-hex'],
     ['encryption.authDomain', 'encryption', { authDomain: 1 }],
     ['createdAt', 'createdAt', 'yesterday']
@@ -115,7 +115,7 @@ describe('assertAiaoRxBackupCompatible', () => {
 
   it('只记录不比较：AiaoRX 版本、引擎完整版本、源存储后端、创建时间', () => {
     const manifest = sampleManifest({
-      rxdb: { version: '9.9.9', systemSchemaVersion: 6, changeCodecVersion: 1 },
+      rx: { version: '9.9.9', systemSchemaVersion: 6, changeCodecVersion: 1 },
       adapter: { ...sampleManifest().adapter, engineVersion: '17.9', storage: 'idb' },
       createdAt: '2000-01-01T00:00:00.000Z'
     });
@@ -127,8 +127,8 @@ describe('assertAiaoRxBackupCompatible', () => {
     ['adapter.engine', { engine: 'sqlite' }],
     ['adapter.engineCompatibility', { engineCompatibility: 'postgres-18' }],
     ['adapter.extensions', { extensions: ['pg_trgm'] }],
-    ['rxdb.systemSchemaVersion', { systemSchemaVersion: 7 }],
-    ['rxdb.changeCodecVersion', { changeCodecVersion: 2 }],
+    ['rx.systemSchemaVersion', { systemSchemaVersion: 7 }],
+    ['rx.changeCodecVersion', { changeCodecVersion: 2 }],
     ['schemaFingerprint', { schemaFingerprint: 'e'.repeat(64) }]
   ])('%s 不匹配', (field, overrides) => {
     const error = expectThrows(
@@ -170,6 +170,79 @@ describe('assertAiaoRxBackupCompatible', () => {
       () => assertAiaoRxBackupCompatible(sampleManifest(), target({ authDomain: 'notes@0_1' })),
       'incompatible_archive',
       'encryption'
+    );
+  });
+});
+
+/**
+ * `@aiao/rxdb` 0.0.28 及更早写的归档：格式标识 `rxdb-backup`、版本段键 `rxdb`。
+ * 下面的旧值是**模拟旧归档的输入**，不是遗留的旧名——别随改名一起替换掉。
+ */
+describe('旧归档（rxdb-backup / rxdb 键）', () => {
+  const legacyManifest = (): Loose => {
+    const clone = structuredClone(sampleManifest()) as unknown as Loose;
+    clone['format'] = 'rxdb-backup';
+    clone['rxdb'] = clone['rx'];
+    delete clone['rx'];
+    return clone;
+  };
+
+  it('读取时认旧格式与旧键，并规范化成现名', () => {
+    const parsed = parseAiaoRxBackupManifest(legacyManifest());
+    expect(parsed).toEqual(sampleManifest());
+    expect(parsed.format).toBe('rx-backup');
+  });
+
+  it('新旧版本段同时出现且一致时通过，不一致按 incompatible_archive 拒绝', () => {
+    const both = legacyManifest();
+    both['rx'] = structuredClone(both['rxdb']);
+    expect(() => parseAiaoRxBackupManifest(both)).not.toThrow();
+
+    const conflicting = legacyManifest();
+    conflicting['rx'] = { ...(conflicting['rxdb'] as Loose), systemSchemaVersion: 9 };
+    expectThrows(() => parseAiaoRxBackupManifest(conflicting), 'incompatible_archive', 'rx.systemSchemaVersion');
+  });
+
+  it('两种版本段键都没有时仍报 rx 缺失', () => {
+    const none = legacyManifest();
+    delete none['rxdb'];
+    expectThrows(() => parseAiaoRxBackupManifest(none), 'incompatible_archive', 'rx');
+  });
+
+  it('未知格式标识照旧拒绝', () => {
+    const unknown = legacyManifest();
+    unknown['format'] = 'other-backup';
+    expectThrows(() => parseAiaoRxBackupManifest(unknown), 'incompatible_archive', 'format');
+  });
+});
+
+describe('系统 schema 版本窗口', () => {
+  const withSchemaVersion = (version: number) =>
+    sampleManifest({ rx: { version: '0.0.28', systemSchemaVersion: version, changeCodecVersion: 1 } });
+
+  it('0.0.28 的 7 到目标版本之间的归档可恢复（首次 connect 时升级）', () => {
+    for (const version of [7, 8, 9, 10]) {
+      expect(() => assertAiaoRxBackupCompatible(withSchemaVersion(version), target({ systemSchemaVersion: 10 }))).not.toThrow();
+    }
+  });
+
+  it('比 7 更旧、或比目标更新的归档拒绝，details.field 指出是版本', () => {
+    for (const version of [6, 11]) {
+      const error = expectThrows(
+        () => assertAiaoRxBackupCompatible(withSchemaVersion(version), target({ systemSchemaVersion: 10 })),
+        'incompatible_archive',
+        'rx.systemSchemaVersion'
+      );
+      expect(error.details).toMatchObject({ expected: 10, actual: version });
+    }
+  });
+
+  it('变更编码版本没有升级阶梯，仍要求严格相等', () => {
+    const manifest = sampleManifest({ rx: { version: '0.0.28', systemSchemaVersion: 7, changeCodecVersion: 2 } });
+    expectThrows(
+      () => assertAiaoRxBackupCompatible(manifest, target({ systemSchemaVersion: 10, changeCodecVersion: 1 })),
+      'incompatible_archive',
+      'rx.changeCodecVersion'
     );
   });
 });

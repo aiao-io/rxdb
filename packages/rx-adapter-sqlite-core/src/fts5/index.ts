@@ -9,6 +9,12 @@
 
 export { buildFtsTriggersSql } from './build-fts-triggers.js';
 export type { FtsTriggerOptions } from './build-fts-triggers.js';
-export { FTS_BIGRAM_SQL_FUNCTION, compileCjkToken, hasCjk, indexTextForFts } from './cjk-bigram.js';
+export {
+  FTS_BIGRAM_SQL_FUNCTION,
+  FTS_BIGRAM_SQL_FUNCTION_NAMES,
+  compileCjkToken,
+  hasCjk,
+  indexTextForFts
+} from './cjk-bigram.js';
 export { buildCreateFtsTableSql } from './create-fts-table.js';
 export type { FtsField } from './types.js';

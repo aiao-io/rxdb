@@ -841,7 +841,7 @@ describe('query_merge_update_cache', () => {
     });
 
     it('inversePatch 为空(更新前态未知)时必须 SQL 刷新,不能当作"没变化"', () => {
-      // sqlite 的 UPDATE 钩子拿不到旧值,适配器对系统表(RxDBChange/RxDBSync/...)
+      // sqlite 的 UPDATE 钩子拿不到旧值,适配器对系统表(AiaoRxChange/AiaoRxSync/...)
       // 只能发出「patch = 整行新值 + inversePatch = {}」的事件。
       // 此时 getSerializedBefore 还原出来的"更新前态"与更新后完全相同,
       // 于是 match_where 与 match_where_before 恒同为 false ——

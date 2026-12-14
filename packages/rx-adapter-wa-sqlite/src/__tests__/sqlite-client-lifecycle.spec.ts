@@ -349,11 +349,11 @@ describe('WaSqliteClient lifecycle', () => {
     const hook = loaded.sqlite3.update_hook.mock.calls[0]?.[1];
     if (!hook) throw new Error('update hook was not registered');
 
-    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rxdb$rxdb_change', 1n);
-    hook(SQLiteChangeType.SQLITE_UPDATE, 'main', 'rxdb$rxdb_change', 2n);
+    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rx$rx_change', 1n);
+    hook(SQLiteChangeType.SQLITE_UPDATE, 'main', 'rx$rx_change', 2n);
     await vi.advanceTimersByTimeAsync(10);
 
-    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rxdb$rxdb_change', 3n);
+    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rx$rx_change', 3n);
     await vi.advanceTimersByTimeAsync(10);
 
     expect(insertBatches).toEqual([[1n], [3n]]);
@@ -374,7 +374,7 @@ describe('WaSqliteClient lifecycle', () => {
     client.addEventListener(SQLiteChangeType.SQLITE_UPDATE, onUpdate);
     const hook = loaded.sqlite3.update_hook.mock.calls[0]?.[1];
     if (!hook) throw new Error('update hook was not registered');
-    hook(SQLiteChangeType.SQLITE_UPDATE, 'main', 'rxdb$rxdb_branch', 6n);
+    hook(SQLiteChangeType.SQLITE_UPDATE, 'main', 'rx$rx_branch', 6n);
 
     await client.disconnect();
 

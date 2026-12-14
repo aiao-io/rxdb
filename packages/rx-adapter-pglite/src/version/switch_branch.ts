@@ -39,7 +39,7 @@ function convertResultsToPGliteExecuteResult<T>(results: Results<T>): PGliteExec
 /**
  * 生成「把变更日志触发器重挂到指定分支」的 SQL 语句
  *
- * 只重建触发器，**不动 `rxdb_branch` 表**。
+ * 只重建触发器，**不动 `rx_branch` 表**。
  *
  * @param adapter - AiaoRx PGlite 适配器实例
  * @param branchId - 触发器要写入的目标分支 ID
@@ -304,7 +304,7 @@ export const switch_branch = async (
       // 用 false 会让 undo 后首个新写入拿到的 id 恰好等于 redo 失效水位，被误判为迟到通知。
       if (actions?.updateAiaoRxChangeSequence !== undefined) {
         await executor.query('SELECT setval($1::regclass, $2, true)', [
-          'rxdb.rxdb_change_id_seq',
+          'rx.rx_change_id_seq',
           actions.updateAiaoRxChangeSequence
         ]);
       }

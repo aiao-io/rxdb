@@ -27,7 +27,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  *
  * @remarks
  * 由两段拼成，各有出处：
- * - `rxdb-pglite/` —— `desktop-pglite-bridge.ts` 的 `DESKTOP_PGLITE_DIRECTORY`，
+ * - `rx-pglite/` —— `desktop-pglite-bridge.ts` 的 `DESKTOP_PGLITE_DIRECTORY`，
  *   **不叫 `databases`**：Chromium 启动时清掉那里没登记过的文件，PGlite 数据目录整棵树都在
  *   「没登记」之列（详见该常量注释）。
  * - `desktop_demo_pg` —— demo 的 `DESKTOP_PGLITE_DB_NAME`（也是数据目录名，
@@ -37,7 +37,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  * Electron 主进程与 `@aiao/rx-adapter-electron` 一起拖进 e2e 依赖。写死也不会悄悄放行——
  * 值一旦对不上，下面「目录在不在」的断言直接红。
  */
-const PGLITE_DATA_DIR = join('rxdb-pglite', 'desktop_demo_pg');
+const PGLITE_DATA_DIR = join('rx-pglite', 'desktop_demo_pg');
 
 /**
  * PGlite 适配器的注册名，与 `@aiao/rx-adapter-electron/pglite` 的

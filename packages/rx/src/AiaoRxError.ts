@@ -390,7 +390,7 @@ const formatExclusionRangeConflict = (conflict: ExclusionRangeConflict): string 
  *
  * @remarks
  * 两个后端归一为**同一个错误类**：PG 识别 SQLSTATE `23P01`（`EXCLUDE USING gist`），
- * SQLite 识别排他触发器的 `rxdb:exclusion_violation:<约束名>:` 消息；直连 SQL 的写入
+ * SQLite 识别排他触发器的 `rx:exclusion_violation:<约束名>:` 消息；直连 SQL 的写入
  * 拿不到本类，只拿到原生消息。
  *
  * `ranges` 逐维给出**双方**区间：本次写入行（`incoming`）与已有冲突行（`existing`），端点取自

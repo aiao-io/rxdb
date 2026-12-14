@@ -113,7 +113,7 @@ export async function verifyImageAccountSwitch(browser, origin, env, admin, png)
     await expect(imageSync).toContainText(/已选 0 张.*待传 0/);
     const peer = await sessionClient(accounts[1]);
     const logs = await peer
-      .from('rxdb_change')
+      .from('rx_change')
       .select('id', { count: 'exact', head: true })
       .eq('entityId', work.data.id);
     assert.ifError(logs.error);

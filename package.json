@@ -19,6 +19,7 @@
     "audit:e2e-spec-copies": "node scripts/audit/e2e-spec-copies.mjs",
     "audit:i18n": "node scripts/audit/i18n-catalogs.mjs",
     "audit:lazy-backend": "node scripts/audit/desktop-lazy-backend.mjs",
+    "audit:legacy-names": "node scripts/audit/legacy-names.mjs --check",
     "audit:package-graph": "nx run @aiao/source:audit-package-graph",
     "audit:requirements": "node scripts/audit/requirements-consistency.mjs --check",
     "audit:requirements:update": "node scripts/audit/requirements-consistency.mjs --update",

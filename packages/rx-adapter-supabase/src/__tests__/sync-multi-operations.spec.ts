@@ -62,9 +62,9 @@ describe('多次 Pull/Push 操作测试', () => {
    */
   async function cleanupRemoteData(adapter: AiaoRxAdapterSupabase) {
     try {
-      // todos 上有 change 触发器：必须先删实体，再清 rxdb_change，否则会残留 DELETE change
+      // todos 上有 change 触发器：必须先删实体，再清 rx_change，否则会残留 DELETE change
       await adapter.client.from('todos').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await getSupabaseServiceRoleClient().from('rxdb_change').delete().neq('id', 0);
+      await getSupabaseServiceRoleClient().from('rx_change').delete().neq('id', 0);
     } catch (error) {
       console.warn('Cleanup warning:', error);
     }
@@ -91,7 +91,7 @@ describe('多次 Pull/Push 操作测试', () => {
 
     // 同时插入 AiaoRxChange 记录（模拟远程 push；日志表直写走 service_role）
     const changeResult = await getSupabaseServiceRoleClient()
-      .from('rxdb_change')
+      .from('rx_change')
       .insert({
         namespace: 'public',
         entity: 'Todo',
@@ -106,7 +106,7 @@ describe('多次 Pull/Push 操作测试', () => {
     // 轮询验证数据已提交（最多等待2秒）
     for (let i = 0; i < 20; i++) {
       const { data: changes } = await remoteAdapter.client
-        .from('rxdb_change')
+        .from('rx_change')
         .select('*')
         .eq('entityId', data.id)
         .eq('type', 'INSERT');
@@ -316,14 +316,14 @@ describe('多次 Pull/Push 操作测试', () => {
 
       // 验证新插入的数据的 AiaoRxChange.id 确实比 lastPullRemoteChangeId 大
       const { data: newChanges } = await remoteAdapter.client
-        .from('rxdb_change')
+        .from('rx_change')
         .select('id')
         .eq('entityId', remoteId2)
         .order('id', { ascending: false })
         .limit(1);
 
       if (!newChanges || newChanges.length === 0) {
-        throw new Error(`Failed to find RxDBChange for ${remoteId2}`);
+        throw new Error(`Failed to find AiaoRxChange for ${remoteId2}`);
       }
       const newChangeId = toNumber(newChanges[0].id);
       expect(newChangeId).toBeGreaterThan(lastPullIdAfterFirstPull);
@@ -358,7 +358,7 @@ describe('多次 Pull/Push 操作测试', () => {
 
       // 记录远程 AiaoRxChange 数量
       const { count: beforeCount } = await remoteAdapter.client
-        .from('rxdb_change')
+        .from('rx_change')
         .select('*', { count: 'exact', head: true })
         .eq('entityId', remoteId);
 
@@ -368,7 +368,7 @@ describe('多次 Pull/Push 操作测试', () => {
 
       // 验证远程 AiaoRxChange 数量未增加（因为没有可推送的本地变更）
       const { count: afterCount } = await remoteAdapter.client
-        .from('rxdb_change')
+        .from('rx_change')
         .select('*', { count: 'exact', head: true })
         .eq('entityId', remoteId);
       expect(afterCount).toBe(beforeCount);

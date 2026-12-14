@@ -13,8 +13,8 @@
  * 拼 SQL 的地方一旦开始「尽力而为」，转义失败就会变成一条语法正确、语义错误的语句。
  *
  * 表引用是唯一的例外，而且**不由本文件拼**：PGlite 把 `namespace` 建成 schema
- * （`"rx"."rxdb_commit_capability"`），SQLite 家族把它拼成表名前缀
- * （`"rxdb$rxdb_commit_capability"`），两边都不等于 `metadata.tableName`。
+ * （`"rx"."rx_commit_capability"`），SQLite 家族把它拼成表名前缀
+ * （`"rx$rx_commit_capability"`），两边都不等于 `metadata.tableName`。
  * 它由 `TransactionExecutor.tableRef()` 按后端解析后传进来 —— 命名规则属于适配器，
  * 在这里再抄一份就会抄错其中一边。{@link quoteSqlIdentifier} 只用于**列名**。
  *

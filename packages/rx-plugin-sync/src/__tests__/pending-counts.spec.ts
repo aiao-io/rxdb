@@ -392,7 +392,7 @@ describe('countPendingByRepository（US-236）', () => {
     const round = createRound({ ...MIXED, entities: [Catalog] }, 'one-by-one');
     round.remote.getCallerBuckets.mockResolvedValueOnce(['public', 'tenant:t1']).mockResolvedValueOnce(['tenant:t1']);
     round.remote.getBucketChangeCount.mockRejectedValueOnce(
-      Object.assign(new Error('rxdb: bucket is not authorized for the current caller'), { code: '42501' })
+      Object.assign(new Error('rx: bucket is not authorized for the current caller'), { code: '42501' })
     );
 
     // 公开区被撤销按 0 算；租户区快照没拉完仍算 1

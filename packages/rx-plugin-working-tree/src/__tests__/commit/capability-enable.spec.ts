@@ -60,7 +60,7 @@ import { createMockAdapter } from '../fixtures/test-db-setup.js';
 /** 只为拿一个真的 {@link EntityManager}——能力行要靠它 `instantiate()` 出来。 */
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-commit-capability-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-commit-capability-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });

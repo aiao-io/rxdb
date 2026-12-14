@@ -63,7 +63,7 @@ describe('withTriggersDisabled', () => {
 
     await withTriggersDisabled(adapter, tx, async () => 'ok');
 
-    expect(calls.some(sql => sql.includes('UPDATE "rxdb$rxdb_branch"'))).toBe(false);
+    expect(calls.some(sql => sql.includes('UPDATE "rx$rx_branch"'))).toBe(false);
     const rebuilt = calls.filter(sql => sql.includes('CREATE TRIGGER'));
     expect(rebuilt).toHaveLength(1);
     expect(rebuilt[0]).toContain(`'main'`);

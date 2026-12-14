@@ -193,7 +193,7 @@ ADMIN-US-267 在 ADMIN-US-246、ADMIN-US-247 交付与 ADMIN-US-268 收窄后的
 
 1. [ADMIN-US-222](stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md) 本机库按账号隔离：已交付；旧的设备共用库按 owner 决定直接弃用，备份按账号恢复依赖平台 US-040。
 2. [ADMIN-US-223](stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 全局会话改用平台会话层：已交付；D-10 与契约 C01 的行为不变。
-3. [ADMIN-US-224](stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 团队库接入标准适配器、按权限显隐：已交付。团队库给 `access: { scope: 'team:<团队>:app:<应用>' }`，克隆实体取 `access: { scope: 'database' }`、增删改要 `edit` 并显式只存本地（US-039）；产品迁移只加授权函数 `rxdb_caller_grants()`（按成员表、与 `authorize()` 同口径，US-238 的最小安装）；协作 e2e 跑在只装产品迁移的一次性栈上（D-11 第 5 条）。
+3. [ADMIN-US-224](stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 团队库接入标准适配器、按权限显隐：已交付。团队库给 `access: { scope: 'team:<团队>:app:<应用>' }`，克隆实体取 `access: { scope: 'database' }`、增删改要 `edit` 并显式只存本地（US-039）；产品迁移只加授权函数 `rx_caller_grants()`（按成员表、与 `authorize()` 同口径，US-238 的最小安装）；协作 e2e 跑在只装产品迁移的一次性栈上（D-11 第 5 条）。
 
 协作服务端迁到平台的仅经 PR 能力登记在平台 epic-017（US-321 / US-322 / US-239，价值待证）；平台交付之前协作包按 D-14 的蓝图演进，迁移成本的增长由根 epic-017 登记。
 
@@ -220,10 +220,10 @@ ADMIN-US-267 在 ADMIN-US-246、ADMIN-US-247 交付与 ADMIN-US-268 收窄后的
 
 ### 后续验证与优化：日志游标与全库锁
 
-2026-12-12 登记，不挡本批故事。平台的分区同步以日志 id 为拉取游标（`id > 上次拉到的 id`）；id 在写入时分配、提交时才可见，为了不漏掉先拿 id、后提交的事务，所有写日志的事务排同一把全库咨询锁（[02-rxdb-sync-functions.sql](../../docker/sql/02-rx-sync-functions.sql) 的 `rxdb_change_serialize_append()`）。本批交付之后，购物车的推送、下单与取消、订单的写入、发布公开商品的合并都排这一把锁，它是整套设计吞吐的上限。设计验证只测过单次耗时：一次订单写入单独跑 74 毫秒，碰上一个 2 秒后才提交的发布合并时 1526 毫秒。
+2026-12-12 登记，不挡本批故事。平台的分区同步以日志 id 为拉取游标（`id > 上次拉到的 id`）；id 在写入时分配、提交时才可见，为了不漏掉先拿 id、后提交的事务，所有写日志的事务排同一把全库咨询锁（[02-rx-sync-functions.sql](../../docker/sql/02-rx-sync-functions.sql) 的 `rx_change_serialize_append()`）。本批交付之后，购物车的推送、下单与取消、订单的写入、发布公开商品的合并都排这一把锁，它是整套设计吞吐的上限。设计验证只测过单次耗时：一次订单写入单独跑 74 毫秒，碰上一个 2 秒后才提交的发布合并时 1526 毫秒。
 
 1. 验证：ADMIN-US-281～286 交付之后，在一次性栈上做并发写入的基准：多个普通用户同时改购物车与结算，成员推送订单，同时有发布公开商品的合并，记下各自的等待与耗时，给出这把锁从什么负载开始成为瓶颈。
-2. 优化（基准不达标时）：在平台层缩小锁的范围。拉取游标本来按实体与分区分开（`rxdb_pull_bucket_changes` 每次只取一个实体、一个分区的日志），顺序只需在同一个实体、同一个分区里成立，锁可以按分区加，一个事务写多个分区时按固定顺序加锁以免死锁；另一种做法是拉取只读到最老的未提交事务之前，写入方不再排队。两种都改平台 SQL，在根 requirements 立项，候选登记在[后续方向](future-requirements.md#平台能力候选来自混合写入)。
+2. 优化（基准不达标时）：在平台层缩小锁的范围。拉取游标本来按实体与分区分开（`rx_pull_bucket_changes` 每次只取一个实体、一个分区的日志），顺序只需在同一个实体、同一个分区里成立，锁可以按分区加，一个事务写多个分区时按固定顺序加锁以免死锁；另一种做法是拉取只读到最老的未提交事务之前，写入方不再排队。两种都改平台 SQL，在根 requirements 立项，候选登记在[后续方向](future-requirements.md#平台能力候选来自混合写入)。
 
 ## 模板扩展（已交付）
 

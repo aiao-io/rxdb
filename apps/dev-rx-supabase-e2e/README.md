@@ -13,7 +13,7 @@
 正源于此（当时跑的是 Angular dev server，工作区 `.env` 的 `VITE_SUPABASE_*` 泄进了 `import.meta.env`）。
 
 远端同步由独立的 `e2e-remote` target 覆盖：`remote-sync.spec.ts` 使用 `serve-remote`，创建 Todo
-后点顶栏的「推送」，断言真实 `POST /rest/v1/rpc/rxdb_mutations`，并检查远端安全告警。CI 仅在
+后点顶栏的「推送」，断言真实 `POST /rest/v1/rpc/rx_mutations`，并检查远端安全告警。CI 仅在
 `e2e-remote` 受影响时启动 Supabase 栈；本地-only 用例仍不连远端。
 
 推拉、撤销与重做都在顶栏（epic-016），用例一律经顶栏的锚点：`sync-pull` / `sync-push`，

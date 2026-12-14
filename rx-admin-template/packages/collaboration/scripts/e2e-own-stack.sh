@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 三端协作 E2E 在一次性 Supabase 栈上跑（负责人 2026-11-29 定，ADMIN-US-224）。
 #
-# 产品迁移定义了 public.rxdb_caller_grants()（团队库的授权快照来源），而本 checkout 的共享测试栈上，平台演示
+# 产品迁移定义了 public.rx_caller_grants()（团队库的授权快照来源），而本 checkout 的共享测试栈上，平台演示
 # （apps/dev-rx-supabase/supabase/catalog-demo.sql）覆盖着同一个函数，平台的租户用例依赖它：在共享栈上跑会把它换掉。
 # 这里每次起一个新的隔离栈（另一个 SUPABASE_CI_ID，见 docker/supabase-ci-identity.sh），不装平台的参考 SQL
 # （SUPABASE_CI_INIT=none），只补这套 compose 栈自己的基础设施：
@@ -97,12 +97,12 @@ echo "🔎 核对：public 里 AiaoRx 的对象只有产品迁移的授权函数
 functions="$(psql_as postgres -tA -c "
   SELECT COALESCE(pg_catalog.string_agg(proname, ',' ORDER BY proname), '')
   FROM pg_catalog.pg_proc
-  WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'rxdb\_%'")"
+  WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'rx\_%'")"
 relations="$(psql_as postgres -tA -c "
   SELECT COALESCE(pg_catalog.string_agg(relname, ',' ORDER BY relname), '')
   FROM pg_catalog.pg_class
-  WHERE relnamespace = 'public'::regnamespace AND relname LIKE 'rxdb\_%'")"
-if [ "$functions" != 'rxdb_caller_grants' ] || [ -n "$relations" ]; then
+  WHERE relnamespace = 'public'::regnamespace AND relname LIKE 'rx\_%'")"
+if [ "$functions" != 'rx_caller_grants' ] || [ -n "$relations" ]; then
   echo "🔴 一次性栈上不止产品迁移：functions=[${functions}] relations=[${relations}]" >&2
   status=1
 fi

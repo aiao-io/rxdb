@@ -26,9 +26,9 @@
 | [MEDIA-US-206](../stories/account/MEDIA-US-206-credit-admin.md)                  | In Review   | 查用户、增减积分、完整流水、原因、原子幂等                   | 余额和调整入口存在，但入口隐蔽；新接口忽略更早流水游标，查询超过 50 条时不能获得完整历史                                           |
 | [MEDIA-US-207](../stories/account/MEDIA-US-207-admin-account-profile.md)         | Backlog     | 当前管理员名称、身份菜单、自己的账户详情与资料保存           | 顶栏只有邮箱和退出按钮；无 `/account` 路由、资料页及名称流程。这是尚未实现的故事                                                   |
 | [MEDIA-US-208](../stories/account/MEDIA-US-208-supabase-admin-boundary.md)       | In Progress | Supabase Auth、普通数据直连、Auth 管理走 Edge Function       | 登录和接口分流存在；直连迁移后的查询、游标和字段契约不完整，积分查询与调整仍走 Edge Function                                       |
-| [MEDIA-US-307](../stories/local-first/MEDIA-US-307-admin-rxdb-model.md)          | In Progress | 模型驱动配置列表、详情、表单、校验、离线编辑与状态恢复       | 接入了 Entity List，但已有记录对应的表格画布高度为 0；业务表单不完整、模型文案目录缺失、平台模型没有页面入口、离线恢复缺少真实证据 |
+| [MEDIA-US-307](../stories/local-first/MEDIA-US-307-admin-rx-model.md)          | In Progress | 模型驱动配置列表、详情、表单、校验、离线编辑与状态恢复       | 接入了 Entity List，但已有记录对应的表格画布高度为 0；业务表单不完整、模型文案目录缺失、平台模型没有页面入口、离线恢复缺少真实证据 |
 | [MEDIA-US-308](../stories/local-first/MEDIA-US-308-config-branch-commit-sync.md) | In Progress | 修改、提交、投影、应用、发布、冲突与恢复                     | 有投影监听和部分应用/回滚代码，但当前页面没有创建提交、差异审阅、完整发布或撤回操作                                                |
-| [MEDIA-US-306](../stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)         | In Progress | 后台 AiaoRX 双向同步和崩溃恢复                               | 是配置链路的依赖；不能凭页面存在分支状态文字，就宣称真实同步、恢复或发布已完成                                                     |
+| [MEDIA-US-306](../stories/local-first/MEDIA-US-306-backend-rx-sync.md)         | In Progress | 后台 AiaoRX 双向同步和崩溃恢复                               | 是配置链路的依赖；不能凭页面存在分支状态文字，就宣称真实同步、恢复或发布已完成                                                     |
 
 [MEDIA-US-108](../stories/generation/MEDIA-US-108-platform-generation.md) 定义当前平台积分生成与扣费语义。[MEDIA-US-205](../stories/account/MEDIA-US-205-platform-billing.md) 仍是 Backlog，支付、充值与退款不纳入本方案。
 

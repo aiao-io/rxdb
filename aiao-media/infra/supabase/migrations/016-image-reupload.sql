@@ -151,7 +151,7 @@ BEGIN
     FROM media_private.image_references WHERE workspace_id=v_file."workspaceId" AND source_id=v_file."sourceId" AND sha256=v_file.sha256;
   SELECT count(*) INTO v_transfers FROM public.media_file_records WHERE "workspaceId"=v_file."workspaceId"
     AND "sourceId"=v_file."sourceId" AND status IN ('pending','needs_review') AND NOT deleted;
-  SELECT count(*) INTO v_history FROM public.rxdb_change WHERE namespace='public' AND entity='MediaSyncRecord' AND "branchId"='main'
+  SELECT count(*) INTO v_history FROM public.rx_change WHERE namespace='public' AND entity='MediaSyncRecord' AND "branchId"='main'
     AND "entityId"=v_work.id::text AND (NOT "snapshotComplete" OR
       (NULLIF("beforeData",'null'::jsonb) IS NULL AND NULLIF("afterData",'null'::jsonb) IS NULL) OR
       (NULLIF("beforeData",'null'::jsonb) IS NOT NULL AND media_private.image_payload_hash("beforeData"->>'payload') IS NULL) OR

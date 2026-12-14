@@ -9,7 +9,7 @@ epic: MEDIA-EPIC-003
 created: 2026-09-26
 updated: 2026-10-25
 dependsOn: [MEDIA-US-301]
-tags: [assets, history, rxdb, local-storage]
+tags: [assets, history, rx, local-storage]
 ---
 
 # 用户故事：本地图片作品与任务历史

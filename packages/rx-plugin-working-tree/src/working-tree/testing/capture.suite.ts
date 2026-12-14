@@ -664,7 +664,7 @@ const CORE_OWNED_SYSTEM_ENTITIES: readonly EntityType[] = [
  * 与 {@link SYSTEM_ENTITIES} 中工作树插件贡献的那一段一致；其他插件贡献的系统表由调用点显式传入。
  *
  * **这份清单是故意手写的**，不从 `SYSTEM_ENTITIES` 里算差集：算出来的话，新增一张系统表会被
- * 自动收编进来，而 §1.5 的三条断言（登记、`log === false`、不引用 `rxdb_change`）恰恰是
+ * 自动收编进来，而 §1.5 的三条断言（登记、`log === false`、不引用 `rx_change`）恰恰是
  * 「新表必须逐条过一遍」的那个门。手写清单让新表先在这里编译失败，这是绊线不是重复。
  */
 const EPIC_006_SYSTEM_ENTITIES: readonly EntityType[] = [
@@ -1662,21 +1662,21 @@ export const workingTreeCaptureConformanceSuite = (context: WorkingTreeConforman
         }
         // `log` 缺省是「记」，所以这里必须逐张断言 `=== false` 而不是 `!== true`：
         // 新表漏写 `log: false` 时元数据上是 `undefined`，宽松判定会把它当成已关掉。
-        // 后果是一条工作树簿记写产生一条 `rxdb_change`，那条 change 会被 push 回远端。
+        // 后果是一条工作树簿记写产生一条 `rx_change`，那条 change 会被 push 回远端。
         await expectColdReplayIntact(database);
       });
 
-      it('WorkingTreeEntry 与 CommitChangeSet 的 relations 不引用 RxDBChange（静态断言）', async () => {
+      it('WorkingTreeEntry 与 CommitChangeSet 的 relations 不引用 AiaoRxChange（静态断言）', async () => {
         const changeEntityName = getEntityMetadata(AiaoRxChange).name;
-        // 契约点名的是这两张表（`rxdb_working_tree_entry` / `rxdb_commit_change_set`）：
+        // 契约点名的是这两张表（`rx_working_tree_entry` / `rx_commit_change_set`）：
         // 它们各自独立完整地复制 patch / inversePatch，不复用也不只引用变更日志行。
         // 引用过去的话，变更日志一旦被裁剪（它按水位清理），工作树与提交历史就会指向不存在的行——
         // 而它们是 discard / restore 的唯一退路。
-        expect(getEntityMetadata(WorkingTreeEntry).tableName).toBe('rxdb_working_tree_entry');
-        expect(getEntityMetadata(CommitChangeSet).tableName).toBe('rxdb_commit_change_set');
+        expect(getEntityMetadata(WorkingTreeEntry).tableName).toBe('rx_working_tree_entry');
+        expect(getEntityMetadata(CommitChangeSet).tableName).toBe('rx_commit_change_set');
 
         // 所有已登记系统表一起断言，而不是只断言点名的两张：新增系统表也必须经过同一条关系约束。
-        // 这样不会给「下一张新表引用 rxdb_change」留下未覆盖的入口。
+        // 这样不会给「下一张新表引用 rx_change」留下未覆盖的入口。
         for (const EntityClass of expectedSystemEntities) {
           const mapped = getEntityMetadata(EntityClass).relations.map(relation => relation.mappedEntity);
           expect(mapped, `${identityOf(EntityClass)} 的 relations 引用了 ${changeEntityName}`).not.toContain(

@@ -13,7 +13,7 @@ import { installRealtime } from './realtime-fixture.js';
 import { CollaborationRepository } from './repository.js';
 
 /**
- * ADMIN-US-224 AC#7：团队库的授权快照来源 `public.rxdb_caller_grants()` 与领域引擎的 `authorize()` 同口径。
+ * ADMIN-US-224 AC#7：团队库的授权快照来源 `public.rx_caller_grants()` 与领域引擎的 `authorize()` 同口径。
  *
  * 平台的 Supabase 适配器在团队库连接、刷新时读这个函数（平台 US-029），本机写判定与三端显隐都按它；服务端命令按 `authorize()` 裁决。
  * 两边读同一份成员数据（`admin_private.memberships` 与 `auth.users` 的邮箱验证），对六项权限逐项比对：同一个人在同一个团队应用上，
@@ -65,11 +65,11 @@ async function as<T>(who: Identity | 'anon', work: (client: pg.PoolClient) => Pr
   }
 }
 
-/** 调用者经 `rxdb_caller_grants()` 拿到的授权 */
+/** 调用者经 `rx_caller_grants()` 拿到的授权 */
 const grantsOf = (who: Identity) =>
   as(who, async client => {
     const { rows } = await client.query<{ scope: string; permissions: string[] }>(
-      'SELECT scope, permissions FROM public.rxdb_caller_grants()'
+      'SELECT scope, permissions FROM public.rx_caller_grants()'
     );
     return rows;
   });
@@ -231,7 +231,7 @@ afterAll(async () => {
   if (started) await run('docker', ['stop', container]);
 });
 
-describe('rxdb_caller_grants() 与 authorize() 同口径（ADMIN-US-224 AC#7）', () => {
+describe('rx_caller_grants() 与 authorize() 同口径（ADMIN-US-224 AC#7）', () => {
   it('每个人、每个团队应用、六项权限逐项比对：函数交出的权限里有它 ⇔ authorize() 放行', async () => {
     const mismatches: string[] = [];
     let granted = 0;
@@ -267,7 +267,7 @@ describe('rxdb_caller_grants() 与 authorize() 同口径（ADMIN-US-224 AC#7）'
   });
 
   it('未登录（anon）调用被拒：函数只授给 authenticated', async () => {
-    const error = await as('anon', client => client.query('SELECT * FROM public.rxdb_caller_grants()')).catch(
+    const error = await as('anon', client => client.query('SELECT * FROM public.rx_caller_grants()')).catch(
       (caught: unknown) => caught
     );
 

@@ -38,8 +38,8 @@ const depthExceeded = (sql: ReachSql): string => `WITH RECURSIVE ${cycleScope(sq
 
 const sqliteCycleDdl = (sql: ReachSql): string[] => {
   const body = [
-    `  SELECT RAISE(ABORT, 'rxdb:bom_cycle:' || COALESCE((${witness(sql)}), 'depth_limit')) WHERE EXISTS (${reverseHit(sql)});`,
-    `  SELECT RAISE(ABORT, 'rxdb:bom_cycle:depth_limit') WHERE EXISTS (${depthExceeded(sql)});`
+    `  SELECT RAISE(ABORT, 'rx:bom_cycle:' || COALESCE((${witness(sql)}), 'depth_limit')) WHERE EXISTS (${reverseHit(sql)});`,
+    `  SELECT RAISE(ABORT, 'rx:bom_cycle:depth_limit') WHERE EXISTS (${depthExceeded(sql)});`
   ].join('\n');
   const table = sql.dialect.table('bom_line_occurrence');
   const consume = `NEW."flowDirection" = 'consume'`;
@@ -57,7 +57,7 @@ const sqliteCycleDdl = (sql: ReachSql): string[] => {
 
 const remoteLock = (sql: ReachSql): string => `
   IF current_setting('transaction_isolation') <> 'read committed' THEN
-    RAISE EXCEPTION 'rxdb:bom_cycle:isolation:%', current_setting('transaction_isolation');
+    RAISE EXCEPTION 'rx:bom_cycle:isolation:%', current_setting('transaction_isolation');
   END IF;
   SELECT h."bomType" AS t, h."orgId" AS o INTO STRICT lock_scope
     FROM ${sql.dialect.table('bom_line')} l JOIN ${sql.dialect.table('bom_header')} h ON h."id" = l."headerId"
@@ -74,10 +74,10 @@ const pgCycleDdl = (sql: ReachSql, remote: boolean): string[] => {
   IF TG_OP = 'UPDATE' AND OLD."childItemId" IS NOT DISTINCT FROM NEW."childItemId" AND OLD."flowDirection" IS NOT DISTINCT FROM NEW."flowDirection" THEN RETURN NEW; END IF;
   IF EXISTS (${reverseHit(sql)}) THEN
     SELECT found.witness INTO cycle_path FROM (${witness(sql)}) found;
-    IF cycle_path IS NULL THEN RAISE EXCEPTION 'rxdb:bom_cycle:depth_limit'; END IF;
-    RAISE EXCEPTION 'rxdb:bom_cycle:%', cycle_path;
+    IF cycle_path IS NULL THEN RAISE EXCEPTION 'rx:bom_cycle:depth_limit'; END IF;
+    RAISE EXCEPTION 'rx:bom_cycle:%', cycle_path;
   END IF;
-  IF EXISTS (${depthExceeded(sql)}) THEN RAISE EXCEPTION 'rxdb:bom_cycle:depth_limit'; END IF;`;
+  IF EXISTS (${depthExceeded(sql)}) THEN RAISE EXCEPTION 'rx:bom_cycle:depth_limit'; END IF;`;
   const occurrence = getEntityMetadata(BomLineOccurrence);
   return [
     pgTriggerFunction(occurrence, functionName, body, 'cycle_path text; lock_scope record;'),

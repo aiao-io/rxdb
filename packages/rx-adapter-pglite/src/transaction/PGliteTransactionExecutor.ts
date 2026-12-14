@@ -134,7 +134,7 @@ export class PGliteTransactionExecutor implements TransactionExecutor {
   }
 
   /**
-   * PGlite 的物理表引用：`namespace` 是 schema，拼成 `"rx"."rxdb_change"`。
+   * PGlite 的物理表引用：`namespace` 是 schema，拼成 `"rx"."rx_change"`。
    *
    * @remarks
    * 与建表路径（`table/create_table_sql.ts`）取同一个 {@link getTableNameByMetadata}，

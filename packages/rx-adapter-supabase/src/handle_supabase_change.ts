@@ -3,7 +3,7 @@
  * 监听未分区旧日志频道 {@link RX_CHANGES_TOPIC} 与按 bucket 生成的分区频道广播，转换为 AiaoRx Remote 事件。
  *
  * @remarks
- * 通知由参考 SQL 的 `rxdb_change_broadcast` 触发器在日志落库后经 `realtime.send` 发出，只带日志行的元数据，
+ * 通知由参考 SQL 的 `rx_change_broadcast` 触发器在日志落库后经 `realtime.send` 发出，只带日志行的元数据，
  * 不带 `patch` / `inversePatch` / `beforeData` / `afterData`（US-225）：行内容一律以订阅者自己的身份拉取。
  * 因此这里派发的 Remote 事件 `data` 只有 `id`，不是核心事件文档里说的整行——远端事件只被同步插件用来
  * 累计可拉取条数（按分支过滤，不读载荷），`QueryManager` 不监听远端事件，去掉载荷不影响同步结果。
@@ -14,7 +14,7 @@ import type { AiaoRxAdapterSupabase } from './AiaoRxAdapterSupabase.js';
 import { isConfiguredEntityScope } from './entity_scope.js';
 
 /** 未分区旧日志使用的私有频道，与参考 SQL 里 `realtime.send` 的 topic 一致 */
-export const RX_CHANGES_TOPIC = 'rxdb:changes';
+export const RX_CHANGES_TOPIC = 'rx:changes';
 
 /** 分区日志频道的前缀；后面拼接服务端授权的 bucket */
 export const RX_CHANGES_BUCKET_TOPIC_PREFIX = `${RX_CHANGES_TOPIC}:bucket:`;

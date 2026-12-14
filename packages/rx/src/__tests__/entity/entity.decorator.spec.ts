@@ -143,7 +143,7 @@ describe('@Entity', () => {
     expect(todo).instanceOf(Todo);
   });
 
-  it('创建未在 rxdb 中的实体会报错', async () => {
+  it('创建未在 rx 中的实体会报错', async () => {
     @Entity({
       name: 'Todo2',
       properties: []
@@ -151,6 +151,6 @@ describe('@Entity', () => {
     class Todo2 extends EntityBase {}
 
     expect(() => new Todo2()).toThrow(AiaoRxError);
-    expect(() => new Todo2()).toThrow('need init rxdb');
+    expect(() => new Todo2()).toThrow('need init rx');
   });
 });

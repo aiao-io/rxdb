@@ -30,9 +30,27 @@ In the names of public classes, functions, types and exports, `RxDB` becomes `Ai
 
 A case-sensitive replace over your own sources is enough: `RxDB`→`AiaoRx`, `rxDB`→`aiaoRx`, then rename variables and properties that hold the instance from `rxdb` to `rx`.
 
+## Names inside the database changed too
+
+The names stored in your database and used on the wire moved from `rxdb` to `rx`. **A local database is upgraded automatically the first time the new version calls `connect()`**; your application code needs no migration for it. Self-hosted servers need one upgrade script: see [identifier rename](/migration/rx-identifier-rename.md).
+
+| Object                                  | Old                                                                                                                 | New                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| System tables and physical names        | `rxdb_change`, `rxdb_branch`, `rxdb_migration` and so on, SQLite physical names `rxdb$rxdb_*`, PGlite schema `rxdb` | `rx_*`, `rx$rx_*`, schema `rx`                                                    |
+| Entity-name strings                     | `'RxDBChange'`, `'RxDBBranch'`, `'RxDBSync'`, `'RxDBMigration'`, `'RxDBGrantState'`                                 | `'AiaoRxChange'` and so on                                                        |
+| Migration-table row names               | `__rxdb_system_schema__:` and so on                                                                                 | `__rx_system_schema__:` and so on                                                 |
+| Server tables, functions and channels   | `rxdb_mutations`, `rxdb_change`, `rxdb:changes` and so on                                                           | `rx_*`, `rx:changes` and so on (run the upgrade script)                           |
+| Desktop directories and temporary files | `rxdb-data`, `rxdb-files`, `.rxdb-tmp` and so on                                                                    | `rx-data`, `rx-files`, `.rx-tmp` and so on (the host renames them on first start) |
+| Backup archives                         | format `rxdb-backup`, manifest key `rxdb`                                                                           | `rx-backup`, `rx`; the new version still reads old archives                       |
+
+**Deliberately unchanged**, because they feed hashes, content addressing or the stored encoding and renaming them would break existing data: the `__rxdb_change_id__:` prefix of change rows, the value-envelope key `$rxdbChangeValue`, the commit fingerprint domains `rxdb.commit.*` and `rxdb.working-tree.*`, and the `RXDBBAK` magic at the start of a backup archive.
+
+Your own `dbName`, `dataDir` (for example `idb://rxdb-${dbName}`) and business table names come from your code. The library neither reads nor changes them: **keep the existing values in an existing app**, because changing them points the app at an empty database.
+
 ## Upgrade steps
 
 1. Update `package.json` using the table above. Use versions of the renamed packages from the same release.
 2. Update imports, configuration paths, and package subpaths, then rename the public identifiers and Angular selectors as listed in the previous section.
-3. Reinstall dependencies, then run type checks and tests. Keep your existing database paths, the system tables (`rxdb_change`, `rxdb_migration` and so on), entity-name strings such as `'RxDBChange'`, and the `rxdb` namespace. Do not touch those strings when you replace names.
-4. Back up the database and upgrade every client that shares it. This release upgrades the system schema from 7 to 9. Older clients cannot open the upgraded database.
+3. Reinstall dependencies, then run type checks and tests. Do not change your own database paths, `dbName` or `dataDir`.
+4. Back up the database first (export it with the old version: the old version cannot read backups written by the new one), then upgrade every client that shares it. This release upgrades the system schema from 7 to 10. An older client that opens an upgraded database is refused by version, and there is no downgrade path.
+5. If you run your own Supabase or Postgres server, run the upgrade script before upgrading clients: see [identifier rename](/migration/rx-identifier-rename.md).

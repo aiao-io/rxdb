@@ -79,7 +79,7 @@ describe('switch-result.utils', () => {
 
     it('应该按主键 metadata 规范化 integer ID 并保持 change key 一致', async () => {
       const actions: SwitchVersionActions = {
-        deletes: new Map([['rxdb:RxDBChange:2', change(null, { id: 2 })]]),
+        deletes: new Map([['rx:AiaoRxChange:2', change(null, { id: 2 })]]),
         inserts: new Map(),
         updates: new Map()
       };
@@ -95,13 +95,13 @@ describe('switch-result.utils', () => {
 
     it('应该拒绝非有限整数主键', async () => {
       const actions: SwitchVersionActions = {
-        deletes: new Map([['rxdb:RxDBChange:Infinity', change(null, { id: 1 })]]),
+        deletes: new Map([['rx:AiaoRxChange:Infinity', change(null, { id: 1 })]]),
         inserts: new Map(),
         updates: new Map()
       };
 
       await expect(convertSwitchResultToSql(adapter, actions)).rejects.toThrow(
-        'Invalid integer id for rxdb.RxDBChange: Infinity'
+        'Invalid integer id for rx.AiaoRxChange: Infinity'
       );
     });
 
@@ -109,7 +109,7 @@ describe('switch-result.utils', () => {
       const actions: SwitchVersionActions = {
         deletes: new Map(),
         inserts: new Map(),
-        updates: new Map([['rxdb:RxDBChange:2', change({ revertChangeId: 3 })]])
+        updates: new Map([['rx:AiaoRxChange:2', change({ revertChangeId: 3 })]])
       };
 
       const result = await convertSwitchResultToSql(adapter, actions);

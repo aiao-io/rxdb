@@ -633,7 +633,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
       expect(afterWeight).toBe(5);
 
       const changes = await adapter.query(
-        `SELECT type FROM "rxdb$rxdb_change" WHERE entity = 'Route_edges' AND entityId = ? ORDER BY rowid ASC`,
+        `SELECT type FROM "rx$rx_change" WHERE entity = 'Route_edges' AND entityId = ? ORDER BY rowid ASC`,
         [encodeAiaoRxChangeEntityId(beforeId as AiaoRxEntityId)]
       );
       expect(changes.results[0].rows.map(r => r[0])).toEqual(['INSERT', 'UPDATE']);

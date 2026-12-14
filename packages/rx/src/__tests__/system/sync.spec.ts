@@ -13,11 +13,11 @@ import { OnDeleteAction, PropertyType, RelationKind } from '../../entity/metadat
 import { getEntityMetadata } from '../../rx-utils.js';
 import { AiaoRxSync } from '../../system/sync.js';
 
-describe('RxDBSync', () => {
+describe('AiaoRxSync', () => {
   describe('实体元数据', () => {
     it('应当定义正确的实体名称', () => {
       const meta = getEntityMetadata(AiaoRxSync);
-      expect(meta.name).toBe('RxDBSync');
+      expect(meta.name).toBe('AiaoRxSync');
     });
 
     it('应当禁用日志', () => {
@@ -155,7 +155,7 @@ describe('RxDBSync', () => {
       const branchRelation = meta.relations.find(r => r.name === 'branch');
       expect(branchRelation).toBeDefined();
       expect(branchRelation?.kind).toBe(RelationKind.MANY_TO_ONE);
-      expect(branchRelation?.mappedEntity).toBe('RxDBBranch');
+      expect(branchRelation?.mappedEntity).toBe('AiaoRxBranch');
       expect(branchRelation?.onDelete).toBe(OnDeleteAction.CASCADE);
     });
   });

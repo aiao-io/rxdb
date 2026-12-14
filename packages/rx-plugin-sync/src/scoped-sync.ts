@@ -305,7 +305,7 @@ export class IdentityMismatchError extends AiaoRxIdentityMismatchError {
  * @returns 64 位小写十六进制，与核心算的身份键同一算法；不含 subject 原文
  */
 export function identityFingerprint(identity: ScopedSyncIdentity): string {
-  const encoded = JSON.stringify(['rxdb-identity', IDENTITY_KEY_VERSION, identity.scope, identity.subject]);
+  const encoded = JSON.stringify(['rx-identity', IDENTITY_KEY_VERSION, identity.scope, identity.subject]);
   return sha256Hex(new TextEncoder().encode(encoded));
 }
 

@@ -2,7 +2,7 @@
 
 工作树与提交历史（epic-006）从 `@aiao/rx` 核心抽成了独立插件包，**下一个发布版本起**生效：十张系统表、写捕获、提交图编解码、`0004-working-tree-commits` 迁移全部随 `@aiao/rx-plugin-working-tree` 走，核心侧只留下装卸口与「未认领能力守卫」。
 
-**不涉及数据迁移。** 磁盘上的库文件、表结构、`rxdb_change` 链、已经写进 `rxdb_migration` 的迁移名——一样都没动。要改的只有依赖清单、一行 `use()`、以及（对用过工作树的库）一次 `enable()` 收敛。按[版本与 API 稳定性策略](/versioning.md)，0.x 期间次版本即可包含破坏性变更。
+**不涉及数据迁移。** 磁盘上的库文件、表结构、`rx_change` 链、已经写进 `rx_migration` 的迁移名——一样都没动。要改的只有依赖清单、一行 `use()`、以及（对用过工作树的库）一次 `enable()` 收敛。按[版本与 API 稳定性策略](/versioning.md)，0.x 期间次版本即可包含破坏性变更。
 
 ## 为什么拆
 
@@ -27,15 +27,15 @@ pnpm add @aiao/rx-plugin-working-tree-vue
 这是唯一一处运行期可见的接入变化：
 
 ```typescript
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-const db = new RxDB(config);
-db.use(rxDBPluginWorkingTree); // ← 必须在 connect() 之前
+const db = new AiaoRx(config);
+db.use(aiaoRxPluginWorkingTree); // ← 必须在 connect() 之前
 await db.connect('sqlite-wasm');
 ```
 
-本插件声明 `system`（`RxDBSystemContribution`），宿主要在建表之前读走它的实体、初始行与迁移；`connect()` 之后再 `use()` 已经赶不上建表，核心会当场抛错而不是静默跳过。
+本插件声明 `system`（`AiaoRxSystemContribution`），宿主要在建表之前读走它的实体、初始行与迁移；`connect()` 之后再 `use()` 已经赶不上建表，核心会当场抛错而不是静默跳过。
 
 类型入口也随之变化：`db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rx'` 增广而来——没装本包时 `db.workingTree` 是**编译错误**，而不是运行期的 `undefined`。装没装插件是构建期属性，能不能用才是数据库的属性。
 
@@ -49,14 +49,14 @@ await db.workingTree.enable();
 
 它的语义是「把库收敛到已启用该有的形状」：翻 `CommitCapabilityState` 的能力位，并给每条本地分支补上提交图根节点（同一个事务）。已启用过的库重复调用是一条语句都不发的 no-op。迁移抛错时整笔回滚，能力位退回未启用，重试面对的还是同一个起点。
 
-拆包前已经跑过 `0004-working-tree-commits` 的库**不会重跑**：那条迁移的名字是发布时就钉死的历史编号（当时它还长在核心里），`rxdb_migration` 的唯一索引拿它当仲裁键，名字永不能改。没跑过的老库（比工作树更早的版本建的）在 `connect()` 时由插件贡献的迁移链补跑。
+拆包前已经跑过 `0004-working-tree-commits` 的库**不会重跑**：那条迁移的名字是发布时就钉死的历史编号（当时它还长在核心里），`rx_migration` 的唯一索引拿它当仲裁键，名字永不能改。没跑过的老库（比工作树更早的版本建的）在 `connect()` 时由插件贡献的迁移链补跑。
 
 ## 4. 未认领能力守卫取代版本号锁
 
-升级并 `enable()` 之后，库里多出一行能力水位（`__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`）。**此后没装本包的客户端再打开这个库，核心拒绝连接**，并把该装的包名原样报出来：
+升级并 `enable()` 之后，库里多出一行能力水位（`__rx_capability__:workingTree:1:@aiao/rx-plugin-working-tree`）。**此后没装本包的客户端再打开这个库，核心拒绝连接**，并把该装的包名原样报出来：
 
 ```
-这个数据库启用了当前进程未认领的 RxDB 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
+这个数据库启用了当前进程未认领的 AiaoRx 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
   - workingTree v1 —— 安装 @aiao/rx-plugin-working-tree
 ```
 
@@ -81,7 +81,7 @@ await db.workingTree.enable();
 | React   | `@aiao/rx-plugin-working-tree-react`   | `useWorkingTree()` |
 | Vue     | `@aiao/rx-plugin-working-tree-vue`     | `useWorkingTree()` |
 
-装插件仍在库侧完成（`db.use(rxDBPluginWorkingTree)`），绑定包只负责读写。十个状态字段的初值全是 `idle`（创建入口一次 IO 都不发），类型与错误类一律从插件包直接 import。
+装插件仍在库侧完成（`db.use(aiaoRxPluginWorkingTree)`），绑定包只负责读写。十个状态字段的初值全是 `idle`（创建入口一次 IO 都不发），类型与错误类一律从插件包直接 import。
 
 ## 6. 捕获挂载点注册表改名并下沉到核心
 
@@ -114,13 +114,13 @@ import { WORKING_TREE_CAPTURE_MOUNT_POINTS, isWorkingTreeCaptureMountPoint } fro
 现在 `@aiao/rx-plugin-sync` 在每个连接纪元的 `install()` 里自动登记来源、断开时撤销，**同时 `use()` 了同步插件与本插件就够了**，不需要任何手动接线：
 
 ```typescript
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-db.use(rxDBPluginHistory);
-db.use(rxDBPluginSync);
-db.use(rxDBPluginWorkingTree);
+db.use(aiaoRxPluginHistory);
+db.use(aiaoRxPluginSync);
+db.use(aiaoRxPluginWorkingTree);
 await db.connect('sqlite-wasm');
 
 await db.syncManager.syncBranches();

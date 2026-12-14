@@ -201,7 +201,7 @@ describe('parseDesktopHostChangeEvent', () => {
   const event = {
     type: SQLiteChangeType.SQLITE_INSERT,
     dbName: 'main',
-    tableName: 'rxdb$user',
+    tableName: 'rx$user',
     rowIds: [1n, 2n],
     recordAt: new Date(0)
   };

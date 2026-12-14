@@ -70,7 +70,7 @@ const probeOf = (run: SelfCheckRun): StorageProbe => {
  * @throws 不是恰好一个时抛出，并列出实际找到的全部路径
  *
  * @remarks
- * 「恰好一个」不是凑数的严格：多出来的那个若是 `.{write_id}.rxdb-tmp`，说明写会话结束时
+ * 「恰好一个」不是凑数的严格：多出来的那个若是 `.{write_id}.rx-tmp`，说明写会话结束时
  * 临时文件没被清掉（`rust/src/file/mod.rs` 的原子提交路径漏了一条分支）—— 那是一个真实
  * 缺陷，应该在这里就红，而不是等到某天磁盘被临时文件塞满。
  */
@@ -88,7 +88,7 @@ describe('打包产物的桌面文件存储', () => {
   it('重启后文件内容仍在，且落在被指定的应用数据目录内的原生文件上', async () => {
     // 目录在**用例内部**创建而不是 beforeAll：重试会重启 worker，放在外面则「这次跑的是第几次
     // 启动」取决于重试次数，1→2 这条断言随之失去意义。
-    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-files-'));
+    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-files-'));
     const dataDir = join(workspace, 'app-data');
     mkdirSync(dataDir);
 
@@ -127,7 +127,7 @@ describe('打包产物的桌面文件存储', () => {
   });
 
   it('整份应用数据目录拷走之后，SQLite 元数据与文件内容一起跟到副本', async () => {
-    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-backup-'));
+    const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-backup-'));
     const dataDir = join(workspace, 'app-data');
     const copyDir = join(workspace, 'app-data-copy');
     mkdirSync(dataDir);
@@ -138,7 +138,7 @@ describe('打包产物的桌面文件存储', () => {
       expect(origin.report.launchCount).toBe(1);
       const written = probeOf(origin);
 
-      // 拷的是 `<dataDir>` 整棵树 —— US-210 的 `rxdb-data/` 与本故事的 `rxdb-files/` 并列
+      // 拷的是 `<dataDir>` 整棵树 —— US-210 的 `rx-data/` 与本故事的 `rx-files/` 并列
       // 其中，一次拷贝同时带走两者，这正是「同一备份域」的字面含义。
       // 用 `cpSync` 而不是 shell 的 `cp -r`：三平台同一份代码，且不必再处理引号与路径转义。
       cpSync(dataDir, copyDir, { recursive: true });

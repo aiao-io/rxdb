@@ -7,7 +7,7 @@ fn main() {
     tauri::Builder::default()
         .manage(files::Saves::default())
         .invoke_handler(tauri::generate_handler![
-            aiao_rx_tauri::commands::rxdb_desktop_request,
+            aiao_rx_tauri::commands::rx_desktop_request,
             files::media_schema,
             files::media_profile,
             files::media_open_payment,
@@ -19,7 +19,9 @@ fn main() {
         ])
         .setup(|app| {
             let data = app.path().app_data_dir()?;
-            app.manage(DesktopHost::new(app.handle(), data, &["main"]));
+            // 构造先把改名前的目录布局升级成现名；新旧两代目录都有数据时 setup 失败、应用不启动
+            let host = DesktopHost::new(app.handle(), data, &["main"]).map_err(|error| error.to_string())?;
+            app.manage(host);
             let api_origin =
                 option_env!("AIAO_MEDIA_API_ORIGIN").unwrap_or("https://media.aiao.io");
             if api_origin != "https://media.aiao.io" {

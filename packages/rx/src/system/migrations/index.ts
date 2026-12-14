@@ -3,7 +3,7 @@
  *
  * @remarks
  * 与 `AiaoRxConfig.migrations`（接入方自己的迁移）是**两条独立的链**，共用同一张
- * `rxdb_migration` 表与同一把仲裁锁（`name` 上的唯一索引），但执行时机不同：
+ * `rx_migration` 表与同一把仲裁锁（`name` 上的唯一索引），但执行时机不同：
  * 系统迁移必须先于 `migrateSystemSchema()` 落下的水位线跑完，接入方迁移跑在它之后。
  * 合成一条链就没法表达这个先后，而先后正是「全有或全无」的全部依据（data-model.md §8）。
  *
@@ -20,7 +20,7 @@ import { capabilityWatermarkName } from '../capability-watermark.js';
  * 把一次能力认领造成一条**空转迁移**
  *
  * @param contribution - 贡献方自报的能力、版本与包说明符
- * @returns `up()` 什么都不做、只为了让名字落进 `rxdb_migration` 的迁移
+ * @returns `up()` 什么都不做、只为了让名字落进 `rx_migration` 的迁移
  *
  * @remarks
  * 认领行要在**两条**路径上都写出来：既有库走 `runMigrations()`，新库走

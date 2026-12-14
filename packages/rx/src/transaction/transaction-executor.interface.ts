@@ -77,8 +77,8 @@ export interface TransactionExecutor {
    *
    * @remarks
    * `metadata.tableName` 是**逻辑**表名，不是任何后端的物理表名：PGlite 把 `namespace`
-   * 建成 schema（`"rx"."rxdb_commit_capability"`），SQLite 家族把它拼成表名前缀
-   * （`"rxdb$rxdb_commit_capability"`）。拿 `tableName` 直接拼 SQL 在**两边都**找不到表。
+   * 建成 schema（`"rx"."rx_commit_capability"`），SQLite 家族把它拼成表名前缀
+   * （`"rx$rx_commit_capability"`）。拿 `tableName` 直接拼 SQL 在**两边都**找不到表。
    *
    * 命名规则属于适配器，不属于本包 —— 所以由 executor 回答，而不是在 `packages/rx`
    * 里按后端分叉再抄一份。只服务 `system/sql-literal.ts` 说的那一类语句（单条、无占位符

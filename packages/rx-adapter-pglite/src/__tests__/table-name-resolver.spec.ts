@@ -42,7 +42,7 @@ const shadow = WorktreeTableSet.of('wt_a1', [Todo]);
 describe('PGlite 表名解析器：主表集与引入检出位之前逐字相同', () => {
   it('完全限定表名："命名空间"."表名"', () => {
     expect(getTableNameByMetadata(todo, WorktreeTableSet.MAIN)).toBe('"public"."pg_resolver_todo"');
-    expect(getTableNameByMetadata(branch, WorktreeTableSet.MAIN)).toBe('"rxdb"."rxdb_branch"');
+    expect(getTableNameByMetadata(branch, WorktreeTableSet.MAIN)).toBe('"rx"."rx_branch"');
     expect(getTableName('pg_resolver_todo', 'public')).toBe('"public"."pg_resolver_todo"');
   });
 
@@ -72,8 +72,8 @@ describe('PGlite 表名解析器：影子表集', () => {
   });
 
   it('没有副本的实体（系统表等）照旧落主表集', () => {
-    expect(getSchemaName(branch, shadow)).toBe('rxdb');
-    expect(getTableNameByMetadata(branch, shadow)).toBe('"rxdb"."rxdb_branch"');
+    expect(getSchemaName(branch, shadow)).toBe('rx');
+    expect(getTableNameByMetadata(branch, shadow)).toBe('"rx"."rx_branch"');
   });
 
   it('变更触发器函数跟着换 schema，不与主表集那份撞名', () => {

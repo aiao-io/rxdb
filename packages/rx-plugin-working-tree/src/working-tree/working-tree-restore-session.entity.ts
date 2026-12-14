@@ -22,9 +22,9 @@ export type WorkingTreeRestoreSessionStatus = 'active' | 'conflicted' | 'committ
  *   `CommitConflict` 是一次失败命令的类型化诊断值，**不入库**。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'WorkingTreeRestoreSession',
-  tableName: 'rxdb_working_tree_restore_session',
+  tableName: 'rx_working_tree_restore_session',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [
@@ -70,7 +70,7 @@ export type WorkingTreeRestoreSessionStatus = 'active' | 'conflicted' | 'committ
     {
       name: 'branch',
       kind: RelationKind.MANY_TO_ONE,
-      mappedEntity: 'RxDBBranch',
+      mappedEntity: 'AiaoRxBranch',
       mappedProperty: 'workingTreeRestoreSessions',
       onDelete: OnDeleteAction.CASCADE
     }

@@ -1,10 +1,10 @@
 /**
  * 祖先分支未推送变更的推送（review 007 R3）
  *
- * 连真实 Supabase，经常规推送路径（syncManager.push → mergeChanges → rxdb_mutations）：
+ * 连真实 Supabase，经常规推送路径（syncManager.push → mergeChanges → rx_mutations）：
  * `planRepositoryPush` 会把祖先分支上未推送的变更一并带上。按目标分支统一发一次
  * `mergeChanges(…, featureId)` 时，main 名下的变更只剩日志、没有业务写入，
- * 被服务端 `rxdb_assert_push_integrity` 以 RX002 `unpaired_change` 拒绝。
+ * 被服务端 `rx_assert_push_integrity` 以 RX002 `unpaired_change` 拒绝。
  *
  * 期望：每条变更按它**自己的** branchId 推送——main 名下的变更带业务写入，
  * 非 main 名下的只写日志；main 的配对校验不放宽，祖先变更的 branchId 不被改写。
@@ -58,7 +58,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('祖先分支未推送变更的�
 
   const readRemoteChanges = async (id: string): Promise<RemoteChangeRow[]> => {
     const { data, error } = await remote
-      .from('rxdb_change')
+      .from('rx_change')
       .select('type, branchId')
       .eq('entityId', id)
       .order('id', { ascending: true });

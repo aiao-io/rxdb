@@ -2,7 +2,7 @@
  * @fileoverview 提交历史的读路径（FR-012，契约见 contracts/core-api.md §5）
  *
  * @remarks
- * **历史 = 从分支 ref 的 HEAD 沿完整父链可达的那些 commit，不是 `rxdb_commit` 全表。**
+ * **历史 = 从分支 ref 的 HEAD 沿完整父链可达的那些 commit，不是 `rx_commit` 全表。**
  * 表里有 ≠ 这个分支的历史里有：CAS 丢掉的那一次提交、被删分支留下的节点，行都还在，
  * 但没有任何 ref 指向它们。`find({ where: 全真 })` 再按 `createdAt` 排序，在单分支库上
  * 给出的结果与可达性遍历一模一样——要到出现第一个悬挂 commit 那天才炸，而那天没人

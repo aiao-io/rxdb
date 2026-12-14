@@ -8,9 +8,9 @@ import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
  * 规则指纹变了、远端身份变了或分区被撤销时，这一行连同它映射的本地行一起清掉。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'AiaoRxSyncBucketProgress',
-  tableName: 'rxdb_sync_bucket_progress',
+  tableName: 'rx_sync_bucket_progress',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [
@@ -79,9 +79,9 @@ export class AiaoRxSyncBucketProgress {
  * 一行可以同时属于多个分区。某个分区不再包含它时只删这条映射，没有任何映射、也没有待推变更时才删本地行。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'AiaoRxSyncBucketRow',
-  tableName: 'rxdb_sync_bucket_row',
+  tableName: 'rx_sync_bucket_row',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [
@@ -131,9 +131,9 @@ export class AiaoRxSyncBucketRow {
  * 核心的打开守卫按这个身份核对（RV-01a2118227d9715ab33e8ef2556bb4b6）。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'AiaoRxSyncIdentityBinding',
-  tableName: 'rxdb_sync_identity_binding',
+  tableName: 'rx_sync_identity_binding',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [

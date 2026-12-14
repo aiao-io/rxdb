@@ -18,7 +18,7 @@ export type MessageType =
   | 'HANDSHAKE_ACK'
   | 'EVENT'
   | 'DISCONNECT'
-  | 'DISCONNECT_RXDB'
+  | 'DISCONNECT_RX'
   | 'DISCONNECT_RX_RESULT'
   | 'CLEAR'
   | 'PING'
@@ -62,7 +62,7 @@ const LEGACY_HANDSHAKE_PROTOCOL_VERSION = 1 as const;
  *   不泄漏任何库内数据，也不改变任何状态。
  * - `'readonly'`：额外放行只读遥测（INSPECT_DB / QUERY_ENTITY / GET_BRANCHES）。
  *   会把实体数据发到页面消息总线上，但不改变数据库状态。
- * - `'full'`：额外放行破坏性命令（DISCONNECT_RXDB / SWITCH_BRANCH /
+ * - `'full'`：额外放行破坏性命令（DISCONNECT_RX / SWITCH_BRANCH /
  *   CREATE_BRANCH / DELETE_BRANCH）。
  *
  * 被拒绝的命令**静默丢弃**：回一条错误等于给伪造方一个存在性探针。
@@ -153,7 +153,7 @@ export type DisconnectMessage = PageDisconnectMessage | DevToolsDisconnectMessag
 
 /** 请求断开 AiaoRx 实例。 */
 export interface DisconnectAiaoRxMessage extends DevToolsMessage<{ requestId: string }> {
-  type: 'DISCONNECT_RXDB';
+  type: 'DISCONNECT_RX';
   direction: 'devtools-to-page';
 }
 
@@ -663,7 +663,7 @@ export function isDevToolsMessage(data: unknown): data is AnyDevToolsMessage {
       return direction === 'page-to-devtools' && isSerializedEvent(payload);
     case 'DISCONNECT':
       return payload === null;
-    case 'DISCONNECT_RXDB':
+    case 'DISCONNECT_RX':
       return direction === 'devtools-to-page' && isDisconnectRequestPayload(payload);
     case 'DISCONNECT_RX_RESULT':
       return direction === 'page-to-devtools' && isDisconnectResultPayload(payload);

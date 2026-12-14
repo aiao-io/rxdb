@@ -90,10 +90,10 @@ export function createAuthenticatedTestClient(userId: string = TEST_USER_ID): Su
 }
 
 /**
- * Supabase 测试对 `rxdb_change` 的直写与清理统一走 service_role（零散收尾项第 13 条）。
+ * Supabase 测试对 `rx_change` 的直写与清理统一走 service_role（零散收尾项第 13 条）。
  *
  * 开发/CI 的初始化链（init-db.sh 与 .github/actions/supabase）现在都会在 01～04 之后
- * 加载 docker/sql/production/rx-change-grants.sql：客户端对 `rxdb_change` 至多只有 SELECT，
+ * 加载 docker/sql/production/rx-change-grants.sql：客户端对 `rx_change` 至多只有 SELECT，
  * 直接 INSERT/DELETE 一律 42501；anon 的 SELECT 由 RLS 限制为公开区。测试里「模拟另一个客户端推送」的
  * 日志直插与「清场」不属于被测路径，改用本函数拿到的 service_role 客户端执行；
  * 断言拉取结果用 {@link createAuthenticatedTestClient} 的客户端读。
@@ -115,9 +115,9 @@ export function getSupabaseServiceRoleClient(): SupabaseClient {
   return serviceRoleClient;
 }
 
-/** 以 service_role 清空远端 `rxdb_change`（整表，测试清场用） */
+/** 以 service_role 清空远端 `rx_change`（整表，测试清场用） */
 export async function clearRemoteAiaoRxChange(): Promise<void> {
-  const { error } = await getSupabaseServiceRoleClient().from('rxdb_change').delete().neq('id', 0);
+  const { error } = await getSupabaseServiceRoleClient().from('rx_change').delete().neq('id', 0);
   if (error) throw error;
 }
 

@@ -194,6 +194,7 @@ export type { OpfsOpenRetryOptions } from './opfs-open-retry.js';
 // FTS5 DDL 工具（被 @aiao/rx-plugin-search 消费）
 export {
   FTS_BIGRAM_SQL_FUNCTION,
+  FTS_BIGRAM_SQL_FUNCTION_NAMES,
   buildCreateFtsTableSql,
   buildFtsTriggersSql,
   compileCjkToken,

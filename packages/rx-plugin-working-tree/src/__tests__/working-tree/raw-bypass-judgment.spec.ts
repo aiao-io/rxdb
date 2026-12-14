@@ -199,7 +199,7 @@ describe('第 4 步 — 其余写目标与「只碰 untracked 列」的写入', 
 
   it('QueryCache 实体表 / 系统表 / FTS 影子表 / 临时表', () => {
     expect(allowanceFor("UPDATE product_cache SET payload = '{}'").reason).toBe('out_of_domain');
-    expect(allowanceFor("INSERT INTO rxdb_change (id) VALUES ('c1')").reason).toBe('out_of_domain');
+    expect(allowanceFor("INSERT INTO rx_change (id) VALUES ('c1')").reason).toBe('out_of_domain');
     expect(allowanceFor("INSERT INTO post_fts (rowid, title) VALUES (1, 'x')").reason).toBe('out_of_domain');
     expect(allowanceFor('CREATE TEMP TABLE tmp_ids (id TEXT)').reason).toBe('out_of_domain');
   });

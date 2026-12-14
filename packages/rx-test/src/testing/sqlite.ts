@@ -67,7 +67,7 @@ export type SqliteCleanupOptions<TTx extends SqliteTransactionLike = SqliteTrans
    * 触发器重装**之前**。抛错不吞：半残库（有 main、没有单例行）的症状会落到下一个
    * 用例头上，离原因隔着一整条用例。
    *
-   * 前提：库里有 `rxdb$rxdb_branch` 时，它必须在本轮被清空（`shouldDeleteTable` 放行）。
+   * 前提：库里有 `rx$rx_branch` 时，它必须在本轮被清空（`shouldDeleteTable` 放行）。
    * 这些行按分支挂靠，写进一张保留了上一轮任意分支组合的旧表，轻则撞唯一约束、报一条读不出
    * 原因的底层 SQL 错误，重则悄悄产出重复行。前提不满足时 {@link cleanupSqliteTestAdapter}
    * 在任何 DELETE 之前抛错，钩子不被调用。库里压根没有分支表则无旧行可残留，不受此限。
@@ -84,19 +84,19 @@ type SqliteTable = {
  * 清库后补回 main 分支的默认 INSERT。
  *
  * @remarks
- * `activeKey` 与 `activated` 必须同进同出：「至多一个 active」那一半靠 `rxdb_branch.activeKey`
+ * `activeKey` 与 `activated` 必须同进同出：「至多一个 active」那一半靠 `rx_branch.activeKey`
  * 的可空唯一列实现，而可空唯一列只管得住非 NULL 的行。这里写 `activated = 1` 却不写哨兵值，
  * 补回来的 main 就从此刻起不受该约束管辖，且不报任何错。
  */
-const DEFAULT_INSERT_MAIN_BRANCH_SQL = `INSERT INTO "rxdb$rxdb_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('${MAIN_BRANCH_ID}',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`;
+const DEFAULT_INSERT_MAIN_BRANCH_SQL = `INSERT INTO "rx$rx_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('${MAIN_BRANCH_ID}',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`;
 
 /**
  * 默认清哪些表。
  *
  * @remarks
  * 只放过 SQLite 自己的内部表（`sqlite_*`）。`rx$` 系统表**必须**清：
- * `rxdb$rxdb_change` 留着会把上一个测试的 undo/redo 历史带进下一个测试；
- * `rxdb$rxdb_branch` 清完由 {@link DEFAULT_INSERT_MAIN_BRANCH_SQL} 补回 main 分支。
+ * `rx$rx_change` 留着会把上一个测试的 undo/redo 历史带进下一个测试；
+ * `rx$rx_branch` 清完由 {@link DEFAULT_INSERT_MAIN_BRANCH_SQL} 补回 main 分支。
  */
 const DEFAULT_SHOULD_DELETE_TABLE = (tableName: string) => !tableName.startsWith('sqlite_');
 
@@ -172,9 +172,9 @@ const cleanAdapterCaches = async (adapter: CacheOwner): Promise<void> => {
 /**
  * 重置基于 SQLite 的测试适配器，默认不删除 SQLite、AiaoRx 系统或虚表存储。
  *
- * @throws {Error} 清理配置内部不一致时抛出：清空 `rxdb$rxdb_branch` 却没给
+ * @throws {Error} 清理配置内部不一致时抛出：清空 `rx$rx_branch` 却没给
  * `resetToMainBranchSql`；或提供了 {@link SqliteCleanupOptions.restoreInitialRows}
- * 却让 `shouldDeleteTable` 留下了库里的 `rxdb$rxdb_branch`。两种都在任何 DELETE 之前抛出。
+ * 却让 `shouldDeleteTable` 留下了库里的 `rx$rx_branch`。两种都在任何 DELETE 之前抛出。
  */
 export const cleanupSqliteTestAdapter = async <TTx extends SqliteTransactionLike = SqliteTransactionLike>(
   adapter: SqliteTestAdapterLike<TTx>,
@@ -197,18 +197,18 @@ export const cleanupSqliteTestAdapter = async <TTx extends SqliteTransactionLike
           tableNameResult,
           options.shouldDeleteTable ?? DEFAULT_SHOULD_DELETE_TABLE
         );
-        const clearsBranchTable = tableNames.includes('rxdb$rxdb_branch');
+        const clearsBranchTable = tableNames.includes('rx$rx_branch');
         const resetToMainBranchSql = clearsBranchTable ? options.resetToMainBranchSql?.().trim() : undefined;
         if (clearsBranchTable && !resetToMainBranchSql) {
-          throw new Error('resetToMainBranchSql is required when cleaning rxdb$rxdb_branch');
+          throw new Error('resetToMainBranchSql is required when cleaning rx$rx_branch');
         }
         // 与上一条同类的配置矛盾，同样要在 DELETE 之前拒绝（契约见 restoreInitialRows 的
         // TSDoc）。判「留下了」要看过滤前的原始表：库里压根没有分支表时无旧行可残留，不拒绝。
         const keepsBranchTable =
-          !clearsBranchTable && getSqliteTables(tableNameResult).some(table => table.name === 'rxdb$rxdb_branch');
+          !clearsBranchTable && getSqliteTables(tableNameResult).some(table => table.name === 'rx$rx_branch');
         if (options.restoreInitialRows && keepsBranchTable) {
           throw new Error(
-            'restoreInitialRows requires rxdb$rxdb_branch to be cleared this round, but shouldDeleteTable ' +
+            'restoreInitialRows requires rx$rx_branch to be cleared this round, but shouldDeleteTable ' +
               'excluded it: restoreInitialRows rows are branch-scoped and assume a freshly reset branch table, ' +
               'so writing them now would collide with — or duplicate — whatever rows are already there'
           );

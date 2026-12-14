@@ -11,7 +11,7 @@
  * 且用它去构造探针的输入。单测走源码、不进产物，所以这个 import 不花 bundle 的钱，
  * 而键名漂了会当场变红 —— 不会拖成运行时的「桌面窗口里探不到桥接，静默退回 wa-sqlite」。
  */
-const DESKTOP_HOST_TRANSPORT_KEY = '__aiaoRxdbDesktopHost__';
+const DESKTOP_HOST_TRANSPORT_KEY = '__aiaoRxDesktopHost__';
 
 /**
  * 判断给定对象上是否挂着 preload 注入的桌面宿主桥接。

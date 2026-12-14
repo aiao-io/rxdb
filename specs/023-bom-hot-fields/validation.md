@@ -27,7 +27,7 @@
 
 此前独立完整轮次的历史四项为95.56/92.29/96.16/96.29%，见本地日志`bom-core-full-coverage3.log`（未留存）；前轮affected为95.50/92.18/96.16/96.21%，见本地日志`bom-affected-complete.log`（未留存）。上表采用第三轮当前最终核心产物95.56/92.29/96.16/96.27%。full3已结束：349任务、39m44、166本地缓存命中，除Vue/React两e2e首屏失败外，其余347通过或使用有效缓存。Electron1267通过/8既有跳过、Angular基础绑定266/266、完整demo24/24及历史358、加密279、客户端生成器382、树浏览器253项也已有通过证据；最终复验和独立门禁均已完成，故事已Done。
 
-前两轮完整收集分别因querycache和SQLite版本切换的过期mock中止。补齐`prepareUpdate.release`和真实`rxdb.config`后，已分别205/205、1502通过/21既有跳过；证据为本地日志`bom-querycache-final-green.log`与`bom-sqlite-core-final-green.log`（均未留存）。第三轮移除`nxBail`以完整收集全部任务，不将前两轮记成首次全绿。
+前两轮完整收集分别因querycache和SQLite版本切换的过期mock中止。补齐`prepareUpdate.release`和真实`rx.config`后，已分别205/205、1502通过/21既有跳过；证据为本地日志`bom-querycache-final-green.log`与`bom-sqlite-core-final-green.log`（均未留存）。第三轮移除`nxBail`以完整收集全部任务，不将前两轮记成首次全绿。
 
 各轮首屏/OPFS/搜索历史见020。350任务Angular1622.6ms失败及1340ms单性能控制明确保留；最终完整351任务EXIT0、共享51/51、demo24/24已通过，最终三端首屏/输入p95为1206/15.6、1105.2/42.2、796.3/9.5ms，均468px等高。
 
@@ -48,6 +48,6 @@
 
 最终完整affected EXIT0：86项目、351任务、324本地缓存、12m14（本地日志`bom-affected-final-serial.log`，未留存）。三端共享51/51、demo24/24通过；Angular203/203（5.8m）、React199/199（5.5m）、Vue182/182有效缓存。最终首屏/输入p95分别1206/15.6、1105.2/42.2、796.3/9.5ms，均满足1500/100ms原预算，三端tree/editor均468px。
 
-PGlite真实summary/final已从有效本地缓存恢复：13任务、12缓存、791ms，本地日志`bom-pglite-final-coverage-restored.log`（未留存）。严格8包官方coverage逐包执行8次全部EXIT0，证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）；SQLite/PGlite两条趋势软提示保留、均达门槛，baseline未改。早期仅评估rxdb一包的日志不作为8包证据。
+PGlite真实summary/final已从有效本地缓存恢复：13任务、12缓存、791ms，本地日志`bom-pglite-final-coverage-restored.log`（未留存）。严格8包官方coverage逐包执行8次全部EXIT0，证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）；SQLite/PGlite两条趋势软提示保留、均达门槛，baseline未改。早期仅评估AiaoRX一包的日志不作为8包证据。
 
 本轮18条任务全部关闭，spec011～024共256/256完成，19条BOM故事、US-522 AC#1与US-030均Done。失败/控制历史、正式审计与最终结果见[最终验收](../021-bom-closure/closure-map.md)。 T017/T018、US-030 D及US-519 #3/#7已全部关闭。

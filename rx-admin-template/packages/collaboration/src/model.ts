@@ -10,7 +10,7 @@ export const permissions = ['read', 'edit', 'comment', 'review', 'merge', 'manag
 export type Permission = (typeof permissions)[number];
 /**
  * 团队应用的作用域键 `team:<团队 ID>:app:<应用 ID>`（ADMIN-US-224）：团队库的库级作用域（平台 US-039 的 `AiaoRxOptions.access.scope`），
- * 也是服务端 `public.rxdb_caller_grants()` 交出的那一行的作用域键，两边逐字相同，本机写判定与三端显隐才对得上服务端的授权。
+ * 也是服务端 `public.rx_caller_grants()` 交出的那一行的作用域键，两边逐字相同，本机写判定与三端显隐才对得上服务端的授权。
  *
  * @param workspace - 团队与应用
  */

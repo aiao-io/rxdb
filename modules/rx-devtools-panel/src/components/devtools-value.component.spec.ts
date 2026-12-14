@@ -7,9 +7,9 @@ describe('DevToolsValueComponent', () => {
 
   it('MUST distinguish bigint, number, binary, and ordinary object values', () => {
     const value = {
-      count: { $rxdb: 1, type: 'bigint', value: '1' },
+      count: { $rx: 1, type: 'bigint', value: '1' },
       rank: 1,
-      payload: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 },
+      payload: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 },
       metadata: { value: 1 }
     };
 
@@ -34,7 +34,7 @@ describe('DevToolsValueComponent', () => {
 
   it('MUST render unknown DevTools envelope versions as unsupported without decoding their value', () => {
     const rows = toDevToolsDisplayRows({
-      payload: { $rxdb: 2, type: 'binary', value: 'do-not-decode', byteLength: 99 }
+      payload: { $rx: 2, type: 'binary', value: 'do-not-decode', byteLength: 99 }
     });
 
     expect(rows).toEqual([

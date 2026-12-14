@@ -78,7 +78,7 @@ Query functions (`find_sql`, `count_sql`, relation and tree queries) already too
 - `adapter.tableSet` on both adapters: the table set this instance is mounted on.
 - `get_storage_object_name` in sqlite-core (names for database-level objects like conditional unique indexes and interval-exclusion triggers). The graph plugin's edge table is a separately registered entity and resolves through `get_table_name_by_metadata` with its own metadata.
 - `getSchemaName` and `getChangeTriggerFunctionName` in PGlite.
-- `WorktreeTableSet.holderKey` and `WorktreeTableSet.suffixOfHolderKey`: the key written into `rxdb_branch.activeKey` when a checkout holds a branch is derived from the table set.
+- `WorktreeTableSet.holderKey` and `WorktreeTableSet.suffixOfHolderKey`: the key written into `rx_branch.activeKey` when a checkout holds a branch is derived from the table set.
 - `createWorktreeTableSet(executor, tableSet, seed)` / `dropWorktreeTableSet(executor, tableSet)` on both adapters: create a writable checkout's tables and seed them, or drop them per catalog, inside the caller's transaction; normally used through `db.workingTree.checkouts`, not called directly.
-- `rxdb.mountWorktreeTableSet(tableSet)` and `rxdb.worktreeTableSet` / `worktreeTableSet$`: mount an instance on a different table set; the adapter's `tableSet` then reads the instance's.
+- `rx.mountWorktreeTableSet(tableSet)` and `rx.worktreeTableSet` / `worktreeTableSet$`: mount an instance on a different table set; the adapter's `tableSet` then reads the instance's.
 - `WorktreeTableSet.heldBranchWhere`: how to query the branch held by this table set; always read "the current branch" through it.

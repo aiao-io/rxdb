@@ -1,6 +1,6 @@
 # 插件升级与启用
 
-插件通过 `rxdb.use(插件工厂, 选项)` 注册——传工厂函数本身，不要调用它。启用一个新插件通常包含三步：安装包、注册插件、按插件要求标注实体元数据。
+插件通过 `rx.use(插件工厂, 选项)` 注册——传工厂函数本身，不要调用它。启用一个新插件通常包含三步：安装包、注册插件、按插件要求标注实体元数据。
 
 ## 启用全文搜索插件
 
@@ -11,15 +11,15 @@
 // pnpm add @aiao/rx-plugin-search @aiao/rx-adapter-sqlite-wasm
 
 // 2. 在数据库配置中注册插件
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 
-const db = new RxDB({
+const db = new AiaoRx({
   dbName: 'myapp',
   entities: [Article]
 });
 
 // 注册——传插件工厂本身，选项作为第二个参数
-db.use(rxDBPluginSearch, {
+db.use(aiaoRxPluginSearch, {
   debounce: 300, // 默认 300ms；0 表示关闭
   pageSize: 50
 });
@@ -61,10 +61,10 @@ export class Article extends EntityBase {
 // pnpm add @aiao/rx-plugin-working-tree
 
 // 2. 注册——必须在 connect() 之前，否则核心在建表时抛错
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-const db = new RxDB({ dbName: 'myapp', entities: [Todo] });
-db.use(rxDBPluginWorkingTree);
+const db = new AiaoRx({ dbName: 'myapp', entities: [Todo] });
+db.use(aiaoRxPluginWorkingTree);
 await db.connect('sqlite-wasm');
 
 // 3. 启用能力（幂等）：既有库上翻能力位并补分支根节点，新库上是一次确认

@@ -1,5 +1,10 @@
 import { errorMessage } from './error-message.js';
 import { assertMiniProgramHostPlatform, createWechatMiniProgramHost } from './host.js';
+import {
+  legacyDefaultDatabaseRoot,
+  upgradeLegacyDatabaseFiles,
+  type LegacyDatabaseFileOperations
+} from './legacy-database-files.js';
 import type {
   MiniProgramFileLayout,
   MiniProgramFileSystemManager,
@@ -36,13 +41,16 @@ const SQLITE_OPEN_MAIN_JOURNAL = 0x00000800;
 const SQLITE_OPEN_SUPER_JOURNAL = 0x00004000;
 
 const VFS_MAX_PATHNAME = 512;
-const CANONICAL_FILENAME_PREFIX = 'rxdb-';
+/** 未显式传库目录时，库目录在宿主用户数据目录下的名字。0.0.28 的旧名见 `legacy-database-files.ts`。 */
+const DATABASE_DIRECTORY = 'rx-wa-sqlite';
+/** 库文件名前缀，后接 percent 编码的安全路径段。0.0.28 的旧前缀见 `legacy-database-files.ts`。 */
+const CANONICAL_FILENAME_PREFIX = 'rx-';
 const CANONICAL_FILENAME_PATTERN = /^(?:[a-zA-Z0-9._-]|%[0-9A-F]{2})*$/;
 const SAFE_FILENAME_CHARACTER_PATTERN = /^[a-zA-Z0-9._-]$/;
 const ACTIVE_DATABASES = new Set<string>();
 const SINGLE_FILE_LAYOUT: MiniProgramFileLayout = { kind: 'single' };
 /** 回滚余量文件的后缀，接在主库路径后面；不以 `.数字` 结尾，不会与任何块重名。 */
-const RESERVE_SUFFIX = '.rxdb-reserve';
+const RESERVE_SUFFIX = '.rx-reserve';
 
 /** 从宿主全局对象上已引导的 `crypto.getRandomValues` 填充安全随机数。 */
 function fillSecureRandomValues(host: MiniProgramHost, target: Uint8Array<ArrayBuffer>): void {
@@ -109,7 +117,13 @@ export interface WechatFileVFSOptions {
 export interface MiniProgramFileVFSOptions {
   /** 小程序宿主，提供同步文件系统、默认目录与报错名称。 */
   host: MiniProgramHost;
-  /** 数据库文件目录。默认 `${host.userDataPath}/rxdb-wa-sqlite`。 */
+  /**
+   * 数据库文件目录。默认 `${host.userDataPath}/rx-wa-sqlite`。
+   *
+   * @remarks
+   * 改名前（0.0.28 及更早）在同一份配置下写下的库文件（旧目录名与旧前缀见 `legacy-database-files.ts`）
+   * 在打开前逐文件升级成现名；新旧两份同时存在时拒绝打开，不择一。
+   */
   root?: string;
   /** 用于清理数据库文件的名称。 */
   databaseName: string;
@@ -195,9 +209,14 @@ function basename(name: string): string {
   return lastSlash === -1 ? withoutQuery : withoutQuery.slice(lastSlash + 1);
 }
 
-/** 将不可信文件名编码为 `rxdb-` + percent 编码的安全路径段。 */
+/** 将不可信文件名编码为 `rx-` + percent 编码的安全路径段。 */
 function encodeFilename(name: string): string {
-  let result = CANONICAL_FILENAME_PREFIX;
+  return `${CANONICAL_FILENAME_PREFIX}${encodeFilenameBody(name)}`;
+}
+
+/** 文件名去掉前缀的编码段；前缀改名前后这一段不变，旧库升级按它找旧文件。 */
+function encodeFilenameBody(name: string): string {
+  let result = '';
   for (const character of name) {
     if (SAFE_FILENAME_CHARACTER_PATTERN.test(character)) {
       result += character;
@@ -591,14 +610,34 @@ export function describeFileLayout(layout: MiniProgramFileLayout | undefined): s
   return layout === undefined || layout.kind === 'single' ? 'single' : `chunked:${layout.chunkBytes}`;
 }
 
-function resolveRoot(options: MiniProgramFileVFSOptions): string {
+/** 库目录，以及 0.0.28 在同一份配置下会用的旧库目录（旧库升级从那里找文件）。 */
+interface DatabaseRoots {
+  readonly root: string;
+  readonly legacyRoot: string;
+}
+
+function resolveRoots(options: MiniProgramFileVFSOptions): DatabaseRoots {
   if (options.root === '') throw new Error('数据库目录不能为空串');
-  if (options.root !== undefined) return options.root;
+  // 显式传了库目录：两代同目录，改名只换了文件名前缀
+  if (options.root !== undefined) return { root: options.root, legacyRoot: options.root };
   const { host } = options;
   if (!host.userDataPath) {
     throw new Error(`${host.displayName}缺少 ${host.capabilityNames.userDataPath}，无法推导数据库目录`);
   }
-  return `${host.userDataPath}/rxdb-wa-sqlite`;
+  return {
+    root: `${host.userDataPath}/${DATABASE_DIRECTORY}`,
+    legacyRoot: legacyDefaultDatabaseRoot(host.userDataPath)
+  };
+}
+
+/** 把本文件的文件原语交给旧库升级：存在性探测、整份读写与「不存在不算错」的删除，语义与 VFS 自己用的一致。 */
+function legacyUpgradeOperations(fileSystem: MiniProgramFileSystemManager): LegacyDatabaseFileOperations {
+  return {
+    exists: path => fileExists(fileSystem, path),
+    read: path => readWholeFile(fileSystem, path),
+    write: (path, data) => writeWholeFile(fileSystem, path, data),
+    remove: path => unlinkIfExists(fileSystem, path)
+  };
 }
 
 /**
@@ -615,7 +654,7 @@ export function createMiniProgramFileVFS(
   const { host } = options;
   assertMiniProgramHostPlatform(host);
   const fileSystem = resolveFileSystem(options);
-  const root = resolveRoot(options);
+  const { root, legacyRoot } = resolveRoots(options);
   const databaseName = basename(options.databaseName);
   const activeDatabase = makeFilePath(databaseName, root);
   const layout = resolveFileLayout(host);
@@ -632,6 +671,13 @@ export function createMiniProgramFileVFS(
   let reserveHeld = false;
 
   mkdirRecursive(fileSystem, root);
+  // 0.0.28 的库文件在旧目录、旧前缀下：先逐文件搬成现名，下面的布局检查与 SQLite 看到的才是同一份库
+  upgradeLegacyDatabaseFiles(legacyUpgradeOperations(fileSystem), {
+    root,
+    legacyRoot,
+    databasePath: activeDatabase,
+    encodedName: encodeFilenameBody(databaseName)
+  });
   if (layout.kind === 'chunked' && fileExists(fileSystem, activeDatabase)) {
     throw new Error(`${host.shortName}文件 VFS 声明了分块布局，但 ${activeDatabase} 是单文件布局`);
   }

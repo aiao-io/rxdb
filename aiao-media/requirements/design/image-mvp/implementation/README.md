@@ -1,6 +1,6 @@
 # 实际界面截图
 
-2026-10-23，生产 Angular 构建，真实 Chrome。通过 `pnpm nx run aiao-media-e2e:image-mvp-e2e` 生成，API 为隔离 fixture；使用真实 Tiptap、npm RxDB、SQLite/IndexedDB 和 OPFS。
+2026-10-23，生产 Angular 构建，真实 Chrome。通过 `pnpm nx run aiao-media-e2e:image-mvp-e2e` 生成，API 为隔离 fixture；使用真实 Tiptap、npm AiaoRX、SQLite/IndexedDB 和 OPFS。
 
 - [发现灵感 / 桌面](01-discover-desktop.png)
 - [生成图片 / 桌面](02-create-desktop.png)

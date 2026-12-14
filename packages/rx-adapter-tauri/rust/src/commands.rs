@@ -1,7 +1,7 @@
 //! 把 [`DesktopRouter`] 接到 Tauri 的 IPC 上，对应 Electron 侧的
 //! `apps/dev-rx-electron/src-electron/desktop-sqlite-bridge.ts`。
 //!
-//! 这是 `rxdb` 模块里唯一依赖 `tauri` 的文件——一致性测试用的 stdio 二进制复用其余全部模块，
+//! 这是 `rx` 模块里唯一依赖 `tauri` 的文件——一致性测试用的 stdio 二进制复用其余全部模块，
 //! 只把这一层换成 stdin/stdout。
 
 use std::path::{Path, PathBuf};
@@ -10,7 +10,8 @@ use std::sync::{Arc, Weak};
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, State};
 
-use super::error::{ErrorCode, HostError};
+use super::error::{ErrorCode, HostError, HostResult};
+use super::paths::upgrade_legacy_directories;
 use super::protocol::error_response;
 use super::router::DesktopRouter;
 use super::session::HostOptions;
@@ -18,9 +19,9 @@ use super::session::HostOptions;
 /// 变更事件的事件名。
 ///
 /// 必须与 `@aiao/rx-adapter-tauri` 的 `TAURI_DESKTOP_CHANGE_EVENT` 逐字相同；
-/// 命令名同理，但它由 [`rxdb_desktop_request`] 的**函数名**决定
+/// 命令名同理，但它由 [`rx_desktop_request`] 的**函数名**决定
 /// （`generate_handler!` 取的是标识符），改名时两处一起改。
-pub const CHANGE_EVENT: &str = "rxdb-desktop-change";
+pub const CHANGE_EVENT: &str = "rx-desktop-change";
 
 /// 命令自身 panic 时 reject 消息的前缀。
 ///
@@ -30,7 +31,7 @@ pub const CHANGE_EVENT: &str = "rxdb-desktop-change";
 ///
 /// 分类只能认这一条**本包自己写下的**文案。其余 reject 由 Tauri 的 IPC 层产生，
 /// 措辞属于它的实现细节，跟着它的版本走。
-pub const HOST_PANIC_PREFIX: &str = "rxdb desktop host panicked: ";
+pub const HOST_PANIC_PREFIX: &str = "rx desktop host panicked: ";
 
 /// 托管在 Tauri state 里的 host。
 ///
@@ -41,7 +42,7 @@ pub struct DesktopHost(Arc<HostState>);
 
 /// host 与「谁有资格敲它」这两件事的共同持有点。
 ///
-/// 分出这一层只为一个理由：[`rxdb_desktop_request`] 要把它整个搬进 `spawn_blocking`，
+/// 分出这一层只为一个理由：[`rx_desktop_request`] 要把它整个搬进 `spawn_blocking`，
 /// 而窗口白名单必须跟着一起搬——留在外面就意味着阻塞闭包里还有一条不过闸的路径。
 struct HostState {
     router: DesktopRouter,
@@ -53,8 +54,8 @@ impl DesktopHost {
     /// 在给定的根目录上建 host，变更事件按会话归属定向投递。
     ///
     /// 生产路径上 `app_data_dir` 来自 `app.path().app_data_dir()`——应用作用域，无需任何
-    /// `fs` 插件权限（US-210 AC#1 / US-505 AC#1）。SQLite 库落在 `rxdb-data/`，文件存储落在
-    /// `rxdb-files/`，两者同在这个目录之下，因而同属一个备份域（US-505 AC#4）。
+    /// `fs` 插件权限（US-210 AC#1 / US-505 AC#1）。SQLite 库落在 `rx-data/`，文件存储落在
+    /// `rx-files/`，两者同在这个目录之下，因而同属一个备份域（US-505 AC#4）。
     ///
     /// # 为什么根目录是参数而不是自己去读
     ///
@@ -89,10 +90,18 @@ impl DesktopHost {
     ///
     /// 参数不给默认值、也不做成可选：「未配置即全放行」是一条兜底，而这里恰恰是不能兜底的
     /// 地方。宿主必须显式点名哪些窗口是 AiaoRX 的 owner。
-    pub fn new(app: &AppHandle, app_data_dir: PathBuf, allowed_windows: &[&str]) -> Self {
+    ///
+    /// # 为什么会失败
+    ///
+    /// 构造的第一步是 [`upgrade_legacy_directories`]：把改名前的 `<app_data_dir>` 布局升级成现名，
+    /// 必须先于任何库与文件被打开（文件宿主的启动清扫就在下面的构造里）。新旧两代目录都有数据时它拒绝择一，
+    /// 那时宿主不该起来——返回 `Err` 让 `setup` 失败、应用不启动，问题交给人。做成构造的一部分而不是
+    /// 让应用自己先调一次，是因为忘了调的后果是「旧数据整个看不见」，而那不会有任何报错。
+    pub fn new(app: &AppHandle, app_data_dir: PathBuf, allowed_windows: &[&str]) -> HostResult<Self> {
+        upgrade_legacy_directories(&app_data_dir)?;
         let emitter = app.clone();
         let windows = allowed_windows.iter().map(|label| (*label).to_string()).collect();
-        Self(Arc::new_cyclic(|state: &Weak<HostState>| {
+        Ok(Self(Arc::new_cyclic(|state: &Weak<HostState>| {
             let state = state.clone();
             HostState {
                 router: DesktopRouter::new(HostOptions {
@@ -101,7 +110,7 @@ impl DesktopHost {
                 }),
                 windows,
             }
-        }))
+        })))
     }
 
     /// host 实际建库所在的根目录，见 [`DesktopRouter::app_data_dir`]。
@@ -113,7 +122,7 @@ impl DesktopHost {
     ///
     /// 不做这一步，SQLite 的文件句柄与 `-wal` / `-shm` 会活到进程被杀为止；
     /// US-210 AC#8 要的「关掉应用后能重命名库文件」正是靠这里的 checkpoint 与 close。
-    /// 文件侧则是把未提交的写入连同临时文件一起丢弃：留下 `.rxdb-tmp` 不会破坏目标文件
+    /// 文件侧则是把未提交的写入连同临时文件一起丢弃：留下 `.rx-tmp` 不会破坏目标文件
     /// （原子替换只发生在 commit），但会在用户的备份域里堆垃圾。
     pub fn close_all(&self) {
         self.0.router.close_all();
@@ -137,7 +146,7 @@ impl HostState {
     /// `router.handle_owned(...)`，那条路径就绕过了白名单，而这种绕过不会有任何编译期信号。
     ///
     /// 拒绝是**普通应答**（`{ kind: "error", code: "permission_denied" }`）而不是 `Err`：
-    /// 理由与 [`rxdb_desktop_request`] 的返回类型一节相同。应答里不回显 label——
+    /// 理由与 [`rx_desktop_request`] 的返回类型一节相同。应答里不回显 label——
     /// 发起方自己就是那个 label，回显它只是把一个可被日志采集的字符串多送一遍。
     fn handle_from_window(&self, request: &Value, owner: &str) -> Value {
         if !self.windows.iter().any(|label| label == owner) {
@@ -163,20 +172,20 @@ fn deliver_change(emitter: &AppHandle, state: &Weak<HostState>, message: &Value)
     };
     let router = &state.router;
     let Some(session_id) = message["sessionId"].as_str() else {
-        eprintln!("[rxdb-desktop] dropped a {CHANGE_EVENT} without a session id");
+        eprintln!("[rx-desktop] dropped a {CHANGE_EVENT} without a session id");
         return;
     };
     let Some(owner) = router.session_owner(session_id) else {
-        eprintln!("[rxdb-desktop] dropped a {CHANGE_EVENT} for unowned session {session_id}");
+        eprintln!("[rx-desktop] dropped a {CHANGE_EVENT} for unowned session {session_id}");
         return;
     };
     if let Err(error) = emitter.emit_to(owner.as_str(), CHANGE_EVENT, message) {
-        eprintln!("[rxdb-desktop] failed to emit {CHANGE_EVENT} to {owner}: {error}");
+        eprintln!("[rx-desktop] failed to emit {CHANGE_EVENT} to {owner}: {error}");
     }
 }
 
 /// renderer 的唯一入口，对应 `createTauriHostTransport` 里的
-/// `invoke('rxdb_desktop_request', { payload })`。
+/// `invoke('rx_desktop_request', { payload })`。
 ///
 /// # 为什么是 `async` + `spawn_blocking`
 ///
@@ -206,7 +215,7 @@ fn deliver_change(emitter: &AppHandle, state: &Weak<HostState>, message: &Value)
 /// 同一个 label 还是授权判据：应用自有命令不过 capability 门禁，所以「谁在敲门」只能在
 /// 这里认——见 [`DesktopHost::new`] 的窗口白名单，闸本身在 [`HostState::handle_from_window`]。
 #[tauri::command]
-pub async fn rxdb_desktop_request(
+pub async fn rx_desktop_request(
     payload: Value,
     window: tauri::Window,
     host: State<'_, DesktopHost>,
@@ -228,7 +237,7 @@ mod tests {
     }
 
     fn test_host_for(allowed_windows: &[&str]) -> (DesktopHost, PathBuf) {
-        let root = std::env::temp_dir().join(format!("rxdb-commands-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-commands-{}", uuid::Uuid::new_v4()));
         let router = DesktopRouter::new(HostOptions {
             app_data_dir: root.clone(),
             deliver: Arc::new(|_| {}),
@@ -241,7 +250,7 @@ mod tests {
     /// 改动只会在运行时表现为「订阅了但永远收不到事件」，编译器帮不上忙，所以钉死它。
     #[test]
     fn change_event_name_matches_the_renderer_contract() {
-        assert_eq!(CHANGE_EVENT, "rxdb-desktop-change");
+        assert_eq!(CHANGE_EVENT, "rx-desktop-change");
     }
 
     /// 前缀是跨语言契约的另一半，同样只在运行时表现——renderer 会把带前缀的 reject 判成
@@ -249,7 +258,7 @@ mod tests {
     /// 「宿主没接上」，而两者的处置完全不同（一个要修缺陷，一个要查安装）。
     #[test]
     fn host_panic_prefix_matches_the_renderer_contract() {
-        assert_eq!(HOST_PANIC_PREFIX, "rxdb desktop host panicked: ");
+        assert_eq!(HOST_PANIC_PREFIX, "rx desktop host panicked: ");
     }
 
     /// 自检报告里的 `appDataDir` 就取自这里，所以它必须报的是**构造时收到的那个目录**。

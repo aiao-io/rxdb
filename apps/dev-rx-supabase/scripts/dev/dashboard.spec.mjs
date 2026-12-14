@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { createDashboardServer, dashboardValues, renderDashboard } from './dashboard.mjs';
 
 const stack = {
-  project: 'rxdb-supabase-0123456789',
+  project: 'rx-supabase-0123456789',
   url: 'http://localhost:55001',
   anonKey: 'eyJhbGciOiJIUzI1NiJ9.anon.signature',
   studioUrl: 'http://127.0.0.1:63915'

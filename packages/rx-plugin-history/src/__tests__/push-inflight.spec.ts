@@ -117,7 +117,7 @@ describe('PushInFlightRegistry', () => {
 });
 
 describe('buildLastPushedMap', () => {
-  it('没有在飞认领时逐字等于 RxDBSync 的水位线', () => {
+  it('没有在飞认领时逐字等于 AiaoRxSync 的水位线', () => {
     const map = buildLastPushedMap([syncRow('User', 15), syncRow('Post', 5)], new Map());
 
     expect([...map]).toEqual([
@@ -143,7 +143,7 @@ describe('buildLastPushedMap', () => {
     expect(map.get('public:User')).toBe(30);
   });
 
-  it('只有在飞认领、还没有 RxDBSync 行时也报出来', () => {
+  it('只有在飞认领、还没有 AiaoRxSync 行时也报出来', () => {
     const map = buildLastPushedMap([], new Map([['public:User', 20]]));
 
     expect(map.get('public:User')).toBe(20);

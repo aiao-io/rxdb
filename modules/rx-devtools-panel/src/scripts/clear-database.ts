@@ -183,7 +183,7 @@ export async function clearDatabase() {
         {
           source: '@aiao/rx-devtools',
           direction: 'devtools-to-page',
-          type: 'DISCONNECT_RXDB',
+          type: 'DISCONNECT_RX',
           payload: { requestId },
           timestamp: Date.now(),
           sequence: Date.now()

@@ -199,7 +199,7 @@ const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0
 /** BroadcastChannel 的投递跨 agent，比 microtask 慢一档。 */
 const nextTick = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 20));
 
-/** 只看本用例自己的实体 —— `AiaoRx.init()` 会往同一个缓存里塞内建的 `rxdb:RxDBBranch:main`。 */
+/** 只看本用例自己的实体 —— `AiaoRx.init()` 会往同一个缓存里塞内建的 `rx:AiaoRxBranch:main`。 */
 const drafts = (workspace: AiaoRxPluginWorkspace): WorkspaceCacheEntry[] =>
   workspace.list().filter(entry => entry.namespace === 'ws_it');
 
@@ -295,16 +295,16 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       await settle();
       await first.workspace.flush();
 
-      expect(first.workspace.list().map(e => e.cacheId)).not.toContain('rxdb:RxDBBranch:main');
-      expect((await readStore(first.idbName)).has('rxdb:RxDBBranch:main')).toBe(false);
+      expect(first.workspace.list().map(e => e.cacheId)).not.toContain('rx:AiaoRxBranch:main');
+      expect((await readStore(first.idbName)).has('rx:AiaoRxBranch:main')).toBe(false);
       await closeHarness(first);
 
       // 模拟旧版已经落盘的污染记录：新版不能只防新写入，还必须迁移存量。
-      await writeRaw(first.idbName, 'rxdb:RxDBBranch:main', { id: 'main', activated: true });
+      await writeRaw(first.idbName, 'rx:AiaoRxBranch:main', { id: 'main', activated: true });
       const second = await open(dbName);
       await second.workspace.ready;
       expect(second.workspace.corruptedEntries).toEqual([]);
-      expect((await readStore(second.idbName)).has('rxdb:RxDBBranch:main')).toBe(false);
+      expect((await readStore(second.idbName)).has('rx:AiaoRxBranch:main')).toBe(false);
     });
   });
 
@@ -460,7 +460,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       const goodId = crypto.randomUUID();
 
       // autoSave:false 且不 flush → 这套夹具只负责把库和 object store 建出来，
-      // 不会往里写任何东西（含内建的 rxdb:RxDBBranch:main）。
+      // 不会往里写任何东西（含内建的 rx:AiaoRxBranch:main）。
       const scaffold = await open(dbName, { autoSave: false });
       await scaffold.workspace.ready;
       const idbName = scaffold.idbName;

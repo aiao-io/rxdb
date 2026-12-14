@@ -120,13 +120,13 @@ US-210 → US-505
 | 运行时 / 后端                         | 逻辑数据库 / 事件  | 物理文件页         | 数据库下载 / 清理                           | 承载   |
 | ------------------------------------- | ------------------ | ------------------ | ------------------------------------------- | ------ |
 | Chrome / Web（OPFS）                  | 保持现状           | 现有 OPFS provider | 下载 unsupported；清理保持现状              | 阶段 C |
-| Electron / desktop SQLite（US-207）   | `rxdb`             | 不适用             | 下载 unsupported；清理按 provider 能力启用  | 阶段 D |
-| Electron / native files（US-504）     | metadata 经 `rxdb` | `native-files`     | 下载 unsupported；文件操作限插件专用根      | 阶段 D |
-| Tauri / wa-sqlite `OPFSCoopSyncVFS`   | `rxdb`             | `opfs`             | 下载 unsupported；清理按 `settings: opfs`   | US-905 |
-| Tauri / wa-sqlite `IDBBatchAtomicVFS` | `rxdb`             | `unavailable`      | 下载 unsupported；清理按 `settings: idb`    | US-905 |
+| Electron / desktop SQLite（US-207）   | `rx`             | 不适用             | 下载 unsupported；清理按 provider 能力启用  | 阶段 D |
+| Electron / native files（US-504）     | metadata 经 `rx` | `native-files`     | 下载 unsupported；文件操作限插件专用根      | 阶段 D |
+| Tauri / wa-sqlite `OPFSCoopSyncVFS`   | `rx`             | `opfs`             | 下载 unsupported；清理按 `settings: opfs`   | US-905 |
+| Tauri / wa-sqlite `IDBBatchAtomicVFS` | `rx`             | `unavailable`      | 下载 unsupported；清理按 `settings: idb`    | US-905 |
 | Tauri / wa-sqlite `unavailable`       | `unavailable`      | `unavailable`      | 下载与清理均 unsupported，不创建 fallback   | US-905 |
-| Tauri / US-210 SQLite                 | `rxdb`             | `unavailable`      | 下载 unsupported；清理按 `settings: sqlite` | US-905 |
-| Tauri / US-505 native files           | metadata 经 `rxdb` | `native-files`     | 下载 unsupported；文件操作限插件专用根      | US-905 |
+| Tauri / US-210 SQLite                 | `rx`             | `unavailable`      | 下载 unsupported；清理按 `settings: sqlite` | US-905 |
+| Tauri / US-505 native files           | metadata 经 `rx` | `native-files`     | 下载 unsupported；文件操作限插件专用根      | US-905 |
 
 - 表中 `database` / `files` / `settings` 是**可组合能力，不是互斥运行模式**：US-207 SQLite 与 US-504
   native files 会在同一 session 同时出现，US-210 与 US-505 同理。
@@ -148,7 +148,7 @@ US-210 → US-505
   `readonly` 才允许实体/事件/branch 读取、诊断、文件浏览与下载；`full` 才允许 branch 与文件变更。
   文件 mutation 与 `settings.clear` 还要求 provider owner 从可信配置显式注册 `mutationPolicy: allow`，
   省略即只读。`none` 不创建事件订阅、不写 buffer，也不发送任何业务数据。
-- **语义 kind，不是平台分支。** `database` 为 `rxdb | unavailable`；`files` 为
+- **语义 kind，不是平台分支。** `database` 为 `rx | unavailable`；`files` 为
   `opfs | native-files | unavailable`；`settings` 为 `opfs | idb | sqlite | unavailable`。
   `runtime: browser | electron | tauri` **只用于显示**，不能决定行为。
 - **命名收敛。** v2 生命周期命令为 `CLEAR_EVENT_BUFFER`，Settings 数据清理由 `settings.clear` 表达，
@@ -381,7 +381,7 @@ content script 也可能还没注入（注入要等 `chrome.permissions.request`
 
 | 领域       | kind                                      | 可声明操作                                              |
 | ---------- | ----------------------------------------- | ------------------------------------------------------- |
-| `database` | `rxdb` / `unavailable`                    | inspect、query、events、get/switch/create/delete branch |
+| `database` | `rx` / `unavailable`                    | inspect、query、events、get/switch/create/delete branch |
 | `files`    | `opfs` / `native-files` / `unavailable`   | list、download、upload、create-directory、delete        |
 | `settings` | `opfs` / `idb` / `sqlite` / `unavailable` | clear；export 固定存在但只返回 `export_unsupported`     |
 
@@ -593,7 +593,7 @@ shared panel → chrome.runtime.Port → MV3 background service worker → conte
 
 ### 技术约束（阶段 D）
 
-- 扩展不得读取 `globalThis.__aiaoRxdbDesktopHost__`、原始 `ipcRenderer` 或应用数据目录句柄。
+- 扩展不得读取 `globalThis.__aiaoRxDesktopHost__`、原始 `ipcRenderer` 或应用数据目录句柄。
 - US-207 / US-504 把窄调试能力注册给 connector；connector 统一执行 v2 序列化、脱敏、超时和生命周期。
 - native files provider 只接收逻辑路径和有界分块，host 继续负责路径解析、二次校验与原子落盘。
 - session 只做关联，不做授权；capability、descriptor 和 mutation policy 在 connector 与 host 两侧重复校验。
@@ -882,7 +882,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
   （`modules/rx-devtools-panel/src/pages/opfs.page.ts` 的 `filesRuntime`，配套单测钉住「换 runtime 之后除该显示值外
   逐项不变」，与 Tauri 侧 `tauri-vfs-providers.spec.ts` 同口径；这一处同时是 US-905 AC#6/#10 的 UI 半边）；
   边界大小（经 wire 声明一个 `size = maxTransferBytes + 1` 的上传，拿回 `transfer_size_exceeded`，判据取**声明值就被拒**——
-  真传 1 GiB 只会把用例变成带宽测试）；失败无半写（被拒之后存储根下的条目清单逐项不变，且没有 `.rxdb-tmp` 孤儿）。
+  真传 1 GiB 只会把用例变成带宽测试）；失败无半写（被拒之后存储根下的条目清单逐项不变，且没有 `.rx-tmp` 孤儿）。
   面板侧下载经 `v2-file-channel.ts` 的真实字节通道接线：`requestId` 必须穿进 `params`（provider 的 `download` 用它登记传输，
   漏掉它 provider 回 `invalid_path`，与「路径真的不对」无法区分）。保存方式取 anchor + Blob 单路径——真正的流式落盘
   只有 `showSaveFilePicker` + `FileSystemWritableFileStream` 一条路，而它在面板里拿不到（WebKit 没有该 API，且面板在
@@ -898,7 +898,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
   后门）上逐类派发 26 类——本 demo 没有远端，`SYNC_*` / `CONFLICT_*` / `REPOSITORY_SYNC_*` / `ENTITY_REMOTE_*` /
   `MERGE_BRANCH_*` 靠真实操作永远不会发生（探针里事务三类排在最后且成对闭合：`dispatchEvent()` 在事务打开期间会把
   非事务事件压进队列等 COMMIT 才排空，顺序写错的表征是「面板少几类事件、但没有任何报错」）；**branch** 在面板里建
-  分支、切分支，再回到应用侧的独立读数（首页 `rxdb-current-branch`，直接来自 `versionManager.getCurrentBranch()`）
+  分支、切分支，再回到应用侧的独立读数（首页 `rx-current-branch`，直接来自 `versionManager.getCurrentBranch()`）
   核对——只看面板自己的选中项证明不了应用切过去了。事件全集的判据取 **wire**（connector 发往面板的 v2 `EVENT` 帧，
   旁路逐条录得到），面板是否真的收下取它自己的事件计数（`eventIndexes().length`，不受虚拟滚动影响）；另加否定判据：
   全程结束后 `File System` / `IndexedDB` 下一个文件都没有。

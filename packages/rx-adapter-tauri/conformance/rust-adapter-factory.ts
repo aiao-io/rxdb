@@ -42,7 +42,7 @@ interface RustTestHost {
 let running: RustTestHost | undefined;
 
 const startHost = (): RustTestHost => {
-  const workspace = mkdtempSync(join(tmpdir(), 'rxdb-tauri-suite-'));
+  const workspace = mkdtempSync(join(tmpdir(), 'rx-tauri-suite-'));
   return { workspace, ...createRustHostTransport(workspace) };
 };
 

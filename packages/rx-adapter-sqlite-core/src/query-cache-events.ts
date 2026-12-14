@@ -29,9 +29,9 @@ export type QueryCacheRowImages = ReadonlyMap<string, QueryCacheRowImage>;
  * @param preImages - 写入**之前**的行快照：用来区分新增与更新，并给更新配 `inversePatch`
  *
  * @remarks
- * QueryCache 的缓存写是裸 SQL，且为了不污染 `rxdb_change` 已经把触发器摘掉了
+ * QueryCache 的缓存写是裸 SQL，且为了不污染 `rx_change` 已经把触发器摘掉了
  * （{@link withTriggersDisabled}）。而变更行原本是实时查询**唯一**的通知来源：
- * 触发器 → `rxdb_change` → `handle_rx_change` → 实体级事件 → `QueryManager` 增量合并。
+ * 触发器 → `rx_change` → `handle_rx_change` → 实体级事件 → `QueryManager` 增量合并。
  * 摘掉触发器就得在这里把这段通知补回来，否则拉取回填是一次静默写 ——
  * 库里更新了，屏幕上停在旧值，直到用户刷新页面。
  *

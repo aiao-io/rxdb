@@ -33,8 +33,8 @@ tags: [adapter, postgres]
 
 - PGlite 客户端：`PGliteClient.ts` 封装 pglite WASM 实例
 - 事务支持：完整 ACID 语义，事务锁机制防止嵌套，UUID 事务 ID 追踪
-- 触发器：`table/trigger_sql.ts` 的 `generate_trigger_sql()` 为实体表动态生成 PL/pgSQL 变更记录触发器（写 `rxdb_change`）
-- LISTEN/NOTIFY：`table/notify_function_sql.ts` 的 `notify_change()` 只挂在 `rxdb_change` / `rxdb_branch` / `rxdb_migration` 三张系统表上，通过 PG 原生通知机制实现实时事件派发
+- 触发器：`table/trigger_sql.ts` 的 `generate_trigger_sql()` 为实体表动态生成 PL/pgSQL 变更记录触发器（写 `rx_change`）
+- LISTEN/NOTIFY：`table/notify_function_sql.ts` 的 `notify_change()` 只挂在 `rx_change` / `rx_branch` / `rx_migration` 三张系统表上，通过 PG 原生通知机制实现实时事件派发
 - 分支切换：`switch_transaction_id.ts` 动态更新触发器事务 ID
 
 ## 实现文件

@@ -48,7 +48,7 @@ export interface BranchColumnNames {
 const branchColumnName = (metadata: EntityMetadata, propertyName: string): string => {
   const property = metadata.propertyMap?.get(propertyName);
   if (!property) {
-    throw new AiaoRxAdapterSqliteError(`RxDBBranch metadata is missing the "${propertyName}" property.`);
+    throw new AiaoRxAdapterSqliteError(`AiaoRxBranch metadata is missing the "${propertyName}" property.`);
   }
   return property.columnName;
 };
@@ -116,7 +116,7 @@ export const readCurrentBranchId = async (read: SqliteBranchRowReader, tableSet:
     // 静默返回别的列的值：那样会把一个查不出真实含义的字符串错认成分支 id 带出去，
     // 后续按它重建触发器 / 写 activated 都会悄悄写错分支，且没有任何报错可供排查。
     if (columnIndex < 0) {
-      throw new AiaoRxAdapterSqliteError(`RxDBBranch query result is missing the "${idColumnName}" column.`);
+      throw new AiaoRxAdapterSqliteError(`AiaoRxBranch query result is missing the "${idColumnName}" column.`);
     }
     const value = row[columnIndex];
     return typeof value === 'string' ? value : undefined;

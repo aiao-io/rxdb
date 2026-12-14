@@ -6,7 +6,7 @@ import { openSidePanel, pull, push, syncRound } from './support/workbench';
 const isRemoteE2E = process.env['REMOTE_E2E'] === 'true';
 
 /** 一轮拉取会打的远端端点：远端身份、变更日志（直接读表或带规则的 RPC）、分区日志 */
-const PULL_REQUEST = /\/rest\/v1\/(rxdb_change\b|rpc\/rxdb_(pull_changes|pull_bucket_changes|backend_id)\b)/;
+const PULL_REQUEST = /\/rest\/v1\/(rx_change\b|rpc\/rx_(pull_changes|pull_bucket_changes|backend_id)\b)/;
 
 function uniqueTitle(): string {
   return `remote-e2e-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -61,7 +61,7 @@ async function expectedDatabaseName(target: Page): Promise<string> {
   if (!projectUrl) throw new Error('VITE_SUPABASE_URL is required to compute the expected database name');
   const scope = new URL(projectUrl).origin;
   const key = createHash('sha256')
-    .update(JSON.stringify(['rxdb-identity', 1, scope, userId]))
+    .update(JSON.stringify(['rx-identity', 1, scope, userId]))
     .digest('hex');
   return `dev-rx-supabase-${key.slice(0, 16)}`;
 }
@@ -128,7 +128,7 @@ if (isRemoteE2E) {
     test('pushes a Todo through Supabase and pulls it into another browser context', async ({ browser, page }) => {
       const mutationRequests: string[] = [];
       page.on('request', request => {
-        if (request.method() === 'POST' && request.url().includes('/rest/v1/rpc/rxdb_mutations')) {
+        if (request.method() === 'POST' && request.url().includes('/rest/v1/rpc/rx_mutations')) {
           mutationRequests.push(request.url());
         }
       });
@@ -170,7 +170,7 @@ if (isRemoteE2E) {
     }) => {
       const mutationBodies: MutationRequestBody[] = [];
       page.on('request', request => {
-        if (request.method() === 'POST' && request.url().includes('/rest/v1/rpc/rxdb_mutations')) {
+        if (request.method() === 'POST' && request.url().includes('/rest/v1/rpc/rx_mutations')) {
           mutationBodies.push(request.postDataJSON() as MutationRequestBody);
         }
       });
@@ -232,7 +232,7 @@ if (isRemoteE2E) {
     }) => {
       const mutationRequests: string[] = [];
       page.on('request', request => {
-        if (request.method() === 'POST' && request.url().includes('/rest/v1/rpc/rxdb_mutations')) {
+        if (request.method() === 'POST' && request.url().includes('/rest/v1/rpc/rx_mutations')) {
           mutationRequests.push(request.url());
         }
       });
@@ -283,7 +283,7 @@ if (isRemoteE2E) {
     // US-230 AC#10：会话在别的标签页换了身份，本页还开着上一个身份的库：拉取被身份守卫拦下，一个请求都不发，
     // 结果行写明身份不匹配并给「重新加载」。两个标签页共用浏览器里的会话，本地库经 SharedWorker 共用
     test('blocks a pull after another tab switched identity and offers a reload', async ({ context, page }) => {
-      // 盯拉取真正会打的端点（远端身份、变更日志、分区日志），不是推送的 rxdb_mutations：拉取本来就不打它，
+      // 盯拉取真正会打的端点（远端身份、变更日志、分区日志），不是推送的 rx_mutations：拉取本来就不打它，
       // 盯着它断言「一个都没发」恒为真，守卫失效也抓不住
       const pullRequests: string[] = [];
       page.on('request', request => {
@@ -316,7 +316,7 @@ if (isRemoteE2E) {
     test('does not pull a locally created Todo that was never pushed', async ({ browser, page }) => {
       const mutationRequests: string[] = [];
       page.on('request', request => {
-        if (request.method() === 'POST' && request.url().includes('/rest/v1/rpc/rxdb_mutations')) {
+        if (request.method() === 'POST' && request.url().includes('/rest/v1/rpc/rx_mutations')) {
           mutationRequests.push(request.url());
         }
       });
@@ -336,7 +336,7 @@ if (isRemoteE2E) {
         // 不等结算的话，迟到的失败、迟到带回来的行都看不见，用例靠初态就绿了。
         // `pull` 等顶栏同步组的轮数加一、结果行写「拉取完成」，即这一轮已经走完
         const changeLog = secondPage.waitForResponse(
-          response => /\/rest\/v1\/(rxdb_change\b|rpc\/rxdb_pull_changes)/.test(response.url()),
+          response => /\/rest\/v1\/(rx_change\b|rpc\/rx_pull_changes)/.test(response.url()),
           { timeout: 30_000 }
         );
         await pull(secondPage);

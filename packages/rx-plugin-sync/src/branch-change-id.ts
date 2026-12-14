@@ -1,5 +1,5 @@
 /**
- * @fileoverview 分支分叉点（`rxdb_branch.fromChangeId`）的本地 / 远端 id 空间翻译
+ * @fileoverview 分支分叉点（`rx_branch.fromChangeId`）的本地 / 远端 id 空间翻译
  *
  * `AiaoRxChange.id` 是**每端各自**的自增主键：同一条变更在本地是 17、在远端可能是 9042。
  * 两者的对应关系只由 `AiaoRxChange.remoteId` 记录（push 成功后回填，pull 落库时写入）——
@@ -44,7 +44,7 @@ export const toRemoteFromChangeId = async (
 ): Promise<number | null> => {
   const change = await findOneChange(repository, 'id', localFromChangeId);
   if (!change) {
-    throw new AiaoRxError(`分支分叉点翻译失败：本地不存在 RxDBChange id=${localFromChangeId}，分支表与变更表已不一致`);
+    throw new AiaoRxError(`分支分叉点翻译失败：本地不存在 AiaoRxChange id=${localFromChangeId}，分支表与变更表已不一致`);
   }
   return change.remoteId ?? null;
 };

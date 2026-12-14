@@ -47,11 +47,11 @@ if (isRemoteE2E) {
     const seededOrder = `e2e-${runId}-SO5`;
     const generatedCustomers: string[] = [];
 
-    /** 打开订单页；`mutations` 记下这个页面发出的每个推送请求（`rxdb_mutations`） */
+    /** 打开订单页；`mutations` 记下这个页面发出的每个推送请求（`rx_mutations`） */
     async function openOrders(browser: Browser, mutations: string[] = []): Promise<Page> {
       const page = await (await browser.newContext()).newPage();
       page.on('request', request => {
-        if (request.url().includes('/rpc/rxdb_mutations')) mutations.push(request.url());
+        if (request.url().includes('/rpc/rx_mutations')) mutations.push(request.url());
       });
       await page.goto('/orders', { timeout: 60_000, waitUntil: 'domcontentloaded' });
       await expect(page.getByTestId('workbench-sync-group')).toBeVisible({ timeout: 60_000 });

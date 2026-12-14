@@ -151,7 +151,7 @@ describe('execute_switch_actions 单元测试', () => {
       const todo = new Todo({ title: 'must-survive' });
       await todo.save();
       await adapter.query(`
-        CREATE OR REPLACE FUNCTION "rxdb"."fail_switch_actions"()
+        CREATE OR REPLACE FUNCTION "rx"."fail_switch_actions"()
         RETURNS TRIGGER AS $$
         BEGIN
           EXECUTE 'CREATE FUNCTION "public"."todos_change_trigger_fn"() RETURNS integer LANGUAGE sql AS $body$ SELECT 1 $body$';
@@ -162,7 +162,7 @@ describe('execute_switch_actions 单元测试', () => {
       await adapter.query(`
         CREATE TRIGGER "fail_switch_actions_trigger"
         BEFORE DELETE ON "public"."todos"
-        FOR EACH ROW EXECUTE FUNCTION "rxdb"."fail_switch_actions"()
+        FOR EACH ROW EXECUTE FUNCTION "rx"."fail_switch_actions"()
       `);
 
       const actions = emptyActions();
@@ -178,21 +178,21 @@ describe('execute_switch_actions 单元测试', () => {
         );
       } finally {
         await adapter.query(`DROP TRIGGER IF EXISTS "fail_switch_actions_trigger" ON "public"."todos"`);
-        await adapter.query(`DROP FUNCTION IF EXISTS "rxdb"."fail_switch_actions"()`);
+        await adapter.query(`DROP FUNCTION IF EXISTS "rx"."fail_switch_actions"()`);
       }
 
       const existing = await adapter.internalQuery(`SELECT id FROM "public"."todos" WHERE id = $1`, [todo.id]);
       expect(existing.rows).toHaveLength(1);
       // 分支表也跟着回滚了：main 还在、还是激活的
       const branches = await adapter.internalQuery<{ id: string; activated: boolean }>(
-        `SELECT "id", "activated" FROM "rxdb"."rxdb_branch" ORDER BY "id"`
+        `SELECT "id", "activated" FROM "rx"."rx_branch" ORDER BY "id"`
       );
       expect(branches.rows).toEqual([{ id: 'main', activated: true }]);
 
       const after = new Todo({ title: 'trigger-still-alive' });
       await after.save();
       const changes = await adapter.internalQuery<{ branchId: string }>(
-        `SELECT "branchId" FROM "rxdb"."rxdb_change"
+        `SELECT "branchId" FROM "rx"."rx_change"
          WHERE "entity" = 'Todo' AND "entityId" = $1`,
         [encodeAiaoRxChangeEntityId(after.id)]
       );
@@ -217,7 +217,7 @@ describe('execute_switch_actions 单元测试', () => {
       const after = new Todo({ title: 'triggers-rebuilt' });
       await after.save();
       const changes = await adapter.internalQuery(
-        `SELECT "entityId" FROM "rxdb"."rxdb_change" WHERE "entity" = 'Todo' AND "entityId" = $1`,
+        `SELECT "entityId" FROM "rx"."rx_change" WHERE "entity" = 'Todo' AND "entityId" = $1`,
         [encodeAiaoRxChangeEntityId(after.id)]
       );
       expect(changes.rows).toHaveLength(1);

@@ -420,7 +420,7 @@ describe('条件唯一索引与区间排他的漂移（阶段 B / C）', () => {
 
 describe('adapter.checkEntityConstraints 完整路径（bootstrapTransaction 内执行）', () => {
   /** 与 AiaoRxAdapterSqliteBase.spec.ts 同一口径的事务序幕替身：分支读必须答话。 */
-  const BRANCH_TABLE_PATTERN = /^SELECT [^;]*FROM "rxdb\$rxdb_branch"/;
+  const BRANCH_TABLE_PATTERN = /^SELECT [^;]*FROM "rx\$rx_branch"/;
   const branchRow = (sql: string) => ({
     sql,
     rowsAffected: 0,

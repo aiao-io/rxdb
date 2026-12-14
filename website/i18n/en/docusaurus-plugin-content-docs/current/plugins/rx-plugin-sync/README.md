@@ -57,7 +57,7 @@ The watermark is `AiaoRxSync.lastPushedChangeId`, shared by push and the QueryCa
 
 One-directional: this package declares `inject: ['plugin:history']`, and the history package does not know about this one. Coupling goes through one narrow interface (`SyncHistoryBridge`) — after a round trip, the undo boundary must be invalidated and the pullable count settled, and the owners of that state live on the history side.
 
-The two have different lifecycles, which is why they are separate packages: undo/redo must be in place before the first `rxdb_change` (which is why the history plugin declares **no** `inject`), while push-pull sync only matters when a remote is configured.
+The two have different lifecycles, which is why they are separate packages: undo/redo must be in place before the first `rx_change` (which is why the history plugin declares **no** `inject`), while push-pull sync only matters when a remote is configured.
 
 ## Relationship with the QueryCache plugin
 

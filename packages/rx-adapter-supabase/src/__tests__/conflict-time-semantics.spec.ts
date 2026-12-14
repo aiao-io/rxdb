@@ -95,7 +95,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('冲突裁决的时间语义（�
         const serviceRole = getSupabaseServiceRoleClient();
         const { error: entityError } = await serviceRole.from('todos').delete().in('id', todoIds);
         if (entityError) throw entityError;
-        const { error: logError } = await serviceRole.from('rxdb_change').delete().in('entityId', todoIds);
+        const { error: logError } = await serviceRole.from('rx_change').delete().in('entityId', todoIds);
         if (logError) throw logError;
       }
     } finally {
@@ -127,7 +127,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('冲突裁决的时间语义（�
     await clientA.rx.syncManager.pushRepository('public', 'Todo');
 
     const { data: remoteUpdates, error } = await clientA.remote.client
-      .from('rxdb_change')
+      .from('rx_change')
       .select('createdAt, updatedAt')
       .eq('entityId', todo.id)
       .eq('type', 'UPDATE');

@@ -53,7 +53,7 @@ export interface AiaoRxBackupManifest {
     /** 源存储后端，例如 `memory` / `idb`，仅作记录。 */
     readonly storage: string;
   };
-  readonly rxdb: {
+  readonly rx: {
     /** 源 AiaoRx 版本，仅作记录；数据兼容性由下面两个版本号决定。 */
     readonly version: string;
     readonly systemSchemaVersion: number;

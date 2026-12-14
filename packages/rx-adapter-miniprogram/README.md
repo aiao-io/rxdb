@@ -122,7 +122,7 @@ async function createDatabase() {
 在模块顶层执行 `'FinalizationRegistry' in globalThis`，所在 chunk 一加载就抛 TypeError；AiaoRX 核心的选主与
 `BroadcastChannel` 也读它。所以整份产物要在构建期把 `globalThis` 改指入口取到的真实全局对象，做到这一步后 adapter
 读到的 `globalThis` 就是它，不必再传 `runtimeGlobal`。Taro（Vite）项目装 [`@aiao/rx-taro`](../rx-taro/README.md)，
-它在抖音构建里做这一步（入口登记真实全局对象到 `rxdb-realm.js`，其余 chunk 从那里取）；其他打包器照它的做法实现。
+它在抖音构建里做这一步（入口登记真实全局对象到 `rx-realm.js`，其余 chunk 从那里取）；其他打包器照它的做法实现。
 两者都拿不到真实全局对象时引导直接报「请经 host.runtimeGlobal 注入」，不会猜。
 
 iOS 抖音没有原生 `TextEncoder` / `TextDecoder`，adapter 的 polyfill 要到 `prepareMiniProgramHostRuntime` 才装。
@@ -216,12 +216,19 @@ async function createDatabase() {
 wasm 加载对应 `loadWaSqliteMiniProgramModule(options, host)`（`host` 必传，报错用它的 `wasmRuntimeName`）。
 所有宿主共享同一张单连接表，同一数据库文件的第二个连接一律拒绝。
 
+库文件默认放在 `${userDataPath}/rx-wa-sqlite`，文件名是 `rx-` 加 percent 编码的库名。0.0.28 及更早版本在同一份配置下
+写的是改名前的 `rxdb-wa-sqlite` 目录与 `rxdb-` 前缀（显式传了 `databaseRoot` 时目录不变，只有前缀不同）：打开前按库名逐文件
+搬成现名——复制、读回逐字节比对、再删旧，整份库搬完之前立一个 `<库>.rx-upgrade` 标记，被打断后下次打开从中断处继续；
+改名前的 `.rxdb-reserve` 回滚余量不承载数据，直接删掉。新旧两份同时存在而没有升级标记时拒绝打开，不择一。
+复制期间要多占一个文件的空间（单文件布局是整个库，分块布局是一块）；配额不够时报 `size limit exceeded`，
+旧库原样保留，腾出空间后重开即可。
+
 宿主还有四个可选字段，微信都不设，行为与不设时完全一致；抖音 host 设了前三个（见「抖音」），支付宝 host 设了 `runtimeGlobal`、`fileLayout` 与 `prepareRuntime`（见「支付宝」）：
 
 | 字段              | 缺省                  | 用途                                                                                                                                                                                                                                                                                |
 | ----------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `runtimeGlobal`   | 环境里的 `globalThis` | 运行时补丁写入、能力预检读取的真实全局对象。环境的 `globalThis` 不可用（如被页面包装函数遮蔽成 `undefined`）时由调用方在非严格代码里取到后注入。不是当前 realm 的全局对象时直接报「请经 host.runtimeGlobal 注入」，不回退、不猜；解析逻辑见 `resolveMiniProgramRuntimeGlobal(host)` |
-| `fileLayout`      | `{ kind: 'single' }`  | `chunked` 把逻辑文件 `P` 存成 `P.0`、`P.1`… 定长块，落盘只重写脏块；每个库另占 2×`chunkBytes` 的回滚余量（`<库>.rxdb-reserve`），撞配额时让出给回滚，`MiniProgramFileVFS.reserveHeld` 报告当前是否占着。两种布局互不兼容，声明 `chunked` 而目录里已有单文件库时直接拒绝，不迁移     |
+| `fileLayout`      | `{ kind: 'single' }`  | `chunked` 把逻辑文件 `P` 存成 `P.0`、`P.1`… 定长块，落盘只重写脏块；每个库另占 2×`chunkBytes` 的回滚余量（`<库>.rx-reserve`），撞配额时让出给回滚，`MiniProgramFileVFS.reserveHeld` 报告当前是否占着。两种布局互不兼容，声明 `chunked` 而目录里已有单文件库时直接拒绝，不迁移       |
 | `defaultWasmPath` | `DEFAULT_WASM_PATH`   | 未传 `wasmPath` 时加载的代码包内路径。相对路径按当前页面目录解析的平台要声明以 `/` 开头的代码包根路径                                                                                                                                                                               |
 | `prepareRuntime`  | 不调用                | `prepareMiniProgramHostRuntime` 在平台断言与解析真实全局对象之后、装 polyfill 之前调用，给平台补缺的全局或检测依赖的能力；reject 时引导失败、不申请随机数                                                                                                                           |
 
@@ -259,7 +266,7 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 ## FTS5
 
 `@subframe7536/sqlite-wasm` 的构建开启了 `ENABLE_FTS5`，所以小程序侧可以建 FTS5 虚拟表，
-`rxdb_fts_bigram` 也随基类一起注册（中文需要它切 bigram，否则整段只成一个 token）。
+`rx_fts_bigram` 也随基类一起注册（中文需要它切 bigram，否则整段只成一个 token）。
 集成测试 `src/__tests__/fts5.integration.spec.ts` 用真实 wasm + 微信文件 VFS 覆盖了中英文 MATCH
 与断开重连后索引仍在。
 

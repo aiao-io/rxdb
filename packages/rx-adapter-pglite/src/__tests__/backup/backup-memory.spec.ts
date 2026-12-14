@@ -40,7 +40,7 @@ const MANIFEST: AiaoRxBackupManifest = {
     extensions: [],
     storage: 'memory'
   },
-  rxdb: { version: '0.0.0', systemSchemaVersion: 1, changeCodecVersion: 1 },
+  rx: { version: '0.0.0', systemSchemaVersion: 1, changeCodecVersion: 1 },
   schemaFingerprint: 'f'.repeat(64),
   encryption: null
 };

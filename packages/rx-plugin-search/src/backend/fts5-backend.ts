@@ -26,14 +26,14 @@ import { SearchBackendCapabilityError } from '../types.js';
 import { FULL_SEARCH_CAPABILITIES, type SearchBackend } from './search-backend.js';
 
 /** 能力探针用的临时 FTS5 虚拟表名，建完即删。 */
-const PROBE_TABLE = 'rxdb_search_fts5_probe';
+const PROBE_TABLE = 'rx_search_fts5_probe';
 
 /**
  * 实测两件事，缺任一件都不能放行：
  *
  * 1. **FTS5 模块编进了这个构建**——建一张 `temp.` 虚拟表最直接，比读 `pragma_compile_options`
  *    可靠（后者在部分构建里被 `SQLITE_OMIT_INTROSPECTION_PRAGMAS` 关掉）。
- * 2. **`rxdb_fts_bigram` 自定义函数已注册**——索引侧的 CJK bigram 变换靠它，
+ * 2. **`rx_fts_bigram` 自定义函数已注册**——索引侧的 CJK bigram 变换靠它，
  *    缺了的话建表会成功而回填在第一条 SQL 上炸「no such function」，
  *    错误信息与真正的原因相距甚远。
  */

@@ -1,0 +1,140 @@
+{
+  "$comment": "旧名账本：`rxdb` / `RxDB`（rxdb → rx 改名前的名字）只许出现在这里登记过的地方，由 scripts/audit/legacy-names.mjs --check 把门。新增例外必须写明理由。",
+  "frozen": [
+    {
+      "pattern": "__rxdb_change_id__",
+      "mustExistIn": "packages/rx/src/system/change-codec.ts",
+      "reason": "变更行 entityId 的信封前缀。触发器写入、适配器读出时解码，推送与服务端日志里是解码后的原值；改名要整库重写变更日志。",
+      "introducedIn": "0.0.28"
+    },
+    {
+      "pattern": "\\$rxdbChangeValue",
+      "mustExistIn": "packages/rx/src/system/change-codec.ts",
+      "reason": "patch / inversePatch 里 bigint、binary 的值信封键。落库形态参与提交内容指纹，改名即换算法。",
+      "introducedIn": "0.0.28"
+    },
+    {
+      "pattern": "rxdb\\.commit\\.change-unit\\.v1",
+      "mustExistIn": "packages/rx-plugin-working-tree/src/commit/change-unit.ts",
+      "reason": "提交指纹的摘要域串，v1 兼作算法版本；服务端（含 Admin 的 Edge Function）按同一域串复算。",
+      "introducedIn": "0.0.28"
+    },
+    {
+      "pattern": "rxdb\\.commit\\.content\\.v1",
+      "mustExistIn": "packages/rx-plugin-working-tree/src/commit/change-unit.ts",
+      "reason": "同上：提交内容指纹的摘要域串。",
+      "introducedIn": "0.0.28"
+    },
+    {
+      "pattern": "rxdb\\.commit\\.idempotency\\.v1",
+      "mustExistIn": "packages/rx-plugin-working-tree/src/commit/commit-idempotency.ts",
+      "reason": "提交幂等键的摘要域串；改了同一次提交重试会被当成新提交。",
+      "introducedIn": "0.0.28"
+    },
+    {
+      "pattern": "rxdb\\.commit\\.import\\.v1",
+      "mustExistIn": "packages/rx-plugin-working-tree/src/commit/commit-idempotency.ts",
+      "reason": "导入提交的幂等域串。",
+      "introducedIn": "0.0.29"
+    },
+    {
+      "pattern": "rxdb\\.commit\\.branch-baseline\\.v1",
+      "mustExistIn": "packages/rx-plugin-working-tree/src/commit/branch-commit-rows.ts",
+      "reason": "分支基线提交的操作 ID，已落盘并参与幂等判定。",
+      "introducedIn": "0.0.28"
+    },
+    {
+      "pattern": "rxdb\\.commit\\.enable-migration\\.v1",
+      "mustExistIn": "packages/rx-plugin-working-tree/src/commit/enable-migration.ts",
+      "reason": "启用迁移提交的操作 ID，已落盘并参与幂等判定。",
+      "introducedIn": "0.0.28"
+    },
+    {
+      "pattern": "rxdb\\.working-tree\\.materialization\\.v1",
+      "mustExistIn": "packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts",
+      "reason": "分支物化指纹的摘要域串；是跨系统契约。",
+      "introducedIn": "0.0.28"
+    },
+    {
+      "pattern": "rxdb\\.working-tree\\.materialization\\.page\\.v1",
+      "mustExistIn": "packages/rx/src/sync-contract/branch-materialization-source.ts",
+      "reason": "分页物化指纹的摘要域串；是跨系统契约。",
+      "introducedIn": "0.0.28"
+    },
+    {
+      "pattern": "RXDBBAK",
+      "mustExistIn": "packages/rx/src/backup/backup-archive.ts",
+      "reason": "备份归档文件头的 8 字节魔数（RXDBBAK + 格式代号 1）。改了旧归档全部读不出来。",
+      "introducedIn": "0.0.28"
+    },
+    {
+      "pattern": "rxdb-junction:v1:",
+      "mustExistIn": "packages/rx/src/entity/many-to-many-entity.ts",
+      "reason": "多对多连接行 id 的 uuid v5 名字前缀。id 已落在本地库与服务端表里，且服务端 SQL 按同一公式复算；改了前缀同一对端点会派生出另一个 id。",
+      "introducedIn": "0.0.29"
+    }
+  ],
+  "exemptPaths": [
+    "**/evidence/**",
+    "CHANGELOG.md",
+    "pnpm-lock.yaml",
+    "requirements/reviews/**",
+    "benchmarks/reports/**",
+    "requirements/generated/package-knowledge.*",
+    "requirements/legacy-name-ledger.json",
+    "requirements/2026-12-04-rxdb-to-rx-rename-plan.md",
+    "requirements/2026-12-13-rx-persisted-identifier-migration-plan.md",
+    "scripts/audit/legacy-names.mjs",
+    "scripts/audit/legacy-names.spec.mjs",
+    "scripts/check-migration-release-gate.mjs",
+    "scripts/check-migration-release-gate.spec.mjs",
+    "scripts/audit/lib/package-discovery.mjs",
+    "scripts/check-doc-code.mjs",
+    "scripts/commit-lint.mjs",
+    "scripts/audit/requirements-consistency.mjs",
+    "website/scripts/generate-llms.test.mjs",
+    "website/docs/migration/**",
+    "website/i18n/en/docusaurus-plugin-content-docs/current/migration/**",
+    "website/docs/getting-started/compare.md",
+    "requirements/domain-research/task-board.md",
+    "requirements/livestore-research.md",
+    "README.md",
+    ".claude/launch.json",
+    "aiao-media/requirements/plans/source-import.json",
+    "aiao-media/requirements/plans/image-mvp-live-verification.json",
+    "aiao-media/requirements/plans/roadmap-before-image-mvp.md",
+    "aiao-media/requirements/plans/rxdb-*.md",
+    "aiao-media/scripts/check-requirements.mjs",
+    "aiao-media/scripts/check-requirements.test.mjs",
+    "aiao-desktop/requirements/plans/remote-coding-client-feasibility.md",
+    "requirements/data-i18n-research.md",
+    "website/i18n/en/docusaurus-plugin-content-docs/current/getting-started/compare.md"
+  ],
+  "legacyModules": [
+    "**/*legacy*",
+    "**/*rename-upgrade*",
+    "packages/rx/src/__tests__/backup/backup-manifest.spec.ts",
+    "packages/rx/src/backup/backup-manifest.ts"
+  ],
+  "exemptLinePatterns": [
+    ".*rxdb\\.info.*",
+    ".*Daniel Meyer.*",
+    ".*pubkey/rxdb.*",
+    "rxdb\\.aiao\\.io",
+    "aiao-io/rxdb",
+    "github\\.com/[A-Za-z0-9_-]+/rxdb",
+    "@aiao/rxdb[a-z0-9-]*",
+    "(?<![A-Za-z0-9_-])rxdb-adapter-desktop",
+    "dev-rxdb-bom",
+    "rxdb_ai",
+    "Documents/aiao/rxdb",
+    "npm (?:i|install) rxdb",
+    "(?:idb|opfs)://rxdb-",
+    "blob/[0-9a-f]{7,40}/\\S*",
+    "UnsupportedRxDBSystemVersionError",
+    ".*\\b(?:LEGACY|OLD)_[A-Z_]+.*",
+    ".*[Ll]egacy.*",
+    ".*(?:旧名|改名前|改名之前|改名以前|改名之后|改名后).*",
+    ".*rxdb_bucket.*"
+  ]
+}

@@ -190,7 +190,7 @@ export const backupConcurrencySuite = (harness: SqliteBackupHarness): void => {
     it('refuses to open a target whose restore never finished, until it is cleaned up', async () => {
       const dbName = uniqueDbName('backup-cc-dst');
       await writeRestoreMarker(harness, dbName);
-      const markerOnly = { objects: ['table:rxdb$restore_in_progress'], marker: true };
+      const markerOnly = { objects: ['table:rx$restore_in_progress'], marker: true };
 
       expect(await backupErrorCode(open('persistent', dbName).connect())).toBe('restore_incomplete');
       // 被拒的连接不能顺手在上面建表，掩盖半恢复状态。
@@ -321,7 +321,7 @@ const crossProcessCases = (harness: SqliteBackupHarness, tools: ConcurrencyTools
       const refused = await withRawClient(foreign(), dbName, () => rejectionOf(target.cleanupIncompleteRestore()));
       expect(refused).toMatchObject(FILE_LOCK_BUSY);
       expect(await persistentTargetState(harness, dbName)).toEqual({
-        objects: ['table:rxdb$restore_in_progress'],
+        objects: ['table:rx$restore_in_progress'],
         marker: true
       });
 

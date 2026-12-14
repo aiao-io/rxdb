@@ -96,7 +96,7 @@ QueryCache 出站。环在，「QueryCache 先走、`version/` 后走」的阶�
 出站本来就是 **changelog 的第二个消费者**，
 [`query-cache-outbox.ts`](../../../packages/rx-plugin-sync/src/query-cache-outbox.ts) 的文件头自己写明：
 
-> 共用的是**队列与水位线**：出站行就是触发器已经在写的 `rxdb_change`，水位线就是
+> 共用的是**队列与水位线**：出站行就是触发器已经在写的 `rx_change`，水位线就是
 > `AiaoRxSync.lastPushedChangeId`（`syncType` 的联合类型里本来就有 `'querycache'`）。不同的只有提交动作。
 
 按本故事自己的规则「搬走的是消费者，不是原语」，它归阶段 D 的 sync 插件，和 push / pull 共用同一条水位线。
@@ -135,7 +135,7 @@ QueryCache 出站。环在，「QueryCache 先走、`version/` 后走」的阶�
   把一条编译期护栏变成「装了才有」。除非先能证明它在生产构建里确实占体积，否则不动。
 - **`system/change-codec.ts` 与 changelog 原语**：`IAiaoRxAdapter` 已经把它写进契约
   （`getAiaoRxChangeSequence()`、`transaction()` 的 `localChanges` / `disableTriggers` 形参），
-  sqlite-core 的 `WATCH_TABLES` 也直接列了 `rxdb$rxdb_change`。**搬走的是消费者，不是原语**。
+  sqlite-core 的 `WATCH_TABLES` 也直接列了 `rx$rx_change`。**搬走的是消费者，不是原语**。
 
 ## 两条都叫 Repository 的扩展轴
 

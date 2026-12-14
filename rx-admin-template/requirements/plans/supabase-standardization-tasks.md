@@ -18,12 +18,12 @@
 | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | 一页一个客户端、邮箱验证码、会话恢复、离线身份、跨标签页退出（D-10、C01） | 协作包 `AuthSession` 自写                                                                                 | 适配器只收 `client`；会话与登录写在 demo 里（访客、匿名、前端写死密码的账号），换号靠整页刷新                   | 平台缺 → US-237；Admin 由 ADMIN-US-223 接入              |
 | 本机库按账号隔离（D-10 第 4 条）                                          | 工作台按设备共用，库名经 `@aiao/rx-test` 的 `getE2eDbName()` 取；团队库按 cyrb128 散列分库，没有身份绑定  | US-035：`getAiaoRxIdentityDatabaseName()` 加 `AiaoRxOptions.identity`，打开时核对                               | 平台已有 → ADMIN-US-222 直接改用                         |
-| 六项权限，界面与服务端同一权限结果（ADMIN-US-203）                        | 引擎 `authorize()` 裁决；界面按内存成员列表 `hasPermission()`；团队编辑的 `EntityList` 不判权限           | `rxdb_caller_grants()` → `callerGrants()` → `rx.grants`（落库、离线沿用）→ 三端 `EntityList` 按行显隐（US-029） | 缺库级作用域 US-039 与只接身份授权 US-238 → ADMIN-US-224 |
+| 六项权限，界面与服务端同一权限结果（ADMIN-US-203）                        | 引擎 `authorize()` 裁决；界面按内存成员列表 `hasPermission()`；团队编辑的 `EntityList` 不判权限           | `rx_caller_grants()` → `callerGrants()` → `rx.grants`（落库、离线沿用）→ 三端 `EntityList` 按行显隐（US-029） | 缺库级作用域 US-039 与只接身份授权 US-238 → ADMIN-US-224 |
 | PostgREST 读取不被 `max-rows` 截断                                        | 每页 500 行（`readPageSize`），提交图走返回 JSON 的读取函数                                               | 适配器按主键 keyset 分页                                                                                        | 已满足，不改                                             |
-| 实时通知只给团队成员                                                      | 私有频道 `collab:<team>:<app>`，`realtime.messages` 按成员授权，服务端只经 `admin_private.broadcast()` 发 | 私有频道 `rxdb:changes` 与各分区主题；未分区主题对全部 authenticated 开放（PR #226 评审遗留，owner 另定）       | Admin 更严，不改；可作平台收口的参照（US-239）           |
+| 实时通知只给团队成员                                                      | 私有频道 `collab:<team>:<app>`，`realtime.messages` 按成员授权，服务端只经 `admin_private.broadcast()` 发 | 私有频道 `rx:changes` 与各分区主题；未分区主题对全部 authenticated 开放（PR #226 评审遗留，owner 另定）       | Admin 更严，不改；可作平台收口的参照（US-239）           |
 | 在线成员（ADMIN-US-215）                                                  | Realtime Presence                                                                                         | 没有                                                                                                            | 平台缺 → US-239（价值待证）                              |
 | 跨设备续作保留提交身份、分叉另存（C02、C03）                              | 提交交换协议加 working-tree 导入（平台 US-319）                                                           | 日志同步按行拉取，不保留提交身份                                                                                | 不满足 → US-321（价值待证）                              |
-| 共享数据只经 PR、候选绑定审核、三方字段合并、原子合并（C04～C06）         | 领域引擎加 Edge Function / Node 命令入口                                                                  | `rxdb_mutations` 按 RLS 直写；没有 PR、没有三方合并                                                             | 不满足 → US-322（价值待证）                              |
+| 共享数据只经 PR、候选绑定审核、三方字段合并、原子合并（C04～C06）         | 领域引擎加 Edge Function / Node 命令入口                                                                  | `rx_mutations` 按 RLS 直写；没有 PR、没有三方合并                                                             | 不满足 → US-322（价值待证）                              |
 | 邀请绑定已验证邮箱、撤权即时生效（C01、ADMIN-US-202）                     | 引擎的成员命令与撤权广播                                                                                  | 演示 SQL：自助加入只得 `read`，`demo_set_member_permissions` 改权限，没有邀请                                   | 平台缺 → US-239（价值待证）                              |
 
 ## 3. 本次合并对 Admin 的影响（`23107f5ac`）
@@ -43,9 +43,9 @@
 
 **其他变化：**
 
-- 新核心系统表 `rxdb_grant_state`：已有的本机库（工作台与团队库）第一次打开时走一次完整升级路径，不升 schema 版本；三端 e2e 里的刷新重开与备份恢复用例通过。
+- 新核心系统表 `rx_grant_state`：已有的本机库（工作台与团队库）第一次打开时走一次完整升级路径，不升 schema 版本；三端 e2e 里的刷新重开与备份恢复用例通过。
 - 三端 `EntityList` 订阅了 `rx.grants.snapshot$`：Admin 的实体没有声明规则形式的权限，行为不变。
-- 附带发现：三端 `setup_rxdb.ts` 在生产代码里从测试包 `@aiao/rx-test` 引 `getE2eDbName()` 取库名；ADMIN-US-222 改用平台库名工具时一并去掉。
+- 附带发现：三端 `setup_rx.ts` 在生产代码里从测试包 `@aiao/rx-test` 引 `getE2eDbName()` 取库名；ADMIN-US-222 改用平台库名工具时一并去掉。
 
 ## 4. 平台故事（根 requirements）
 
@@ -78,7 +78,7 @@ ADMIN-US-217 / 220 的部署与真实邮箱证据不依赖以上各步，可以�
 2. 旧的设备共用工作台库直接弃用（2026-11-28 owner 定，见 D-11 第 4 条与 ADMIN-US-222「约束」）。
 3. 工作台审计身份仍写 `'userId'`（2026-11-28，沿用 D-10 第 4 条的口径）。
 4. epic-017 的服务端形态（TypeScript 引擎还是 PL/pgSQL RPC）由平台在 epic-017 解锁时决定，不是 Admin 的待定项。
-5. 协作 e2e 每次跑在只装产品迁移的一次性栈上（2026-11-29 owner 定，[D-11](../decisions.md#d-11supabase-接入走平台标准层) 第 5 条）：产品迁移的 `rxdb_caller_grants()` 与共享测试栈上平台演示的覆盖同名，不能在共享栈上跑。
+5. 协作 e2e 每次跑在只装产品迁移的一次性栈上（2026-11-29 owner 定，[D-11](../decisions.md#d-11supabase-接入走平台标准层) 第 5 条）：产品迁移的 `rx_caller_grants()` 与共享测试栈上平台演示的覆盖同名，不能在共享栈上跑。
 
 ## 7. 风险
 

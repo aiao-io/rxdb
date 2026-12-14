@@ -18,7 +18,7 @@
 
 保留各端的默认数据库名、偏好前缀和旧偏好迁移。三端沿用迁入产品前各自的数据标识（D-07），取值在各端 `app.config.json`：React 为 `admin-workbench` / `aiao.workbench`，Angular 为 `admin-workbench-ng` / `aiao.workbench.angular`，Vue 为 `admin-workbench-vue` / `aiao.workbench.vue`；三端部署在同一站点时互不读写对方的本机库与偏好。下文的 `admin-workbench` 泛指各端的默认库名。新业务改名意味着使用另一份本机数据，不自动迁移原库。更换既有数据标识须另设迁移故事。ADMIN-US-222 起，`admin-workbench` 是按账号身份派生库名的基础名，旧的设备共用库直接弃用（见 [D-11](#d-11supabase-接入走平台标准层) 第 4 条）。
 
-当前数据库组合固定为 sqlite-wasm 主线程 + IndexedDB，见 `setup_rxdb`（随 ADMIN-US-267 删除）。搜索依赖 FTS5，备份恢复有后端组合限制；适配器选择不是本批次模板配置选项。
+当前数据库组合固定为 sqlite-wasm 主线程 + IndexedDB，见 `setup_rx`（随 ADMIN-US-267 删除）。搜索依赖 FTS5，备份恢复有后端组合限制；适配器选择不是本批次模板配置选项。
 
 ## D-04：模板扩展先验证实际路径
 
@@ -92,11 +92,11 @@ D-36 修订：第 1 条不变。[D-36](#d-36按实体定写入模式直写实体
 
 2026-11-28 owner 定方向：应用连 Supabase 要有一套标准逻辑；`rx-adapter-supabase` 能解决的由它解决，尽量标准化；Admin 里有而平台没有的场景，列故事补齐，做成可复用能力。据此：
 
-1. **连接层走平台。** 会话（登录、恢复、离线身份、跨标签页、换号）、身份与按身份分库、授权快照与三端按权限显隐，一律用平台能力：适配器复用会话层的同一个客户端（`SupabaseAdapterOptions.client`），身份核对用 `callerIdentity()`（平台 US-035），授权走 `rxdb_caller_grants()` → `rx.grants`（平台 US-029）。平台原先缺的三块——会话层 [US-237](../../requirements/stories/adapter/US-237-supabase-session-layer.md)、整库一个作用域 [US-039](../../requirements/stories/core/US-039-instance-access-scope.md)、只接身份与授权 [US-238](../../requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md)——已在根 requirements 交付，Admin 已改用（ADMIN-US-222～224）。协作包不保留平行实现与回退分支。Admin 是这些能力的第一个三端业务验收，故事归 [ADMIN-EPIC-005](epics/ADMIN-EPIC-005.md)。
+1. **连接层走平台。** 会话（登录、恢复、离线身份、跨标签页、换号）、身份与按身份分库、授权快照与三端按权限显隐，一律用平台能力：适配器复用会话层的同一个客户端（`SupabaseAdapterOptions.client`），身份核对用 `callerIdentity()`（平台 US-035），授权走 `rx_caller_grants()` → `rx.grants`（平台 US-029）。平台原先缺的三块——会话层 [US-237](../../requirements/stories/adapter/US-237-supabase-session-layer.md)、整库一个作用域 [US-039](../../requirements/stories/core/US-039-instance-access-scope.md)、只接身份与授权 [US-238](../../requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md)——已在根 requirements 交付，Admin 已改用（ADMIN-US-222～224）。协作包不保留平行实现与回退分支。Admin 是这些能力的第一个三端业务验收，故事归 [ADMIN-EPIC-005](epics/ADMIN-EPIC-005.md)。
 2. **数据层不变。** 团队共享数据仍仅经 PR 合并（D-06、协作契约 C06），不改用适配器的日志同步与直写，也不对同一份团队数据开日志同步双写，与平台 [epic-015](../../requirements/epics/epic-015-identity-scoped-sync.md) 的非目标一致：日志同步不保留提交身份，直写模式下有 `edit` 就能改共享数据，与「任何客户端都不能直写共享数据」冲突。
 3. **独有场景登记为平台候选。** 提交图的服务端交换、仅经 PR 写入、成员邀请与协作实时登记为平台 [epic-017](../../requirements/epics/epic-017-pr-only-team-data.md)（价值待证，等第二个使用方）。平台交付之前协作包保持现状的口径已由 D-14 修订：协作包按同步、空间与分支重做的蓝图继续演进，迁到平台另立 Admin 故事，迁移成本的增长登记在根 epic-017。
 4. **D-10 第 4 条由 ADMIN-US-222 承接。** 本机工作台库与团队库都按身份命名并绑定；交付后 D-03 的默认数据库名 `admin-workbench` 改作按身份派生库名的基础名。2026-11-28 owner 定：旧的设备共用库直接弃用（不打开、不迁移、不删除），工作台审计身份仍写 `'userId'`。
-5. **协作 e2e 跑在一次性 Supabase 栈上（2026-11-29 owner 定）。** ADMIN-US-224 起产品迁移定义 `public.rxdb_caller_grants()`，而本 checkout 的共享测试栈上平台演示覆盖着同一个函数、平台的租户用例依赖它。三端全栈用例入口（ADMIN-US-225 起为 `rx-admin-template-fullstack-e2e:e2e`，此前是 `admin-collaboration:e2e`）因此每次起一个只装产品迁移的隔离栈、跑完删除（`scripts/e2e-own-stack.sh`），不在共享栈上跑；这也是「团队的项目只部署产品迁移」的验收环境。否决的做法：常驻一个专用栈、或继续用共享栈并在跑完后重装演示 SQL。
+5. **协作 e2e 跑在一次性 Supabase 栈上（2026-11-29 owner 定）。** ADMIN-US-224 起产品迁移定义 `public.rx_caller_grants()`，而本 checkout 的共享测试栈上平台演示覆盖着同一个函数、平台的租户用例依赖它。三端全栈用例入口（ADMIN-US-225 起为 `rx-admin-template-fullstack-e2e:e2e`，此前是 `admin-collaboration:e2e`）因此每次起一个只装产品迁移的隔离栈、跑完删除（`scripts/e2e-own-stack.sh`），不在共享栈上跑；这也是「团队的项目只部署产品迁移」的验收环境。否决的做法：常驻一个专用栈、或继续用共享栈并在跑完后重装演示 SQL。
 
 评估、对照、本次合并的影响与实施顺序见 [Supabase 接入标准化计划](plans/supabase-standardization-tasks.md)。
 

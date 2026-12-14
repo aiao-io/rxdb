@@ -105,7 +105,7 @@ app.on('before-quit', () => host.closeAll());
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 
 // 必须与适配器的 DESKTOP_HOST_TRANSPORT_KEY 逐字相同。
-contextBridge.exposeInMainWorld('__aiaoRxdbDesktopHost__', {
+contextBridge.exposeInMainWorld('__aiaoRxDesktopHost__', {
   request: (payload: unknown) => ipcRenderer.invoke('desktop-sqlite:request', payload),
   subscribe: (listener: (message: unknown) => void) => {
     // 只转消息本体：IpcRendererEvent 带着 sender，交给 renderer 等于把通道能力一并送出。

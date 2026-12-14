@@ -250,7 +250,7 @@ describe('CLI 在配置目录之外的 cwd 装载 repositoryGenerators（跨 cwd
     tempDirs.push(tempDir);
     // 包名带随机后缀：避免和仓库真正 node_modules 里任何已装包撞名，
     // 撞名会让「只能从配置目录解析」这个前提失去意义。
-    const pkgName = `rxdb-cg-fixture-${randomUUID().replaceAll('-', '')}`;
+    const pkgName = `rx-cg-fixture-${randomUUID().replaceAll('-', '')}`;
 
     const pkgDir = path.join(tempDir, 'node_modules', pkgName);
     await mkdir(pkgDir, { recursive: true });

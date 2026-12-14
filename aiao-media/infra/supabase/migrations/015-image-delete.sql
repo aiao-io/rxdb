@@ -68,7 +68,7 @@ INSERT INTO media_private.image_references(workspace_id,source_id,sha256,kind,re
   SELECT DISTINCT r."workspaceId",r."sourceId",media_private.image_payload_hash(s.data->>'payload'),'retained',r.id::text,
     (SELECT f.id FROM public.media_file_records f WHERE f."workspaceId"=r."workspaceId" AND f."sourceId"=r."sourceId"
       AND f.sha256=media_private.image_payload_hash(s.data->>'payload') ORDER BY f.deleted,f."createdAt" DESC,f.id LIMIT 1)
-  FROM public.rxdb_change c JOIN public.media_sync_records r ON c."entityId"=r.id::text AND r.kind='work'
+  FROM public.rx_change c JOIN public.media_sync_records r ON c."entityId"=r.id::text AND r.kind='work'
   CROSS JOIN LATERAL (VALUES (c."beforeData"),(c."afterData")) s(data)
   WHERE c.namespace='public' AND c.entity='MediaSyncRecord' AND c."branchId"='main'
     AND media_private.image_payload_hash(s.data->>'payload') IS NOT NULL
@@ -144,7 +144,7 @@ BEGIN
       (file_id IS NULL AND workspace_id=v_file."workspaceId" AND source_id=v_file."sourceId" AND sha256=v_file.sha256);
   SELECT count(*) INTO v_transfers FROM public.media_file_records WHERE "workspaceId"=v_file."workspaceId"
     AND "sourceId"=v_file."sourceId" AND status IN ('pending','needs_review') AND NOT deleted;
-  SELECT count(*) INTO v_history FROM public.rxdb_change WHERE namespace='public' AND entity='MediaSyncRecord' AND "branchId"='main'
+  SELECT count(*) INTO v_history FROM public.rx_change WHERE namespace='public' AND entity='MediaSyncRecord' AND "branchId"='main'
     AND "entityId"=v_work.id::text AND (NOT "snapshotComplete" OR
       (NULLIF("beforeData",'null'::jsonb) IS NULL AND NULLIF("afterData",'null'::jsonb) IS NULL) OR
       (NULLIF("beforeData",'null'::jsonb) IS NOT NULL AND media_private.image_payload_hash("beforeData"->>'payload') IS NULL) OR

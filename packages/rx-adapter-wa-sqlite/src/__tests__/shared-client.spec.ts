@@ -162,7 +162,7 @@ describe('SharedWorker 上多个标签页共用一个客户端（US-314 B2.3b）
     const orphan = wrap<WaSqliteClient>(connectSharedWorker(workerName).port);
     // 适配器按 AiaoRx 的物理库名 init（带版本后缀），身份对不上会被当成冲突的配置拒掉
     await orphan.init(b.config.dbName, { ...LOAD_OPTIONS, sharedWorker: true });
-    await navigator.locks.request(`rxdb-sqlite-shared-client:wa-sqlite:${b.config.dbName}`, async () => {
+    await navigator.locks.request(`rx-sqlite-shared-client:wa-sqlite:${b.config.dbName}`, async () => {
       await orphan.execute('CREATE TABLE orphan_probe (x INTEGER)');
       await orphan.execute('BEGIN');
       await orphan.execute('INSERT INTO orphan_probe VALUES (1)');
@@ -178,7 +178,7 @@ describe('SharedWorker 上多个标签页共用一个客户端（US-314 B2.3b）
 
 describe('客户端按持有者计数（US-314 B2.3b）', () => {
   /** 一张进 update hook 的表：客户端只为这几张系统表派变更事件 */
-  const WATCHED = '"rxdb$rxdb_change"';
+  const WATCHED = '"rx$rx_change"';
 
   it('release 只释放当前持有者的远端监听代理，重复交还不重复释放', async () => {
     const client = new WaSqliteClient();

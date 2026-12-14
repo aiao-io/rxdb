@@ -241,7 +241,7 @@ export async function dispatch_switch_events(
 /**
  * 构建插入 AiaoRxChange 记录的 SQL
  *
- * FR-006: sync-pull 带进来的 patch 是明文，写入 rxdb_change 之前必须封装加密
+ * FR-006: sync-pull 带进来的 patch 是明文，写入 rx_change 之前必须封装加密
  * 后才能落盘，避免在历史表中泄露明文。
  */
 async function buildLocalChangesSql(

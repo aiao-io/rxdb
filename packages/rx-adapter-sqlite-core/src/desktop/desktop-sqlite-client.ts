@@ -86,7 +86,7 @@ export interface DesktopSqliteClientOptions {
  * Electron 下由 `contextBridge.exposeInMainWorld(DESKTOP_HOST_TRANSPORT_KEY, ...)` 注入。
  * 名字带包前缀是为了避免与宿主应用自己的全局撞车。
  */
-export const DESKTOP_HOST_TRANSPORT_KEY = '__aiaoRxdbDesktopHost__';
+export const DESKTOP_HOST_TRANSPORT_KEY = '__aiaoRxDesktopHost__';
 
 const isDesktopHostTransport = (value: unknown): value is DesktopHostTransport =>
   typeof (value as DesktopHostTransport | undefined)?.request === 'function' &&

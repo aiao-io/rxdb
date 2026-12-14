@@ -36,13 +36,13 @@ use super::error::{ErrorCode, HostError, HostResult};
 use super::script::{is_read_only_statement, split_sqlite_script};
 
 /// 注册给 SQLite 的通知函数名；触发器体内调用它把行变更捎回宿主。
-const NOTIFY_FUNCTION_NAME: &str = "rxdb_desktop_notify";
+const NOTIFY_FUNCTION_NAME: &str = "rx_desktop_notify";
 
 /// TEMP 触发器名前缀，方便诊断时一眼认出是本适配器装的。
-const TRIGGER_PREFIX: &str = "rxdb_desktop_notify";
+const TRIGGER_PREFIX: &str = "rx_desktop_notify";
 
 /// 适配器自有的系统表；只有它们上面装变更通知触发器。
-const WATCH_TABLES: [&str; 3] = ["rxdb$rxdb_change", "rxdb$rxdb_branch", "rxdb$rxdb_migration"];
+const WATCH_TABLES: [&str; 3] = ["rx$rx_change", "rx$rx_branch", "rx$rx_migration"];
 
 /// `SQLiteChangeType`，与 `@aiao/rx-adapter-sqlite-core` 的枚举同值。
 const SQLITE_DELETE: i64 = 9;
@@ -296,7 +296,7 @@ fn classify(error: &rusqlite::Error, fallback: ErrorCode) -> ErrorCode {
 
 /// 打开失败的原因，不带库文件的物理路径。
 ///
-/// rusqlite 会把路径接在 `SQLITE_CANTOPEN` 的消息后面（`unable to open database file: /…/rxdb-data/…`），
+/// rusqlite 会把路径接在 `SQLITE_CANTOPEN` 的消息后面（`unable to open database file: /…/rx-data/…`），
 /// 原样回给 renderer 就泄露了应用数据目录（AC#4）。结果码自己的描述已经说清原因，
 /// 例如 `Error code 14: Unable to open the database file`。
 fn open_failure_reason(error: &rusqlite::Error) -> String {
@@ -940,7 +940,7 @@ mod tests {
     }
 
     fn harness(batch_timeout_ms: u64) -> Harness {
-        let directory = std::env::temp_dir().join(format!("rxdb-engine-{}", uuid::Uuid::new_v4()));
+        let directory = std::env::temp_dir().join(format!("rx-engine-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&directory).unwrap();
         let (sender, events): (Sender<ChangeEvent>, Receiver<ChangeEvent>) = channel();
         let engine = Engine::open(EngineOptions {
@@ -1041,15 +1041,15 @@ mod tests {
     #[test]
     fn still_schedules_pending_changes_when_a_later_statement_fails() {
         let mut harness = harness(0);
-        run(&mut harness.engine, "CREATE TABLE \"rxdb$rxdb_change\" (a INTEGER)");
+        run(&mut harness.engine, "CREATE TABLE \"rx$rx_change\" (a INTEGER)");
         let failed = harness.engine.execute(
-            "INSERT INTO \"rxdb$rxdb_change\" VALUES (1); INSERT INTO \"no_such_table\" VALUES (1);",
+            "INSERT INTO \"rx$rx_change\" VALUES (1); INSERT INTO \"no_such_table\" VALUES (1);",
             &[],
         );
         assert!(failed.is_err());
 
         let event = harness.events.recv_timeout(Duration::from_secs(5)).unwrap();
-        assert_eq!(event.table_name, "rxdb$rxdb_change");
+        assert_eq!(event.table_name, "rx$rx_change");
         assert_eq!(event.row_ids.len(), 1);
     }
 
@@ -1128,7 +1128,7 @@ mod tests {
 
     /// 只建目录、不开引擎，供两条失败路径的用例自己摆检材。
     fn temp_directory() -> TempDirectory {
-        let path = std::env::temp_dir().join(format!("rxdb-engine-{}", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("rx-engine-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&path).unwrap();
         TempDirectory(path)
     }
@@ -1426,18 +1426,18 @@ mod tests {
     #[test]
     fn batches_change_events_for_watched_tables() {
         let mut harness = harness(0);
-        run(&mut harness.engine, "CREATE TABLE \"rxdb$rxdb_change\" (a INTEGER)");
+        run(&mut harness.engine, "CREATE TABLE \"rx$rx_change\" (a INTEGER)");
         run(&mut harness.engine, "CREATE TABLE other (a INTEGER)");
         run(&mut harness.engine, "INSERT INTO other VALUES (1)");
         run(
             &mut harness.engine,
-            "INSERT INTO \"rxdb$rxdb_change\" VALUES (1), (2)",
+            "INSERT INTO \"rx$rx_change\" VALUES (1), (2)",
         );
 
         let event = harness.events.recv_timeout(Duration::from_secs(5)).unwrap();
         assert_eq!(event.change_type, SQLITE_INSERT);
         assert_eq!(event.db_name, "main");
-        assert_eq!(event.table_name, "rxdb$rxdb_change");
+        assert_eq!(event.table_name, "rx$rx_change");
         assert_eq!(event.row_ids, [1, 2]);
         assert!(event.record_at_ms > 0);
         assert!(harness.events.try_recv().is_err(), "unwatched tables must stay silent");
@@ -1454,14 +1454,14 @@ mod tests {
     fn reinstalls_notify_triggers_that_a_rollback_took_away() {
         let mut harness = harness(0);
         run(&mut harness.engine, "BEGIN IMMEDIATE");
-        run(&mut harness.engine, "CREATE TABLE \"rxdb$rxdb_change\" (a INTEGER)");
+        run(&mut harness.engine, "CREATE TABLE \"rx$rx_change\" (a INTEGER)");
         run(&mut harness.engine, "ROLLBACK");
 
-        run(&mut harness.engine, "CREATE TABLE \"rxdb$rxdb_change\" (a INTEGER)");
-        run(&mut harness.engine, "INSERT INTO \"rxdb$rxdb_change\" VALUES (1)");
+        run(&mut harness.engine, "CREATE TABLE \"rx$rx_change\" (a INTEGER)");
+        run(&mut harness.engine, "INSERT INTO \"rx$rx_change\" VALUES (1)");
 
         let event = harness.events.recv_timeout(Duration::from_secs(5)).unwrap();
-        assert_eq!(event.table_name, "rxdb$rxdb_change");
+        assert_eq!(event.table_name, "rx$rx_change");
         assert_eq!(event.row_ids, [1]);
     }
 
@@ -1469,8 +1469,8 @@ mod tests {
     #[test]
     fn does_not_dispatch_while_a_statement_is_still_running() {
         let mut harness = harness(1_000);
-        run(&mut harness.engine, "CREATE TABLE \"rxdb$rxdb_branch\" (a INTEGER)");
-        run(&mut harness.engine, "INSERT INTO \"rxdb$rxdb_branch\" VALUES (1)");
+        run(&mut harness.engine, "CREATE TABLE \"rx$rx_branch\" (a INTEGER)");
+        run(&mut harness.engine, "INSERT INTO \"rx$rx_branch\" VALUES (1)");
         assert!(harness.events.try_recv().is_err());
         // 关闭时同步补发，最后一批写入的通知不会被吞掉。
         harness.engine.close().unwrap();
@@ -1488,19 +1488,19 @@ mod tests {
     #[test]
     fn never_splits_one_statement_across_two_batches() {
         let mut harness = harness(50);
-        run(&mut harness.engine, "CREATE TABLE \"rxdb$rxdb_change\" (a INTEGER)");
+        run(&mut harness.engine, "CREATE TABLE \"rx$rx_change\" (a INTEGER)");
         // 先落一行并设下截止时间，让下一次 `execute()` 在「批次已到期」的状态下开跑。
         // 截止时间只在语句之间设，因此这是唯一能让 flusher 在语句执行中途醒来的前提。
-        run(&mut harness.engine, "INSERT INTO \"rxdb$rxdb_change\" VALUES (0)");
+        run(&mut harness.engine, "INSERT INTO \"rx$rx_change\" VALUES (0)");
 
         // 两次写入之间隔着一段纯计算，整条脚本远长于 debounce 与硬上限（两者都 <= 100ms）。
         let started_at = Instant::now();
         run(
             &mut harness.engine,
-            "INSERT INTO \"rxdb$rxdb_change\" VALUES (1); \
+            "INSERT INTO \"rx$rx_change\" VALUES (1); \
              SELECT count(*) FROM (WITH RECURSIVE spin(n) AS \
                (SELECT 1 UNION ALL SELECT n + 1 FROM spin WHERE n < 3000000) SELECT n FROM spin); \
-             INSERT INTO \"rxdb$rxdb_change\" VALUES (2);",
+             INSERT INTO \"rx$rx_change\" VALUES (2);",
         );
         assert!(
             started_at.elapsed() > Duration::from_millis(MAX_BATCH_WAIT_MS),
@@ -1520,10 +1520,10 @@ mod tests {
     #[test]
     fn forces_a_flush_at_the_hard_deadline() {
         let mut harness = harness(60_000);
-        run(&mut harness.engine, "CREATE TABLE \"rxdb$rxdb_change\" (a INTEGER)");
+        run(&mut harness.engine, "CREATE TABLE \"rx$rx_change\" (a INTEGER)");
         let started_at = Instant::now();
         while started_at.elapsed() < Duration::from_millis(MAX_BATCH_WAIT_MS * 2) {
-            run(&mut harness.engine, "INSERT INTO \"rxdb$rxdb_change\" VALUES (1)");
+            run(&mut harness.engine, "INSERT INTO \"rx$rx_change\" VALUES (1)");
         }
         let event = harness.events.recv_timeout(Duration::from_secs(5)).unwrap();
         assert!(!event.row_ids.is_empty());
@@ -1545,11 +1545,11 @@ mod tests {
     #[test]
     fn drops_the_changes_written_while_muted_and_resumes_once_unmuted() {
         let mut harness = harness(0);
-        run(&mut harness.engine, "CREATE TABLE \"rxdb$rxdb_change\" (a INTEGER)");
+        run(&mut harness.engine, "CREATE TABLE \"rx$rx_change\" (a INTEGER)");
         harness.engine.set_change_events_muted(true).unwrap();
-        run(&mut harness.engine, "INSERT INTO \"rxdb$rxdb_change\" VALUES (1)");
+        run(&mut harness.engine, "INSERT INTO \"rx$rx_change\" VALUES (1)");
         harness.engine.set_change_events_muted(false).unwrap();
-        run(&mut harness.engine, "INSERT INTO \"rxdb$rxdb_change\" VALUES (2)");
+        run(&mut harness.engine, "INSERT INTO \"rx$rx_change\" VALUES (2)");
         harness.engine.close().unwrap();
 
         let delivered: Vec<ChangeEvent> = harness.events.try_iter().collect();
@@ -1561,10 +1561,10 @@ mod tests {
     #[test]
     fn still_delivers_the_batch_recorded_before_muting() {
         let mut harness = harness(1_000);
-        run(&mut harness.engine, "CREATE TABLE \"rxdb$rxdb_change\" (a INTEGER)");
-        run(&mut harness.engine, "INSERT INTO \"rxdb$rxdb_change\" VALUES (1)");
+        run(&mut harness.engine, "CREATE TABLE \"rx$rx_change\" (a INTEGER)");
+        run(&mut harness.engine, "INSERT INTO \"rx$rx_change\" VALUES (1)");
         harness.engine.set_change_events_muted(true).unwrap();
-        run(&mut harness.engine, "INSERT INTO \"rxdb$rxdb_change\" VALUES (2)");
+        run(&mut harness.engine, "INSERT INTO \"rx$rx_change\" VALUES (2)");
         harness.engine.close().unwrap();
 
         let delivered: Vec<ChangeEvent> = harness.events.try_iter().collect();

@@ -11,7 +11,7 @@
  * 1. 错误码是稳定的 `disk_full`，不是一句只能读给人看的自由文本；
  * 2. 错误里只有相对路径（AC#4 不回归）；
  * 3. 目标文件不存在 —— 原子提交意味着失败的写入不留半成品；
- * 4. 父目录里没有遗留的 `.rxdb-tmp` —— 临时文件被回收了，不是把满盘继续占着。
+ * 4. 父目录里没有遗留的 `.rx-tmp` —— 临时文件被回收了，不是把满盘继续占着。
  * 少了第 3、4 条，一个「报错但把半截文件留在那儿」的实现照样能让前两条过关，
  * 而那正是磁盘满场景下最难收拾的形态。
  *
@@ -38,13 +38,13 @@ import { TAURI_ADAPTER_NAME } from '../src/index.js';
 import { createRustHostTransport } from './rust-host-transport.js';
 
 /** 与 `rust/src/paths.rs` 的 `STORAGE_DIRECTORY` 逐字相同。 */
-const STORAGE_DIRECTORY = 'rxdb-files';
+const STORAGE_DIRECTORY = 'rx-files';
 
 /** 与 `src/app/setup_rx_desktop.ts` 的 `DESKTOP_STORAGE_ROOT_DIR` 逐字相同。 */
 const ROOT_DIR = 'files';
 
-/** 与 `rust/src/file/mod.rs` 的临时文件命名（`.{write_id}.rxdb-tmp`）对齐的后缀。 */
-const TEMPORARY_SUFFIX = '.rxdb-tmp';
+/** 与 `rust/src/file/mod.rs` 的临时文件命名（`.{write_id}.rx-tmp`）对齐的后缀。 */
+const TEMPORARY_SUFFIX = '.rx-tmp';
 
 const FRAME_BYTES = DESKTOP_HOST_MAX_FILE_CHUNK_BYTES;
 
@@ -101,7 +101,7 @@ const attachRamDisk = (): SmallVolume => {
       throw new Error(`refusing to format ${device}: it is not a virtual device`);
     }
     // 卷名前缀固定为 rx：本地放行规则按它收窄（.claude/settings.local.json）。
-    const name = `rxdbfull${String(process.pid)}`;
+    const name = `rxfull${String(process.pid)}`;
     run('diskutil', ['eraseVolume', 'HFS+', name, device]);
     return { mountPoint: join('/Volumes', name), release };
   } catch (error) {
@@ -112,7 +112,7 @@ const attachRamDisk = (): SmallVolume => {
 
 /** Linux：挂一块 tmpfs。`mode=0777` 省掉一次 chown。 */
 const mountTmpfs = (): SmallVolume => {
-  const mountPoint = mkdtempSync(join(tmpdir(), 'rxdb-tauri-full-'));
+  const mountPoint = mkdtempSync(join(tmpdir(), 'rx-tauri-full-'));
   run('sudo', ['-n', 'mount', '-t', 'tmpfs', '-o', `size=${String(VOLUME_MIB)}m,mode=0777`, 'tmpfs', mountPoint]);
   return {
     mountPoint,
@@ -136,7 +136,7 @@ const mountTmpfs = (): SmallVolume => {
  */
 const canMountTmpfs = (): boolean => {
   if (!hasPasswordlessSudo()) return false;
-  const probe = mkdtempSync(join(tmpdir(), 'rxdb-tauri-probe-'));
+  const probe = mkdtempSync(join(tmpdir(), 'rx-tauri-probe-'));
   try {
     run('sudo', ['-n', 'mount', '-t', 'tmpfs', '-o', 'size=1m', 'tmpfs', probe]);
   } catch {
@@ -150,7 +150,7 @@ const canMountTmpfs = (): boolean => {
 
 const CAN_MOUNT = platform === 'darwin' || (platform === 'linux' && canMountTmpfs());
 
-/** 目录下所有以 `.rxdb-tmp` 结尾的残留；正常路径上应为空。 */
+/** 目录下所有以 `.rx-tmp` 结尾的残留；正常路径上应为空。 */
 const temporaryFiles = (directory: string): string[] =>
   existsSync(directory) ? readdirSync(directory).filter(name => name.endsWith(TEMPORARY_SUFFIX)) : [];
 

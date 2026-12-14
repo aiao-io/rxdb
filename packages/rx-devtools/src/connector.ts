@@ -90,7 +90,7 @@ const COMMAND_REQUIRED_CAPABILITY = {
   INSPECT_DB: 'readonly',
   QUERY_ENTITY: 'readonly',
   GET_BRANCHES: 'readonly',
-  DISCONNECT_RXDB: 'full',
+  DISCONNECT_RX: 'full',
   SWITCH_BRANCH: 'full',
   CREATE_BRANCH: 'full',
   DELETE_BRANCH: 'full'
@@ -125,8 +125,8 @@ const DEFAULT_QUERY_LIMIT = 1000;
 /** 分支表的取数上限：分支是人手工建的，量级远小于业务表。 */
 const BRANCH_QUERY_LIMIT = 1000;
 
-/** 上游分支实体的注册名（`@aiao/rx` 的 `RxDBBranch`）。 */
-const BRANCH_ENTITY_NAME = 'RxDBBranch' as const;
+/** 上游分支实体的注册名（`@aiao/rx` 的 `AiaoRxBranch`）。 */
+const BRANCH_ENTITY_NAME = 'AiaoRxBranch' as const;
 
 /**
  * AiaoRX DevTools 连接器。
@@ -264,7 +264,7 @@ export class DevToolsConnector {
    * 断开 connector 通信并清理本地监听。
    *
    * @remarks
-   * **不会**调用 `AiaoRx.disconnectAll()` —— 那是 `DISCONNECT_RXDB` 命令的职责。
+   * **不会**调用 `AiaoRx.disconnectAll()` —— 那是 `DISCONNECT_RX` 命令的职责。
    * 本方法只撤销 {@link init} 的副作用：发一条 `DISCONNECT`、摘掉 message 监听与
    * 全部事件监听、取消在途查询订阅、删掉全局 helper、清空 buffer 并把 sequence 归零。
    * 调用后可以再次 {@link init}（sequence 从 0 重新开始，属于新会话）。
@@ -505,7 +505,7 @@ export class DevToolsConnector {
       case 'DISCONNECT':
         this.#connected = false;
         break;
-      case 'DISCONNECT_RXDB':
+      case 'DISCONNECT_RX':
         void this.#handleDisconnectAiaoRx(message.payload);
         break;
       case 'INSPECT_DB':
@@ -550,7 +550,7 @@ export class DevToolsConnector {
    * 断开被观测的 AiaoRx 实例。
    *
    * @remarks
-   * 并发调用会**合流到同一次断开**：`DISCONNECT_RXDB` 命令、全局 helper 和
+   * 并发调用会**合流到同一次断开**：`DISCONNECT_RX` 命令、全局 helper 和
    * 面板重试可以同时到达，各自独立跑一遍意味着对同一个 adapter 连发 N 次
    * `disconnectAll()` + N 次 `terminate()`，第二次起在已释放的句柄上抛错，
    * 于是"成功的断开"被后到的失败结果覆盖。

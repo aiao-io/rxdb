@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "// targets": "to see all targets run: nx show project rxdb --web",
+  "// targets": "to see all targets run: nx show project rx --web",
   "name": "rx",
   "projectType": "library",
   "sourceRoot": "packages/rx/src",

@@ -113,7 +113,7 @@ const createLocalAdapter = (initial: Row[] = []) => {
   };
 
   // 业务实体之外一律炸。US-025 阶段 D 之前这里还挂着一套系统表替身，因为待提交写的查询
-  // 要经 `getCurrentBranch()` 真去读 `rxdb_branch`；那半边随出站队列搬进
+  // 要经 `getCurrentBranch()` 真去读 `rx_branch`；那半边随出站队列搬进
   // `@aiao/rx-plugin-sync` 之后，读引擎一行 changelog 代码都不再碰（本文件用
   // `noPendingWriteOutbox` 顶上那一问一答）。改成炸而不是留个替身，是把「读引擎不认识
   // 系统表」变成可证伪的断言 —— 偷偷回去读的实现会在这一行响，而不是被替身悄悄接住。

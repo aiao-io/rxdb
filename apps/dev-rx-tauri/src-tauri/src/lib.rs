@@ -252,7 +252,7 @@ fn devtools_message(
 /// `spawn_blocking`，主线程才腾得出手去完成拆窗。
 #[cfg(dev)]
 #[tauri::command]
-async fn rxdb_devtools_recycle_window(app: tauri::AppHandle) -> Result<(), String> {
+async fn rx_devtools_recycle_window(app: tauri::AppHandle) -> Result<(), String> {
     if !selfcheck::devtools_probe_armed(&app) {
         return Err("devtools probe is not armed".to_string());
     }
@@ -323,7 +323,7 @@ const IMPOSTOR_LABEL: &str = "rx-devtools-impostor";
 /// @returns 这扇窗活着期间中继拒掉的帧数。
 #[cfg(dev)]
 #[tauri::command]
-async fn rxdb_devtools_probe_impostor(app: tauri::AppHandle) -> Result<u64, String> {
+async fn rx_devtools_probe_impostor(app: tauri::AppHandle) -> Result<u64, String> {
     use std::sync::atomic::Ordering;
     if !selfcheck::devtools_probe_armed(&app) {
         return Err("devtools probe is not armed".to_string());
@@ -430,27 +430,27 @@ pub fn run() {
             get_platform,
             get_versions,
             check_runtime,
-            aiao_rx_tauri::commands::rxdb_desktop_request,
-            selfcheck::rxdb_selfcheck_report,
-            selfcheck::rxdb_selfcheck_probe_base_url,
+            aiao_rx_tauri::commands::rx_desktop_request,
+            selfcheck::rx_selfcheck_report,
+            selfcheck::rx_selfcheck_probe_base_url,
             // US-905 阶段 1 AC#2：**不**加 `#[cfg(dev)]`。renderer 无条件问一次
             // 「这次要不要跑 DevTools 探针」，release 里它恒回 false；
             // 加了 cfg 的话 release 下这一问会变成 command-not-found，
             // renderer 就得 catch 一个异常来推断构建形态——那是拿异常当控制流。
-            selfcheck::rxdb_selfcheck_devtools_probe,
-            selfcheck::rxdb_selfcheck_backup_probe,
-            selfcheck::rxdb_selfcheck_backup_archive_read,
-            selfcheck::rxdb_selfcheck_backup_archive_append,
+            selfcheck::rx_selfcheck_devtools_probe,
+            selfcheck::rx_selfcheck_backup_probe,
+            selfcheck::rx_selfcheck_backup_archive_read,
+            selfcheck::rx_selfcheck_backup_archive_append,
             // US-905 AC#1：`devtools_message` 命令与它在 `generate_handler!` 里的臂一起
             // 只在 dev 构建中注册（`#[cfg(dev)]` 直接作用于生成出的 match 臂）。
             #[cfg(dev)]
             devtools_message,
             // AC#4：同 label 重开调试窗口；同样只在 dev 构建里注册。
             #[cfg(dev)]
-            rxdb_devtools_recycle_window,
+            rx_devtools_recycle_window,
             // AC#3：开一扇 label 不在白名单里的真窗口去敲中继；同样只在 dev 构建里注册。
             #[cfg(dev)]
-            rxdb_devtools_probe_impostor
+            rx_devtools_probe_impostor
         ])
         .setup(move |app| {
             #[cfg(dev)]
@@ -471,7 +471,10 @@ pub fn run() {
             // 只有主窗口是 AiaoRX 的 connector 与 provider owner。白名单必填的理由见
             // `DesktopHost::new`：应用自有命令不过 capability 门禁，调试窗口（以及将来
             // 任何一扇忘了排除的窗口）否则可以自行开出文件与 SQLite 会话。
-            app.manage(DesktopHost::new(app.handle(), app_data_dir, &[MAIN_WINDOW_LABEL]));
+            // 构造先把改名前的目录布局升级成现名；新旧两代目录都有数据时 setup 失败、应用不启动。
+            let host = DesktopHost::new(app.handle(), app_data_dir, &[MAIN_WINDOW_LABEL])
+                .map_err(|error| error.to_string())?;
+            app.manage(host);
             // US-905：dev 模式开调试窗口；release 无此入口（#[cfg(dev)] 两侧一起消失）。
             // 驱动档位跟着 DevTools 运行档走：没开 DevTools 时窗口不带档位，驱动（若被
             // 自检单独开启）按真实档跑——fake/VFS 档是 DevTools 配置的一部分。

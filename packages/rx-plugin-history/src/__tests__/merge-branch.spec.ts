@@ -99,7 +99,7 @@ describe('merge_branch', () => {
   // ============================================
   //
   // 评审 RXD-050 主张「fromChangeId 是父分支的 change id，却拿去过滤子分支自己的 id，
-  // 两套 id 序列没有可比性」。核对后该前提不成立：`AiaoRxChange.id` 是 `rxdb_change` 表上
+  // 两套 id 序列没有可比性」。核对后该前提不成立：`AiaoRxChange.id` 是 `rx_change` 表上
   // 单一的 integer primary 全局自增（`getAiaoRxChangeSequence` 读 `sqlite_sequence` 亦印证），
   // 全库只有**一条** id 序列。因此分叉点的全局 id 与子分支自己的 id 完全可比：
   // 子分支的变更都在分叉之后创建，其 id 必然大于 fromChangeId。

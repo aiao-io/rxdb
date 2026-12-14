@@ -1,6 +1,6 @@
 # Plugin upgrades and enabling
 
-Plugins are registered with `rxdb.use(pluginFactory, options)` — pass the factory itself, do not call it. Enabling a new plugin usually has three steps: install the package, register the plugin, and mark entity metadata as the plugin requires.
+Plugins are registered with `rx.use(pluginFactory, options)` — pass the factory itself, do not call it. Enabling a new plugin usually has three steps: install the package, register the plugin, and mark entity metadata as the plugin requires.
 
 ## Enabling the full-text search plugin
 
@@ -11,15 +11,15 @@ Take `@aiao/rx-plugin-search` as an example (`sqlite-wasm` / `sqlite` / `sqlitea
 // pnpm add @aiao/rx-plugin-search @aiao/rx-adapter-sqlite-wasm
 
 // 2. Register the plugin in the database configuration
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 
-const db = new RxDB({
+const db = new AiaoRx({
   dbName: 'myapp',
   entities: [Article]
 });
 
 // Register — pass the plugin factory itself, options as the second argument
-db.use(rxDBPluginSearch, {
+db.use(aiaoRxPluginSearch, {
   debounce: 300, // default 300ms; 0 disables it
   pageSize: 50
 });
@@ -61,10 +61,10 @@ The working tree and commit history (`@aiao/rx-plugin-working-tree`) take a diff
 // pnpm add @aiao/rx-plugin-working-tree
 
 // 2. Register — must be before connect(), otherwise core throws while creating tables
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-const db = new RxDB({ dbName: 'myapp', entities: [Todo] });
-db.use(rxDBPluginWorkingTree);
+const db = new AiaoRx({ dbName: 'myapp', entities: [Todo] });
+db.use(aiaoRxPluginWorkingTree);
 await db.connect('sqlite-wasm');
 
 // 3. Enable the capability (idempotent): on an existing database it flips the capability bit and adds branch root nodes; on a new database it is a one-time confirmation

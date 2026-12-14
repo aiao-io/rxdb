@@ -135,7 +135,7 @@ const errorSurfaceOf = (error: unknown): string => {
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-entry-encryption-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-entry-encryption-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });

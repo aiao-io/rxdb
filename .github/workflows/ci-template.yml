@@ -247,6 +247,12 @@ jobs:
       - name: E2E spec copies gate
         run: pnpm audit:e2e-spec-copies
 
+      # 改名之后，旧名（改名前的品牌名）只许出现在账本（requirements/legacy-name-ledger.json）登记过的地方：
+      # 冻结的落盘值、迁移模块与模拟旧库的夹具、历史记录。批量替换完成后没有别的东西拦「某处又写回旧名」，
+      # 也没有东西拦「某个落盘值被顺手改掉」（api-baseline 只记导出名不记常量值）。
+      - name: Legacy name ledger gate
+        run: pnpm audit:legacy-names
+
       - name: Check English and Chinese message catalog keys
         run: pnpm nx run @aiao/source:audit-i18n
 

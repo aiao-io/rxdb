@@ -133,7 +133,7 @@ const createChange = (
     updatedAt: new Date(`2026-01-01T00:00:${String(id).padStart(2, '0')}.000Z`)
   }) as RemoteChange;
 
-/** 与参考 SQL 的 rxdb_pull_bucket_snapshot 同语义：按 id 升序，从上一页最后一个 id 之后接着取 */
+/** 与参考 SQL 的 rx_pull_bucket_snapshot 同语义：按 id 升序，从上一页最后一个 id 之后接着取 */
 const snapshotPage = (
   rows: Record<string, unknown>[],
   afterId: string | null,

@@ -91,7 +91,7 @@ describe('sync-type-utils', () => {
 
     it('should return "none" for SyncType.None with both local and remote', () => {
       const metadata = {
-        name: 'RxDBBranch',
+        name: 'AiaoRxBranch',
         namespace: 'public',
         properties: [],
         sync: {
@@ -477,7 +477,7 @@ describe('sync-type-utils', () => {
           }
         },
         {
-          name: 'RxDBBranch',
+          name: 'AiaoRxBranch',
           namespace: 'public',
           properties: [],
           sync: undefined
@@ -493,13 +493,13 @@ describe('sync-type-utils', () => {
     it('should return empty array if all entities have no sync', () => {
       const entities = [
         {
-          name: 'RxDBBranch',
+          name: 'AiaoRxBranch',
           namespace: 'public',
           properties: [],
           sync: undefined
         },
         {
-          name: 'RxDBChange',
+          name: 'AiaoRxChange',
           namespace: 'public',
           properties: [],
           sync: undefined
@@ -554,7 +554,7 @@ describe('sync-type-utils', () => {
           }
         },
         {
-          name: 'RxDBBranch',
+          name: 'AiaoRxBranch',
           namespace: 'public',
           properties: [],
           sync: undefined
@@ -573,7 +573,7 @@ describe('sync-type-utils', () => {
       expect(grouped.local[0].name).toBe('Draft');
 
       expect(grouped.none).toHaveLength(1);
-      expect(grouped.none[0].name).toBe('RxDBBranch');
+      expect(grouped.none[0].name).toBe('AiaoRxBranch');
     });
 
     it('should return empty groups if no entities', () => {

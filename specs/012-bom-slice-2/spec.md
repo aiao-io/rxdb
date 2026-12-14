@@ -45,7 +45,7 @@
 4. **禁止追溯生效**：发布转移触发器（两后端）要求 `effective_from ≥ 发布当日`（存储层 UTC 日期：SQLite `date('now')` / PG `(now() AT TIME ZONE 'UTC')::date`）；指向**开启态** `bom_history_batch` 的发布跳过该检查，其余校验照常。
 5. **历史装载**：`bom_history_batch`（batch_no PK、state open/closed、append-only + 仅 open→closed 转移）；`item_revision` / `bom_header` 增 `history_batch_no`（可空，FK）；loadHistory 一次事务：开批次 → 写 draft 行 → 发布转移 → 关批次。
 6. **判环作用域与入口**：`(bom_type, org_id)` 物料级并集；入口只有行发生项的 INSERT 与 `child_item_id` UPDATE（`flow_direction` 列不存在，首轮无过滤、无更新入口，列落地时重新生成触发器）；结构归属列已不可改（第 1 步）。
-7. **环错误**：`BomCycleError { path: string[] }`；触发器消息前缀 `rxdb:bom_cycle:`（路径以物料 id 串起）；自环走同一触发器（路径 = 单个物料）。
+7. **环错误**：`BomCycleError { path: string[] }`；触发器消息前缀 `rx:bom_cycle:`（路径以物料 id 串起）；自环走同一触发器（路径 = 单个物料）。
 8. **递归 CTE 兜底**：无闭包表时触发器内递归 CTE 深度硬上限；找到父物料 → 环；未找到且触上限 → 报错不静默通过；未找到且耗尽 → 放行。
 9. **union_only**：插件 API 层接住 `BomCycleError` 后读路径上各边的发生项区间，无共同生效时点 → 附 `union_only` 标记；直连 SQL 被拒只有错误码与路径（有意的）。
 10. **适配器矩阵**：SQLite 家族 + PGlite 触发器（DDL 本仓掌控）；`http` / `supabase` `init()` 显式 fail-fast（无写入期环约束，不静默降级）；`cycleConstraintDdlForRemotePg()` 返回含 `pg_advisory_xact_lock`（按 `(bom_type, org_id)`）与 `transaction_isolation` 检查的 PG DDL 文本，部署与否由使用方负责。

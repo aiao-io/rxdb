@@ -5,7 +5,7 @@
  * - PostgreSQL：SQLSTATE `23P01`（`EXCLUDE USING gist`），约束名取错误对象的 `constraint`
  *   字段，再回退到消息文本 `violates exclusion constraint "…"`（worker 模式 / 错误再包装会丢
  *   字段，与 CHECK 的双重识别同口径）；双方区间取自 `DETAIL`；
- * - SQLite：排他触发器 `RAISE(ABORT, 'rxdb:exclusion_violation:<约束名>:' || <JSON>)`，
+ * - SQLite：排他触发器 `RAISE(ABORT, 'rx:exclusion_violation:<约束名>:' || <JSON>)`，
  *   JSON 是逐维的 `[本行起点, 本行终点, 已有行起点, 已有行终点]`（端点一律 `CAST(… AS TEXT)`，
  *   bigint 不过 JSON 数字、不丢精度）。部分绑定会在消息前回显整条 SQL，取**最后**一次匹配。
  *
@@ -26,8 +26,8 @@ import {
 import type { EntityMetadata } from '../entity/metadata.interface.js';
 import { toCheckViolationErrorForRows } from './check-violation.js';
 
-/** SQLite 排他触发器 `RAISE` 消息的前缀（PG 侧插件触发器也用同一格式 `rxdb:<kind>:<detail>`）。 */
-export const EXCLUSION_VIOLATION_MESSAGE_PREFIX = 'rxdb:exclusion_violation:';
+/** SQLite 排他触发器 `RAISE` 消息的前缀（PG 侧插件触发器也用同一格式 `rx:<kind>:<detail>`）。 */
+export const EXCLUSION_VIOLATION_MESSAGE_PREFIX = 'rx:exclusion_violation:';
 
 /** 识别出的区间排他违约：约束名，加上能拿到的冲突键原文。 */
 export interface ParsedExclusionViolation {
@@ -75,7 +75,7 @@ const sliceJsonArray = (text: string, start: number): string | undefined => {
   return undefined;
 };
 
-/** SQLite 触发器消息：取最后一次 `rxdb:exclusion_violation:` 出现。 */
+/** SQLite 触发器消息：取最后一次 `rx:exclusion_violation:` 出现。 */
 const parseSqliteExclusionMessage = (message: string): ParsedExclusionViolation | undefined => {
   const start = message.lastIndexOf(EXCLUSION_VIOLATION_MESSAGE_PREFIX);
   if (start < 0) return undefined;

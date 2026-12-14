@@ -70,23 +70,39 @@ export const DESKTOP_HOST_MAX_FILE_CHUNK_BYTES = 4 * 1024 * 1024;
  * 宿主未提交写入留在盘上的临时产物后缀。
  *
  * @remarks
- * 两个宿主各自实现 `file.writeBegin`，却都取 `.{writeId}.rxdb-tmp` 这一个形状
+ * 两个宿主各自实现 `file.writeBegin`，却都取 `.{writeId}.rx-tmp` 这一个形状
  * （Electron：`electron-file-host.ts` 的 `temporaryPath`；Tauri：Rust 侧
  * `file/mod.rs` 的 `write_begin`）——它属于线协议的可观测面，而不是某一端的实现细节：
  * 未提交的写入**会被列目录看见**，于是「盘上多出来的这个名字是什么」必须有一个两端共同的答案。
  */
-export const DESKTOP_HOST_TEMPORARY_SUFFIX = '.rxdb-tmp';
+export const DESKTOP_HOST_TEMPORARY_SUFFIX = '.rx-tmp';
 
 /**
- * 临时产物的完整形状：前导点 + 小写 UUID v4 + {@link DESKTOP_HOST_TEMPORARY_SUFFIX}。
+ * 改名前（0.0.28 及更早）的宿主写下的临时产物后缀。
  *
  * @remarks
- * 只比后缀写得**窄得多**是刻意的：判据每放宽一点，一个真实的用户文件就可能被当成临时产物
+ * 只用于**识别**：上一代宿主崩溃留下的临时文件带着它，随存储目录升级搬进新的存储根，
+ * 启动清扫（Electron 宿主的 `sweepTemporaryFiles`、Tauri 的 `sweep_temporary_files`）与诊断快照
+ * 必须同样认得，否则它们在用户的备份域里永远是孤儿。新写入只用 {@link DESKTOP_HOST_TEMPORARY_SUFFIX}。
+ * 不导出：它不是协议的一部分，只是协议上一代的遗留物。
+ *
+ * 可删除条件：确认不再有用户从 0.0.28 及更早版本直接升级（与两个宿主的旧目录名同一时机）。
+ */
+const LEGACY_DESKTOP_HOST_TEMPORARY_SUFFIX = '.rxdb-tmp';
+
+/** 认得的临时产物后缀：现后缀在前，旧后缀只为清扫上一代的遗留。 */
+const DESKTOP_HOST_TEMPORARY_SUFFIXES = [DESKTOP_HOST_TEMPORARY_SUFFIX, LEGACY_DESKTOP_HOST_TEMPORARY_SUFFIX] as const;
+
+/**
+ * 临时产物去掉后缀之后的完整形状：前导点 + 小写 UUID v4。
+ *
+ * @remarks
+ * 比「以后缀结尾」写得**窄得多**是刻意的：判据每放宽一点，一个真实的用户文件就可能被当成临时产物
  * 滤掉，而滤掉它的地方（诊断快照）正是用来回答「有文件没有元数据吗」的——被滤掉的文件
  * 会让那个答案安静地变成「没有」，且没有任何一处会报错。两个宿主的 writeId 都来自
  * `randomUUID()` / `Uuid::new_v4()`，因此小写十六进制与连字符位置都是确定的。
  */
-const DESKTOP_HOST_TEMPORARY_NAME = /^\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.rxdb-tmp$/;
+const DESKTOP_HOST_TEMPORARY_STEM = /^\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
  * 判断一个**物理**文件名是不是宿主未提交写入的临时产物。
@@ -98,9 +114,12 @@ const DESKTOP_HOST_TEMPORARY_NAME = /^\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
  * 入参是物理名而不是逻辑名：临时产物由宿主直接命名，从来没经过 `encodePhysicalName`。
  * 反过来，用户的逻辑名不会以「点 + UUID」开头——即便真有，它编码后也是同一串字符，
  * 于是这一小块命名空间归宿主保留。这是本判据唯一放弃的东西，写在这里而不是留给读者推断。
+ *
+ * 改名前的宿主写的是另一个后缀（见 `LEGACY_DESKTOP_HOST_TEMPORARY_SUFFIX`），两种后缀走同一套形状判据。
  */
 export function isDesktopHostTemporaryName(name: string): boolean {
-  return DESKTOP_HOST_TEMPORARY_NAME.test(name);
+  const suffix = DESKTOP_HOST_TEMPORARY_SUFFIXES.find(candidate => name.endsWith(candidate));
+  return suffix !== undefined && DESKTOP_HOST_TEMPORARY_STEM.test(name.slice(0, -suffix.length));
 }
 
 /** 相对存储根的路径整体长度上限（字符）。 */

@@ -67,13 +67,13 @@ const createSwitchAdapter = (options: SwitchAdapterOptions = {}) => {
       }
       // 熄灭与点亮是两条独立的 execute，桩要分别作答：两条都回同一批行的话，
       // 「两侧的行都进事件派发」这一点就成了桩的巧合，而不是被测代码的行为。
-      if (sql.includes('UPDATE "rxdb$rxdb_branch"')) {
+      if (sql.includes('UPDATE "rx$rx_branch"')) {
         if (options.branchResultUndefined) return undefined as unknown as SqliteSuccessResult;
         const rows = (sql.includes('activeKey = NULL') ? options.deactivateRows : options.branchRows) ?? [];
         return successResult(sql, rows.length, [{ columns: branchColumns, rows }]);
       }
       // 切换之前查目标分支有没有被可写检出位持有（US-314 B1.2）
-      if (sql.startsWith('SELECT activeKey FROM "rxdb$rxdb_branch"')) {
+      if (sql.startsWith('SELECT activeKey FROM "rx$rx_branch"')) {
         return successResult(sql, 0, [{ columns: ['activeKey'], rows: [[options.targetActiveKey ?? null]] }]);
       }
       if (sql.trimStart().startsWith('SELECT')) {
@@ -116,7 +116,7 @@ const branchUpdatesOf = (sql: string): string[] =>
   sql
     .split(';')
     .map(statement => statement.trim())
-    .filter(statement => statement.startsWith('UPDATE') && statement.includes('rxdb_branch'));
+    .filter(statement => statement.startsWith('UPDATE') && statement.includes('rx_branch'));
 
 describe('generateSwitchBranchSql', () => {
   it('应为开启日志的实体重建触发器并更新 activated 标记', () => {
@@ -175,7 +175,7 @@ describe('generateSwitchBranchSql', () => {
     const sql = generateSwitchBranchSql(adapter, 'main');
 
     // AiaoRxBranch 等系统表 log: false，不应重建触发器
-    expect(sql).not.toContain('"rxdb$rxdb_branch_insert"');
+    expect(sql).not.toContain('"rx$rx_branch_insert"');
   });
 
   it('branchId 含单引号时应被转义', () => {
@@ -221,7 +221,7 @@ describe('switch_branch', () => {
 
     expect(options.prepare).toHaveBeenCalledWith({ executor: expect.anything(), targetBranchId: 'main' });
     expect(calls.some(call => call.sql.includes('DROP TRIGGER'))).toBe(true);
-    expect(calls.some(call => call.sql.includes('rxdb_branch'))).toBe(true);
+    expect(calls.some(call => call.sql.includes('rx_branch'))).toBe(true);
     // 分支切换未返回任何行时不应派发事件
     expect(dispatched).toEqual([]);
   });
@@ -261,7 +261,7 @@ describe('switch_branch', () => {
 
     await switch_branch(adapter, switchOptions('feature'));
 
-    const branchCalls = calls.filter(call => call.sql.includes('UPDATE "rxdb$rxdb_branch"'));
+    const branchCalls = calls.filter(call => call.sql.includes('UPDATE "rx$rx_branch"'));
     expect(branchCalls).toHaveLength(2);
     expect(branchCalls[0].sql).toContain('activeKey = NULL');
     expect(branchCalls[1].sql).toContain(`activeKey = '*active*'`);
@@ -295,7 +295,7 @@ describe('switch_branch', () => {
     expect(calls.some(call => call.sql.startsWith('UPDATE "public$todos"'))).toBe(true);
     expect(calls.some(call => call.sql === 'DELETE FROM sqlite_sequence WHERE name = ?')).toBe(true);
     const seqInsert = calls.find(call => call.sql === 'INSERT INTO sqlite_sequence(name, seq) VALUES(?, ?)');
-    expect(seqInsert?.params).toEqual(['rxdb$rxdb_change', 42]);
+    expect(seqInsert?.params).toEqual(['rx$rx_change', 42]);
 
     // 事件顺序：分支 UPDATE（无行则跳过）→ DELETE → INSERT → UPDATE
     expect(dispatched.some(event => event instanceof EntityLocalRemovedEvent)).toBe(true);
@@ -321,7 +321,7 @@ describe('switch_branch', () => {
     // 2. **一条写都没发**——只断错误类型的话，一个「先删触发器再校验」的实现照样能过，
     //    而那正是两事务版本留下的那个窗口。排在它前面的只有一次只读：目标分支有没有被持有。
     await expect(switch_branch(adapter, options)).rejects.toBe(rejection);
-    expect(calls).toEqual([{ sql: 'SELECT activeKey FROM "rxdb$rxdb_branch" WHERE id = ?', params: ['feature'] }]);
+    expect(calls).toEqual([{ sql: 'SELECT activeKey FROM "rx$rx_branch" WHERE id = ?', params: ['feature'] }]);
     expect(dispatched).toEqual([]);
   });
 
@@ -336,7 +336,7 @@ describe('switch_branch', () => {
     expect(error).toBeInstanceOf(WorktreeBranchHeldError);
     expect(error).toMatchObject({ branchId: 'feature', holderKey: '*worktree:wt1*' });
     expect(options.prepare).not.toHaveBeenCalled();
-    expect(calls).toEqual([{ sql: 'SELECT activeKey FROM "rxdb$rxdb_branch" WHERE id = ?', params: ['feature'] }]);
+    expect(calls).toEqual([{ sql: 'SELECT activeKey FROM "rx$rx_branch" WHERE id = ?', params: ['feature'] }]);
     expect(dispatched).toEqual([]);
   });
 
@@ -352,7 +352,7 @@ describe('switch_branch', () => {
     await switch_branch(adapter, { prepare, actions: { deletes: new Map(), inserts: new Map(), updates: new Map() } });
 
     expect(prepare).toHaveBeenCalledWith({ executor: expect.anything(), targetBranchId: 'feature' });
-    expect(calls.some(call => call.sql.includes('"rxdb$rxdb_branch"') && !call.sql.includes('"activated" = ?'))).toBe(
+    expect(calls.some(call => call.sql.includes('"rx$rx_branch"') && !call.sql.includes('"activated" = ?'))).toBe(
       false
     );
     expect(calls.some(call => call.sql.includes('CREATE TRIGGER') && call.sql.includes(`'feature'`))).toBe(true);
@@ -365,6 +365,6 @@ describe('switch_branch', () => {
     await switch_branch(adapter, switchOptions('main'));
 
     expect(calls.some(call => call.sql.includes('DROP TRIGGER'))).toBe(true);
-    expect(calls.filter(call => call.sql.includes('UPDATE "rxdb$rxdb_branch"'))).toHaveLength(2);
+    expect(calls.filter(call => call.sql.includes('UPDATE "rx$rx_branch"'))).toHaveLength(2);
   });
 });

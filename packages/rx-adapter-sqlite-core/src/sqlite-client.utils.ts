@@ -75,7 +75,7 @@ export const WAL_AUTOCHECKPOINT_PAGES = 1000;
  * 触发实体事件派发的系统表集合。
  * 仅这三张表的 update_hook 事件会被上抛为 AiaoRxChange / AiaoRxBranch / AiaoRxMigration 事件。
  */
-export const WATCH_TABLES = new Set(['rxdb$rxdb_change', 'rxdb$rxdb_branch', 'rxdb$rxdb_migration']);
+export const WATCH_TABLES = new Set(['rx$rx_change', 'rx$rx_branch', 'rx$rx_migration']);
 
 const REGEXP_CACHE = new Map<string, RegExp>();
 const REGEXP_CACHE_MAX = 128;

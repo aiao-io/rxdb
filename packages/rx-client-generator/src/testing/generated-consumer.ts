@@ -127,7 +127,7 @@ export const compileGeneratedConsumer = async (
 ): Promise<string[]> => {
   const pluginStubs = options.pluginStubs ?? [];
   const coreReexports = new Set(pluginStubs.flatMap(stub => stub.reexportsFromCore ?? []));
-  const root = await mkdtemp(path.join(tmpdir(), 'rxdb-generated-consumer-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'rx-generated-consumer-'));
   const generatedDir = path.join(root, 'generated');
   const consumerPath = path.join(root, 'consumer.ts');
   const configPath = path.join(root, 'tsconfig.json');

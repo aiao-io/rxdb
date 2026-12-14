@@ -25,11 +25,11 @@ npm install @aiao/rx-plugin-tree-vue
 ## 2. `use()` 必须排在 `init()` 之前
 
 ```typescript
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 
-const db = new RxDB(config);
-db.use(rxDBPluginTree); // ← 必须在 connect() / init() 之前
+const db = new AiaoRx(config);
+db.use(aiaoRxPluginTree); // ← 必须在 connect() / init() 之前
 await db.connect('sqlite-wasm');
 ```
 
@@ -37,7 +37,7 @@ await db.connect('sqlite-wasm');
 
 ```
 Repository 'TreeRepository' not found for entity 'Menu'. 已注册的仓储：Repository, GraphRepository。
-该仓储由插件注册，请确认已在 init() 之前 rxdb.use(...) 对应插件。
+该仓储由插件注册，请确认已在 init() 之前 rx.use(...) 对应插件。
 ```
 
 ## 3. 符号搬家对照
@@ -134,13 +134,13 @@ No repository generator registered for "TreeRepository" (entity Menu). Add "@aia
 `@GraphEntity` 同理，声明 `'@aiao/rx-plugin-graph/generator#GraphRepositoryGenerator'`。
 只用 `@Entity` 的项目不受影响——默认的 `Repository` 生成器仍内置。
 
-如果你是在代码里直接用 `RxDBClientGenerator`（而不是走 CLI），改成：
+如果你是在代码里直接用 `AiaoRxClientGenerator`（而不是走 CLI），改成：
 
 ```diff
-  import { RxDBClientGenerator } from '@aiao/rx-client-generator';
+  import { AiaoRxClientGenerator } from '@aiao/rx-client-generator';
 + import { TreeRepositoryGenerator } from '@aiao/rx-plugin-tree/generator';
 
-  const generator = new RxDBClientGenerator();
+  const generator = new AiaoRxClientGenerator();
 + generator.registerRepositoryGenerator(new TreeRepositoryGenerator());
   generator.addEntity(Menu);
   generator.exec();
@@ -175,7 +175,7 @@ PGlite / SQLite Core / Supabase 不再运行时加载 tree 插件；仅通过可
 
 - `TREE_MAX_LEVEL` 已移除，不再提供用户查询深度的全局上限。不要把旧常量当作「无限深度」，省略 `level` 即可。
 - `assertTreeLevel` 返回 `number | undefined`；省略时返回 `undefined`，显式值必须是非负安全整数，
-  负数、小数、`NaN`、无穷大、非数字及不安全整数一律抛 `RxDBError`，不裁剪、不改写为默认值。
+  负数、小数、`NaN`、无穷大、非数字及不安全整数一律抛 `AiaoRxError`，不裁剪、不改写为默认值。
 - `assertTreeLevel` 仅由 `@aiao/rx-plugin-tree` 提供；核心不导出树领域 API。
   插件、适配器和核心分页共同复用通用校验 `assertOptionalNonNegativeSafeInteger`，适配器无需运行时加载树插件。
 - PGlite / SQLite 在缺省 `level` 时仍有内部 1000 层递归保护；本地增量 merge 通过已访问节点集合终止，

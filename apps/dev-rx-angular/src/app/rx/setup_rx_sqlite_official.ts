@@ -50,7 +50,7 @@ export default () => {
           worker: true,
           workerInstance: new Worker(new URL('./sqlite.worker', import.meta.url), {
             type: 'module',
-            name: 'rxdb-sqlite-worker'
+            name: 'rx-sqlite-worker'
           })
         };
       }

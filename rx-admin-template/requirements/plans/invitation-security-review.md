@@ -13,7 +13,7 @@
 
 服务端：
 
-- 迁移里的 [`admin_invitation_preview`](../../supabase/migrations/202612020245_invitation_preview_decline.sql)：邀请状态约束、通知表的类别与详情两列、通知投影、预览函数及其授权；写法对照 [`rxdb_caller_grants`](../../supabase/migrations/202611290001_rxdb_caller_grants.sql)。
+- 迁移里的 [`admin_invitation_preview`](../../supabase/migrations/202612020245_invitation_preview_decline.sql)：邀请状态约束、通知表的类别与详情两列、通知投影、预览函数及其授权；写法对照 [`rx_caller_grants`](../../supabase/migrations/202611290001_rx_caller_grants.sql)。
 - [`decline()`](../../packages/collaboration/src/server/membership.ts) 所在的成员命令：`invite()`、`invitationOf()`、`demandUsable()`、`accept()`。
 - [`fromInvitee`](../../packages/collaboration/src/server/engine.ts)、`plan()`、`execute()`、`receipt()`、`auditExcluded`；[`route()`](../../packages/collaboration/src/server/handler.ts) 与 `respond()`；[`confirm()`](../../packages/collaboration/src/server/identity.ts)；[`parseCommand()`](../../packages/collaboration/src/server/input.ts)；[`exclusive`](../../packages/collaboration/src/server/scope.ts) 与 `gather()`；[`authorize()`](../../packages/collaboration/src/server/access.ts)；[`PgWorkspaceWriter`](../../packages/collaboration/src/server/pg-workspace.ts) 的加载与写回；[`errorReport()`](../../packages/collaboration/src/server/monitor.ts) 的脱敏。
 
@@ -50,7 +50,7 @@
 
 结论：通过。
 
-- 已验证邮箱：命令在请求时问认证服务（见 ①）；预览在查询时读 `auth.users.email_confirmed_at IS NOT NULL`，与 `rxdb_caller_grants()` 同一做法（迁移第 75～76 行）。
+- 已验证邮箱：命令在请求时问认证服务（见 ①）；预览在查询时读 `auth.users.email_confirmed_at IS NOT NULL`，与 `rx_caller_grants()` 同一做法（迁移第 75～76 行）。
 - 令牌摘要：浏览器 `tokenDigest()` 与服务端 `sha256Hex()` 都是 SHA-256 的十六进制小写，`invitation-link.spec.ts` 的「摘要是明文令牌的 SHA-256 十六进制小写，与服务端的 sha256Hex 逐字相同；明文不出现在摘要里」核对二者逐字相同。加入与拒绝由服务端对明文求摘要，只有摘要的人做不了这两件事；预览收摘要，但还要求调用者的已验证邮箱与受邀邮箱一致，摘要对别人没有用。
 - 比较方式：命令里是 JS 的 `===`，预览里是 SQL 的 `=`，都不是常量时间。判为不可利用：要从时间差逐位推出库里的摘要，得隔着网络、PostgREST 与数据库计时，代价远超收益；即使推出摘要，也只换来邮箱本人才能看到的预览，加入与拒绝仍要明文原像。令牌由两个 `crypto.randomUUID()` 拼成（`createInvitation()`，`invite-view.ts:98`），约 244 位随机。
 - 时序：预览的身份核对是一条语句（主键定位、比摘要、`EXISTS` 查邮箱），工作区不存在、邀请不存在、令牌不对、邮箱不匹配、邮箱未验证都得到同一个空值；命令的核对排在一次认证服务往返之后，内存里的比较不构成可测的时间差。
@@ -81,7 +81,7 @@
 结论：通过。
 
 - 函数声明 `LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''`，引用的表与函数全部带模式名（`admin_private.*`、`auth.users`、`auth.uid()`），内置函数来自总是先被搜索的 `pg_catalog`；只读，不写任何表。
-- 授权：`REVOKE ALL … FROM PUBLIC, anon` 后只 `GRANT EXECUTE … TO authenticated`（迁移第 112～113 行），与 `rxdb_caller_grants()` 相同；`auth.uid()` 为空时另返回空值。`invitation-preview.spec.ts` 的「只授给登录用户：匿名角色与公共角色没有执行权」。
+- 授权：`REVOKE ALL … FROM PUBLIC, anon` 后只 `GRANT EXECUTE … TO authenticated`（迁移第 112～113 行），与 `rx_caller_grants()` 相同；`auth.uid()` 为空时另返回空值。`invitation-preview.spec.ts` 的「只授给登录用户：匿名角色与公共角色没有执行权」。
 - 日志：函数体没有 `RAISE`，没有动态 SQL，入参只作绑定值；浏览器经 supabase-js 的 `rpc()` 以 POST 调用，摘要在请求体里（`call()`，`read-source.ts:74`）。
 - 迁移其余部分：邀请状态约束只在不含已拒绝时替换，已有行都满足新约束；通知投影 `CREATE OR REPLACE VIEW` 保留原有授权，可见范围仍是本人且可读成员；变更请求类通知仍必须带变更请求（条件检查约束）；全部语句可重复执行（PGlite 上连跑两遍）。
 - 拒绝命令的未处理错误：处理函数只把方法与路径交给上报器（`handler.ts:197-198`），`errorReport()` 对消息、详情与堆栈脱敏（邮箱、32 位以上十六进制串、键值形式的令牌），不带请求体与绑定参数；`monitor.spec.ts` 的脱敏用例含拒绝命令的请求体样例。`deploy/scripts/monitor-drill.mjs` 加了一次拒绝命令的 500 演练（本次未运行）。
@@ -121,7 +121,7 @@
 
 1. **移出之前发出的另一份待接受邀请能让被移出的人重新加入。** `accept()` 只拒绝「已接受而本人已不是有效成员」的那一份（`membership.ts:228-230`）；AC#10 有意让对方加入之前发出的另一份邀请保持待接受。管理员在它过期之前把这名成员移出（例如账号被盗用），对方拿那份链接仍能看到可加入的卡片并重新加入，角色按那份邀请给出，可能比移出前更高。契约 C01「如果成员后来被移除，旧邀请不能恢复关系」的上下文是已接受的那一份，是否延伸到移出之前发出的其他邀请需要产品裁决；可选做法是移出成员时一并作废发给其邮箱的待接受邀请，或在邀请记录里继续标出这类邀请。
 2. **非 ASCII 邮箱的大小写映射。** JS 的 `toLowerCase()` 与 PostgreSQL 的 `lower()` 对土耳其语带点 İ、希腊语词尾 Σ 等字符结果不同，管理员按大写输入这类邮箱时，预览与命令可能一边认、一边不认。只会造成误拒，不会让别的账号匹配上；认证服务注册时已把邮箱转成小写，实际触发面很小。
-3. **封禁账号。** 两条路径都不看封禁：认证服务在令牌过期之前仍对已封禁账号返回用户信息，预览也不读 `banned_until`。契约只对自助建空间要求核对封禁，`rxdb_caller_grants()` 同样不看，窗口等于访问令牌有效期。
+3. **封禁账号。** 两条路径都不看封禁：认证服务在令牌过期之前仍对已封禁账号返回用户信息，预览也不读 `banned_until`。契约只对自助建空间要求核对封禁，`rx_caller_grants()` 同样不看，窗口等于访问令牌有效期。
 4. **低价值的推断面。** 受邀人命令发到不存在的工作区时回「当前用户没有操作权限」，发到存在的工作区回身份不符的那一句，可据此判断工作区是否存在；接受命令在本故事之前就是这样，单一工作台部署里工作区标识也不是秘密。拒绝的回执重放不要求 read，操作号被别人用过时回 `idempotency`，但操作号是随机 UUID，猜不到。预览里「已撤销」与「邀请人失权」两种 `voided` 相差一次按主键的查询，隔着网络测不出。
 5. **其他 AC 的证据缺口（不影响上面的结论）。** 拒绝命令在 PostgreSQL 层没有并发用例，也没有用例钉住它属于 `exclusive`；即使退回共享锁，它与接受、撤销、重发、成员命令的排他锁仍互斥，受影响的只是两次首次拒绝同时到达时通知与审计各多一份。预览函数只在 PGlite 上以超级用户身份、用桩表执行，真栈上以 `authenticated` 角色经 PostgREST 调用的用例（故事实现文件清单里的 `read-projections.integration.spec.ts`）还没有。监控演练只加了拒绝命令的一次 500，没有触发预览报错后核对数据库日志的步骤（AC#17）。
 6. **拒绝不推进邀请的版本号。** 管理员停在旧页面上撤销时带的预期版本仍然有效，已拒绝的邀请会被改成已撤销；对受邀人两者都是终态，没有安全影响。

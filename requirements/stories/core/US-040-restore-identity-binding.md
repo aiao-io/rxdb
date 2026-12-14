@@ -32,7 +32,7 @@ tags: [core, backup, identity, sqlite, pglite]
 
    PGlite：[`restorePGliteDatabase()`](../../../packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts) 在恢复出的数据目录上启动引擎，`verifyPGliteRestored()` 在目标对外可见之前核对引擎兼容键与系统表 / 变更编码版本；桌面端的 [`restoreElectronPGliteDatabase()`](../../../packages/rx-adapter-electron/src/pglite/restore-electron-pglite-database.ts) 经 IPC 在 host 的私有实例上走同一份校验。
 
-   三条路径上，身份绑定（`rxdb_migration` 里 `__rxdb_identity__:` 前缀的水位行）都随普通行一起被恢复进来，没有核对。
+   三条路径上，身份绑定（`rx_migration` 里 `__rx_identity__:` 前缀的水位行）都随普通行一起被恢复进来，没有核对。
 
 2. **核对原语在核心里，但不公开。** [`assertIdentityBinding()`](../../../packages/rx/src/system/identity-binding.ts)、`getAiaoRxIdentityKey()` 与水位行前缀都是 `@internal`，适配器只用得到 `@aiao/rx` 的公开面。
 3. **实现了恢复的后端**：SQLite 一族的 `restore()` 在 `rx-adapter-sqlite-core`，wa-sqlite、sqlite-wasm、node SQLite、sqliteai、electron、tauri 共用；PGlite 的恢复是 `rx-adapter-pglite` 的自由函数；桌面端的 PGlite 由 `rx-adapter-electron` 在 host 上恢复。远端适配器（HTTP、Supabase）不提供恢复。

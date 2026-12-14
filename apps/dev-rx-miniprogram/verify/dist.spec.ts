@@ -11,9 +11,9 @@ const APP_ROOT = process.env['VERIFY_DIST_APP_ROOT'] ?? fileURLToPath(new URL('.
 
 const PLATFORM_OUTPUTS = { weapp: 'dist', tt: 'dist-tt' } as const;
 
-const REALM_BINDING = '__rxdbRealm';
+const REALM_BINDING = '__rxRealm';
 
-const REALM_MODULE = 'rxdb-realm.js';
+const REALM_MODULE = 'rx-realm.js';
 
 const appRequire = createRequire(join(APP_ROOT, 'package.json'));
 const adapterRequire = createRequire(appRequire.resolve('@aiao/rx-adapter-miniprogram/package.json'));

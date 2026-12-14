@@ -52,7 +52,7 @@ const QUERY_TIMEOUT_MS = 10_000;
 const MAX_QUERY_LIMIT = 1000;
 
 /** 分支实体的注册名；身份仍由 `rx.config.entities` 里的元数据解析，不硬编码 namespace。 */
-const BRANCH_ENTITY_NAME = 'RxDBBranch';
+const BRANCH_ENTITY_NAME = 'AiaoRxBranch';
 
 /** `database` provider 的构造端口。 */
 export interface DevToolsAiaoRxDatabaseProviderPorts {
@@ -167,7 +167,7 @@ export function createDevToolsAiaoRxDatabaseProvider(
   const descriptor: DevToolsProviderDescriptor = {
     domain: 'database',
     version: 1,
-    kind: 'rxdb',
+    kind: 'rx',
     operations: DEVTOOLS_PROVIDER_OPERATIONS.database,
     runtime: ports.runtime,
     // 数据库领域不传字节：声明非零上限等于允许对端在这个领域上发起 transfer。

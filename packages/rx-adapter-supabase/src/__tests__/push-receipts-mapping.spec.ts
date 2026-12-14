@@ -2,8 +2,8 @@
  * @fileoverview US-218 阶段 B：`mergeChanges` 回执映射（T038 / T051）
  *
  * 覆盖 `git show 8cc005bb:specs/007-us218-rls-push-integrity/contracts/remote-merge-result.md` §3
- * 与 `git show 8cc005bb:specs/007-us218-rls-push-integrity/contracts/rxdb-mutations-receipts.md` §5-6：
- * `mergeChanges` 如何把 `rxdb_mutations`（`p_receipts = true`）的回执（`change_id_mapping` + `entity_results`）
+ * 与 `git show 8cc005bb:specs/007-us218-rls-push-integrity/contracts/rx-mutations-receipts.md` §5-6：
+ * `mergeChanges` 如何把 `rx_mutations`（`p_receipts = true`）的回执（`change_id_mapping` + `entity_results`）
  * 翻译成 `RemoteMergeResult.results`，以及 `dependsOn` 的表引用如何反查回本地实体引用。
  *
  * 全程 mock `client.rpc`，不连远端。
@@ -77,7 +77,7 @@ function callMergeChanges(adapter: AiaoRxAdapterSupabase, changes: IAiaoRxChange
 }
 
 describe('mergeChanges: p_receipts 参数', () => {
-  it('mergeChanges 向 rxdb_mutations 传 p_receipts: true', async () => {
+  it('mergeChanges 向 rx_mutations 传 p_receipts: true', async () => {
     const { adapter, rpc } = createAdapter();
     rpc.mockResolvedValueOnce({
       data: { max_change_id: 1, change_id_mapping: [{ localId: 1, remoteId: 100 }], entity_results: [] },
@@ -87,10 +87,10 @@ describe('mergeChanges: p_receipts 参数', () => {
 
     await callMergeChanges(adapter, [makeChange()]);
 
-    expect(rpc).toHaveBeenCalledWith('rxdb_mutations', expect.objectContaining({ p_receipts: true }));
+    expect(rpc).toHaveBeenCalledWith('rx_mutations', expect.objectContaining({ p_receipts: true }));
   });
 
-  it('mutations() 向 rxdb_mutations 调用时不传 p_receipts（直写路径保持全有或全无）', async () => {
+  it('mutations() 向 rx_mutations 调用时不传 p_receipts（直写路径保持全有或全无）', async () => {
     const { adapter, rpc } = createAdapter();
     rpc.mockResolvedValueOnce({ data: { upserted: [{ id: 'todo-1' }] }, error: null, status: 200 });
 
@@ -378,7 +378,7 @@ describe('mergeChanges: PGRST202（旧 SQL，RPC 未升级）', () => {
     const { adapter, rpc } = createAdapter();
     rpc.mockResolvedValueOnce({
       data: null,
-      error: { message: 'Could not find the function public.rxdb_mutations', code: 'PGRST202' },
+      error: { message: 'Could not find the function public.rx_mutations', code: 'PGRST202' },
       status: 404
     });
 

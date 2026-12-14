@@ -12,9 +12,9 @@
 | 字面量     | `system/sql-literal.ts`：`quoteSqlIdentifier` / `sqlStringLiteral` / `sqlIntegerLiteral` / `sqlBooleanLiteral` / `sqlTimestampLiteral`，全部「转不动就拒绝」                                                                   | 新增非整数字面量；CHECK 编译路径放核心（`entity/check-sql.ts`），两适配器共用                                                              |
 | DDL        | 各适配器各写一份（有意不分叉抽象）：sqlite-core `table/create_table_sql.ts`（列级 CHECK 先例 L98–128 `column_check_sql`；索引 L253–276 无 `WHERE`）；pglite `table/create_table_sql.ts`（`create_table_indexes_sql` L136–153） | CHECK / partial index 加在两侧建表路径；EXCLUDE 只在 PG 侧生成                                                                             |
 | 触发器先例 | sqlite-core `fts5/build-fts-triggers.ts` 纯函数（`CREATE TRIGGER IF NOT EXISTS`）；pglite `fts/build-fts-triggers.ts`（plpgsql 函数 + trigger）                                                                                | SQLite 排他触发器照抄纯函数形态                                                                                                            |
-| 引导链     | `RxDB.connect()`（RxDB.ts L1058–1162）：迁移 → `#ensureEntityTables` → `reconcileEntityIndexes?.(entities)`（L1114）                                                                                                           | 漂移检查加在 L1114 同一时机；新适配器方法，SQLite family 与 PGlite 都实现                                                                  |
-| 版本门槛   | `Oo1ClientBase.version()`（`SELECT sqlite_version()`）已存在；sqlite-core 无门槛判定                                                                                                                                           | 门槛放 sqlite-core 共享层（`RxDBAdapterSqliteBase` 的引导路径），每实例只做一次                                                            |
-| 错误归一   | `RxDBError` 子类模式（RxDBError.ts）；`isUniqueConstraintViolation`（migration.ts L216–224）PG 23505 + SQLite 文本                                                                                                             | 新增 23514 / 23P01 / `rxdb:` 前缀判别，同口径                                                                                              |
+| 引导链     | `AiaoRx.connect()`（AiaoRX.ts L1058–1162）：迁移 → `#ensureEntityTables` → `reconcileEntityIndexes?.(entities)`（L1114）                                                                                                           | 漂移检查加在 L1114 同一时机；新适配器方法，SQLite family 与 PGlite 都实现                                                                  |
+| 版本门槛   | `Oo1ClientBase.version()`（`SELECT sqlite_version()`）已存在；sqlite-core 无门槛判定                                                                                                                                           | 门槛放 sqlite-core 共享层（`AiaoRxAdapterSqliteBase` 的引导路径），每实例只做一次                                                            |
+| 错误归一   | `AiaoRxError` 子类模式（AiaoRxError.ts）；`isUniqueConstraintViolation`（migration.ts L216–224）PG 23505 + SQLite 文本                                                                                                             | 新增 23514 / 23P01 / `rx:` 前缀判别，同口径                                                                                              |
 | 重放顺序   | 两侧 `version/execute_switch_actions.ts` 均 deletes → inserts → updates；`dispatch_switch_events` 随同                                                                                                                         | 改 deletes → updates → inserts，事件分发顺序同步（AC#14）                                                                                  |
 | Tauri      | rusqlite 0.32.1（libsqlite3-sys 0.30.1 → SQLite 3.46.0）；`--locked` 门禁两份 Cargo.lock；0.33 破坏面仅 `create_scalar_function` `FnMut→Fn`（现有闭包已满足，预计零代码改动）；registry 有离线源码                             | Cargo.toml 版本号 + 两份 lock + 文档回写                                                                                                   |
 | 插件先例   | graph（包骨架 / 实体装饰器 / 测试样板）；search（后端注册表 + `bootstrapTransaction` DDL 下发 + 迁移记录签名 + 错误家族）；pglite `btree_gist` 在 `@electric-sql/pglite/dist/contrib` 可用                                     | `packages/rx-plugin-bom` 新建                                                                                                              |
@@ -70,26 +70,26 @@ export interface EntityCheckMetadataOptions {
 新文件 `sqlite-core/src/table/build-exclusion-triggers.ts`（仿 `build-fts-triggers.ts`）：
 
 - 每条排他生成两个触发器（`CREATE TRIGGER IF NOT EXISTS`，名 = 约束名 + `_i` / `_u`）：
-  - `BEFORE INSERT`：`SELECT RAISE(ABORT, 'rxdb:exclusion_violation:' || '<约束名>' || ':' || <冲突行 PK 与两区间>) WHERE EXISTS (SELECT 1 FROM "t" WHERE <相等列 = 相等> AND <区间相交>)`；
+  - `BEFORE INSERT`：`SELECT RAISE(ABORT, 'rx:exclusion_violation:' || '<约束名>' || ':' || <冲突行 PK 与两区间>) WHERE EXISTS (SELECT 1 FROM "t" WHERE <相等列 = 相等> AND <区间相交>)`；
   - `BEFORE UPDATE`：同上，追加 `AND existing."pk" <> NEW."pk"` 排除自身（AC#12）；相等列用 `=`（NULL 不冲突，与 PG 一致）；区间相交 `[]`：`(to IS NULL OR to >= NEW.from) AND (from IS NULL OR from <= NEW.to)`；`[)`：`>` / `<`。
 - 拼接点：`create_tables_sql` 在每表 DDL 后追加（或与既有触发器同批次）。触发器 `RAISE` 的表达式参数是 SQLite ≥ 3.47 能力，版本门槛保证。
 
 ### 4. 版本门槛（sqlite-core 共享层）
 
-`RxDBAdapterSqliteBase` 引导路径（每实例一次、惰性缓存）：`SELECT sqlite_version()`（`SqliteClientLike.version()` / desktop 协议的 version 请求）→ 语义化比较 < 3.47.0 → 抛错点名实际版本与门槛。放在两条 connect 分支都会执行的钩子（`completeBootstrap` 或等价点），不打掉仓内任何宿主（升级后全部达标）。
+`AiaoRxAdapterSqliteBase` 引导路径（每实例一次、惰性缓存）：`SELECT sqlite_version()`（`SqliteClientLike.version()` / desktop 协议的 version 请求）→ 语义化比较 < 3.47.0 → 抛错点名实际版本与门槛。放在两条 connect 分支都会执行的钩子（`completeBootstrap` 或等价点），不打掉仓内任何宿主（升级后全部达标）。
 
-### 5. 漂移检查（新适配器方法 + RxDB.ts 调用点）
+### 5. 漂移检查（新适配器方法 + AiaoRX.ts 调用点）
 
 - `rx-adapter.ts` 新增可选方法 `checkEntityConstraintDrift?(EntityTypes: EntityType[]): Promise<void>`（与 `reconcileEntityIndexes` 同款可选契约）。
-- `RxDB.ts` L1114 之后：实体声明了约束（checks / 带 where 唯一索引 / exclusions）时调用；方法缺席 → 按 AC#6 抛「该适配器不支持声明的存储约束」；方法抛 `RxDBConstraintDriftError`（携带 `missing` / `extra` 名单）。
+- `AiaoRx.ts` L1114 之后：实体声明了约束（checks / 带 where 唯一索引 / exclusions）时调用；方法缺席 → 按 AC#6 抛「该适配器不支持声明的存储约束」；方法抛 `AiaoRxConstraintDriftError`（携带 `missing` / `extra` 名单）。
 - **PGlite 实现**：按 schema 查 `pg_constraint`（contype `c`/`x`）+ `pg_indexes` 索引名，与元数据生成名集合比对（只比 `ck_`/`uq_`/`ex_` 前缀对象，AC#16）。
 - **SQLite 实现**：查 `sqlite_master`——type=`table` 的 `sql` 文本中 `CONSTRAINT "ck_…"` 出现集、type=`index` 的 `uq_…` 名、type=`trigger` 的 `ex_…_i/_u` 名，与生成名集合比对。
 
 ### 6. 错误归一（core）
 
-- `RxDBError.ts` 新增 `RxDBCheckViolationError`（`constraintName`，尽力带实体/列）、`RxDBExclusionViolationError`（`constraintName` + 冲突详情）、`RxDBConstraintDriftError`（`missing` / `extra`）。
-- `system/migration.ts` 旁新增判别：`isCheckConstraintViolation`（PG `23514` / SQLite `CHECK constraint failed: (.+)`）、`isExclusionViolation`（PG `23P01` / 消息前缀 `rxdb:exclusion_violation:`）。
-- 归一接入：找到 `isUniqueConstraintViolation` 的消费点（保存路径），同处把适配器错误包装成上述类（消息骨架一致指归一后的类与字段，AC#1/#4）；直连 SQL 场景只保证 `rxdb:` 前缀消息可读（US-030 技术笔记口径）。
+- `AiaoRxError.ts` 新增 `AiaoRxCheckViolationError`（`constraintName`，尽力带实体/列）、`AiaoRxExclusionViolationError`（`constraintName` + 冲突详情）、`AiaoRxConstraintDriftError`（`missing` / `extra`）。
+- `system/migration.ts` 旁新增判别：`isCheckConstraintViolation`（PG `23514` / SQLite `CHECK constraint failed: (.+)`）、`isExclusionViolation`（PG `23P01` / 消息前缀 `rx:exclusion_violation:`）。
+- 归一接入：找到 `isUniqueConstraintViolation` 的消费点（保存路径），同处把适配器错误包装成上述类（消息骨架一致指归一后的类与字段，AC#1/#4）；直连 SQL 场景只保证 `rx:` 前缀消息可读（US-030 技术笔记口径）。
 
 ### 7. AC#14 重放顺序（两侧 execute_switch_actions）
 
@@ -112,8 +112,8 @@ export interface EntityCheckMetadataOptions {
 
 触发器 DDL 下发（照抄 search 插件）：
 
-- `plugin.ts`：`inject: ['adapter:local']`；`install(scope)` 里 `adapter.bootstrapTransaction` 执行后端 DDL；后端注册表按 adapter 名分 sqlite / pg 两套 `install(plan, executor, migrationStore)`；幂等与漂移靠 `RxDBMigration` 记录名签名（`bom__v1__<table>__<signature>` 之类）；PL/pgSQL 函数侧动态 import。
-- 消息前缀：`rxdb:bom_write_protocol:<列或表>:<detail>`、`rxdb:bom_publish_validation:<detail>`、`rxdb:bom_decimal_format:<field>`。
+- `plugin.ts`：`inject: ['adapter:local']`；`install(scope)` 里 `adapter.bootstrapTransaction` 执行后端 DDL；后端注册表按 adapter 名分 sqlite / pg 两套 `install(plan, executor, migrationStore)`；幂等与漂移靠 `AiaoRxMigration` 记录名签名（`bom__v1__<table>__<signature>` 之类）；PL/pgSQL 函数侧动态 import。
+- 消息前缀：`rx:bom_write_protocol:<列或表>:<detail>`、`rx:bom_publish_validation:<detail>`、`rx:bom_decimal_format:<field>`。
 - 错误家族（`types.ts`，search 先例，`name` 必须字面量）：`BomError` 基类 + `BomWriteProtocolError` / `BomPublishValidationError` / `BomDecimalFormatError`（点名字段）；`BomRepository extends Repository` 在保存路径把适配器错误归一为这些类（直连 SQL 只保证前缀消息）。
 - 十进制规范化（`decimal.utils.ts`）：`normalizeDecimalString(input): string`（指数展开、去前导零、去尾随零、`-0→0`；35 位有效数字 / 非有限 / 空串 / 负值拒绝并点名字段）；`BomRepository` 写前规范化 `qty`。格式触发器谓词（两后端逐字节同口径）：
   - PG：`qty ~ '^(0|[1-9][0-9]*)([.][0-9]*[1-9])?$'`；
@@ -140,7 +140,7 @@ export interface EntityCheckMetadataOptions {
 
 ### 11. 门禁与回写
 
-`pnpm audit:api-surface:update`（rxdb 新导出 + 新包基线）、`requirements/package-graph.json` 登记、`tsconfig.base.json` paths、story 回写（US-030 阶段 A/B/C 与 AC 勾选；US-507 阶段 A/B 与 AC 勾选；US-511 AC#22 存储段/AC#23 勾选+说明；status-overview / roadmap / epic 第 1 步关闭记录）、specs quickstart 记录验证结果。最后 `affected-ci` full + 覆盖率门禁。
+`pnpm audit:api-surface:update`（AiaoRX 新导出 + 新包基线）、`requirements/package-graph.json` 登记、`tsconfig.base.json` paths、story 回写（US-030 阶段 A/B/C 与 AC 勾选；US-507 阶段 A/B 与 AC 勾选；US-511 AC#22 存储段/AC#23 勾选+说明；status-overview / roadmap / epic 第 1 步关闭记录）、specs quickstart 记录验证结果。最后 `affected-ci` full + 覆盖率门禁。
 
 ## 风险与对策
 

@@ -12,11 +12,11 @@ import { PropertyType, RelationKind } from '../../entity/metadata-options.interf
 import { getEntityMetadata } from '../../rx-utils.js';
 import { AiaoRxBranch } from '../../system/branch.js';
 
-describe('RxDBBranch', () => {
+describe('AiaoRxBranch', () => {
   describe('实体元数据', () => {
     it('应当定义正确的实体名称', () => {
       const meta = getEntityMetadata(AiaoRxBranch);
-      expect(meta.name).toBe('RxDBBranch');
+      expect(meta.name).toBe('AiaoRxBranch');
     });
 
     it('应当禁用日志', () => {
@@ -99,7 +99,7 @@ describe('RxDBBranch', () => {
       const changesRelation = meta.relations.find(r => r.name === 'changes');
       expect(changesRelation).toBeDefined();
       expect(changesRelation?.kind).toBe(RelationKind.ONE_TO_MANY);
-      expect(changesRelation?.mappedEntity).toBe('RxDBChange');
+      expect(changesRelation?.mappedEntity).toBe('AiaoRxChange');
     });
 
     it('应当有 syncs 一对多关系', () => {
@@ -107,7 +107,7 @@ describe('RxDBBranch', () => {
       const syncsRelation = meta.relations.find(r => r.name === 'syncs');
       expect(syncsRelation).toBeDefined();
       expect(syncsRelation?.kind).toBe(RelationKind.ONE_TO_MANY);
-      expect(syncsRelation?.mappedEntity).toBe('RxDBSync');
+      expect(syncsRelation?.mappedEntity).toBe('AiaoRxSync');
     });
 
     it('应当有 children 一对多自引用关系', () => {
@@ -115,7 +115,7 @@ describe('RxDBBranch', () => {
       const childrenRelation = meta.relations.find(r => r.name === 'children');
       expect(childrenRelation).toBeDefined();
       expect(childrenRelation?.kind).toBe(RelationKind.ONE_TO_MANY);
-      expect(childrenRelation?.mappedEntity).toBe('RxDBBranch');
+      expect(childrenRelation?.mappedEntity).toBe('AiaoRxBranch');
     });
 
     it('应当有 parent 多对一自引用关系', () => {
@@ -123,7 +123,7 @@ describe('RxDBBranch', () => {
       const parentRelation = meta.relations.find(r => r.name === 'parent');
       expect(parentRelation).toBeDefined();
       expect(parentRelation?.kind).toBe(RelationKind.MANY_TO_ONE);
-      expect(parentRelation?.mappedEntity).toBe('RxDBBranch');
+      expect(parentRelation?.mappedEntity).toBe('AiaoRxBranch');
       expect((parentRelation as { nullable?: boolean } | undefined)?.nullable).toBe(true);
     });
   });

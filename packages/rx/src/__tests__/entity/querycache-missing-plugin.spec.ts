@@ -80,7 +80,7 @@ const createEngineFactoryStub = (): QueryCacheEngineFactory => ({
  * 最小出站队列桩：答「没有离线写占着」，同样不产生任何读行为。
  *
  * @remarks
- * 真队列在 `@aiao/rx-plugin-sync` 里读 `rxdb_change` / `rxdb_sync` 两张系统表，核心包
+ * 真队列在 `@aiao/rx-plugin-sync` 里读 `rx_change` / `rx_sync` 两张系统表，核心包
  * 同样不能 devDepend 它 —— 核心这一侧只证明槽位填上了护栏就放行。
  */
 const createOutboxStub = (): QueryCacheOutboxProvider => ({

@@ -19,12 +19,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isBigIntValue(value: Record<string, unknown>): value is Record<string, unknown> & DevToolsBigIntValue {
-  return value['$rxdb'] === DEVTOOLS_WIRE_VERSION && value['type'] === 'bigint' && typeof value['value'] === 'string';
+  return value['$rx'] === DEVTOOLS_WIRE_VERSION && value['type'] === 'bigint' && typeof value['value'] === 'string';
 }
 
 function isBinaryValue(value: Record<string, unknown>): value is Record<string, unknown> & DevToolsBinaryValue {
   return (
-    value['$rxdb'] === DEVTOOLS_WIRE_VERSION &&
+    value['$rx'] === DEVTOOLS_WIRE_VERSION &&
     value['type'] === 'binary' &&
     value['encoding'] === 'base64url' &&
     typeof value['value'] === 'string' &&
@@ -34,12 +34,12 @@ function isBinaryValue(value: Record<string, unknown>): value is Record<string, 
 }
 
 function unsupportedVersion(value: Record<string, unknown>): string {
-  const version = value['$rxdb'];
+  const version = value['$rx'];
   return `DevTools wire version ${typeof version === 'number' || typeof version === 'string' ? version : 'unknown'}`;
 }
 
 function appendDisplayRows(rows: DevToolsDisplayRow[], value: unknown, key: string, path: string, depth: number): void {
-  if (isRecord(value) && Object.hasOwn(value, '$rxdb')) {
+  if (isRecord(value) && Object.hasOwn(value, '$rx')) {
     if (isBigIntValue(value)) {
       rows.push({ key, path, depth, kind: 'bigint', value: value.value });
       return;

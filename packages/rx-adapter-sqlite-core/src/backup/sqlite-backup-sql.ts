@@ -1,4 +1,5 @@
 import { AiaoRxBackupError } from '@aiao/rx';
+import { LEGACY_RESTORE_MARKER_TABLE } from '../system/legacy-system-names.js';
 
 /**
  * US-217 SQLite 归档的入口校验。
@@ -11,7 +12,28 @@ import { AiaoRxBackupError } from '@aiao/rx';
  */
 
 /** 恢复进行中标记表的名字；归档里出现同名对象即视为损坏。 */
-export const SQLITE_RESTORE_MARKER_TABLE = 'rxdb$restore_in_progress';
+export const SQLITE_RESTORE_MARKER_TABLE = 'rx$restore_in_progress';
+
+/**
+ * 认作「恢复进行中」的全部标记表名：现名，以及改名之前的客户端恢复到一半留下的旧名。
+ *
+ * @remarks
+ * 新客户端只写现名，但旧名标记同样说明那个库是半截的：连接、恢复目标判空、清理残留都要两个名字一起认，
+ * 只认现名的话旧客户端崩溃留下的半截库会被当成正常库打开，`cleanupIncompleteRestore()` 也找不到要清的东西。
+ */
+export const SQLITE_RESTORE_MARKER_TABLES: readonly string[] = [
+  SQLITE_RESTORE_MARKER_TABLE,
+  LEGACY_RESTORE_MARKER_TABLE
+];
+
+/**
+ * 是不是恢复进行中标记表（现名或旧名，大小写不敏感，与 SQLite 对表名的比较一致）。
+ *
+ * @param name - 对象名
+ * @returns 是标记表时为 `true`
+ */
+export const isSqliteRestoreMarkerTable = (name: string): boolean =>
+  SQLITE_RESTORE_MARKER_TABLES.includes(name.toLowerCase());
 
 /** 恢复端识别的 schema.json 版本。 */
 export const SQLITE_BACKUP_SCHEMA_VERSION = 1 as const;
@@ -390,7 +412,7 @@ const nameAt = (node: Json, key: string, field: string): string => {
     value.length > 0 &&
     !value.includes('\u0000') &&
     !value.toLowerCase().startsWith('sqlite_') &&
-    value.toLowerCase() !== SQLITE_RESTORE_MARKER_TABLE;
+    !isSqliteRestoreMarkerTable(value);
   if (!valid) throw corrupt(`Backup schema field "${field}" is invalid`, field, value);
   return value;
 };

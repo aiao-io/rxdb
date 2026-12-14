@@ -23,14 +23,14 @@ describe('异常校验示例的结果呈现', () => {
 
   it('存储层拒绝时在对应结果里展示原始错误，不进入整体故障提示', async () => {
     const { fixture, root } = setup({
-      rawCycleInsert: vi.fn().mockResolvedValue({ ok: false, error: new Error('rxdb:bom_cycle:a>b>a') })
+      rawCycleInsert: vi.fn().mockResolvedValue({ ok: false, error: new Error('rx:bom_cycle:a>b>a') })
     });
     await fixture.whenStable();
 
     await fixture.componentInstance.runRawCycle();
     await fixture.whenStable();
 
-    expect(root.querySelector('[data-testid=raw-cycle-result] pre')?.textContent).toContain('rxdb:bom_cycle:a>b>a');
+    expect(root.querySelector('[data-testid=raw-cycle-result] pre')?.textContent).toContain('rx:bom_cycle:a>b>a');
     expect(root.querySelector('[role=alert]')).toBeNull();
   });
 

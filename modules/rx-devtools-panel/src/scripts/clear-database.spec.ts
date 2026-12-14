@@ -59,7 +59,7 @@ describe('clearDatabase', () => {
 
     const deletedNames: string[] = [];
     const indexedDb = {
-      databases: vi.fn().mockResolvedValue([{ name: undefined }, { name: '' }, { name: 'rxdb' }]),
+      databases: vi.fn().mockResolvedValue([{ name: undefined }, { name: '' }, { name: 'rx' }]),
       deleteDatabase: vi.fn((name: string) => {
         deletedNames.push(name);
         const request = {
@@ -80,7 +80,7 @@ describe('clearDatabase', () => {
 
     const result = await clearDatabase();
 
-    expect(deletedNames).toEqual(['rxdb']);
+    expect(deletedNames).toEqual(['rx']);
     expect(result.indexedDB).toEqual({ error: null, success: true });
     expect(result.localStorage).toEqual({ error: null, success: true });
     expect(localStorage.getItem('aiao-devtools')).toBeNull();

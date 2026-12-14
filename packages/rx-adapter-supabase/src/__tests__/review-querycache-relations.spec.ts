@@ -87,7 +87,7 @@ afterAll(async () => {
   expect(count.error).toBeNull();
   expect(count.count).toBe(0);
   const changes = await getSupabaseServiceRoleClient()
-    .from('rxdb_change')
+    .from('rx_change')
     .delete()
     .eq('namespace', 'shop')
     .eq('entity', 'User')

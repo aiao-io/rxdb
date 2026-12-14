@@ -391,7 +391,7 @@ describe('US-026 实例级实体同步覆盖', () => {
 
     it.each([
       ['未注册目标', [{ entity: AlphaItem, sync: LOCAL_ONLY }], 'unregistered', 0, 'alpha.Item'],
-      ['系统实体', [{ entity: AiaoRxChange, sync: LOCAL_ONLY }], 'system-entity', 0, 'rxdb.RxDBChange'],
+      ['系统实体', [{ entity: AiaoRxChange, sync: LOCAL_ONLY }], 'system-entity', 0, 'rx.AiaoRxChange'],
       [
         '重复条目',
         [

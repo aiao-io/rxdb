@@ -51,7 +51,7 @@ describe('AiaoRxAdapterSupabase Pull/Push', () => {
       expect(typeof adapter.pullChanges).toBe('function');
     });
 
-    it('应该返回 RxDBChange 数组', async () => {
+    it('应该返回 AiaoRxChange 数组', async () => {
       const sinceId = 0;
       const result = await adapter.pullChanges(sinceId);
 
@@ -130,7 +130,7 @@ describe('AiaoRxAdapterSupabase Pull/Push', () => {
 
       // 清理
       await adapter.client.from('todos').delete().eq('id', todoId);
-      await getSupabaseServiceRoleClient().from('rxdb_change').delete().eq('entityId', todoId);
+      await getSupabaseServiceRoleClient().from('rx_change').delete().eq('entityId', todoId);
     });
 
     it('应该能通过 mergeChanges 推送 UPDATE', async () => {
@@ -165,7 +165,7 @@ describe('AiaoRxAdapterSupabase Pull/Push', () => {
 
       // 清理
       await adapter.client.from('todos').delete().eq('id', todoId);
-      await getSupabaseServiceRoleClient().from('rxdb_change').delete().eq('entityId', todoId);
+      await getSupabaseServiceRoleClient().from('rx_change').delete().eq('entityId', todoId);
     });
 
     it('应该能通过 mergeChanges 推送 DELETE', async () => {
@@ -199,10 +199,10 @@ describe('AiaoRxAdapterSupabase Pull/Push', () => {
       expect(data).toBeNull();
 
       // 清理 AiaoRxChange
-      await getSupabaseServiceRoleClient().from('rxdb_change').delete().eq('entityId', todoId);
+      await getSupabaseServiceRoleClient().from('rx_change').delete().eq('entityId', todoId);
     });
 
-    it('应该同时写入 RxDBChange 表和实体表', async () => {
+    it('应该同时写入 AiaoRxChange 表和实体表', async () => {
       const todoId = crypto.randomUUID();
       const actions = {
         inserts: new Map([
@@ -222,7 +222,7 @@ describe('AiaoRxAdapterSupabase Pull/Push', () => {
 
       // 验证 AiaoRxChange 表有记录
       const { data: changeRecords } = await adapter.client
-        .from('rxdb_change')
+        .from('rx_change')
         .select('*')
         .eq('entityId', todoId)
         .limit(1);
@@ -232,7 +232,7 @@ describe('AiaoRxAdapterSupabase Pull/Push', () => {
 
       // 清理
       await adapter.client.from('todos').delete().eq('id', todoId);
-      await getSupabaseServiceRoleClient().from('rxdb_change').delete().eq('entityId', todoId);
+      await getSupabaseServiceRoleClient().from('rx_change').delete().eq('entityId', todoId);
     });
   });
 
@@ -264,11 +264,11 @@ describe('AiaoRxAdapterSupabase Pull/Push', () => {
       const sinceId = 0;
       // 如果有其他实体（如 User），可以测试多实体过滤。
       // 裸名只指 public（RV-01a1bb299b62），系统实体 `AiaoRxBranch` 在 `rx` 命名空间下，必须写限定名
-      const result = await adapter.pullChanges(sinceId, 100, ['Todo', 'rxdb:RxDBBranch']);
+      const result = await adapter.pullChanges(sinceId, 100, ['Todo', 'rx:AiaoRxBranch']);
 
       // 所有返回的变更必须在过滤列表中
       result.forEach(change => {
-        expect(['Todo', 'RxDBBranch']).toContain(change.entity);
+        expect(['Todo', 'AiaoRxBranch']).toContain(change.entity);
       });
     });
 

@@ -179,7 +179,7 @@ for (const backend of BACKENDS) {
         )
       );
       expect(raw.ok).toBe(false);
-      expect(String((raw as { error: Error }).error.message)).toContain('rxdb:bom_cycle');
+      expect(String((raw as { error: Error }).error.message)).toContain('rx:bom_cycle');
     });
 
     it('跨 bom_type 不判环（AC#10）、跨 org 不判环（AC#14 前提）', async () => {
@@ -274,12 +274,12 @@ describe('判环只有可达闭包版一份实现', () => {
       const build = backend === 'pglite' ? buildPgBomTriggerDdl : buildSqliteBomTriggerDdl;
       const backendDdl = build(metadata).join('\n');
       expect(backendDdl).not.toMatch(/bom_line_occurrence_+cycle/);
-      expect(backendDdl).not.toContain('rxdb:bom_cycle');
+      expect(backendDdl).not.toContain('rx:bom_cycle');
       const reachDdl = buildReachInstallDdl(backend).join('\n');
       expect(reachDdl).toContain(
         backend === 'pglite' ? 'bom_line_occurrence__cycle_guard' : 'bom_line_occurrence_cycle_i'
       );
-      expect(reachDdl).toContain('rxdb:bom_cycle');
+      expect(reachDdl).toContain('rx:bom_cycle');
     }
   });
 });

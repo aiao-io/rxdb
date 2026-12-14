@@ -16,6 +16,8 @@
  * @module
  */
 
+import { LEGACY_FTS_BIGRAM_SQL_FUNCTION } from '../system/legacy-system-names.js';
+
 /**
  * 连续 CJK 段的匹配式。
  *
@@ -109,4 +111,17 @@ export const compileCjkToken = (token: string): string | undefined => {
 };
 
 /** 注册到 SQLite 的索引侧变换函数名，trigger 与 backfill 共用。 */
-export const FTS_BIGRAM_SQL_FUNCTION = 'rxdb_fts_bigram' as const;
+export const FTS_BIGRAM_SQL_FUNCTION = 'rx_fts_bigram' as const;
+
+/**
+ * 客户端要以同一份实现注册的全部函数名：现名，以及改名之前的旧名。
+ *
+ * @remarks
+ * 新生成的 trigger 与 backfill 只用 {@link FTS_BIGRAM_SQL_FUNCTION}。旧名是给升级过来的库用的：那些库里已经落盘的
+ * FTS trigger 按名调用旧函数，升级不改写它们，只注册现名的话之后每次业务写入都报 `no such function`。
+ * 搜索插件的漂移检测会把这些 trigger 按现名重建，所有旧库都重建过之后旧名可以从这里去掉。
+ */
+export const FTS_BIGRAM_SQL_FUNCTION_NAMES: readonly string[] = [
+  FTS_BIGRAM_SQL_FUNCTION,
+  LEGACY_FTS_BIGRAM_SQL_FUNCTION
+];

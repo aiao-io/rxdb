@@ -2,7 +2,7 @@
  * @fileoverview `AiaoRxAdapterSupabase.callerGrants()`（US-029 阶段 C）—— 桩客户端，不连真栈
  *
  * @remarks
- * 只验应答的映射：成功的行映射成 `{ scope, permissions }`；服务端没部署 `rxdb_caller_grants()` 时 PostgREST 回
+ * 只验应答的映射：成功的行映射成 `{ scope, permissions }`；服务端没部署 `rx_caller_grants()` 时 PostgREST 回
  * `PGRST202`（真栈上的这一形状由 `caller-grants-source.spec.ts` 实测），映射成指向部署文档的配置错误；形状不对报数据错误。
  * 真实的授权裁决（成员表、RLS）在真栈用例里验。
  */
@@ -14,9 +14,9 @@ import { SupabaseConfigError, SupabaseDataError } from '../errors.js';
 const PGRST202 = {
   code: 'PGRST202',
   details:
-    'Searched for the function public.rxdb_caller_grants without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.',
+    'Searched for the function public.rx_caller_grants without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.',
   hint: null,
-  message: 'Could not find the function public.rxdb_caller_grants without parameters in the schema cache'
+  message: 'Could not find the function public.rx_caller_grants without parameters in the schema cache'
 };
 
 const createAdapter = (response: { data: unknown; error: unknown; status?: number }) => {
@@ -35,7 +35,7 @@ const createAdapter = (response: { data: unknown; error: unknown; status?: numbe
 };
 
 describe('AiaoRxAdapterSupabase.callerGrants()（US-029）', () => {
-  it('读 rxdb_caller_grants()，每行映射成 { scope, permissions }', async () => {
+  it('读 rx_caller_grants()，每行映射成 { scope, permissions }', async () => {
     const { adapter, rpc } = createAdapter({
       data: [
         { scope: 'tenant:xinghe', permissions: ['read', 'edit', 'manage'] },
@@ -48,7 +48,7 @@ describe('AiaoRxAdapterSupabase.callerGrants()（US-029）', () => {
       { scope: 'tenant:xinghe', permissions: ['read', 'edit', 'manage'] },
       { scope: 'user:u1', permissions: ['read', 'edit'] }
     ]);
-    expect(rpc).toHaveBeenCalledWith('rxdb_caller_grants');
+    expect(rpc).toHaveBeenCalledWith('rx_caller_grants');
   });
 
   it('没有任何权限：空数组', async () => {
@@ -57,14 +57,14 @@ describe('AiaoRxAdapterSupabase.callerGrants()（US-029）', () => {
     await expect(adapter.callerGrants()).resolves.toEqual([]);
   });
 
-  it('服务端没部署 rxdb_caller_grants()（PGRST202）：配置错误，点名函数与部署文档', async () => {
+  it('服务端没部署 rx_caller_grants()（PGRST202）：配置错误，点名函数与部署文档', async () => {
     const { adapter } = createAdapter({ data: null, error: PGRST202, status: 404 });
 
     const error = await adapter.callerGrants().catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(SupabaseConfigError);
     expect((error as Error).message).toMatch(
-      /rxdb_caller_grants\(\)[\s\S]*website\/docs\/migration\/supabase-member-permissions\.md/
+      /rx_caller_grants\(\)[\s\S]*website\/docs\/migration\/supabase-member-permissions\.md/
     );
   });
 
@@ -82,7 +82,7 @@ describe('AiaoRxAdapterSupabase.callerGrants()（US-029）', () => {
   it('别的 PostgREST 错误照常上抛，不当成缺函数', async () => {
     const { adapter } = createAdapter({
       data: null,
-      error: { code: '42501', message: 'permission denied for function rxdb_caller_grants' },
+      error: { code: '42501', message: 'permission denied for function rx_caller_grants' },
       status: 403
     });
 

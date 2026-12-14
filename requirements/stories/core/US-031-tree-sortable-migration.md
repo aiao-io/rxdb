@@ -64,7 +64,7 @@ US-028 阶段 A + D 已提供所需的全部原语：按组创建追加、`Repos
 
 - **引擎改不了既有表的列。** 连接既有库时只经 [`AiaoRx.#ensureEntityTables`](../../../packages/rx/src/AiaoRx.ts) 补建缺失的表，没有实体改列的路径；SQLite 加 `NOT NULL` 要重建表（连带适配器维护的触发器与索引），`MigrationType.up(executor)` 做不了。原地改声明只会让新库建成 `NOT NULL`、旧库仍可空。
 - **适配器测试会整批失败。** [`menuIntegrationSuite`](../../../packages/rx-adapter-sqlite-core/src/__tests__/shared-menu.suite.ts)（electron、tauri conformance、sqlite、sqlite-wasm、sqliteai、wa-sqlite 六个 runner 共用）与 PGlite 的树测试经 `save()` 写入 `'a'`、`'1'`、`'special'` 这类非法键，声明 `manualOrder` 后门面的 [`assertMutationSortOrders`](../../../packages/rx/src/sortable/sortable-mutations.ts) 整批抛 `invalidKey`；不带 `orderBy` 的查询也改按 `[parentId, sortOrder, id]` 排序。
-- **远端表与桌面宿主也在用。** [03-business-tables.sql](../../../docker/sql/03-business-tables.sql) 的 `menu_large."sortOrder"` 是可空 `varchar` 且已 `rxdb_enable_sync_for_table`，supabase 适配器测试经适配器层仓库写入 `'a'`～`'e'`；electron 三个、tauri 两个 setup 注册了这四个实体（不渲染树页面）。
+- **远端表与桌面宿主也在用。** [03-business-tables.sql](../../../docker/sql/03-business-tables.sql) 的 `menu_large."sortOrder"` 是可空 `varchar` 且已 `rx_enable_sync_for_table`，supabase 适配器测试经适配器层仓库写入 `'a'`～`'e'`；electron 三个、tauri 两个 setup 注册了这四个实体（不渲染树页面）。
 
 理由与 US-028 阶段 E 不改共享 `Todo`、另建 `Task` 相同。新实体是新表，建表即 `NOT NULL`，不需要迁移；代价是 demo 里已有的树数据换实体后不再显示。
 
@@ -175,7 +175,7 @@ AC#2～#8 的三端验收是 Playwright 操作后刷新页面读回顺序（同 
 - **既有库打开**（阶段 A 走查发现的引擎缺陷，已修）：用 main 的 demo 建过库，再用本故事的代码打开，`connect()` 以 `no such table: main.public$sortable_file_large` 失败，页面空白、任何写入都报错。
   - 起因：`runMigrations` 的引导期事务按默认值写日志。sqlite 每个带日志的事务开头会为 `config.entities` 的全部实体重建变更触发器，而新实体的表要到迁移之后的 `#ensureEntityTables` 才补建。
   - 必然触发：工作树插件贡献了系统迁移，装了它的库每次 `connect()` 都会开这次事务。
-  - 修法：迁移事务改为不写日志，与同一条引导链路上 `#assertClaimedCapabilities` 的只读事务口径一致。迁移里的写入照样由表上已有的触发器记进 `rxdb_change`，只是不再共享 `transactionId`。
+  - 修法：迁移事务改为不写日志，与同一条引导链路上 `#assertClaimedCapabilities` 的只读事务口径一致。迁移里的写入照样由表上已有的触发器记进 `rx_change`，只是不再共享 `transactionId`。
   - 范围：缺陷不限于本故事，任何既有库新增记日志的实体都会撞上。e2e 全在新库上跑，走首装一次性建表的路径，碰不到补建分支。
 - **现有 e2e 基线**：Angular `menu-drag-sort.spec.ts` 没有拖拽操作；Angular 与 Vue 的文件管理器 spec 没有拖放；React 的菜单与文件管理器覆盖了同父重排与拖入。AC#5、#6 的三端 e2e 是新增的 `tree-drag-reorder.spec.ts`。
 - **Angular 的视图转场**：Angular 树页面的放下包在 `document.startViewTransition` 里（三端只有 Angular 有），转场期间指针事件交给覆盖层，紧接着的下一次拖拽起不来；e2e 的 `dragRowTo` 松开后等 `document.activeViewTransition` 回到 `null`。

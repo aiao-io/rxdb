@@ -58,9 +58,9 @@ const createRepository = <T extends EntityType>(rows: InstanceType<T>[] = []): I
  * 无论接线通不通都会在 `config.entities` 里，只有一张**不是核心写的**表能区分两种情况。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'SchemaRegistrationProbeState',
-  tableName: 'rxdb_schema_registration_probe_state',
+  tableName: 'rx_schema_registration_probe_state',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [{ name: 'branchId', type: PropertyType.string }]
@@ -289,7 +289,7 @@ describe('SchemaManager 建表与实体注册冲突检测', () => {
       adapter.createTablesCalls[0].entities
         .filter((entity): entity is AiaoRxMigration => entity instanceof AiaoRxMigration)
         .map(record => record.name)
-    ).toEqual([PROBE_MIGRATION_NAME, PROBE_CLAIM_ROW, expect.stringMatching(/^__rxdb_bootstrap__/)]);
+    ).toEqual([PROBE_MIGRATION_NAME, PROBE_CLAIM_ROW, expect.stringMatching(/^__rx_bootstrap__/)]);
   });
 
   it('adds only missing tables when an existing schema has no migrations', async () => {

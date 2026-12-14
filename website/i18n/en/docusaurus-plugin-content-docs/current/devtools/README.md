@@ -121,8 +121,8 @@ QUERY_ENTITY, events, history/branches, and conflict payloads all go through the
 
 | Type     | Wire representation                                                      | Notes                                                                     |
 | -------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `bigint` | `{ $rxdb: 1, type: 'bigint', value }`                                    | Exact decimal string, no precision loss                                   |
-| `binary` | `{ $rxdb: 1, type: 'binary', encoding: 'base64url', value, byteLength }` | Encodes only the current `Uint8Array` view; the source array is untouched |
+| `bigint` | `{ $rx: 1, type: 'bigint', value }`                                    | Exact decimal string, no precision loss                                   |
+| `binary` | `{ $rx: 1, type: 'binary', encoding: 'base64url', value, byteLength }` | Encodes only the current `Uint8Array` view; the source array is untouched |
 
 - Encrypted fields are **masked before serialization** (`[encrypted]`); no error path ever falls back to sending the raw value.
 - The panel distinguishes bigint, number, binary, and ordinary objects; unknown envelope versions show unsupported instead of guessing a decode.

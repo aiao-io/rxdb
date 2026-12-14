@@ -83,7 +83,7 @@ const assertTargetDisconnected = (rx: AiaoRx): void => {
     .unsubscribe();
   if (!connected) return;
   throw new AiaoRxBackupError('target_busy', `AiaoRX "${rx.config.dbName}" is already connected`, {
-    details: { field: 'rxdb', actual: rx.config.dbName }
+    details: { field: 'rx', actual: rx.config.dbName }
   });
 };
 

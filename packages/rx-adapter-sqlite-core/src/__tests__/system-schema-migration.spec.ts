@@ -211,7 +211,7 @@ describe('SQLite system schema migration', () => {
     );
   });
   // US-218 FR-021：模式 7 给 AiaoRxChange 加 rejectedAt / rejection 两列（可空、无默认值，旧行自然为 NULL）。
-  it('模式 6 的库升级后给 RxDBChange 补上可空的 rejectedAt、rejection', async () => {
+  it('模式 6 的库升级后给 AiaoRxChange 补上可空的 rejectedAt、rejection', async () => {
     const { client, state } = createMigrationClient([
       `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`,
       RX_CHANGE_CODEC_WATERMARK
@@ -222,7 +222,7 @@ describe('SQLite system schema migration', () => {
     await adapter.migrateSystemSchema();
 
     const addColumns = state.sql.filter(sql =>
-      /^ALTER TABLE "rxdb\$rxdb_change" ADD COLUMN "(rejectedAt|rejection)"/.test(sql)
+      /^ALTER TABLE "rx\$rx_change" ADD COLUMN "(rejectedAt|rejection)"/.test(sql)
     );
     expect(addColumns).toHaveLength(2);
     for (const sql of addColumns) expect(sql).not.toMatch(/NOT NULL|DEFAULT/i);
@@ -232,7 +232,7 @@ describe('SQLite system schema migration', () => {
   it('模式 7 升级时先补表集来源列，再重建触发器；重复迁移不重复加列', async () => {
     const { client, state } = createMigrationClient(
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}7`, RX_CHANGE_CODEC_WATERMARK],
-      ['rxdb$rxdb_change.rejectedAt', 'rxdb$rxdb_change.rejection']
+      ['rx$rx_change.rejectedAt', 'rx$rx_change.rejection']
     );
     const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
@@ -249,17 +249,17 @@ describe('SQLite system schema migration', () => {
     expect(state.sql.filter(sql => sql.includes('ADD COLUMN "tableSetSuffix"'))).toHaveLength(1);
   });
 
-  it('模式 8 的库升级后给 RxDBSync 补上可空的 remoteBackendId', async () => {
+  it('模式 8 的库升级后给 AiaoRxSync 补上可空的 remoteBackendId', async () => {
     const { client, state } = createMigrationClient(
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RX_CHANGE_CODEC_WATERMARK],
-      ['rxdb$rxdb_change.rejectedAt', 'rxdb$rxdb_change.rejection', 'rxdb$rxdb_change.tableSetSuffix']
+      ['rx$rx_change.rejectedAt', 'rx$rx_change.rejection', 'rx$rx_change.tableSetSuffix']
     );
     const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
 
     await adapter.migrateSystemSchema();
 
-    const additions = state.sql.filter(sql => /^ALTER TABLE "rxdb\$rxdb_sync" ADD COLUMN "remoteBackendId"/.test(sql));
+    const additions = state.sql.filter(sql => /^ALTER TABLE "rx\$rx_sync" ADD COLUMN "remoteBackendId"/.test(sql));
     expect(additions).toHaveLength(1);
     expect(additions[0]).not.toMatch(/NOT NULL|DEFAULT/i);
     expect(state.sql.some(sql => /ADD COLUMN "(rejectedAt|rejection|tableSetSuffix)"/.test(sql))).toBe(false);
@@ -270,10 +270,10 @@ describe('SQLite system schema migration', () => {
     const { client, state } = createMigrationClient(
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RX_CHANGE_CODEC_WATERMARK],
       [
-        'rxdb$rxdb_change.rejectedAt',
-        'rxdb$rxdb_change.rejection',
-        'rxdb$rxdb_change.tableSetSuffix',
-        'rxdb$rxdb_sync.remoteBackendId'
+        'rx$rx_change.rejectedAt',
+        'rx$rx_change.rejection',
+        'rx$rx_change.tableSetSuffix',
+        'rx$rx_sync.remoteBackendId'
       ]
     );
     const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
@@ -290,7 +290,7 @@ describe('SQLite system schema migration', () => {
   it('两列已在、水位线仍停在模式 6 时重复迁移不报错也不重复加列', async () => {
     const { client, state } = createMigrationClient(
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`, RX_CHANGE_CODEC_WATERMARK],
-      ['rxdb$rxdb_change.rejectedAt', 'rxdb$rxdb_change.rejection']
+      ['rx$rx_change.rejectedAt', 'rx$rx_change.rejection']
     );
     const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();

@@ -85,7 +85,7 @@ interface Booted {
  */
 const boot = async (env: Readonly<Record<string, string>>, tag: string): Promise<Booted> => {
   const frontend = await serveFrontend();
-  const workspace = mkdtempSync(join(realpathSync(tmpdir()), `rxdb-tauri-${tag}-`));
+  const workspace = mkdtempSync(join(realpathSync(tmpdir()), `rx-tauri-${tag}-`));
   const dataDir = join(workspace, 'app-data');
   mkdirSync(dataDir);
 
@@ -168,7 +168,7 @@ describe('fake 档全授权 + ok 场景：五类操作在真实双窗口上走�
 
   it('握手帧里的 descriptors 镜像真实档：三个域、三个 kind、runtime 全是 tauri', () => {
     // 镜像的判据以真实档为凭：真实档那份在 devtools-window-transport.spec.ts 里钉着。
-    expect(nativeOf(run()).descriptorKinds).toEqual({ database: 'rxdb', files: 'native-files', settings: 'sqlite' });
+    expect(nativeOf(run()).descriptorKinds).toEqual({ database: 'rx', files: 'native-files', settings: 'sqlite' });
     expect(nativeOf(run()).descriptorRuntimes).toEqual({ database: 'tauri', files: 'tauri', settings: 'tauri' });
   });
 
@@ -358,7 +358,7 @@ describe('VFS opfs 档：面板报 opfs 后端（US-905 AC#6 第一态）', () =
     }
     expectOkRunWith(
       run(),
-      { database: 'rxdb', files: 'opfs', settings: 'opfs' },
+      { database: 'rx', files: 'opfs', settings: 'opfs' },
       {
         database: 'tauri',
         files: 'tauri',
@@ -379,7 +379,7 @@ describe('VFS idb 档：面板报 idb 后端，files 不宣告（US-905 AC#6 第
       return;
     }
     // IDB VFS 没有文件根：files 域**不宣告**是现状行为（tauri-vfs-providers 的单测钉着）。
-    expectOkRunWith(run(), { database: 'rxdb', settings: 'idb' }, { database: 'tauri', settings: 'tauri' });
+    expectOkRunWith(run(), { database: 'rx', settings: 'idb' }, { database: 'tauri', settings: 'tauri' });
   });
 });
 

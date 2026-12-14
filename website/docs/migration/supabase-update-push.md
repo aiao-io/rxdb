@@ -1,5 +1,7 @@
 # Supabase UPDATE 与级联删除迁移
 
+> 0.0.29 起服务端对象改名为 `rx_*`（表、函数、触发器与 Realtime 频道），本页按改名之前的 `rxdb_*` 书写。还没改名的库直接按[落盘与跨进程标识符改名](./rx-identifier-rename.md)的整批命令升级，它已包含本页的服务端变更；已改名或新装的库把本页的 `rxdb_` 读作 `rx_`。
+
 `@aiao/rx-adapter-supabase` 通过 `mutations()` 执行的批量修改使用普通 `UPDATE`，经 `rxdb_mutations.p_updates` 下发。
 此前 US-220 已修复本地变更的推送路径；本次 US-223 将同一语义接到批量直写事务，并让 `mutations()` 返回服务器实际写入的行。
 US-224 同时补齐推送父行删除后，由外键实际级联删除的子行日志。

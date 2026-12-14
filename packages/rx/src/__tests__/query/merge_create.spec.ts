@@ -754,7 +754,7 @@ describe('query_merge_create_cache', () => {
     });
 
     // RXD-020：branch-merge 的 execute_switch_actions 对同一条 INSERT 会产生两次独立派发——
-    // 一次是 dispatch_switch_events 同步派发，一次是触发器写入 rxdb_change 后经
+    // 一次是 dispatch_switch_events 同步派发，一次是触发器写入 rx_change 后经
     // update_hook 异步级联的 handle_rx_change 派发。两次派发描述的是同一个 id 的
     // 等价负载，但对象引用不同（不同事件对象、不同 patch 引用）。
     it('同一 id 的两次独立 CREATE 派发不应该在结果中出现重复条目', () => {

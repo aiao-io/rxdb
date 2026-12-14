@@ -64,7 +64,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           await executor.query(`DROP INDEX ${backend === 'pglite' ? '"bom".' : ''}"${name}"`);
           await executor.query(
             `DELETE FROM ${executor.tableRef(AiaoRxMigration)} WHERE "name" = ${bomSqlDialectFor(backend).placeholder(0)} OR "name" LIKE ${bomSqlDialectFor(backend).placeholder(1)}`,
-            [migrationName, '__rxdb_bootstrap__%']
+            [migrationName, '__rx_bootstrap__%']
           );
         }, false);
         expect((await lineIndexes(adapter)).rows).toEqual([]);

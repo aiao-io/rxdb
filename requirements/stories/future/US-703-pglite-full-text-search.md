@@ -105,7 +105,7 @@ guard 从"硬编码 adapter 名单"改成"按 backend 能力查表"正是 backen
 - 4 个 adapter 各通过新增的 test-only `./testing` 子路径（`import.meta.glob`，不拖进 lib typecheck）导出 factory，
   `sqlite-wasm` / `sqlite` / `sqliteai` 三个各自跑通同一套行为断言。
 - 跑套件时当场暴露并修掉两个此前被 `sqlite-wasm` 单独掩盖的 `sqlite-core` 缺陷：`Oo1ClientBase` 的 OO1 UDF
-  注册 arity 误判（rest 参数回调使 `length` 恒为 1，`rxdb_fts_bigram` / `regexp` / `regexp_replace` 被当零参函数），
+  注册 arity 误判（rest 参数回调使 `length` 恒为 1，`rx_fts_bigram` / `regexp` / `regexp_replace` 被当零参函数），
   以及 `execute_oo1_helper` 对空 bindings 也调 `statement.bind([])` 撞 OO1「no bindable parameters」。
 - `wa-sqlite` 的 npm 预编译 wasm 未编 `SQLITE_ENABLE_FTS5`（`strings` 无 fts5 符号），属生产构建管线变更而非
   现成替换；按 AC#8「确实不支持给可判别原因」路径，`backend-registry.ts` 把 `wa-sqlite` 登记为

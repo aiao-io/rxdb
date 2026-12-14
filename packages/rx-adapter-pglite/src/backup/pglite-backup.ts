@@ -64,7 +64,7 @@ const snapshot = async (
       extensions: input.extensions,
       storage: input.storage
     },
-    rxdb: {
+    rx: {
       version: rx.version,
       systemSchemaVersion: versions.schemaVersion,
       changeCodecVersion: versions.codecVersion

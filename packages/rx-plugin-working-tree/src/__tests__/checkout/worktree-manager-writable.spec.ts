@@ -154,7 +154,7 @@ beforeEach(() => {
     inserts: new Map([
       [noteKey('n1'), { patch: { id: 'n1' }, inversePatch: null }],
       [
-        getAiaoRxChangeKey({ namespace: 'rxdb', entity: 'RxDBBranch', entityId: 'x' } as IAiaoRxChange),
+        getAiaoRxChangeKey({ namespace: 'rx', entity: 'AiaoRxBranch', entityId: 'x' } as IAiaoRxChange),
         { patch: {}, inversePatch: null }
       ]
     ]),
@@ -460,7 +460,7 @@ describe('销毁时收尾可写检出位', () => {
     });
     await vi.waitFor(async () => {
       const locks = await navigator.locks.query();
-      expect(locks.held?.some(lock => lock.name?.startsWith(`rxdb-worktree:${database.config.dbName}:`))).toBe(true);
+      expect(locks.held?.some(lock => lock.name?.startsWith(`rx-worktree:${database.config.dbName}:`))).toBe(true);
     });
     database.workingTree.checkouts.stop();
     try {
@@ -471,7 +471,7 @@ describe('销毁时收尾可写检出位', () => {
       await database.destroy();
     }
     const locks = await navigator.locks.query();
-    expect(locks.held?.some(lock => lock.name?.startsWith(`rxdb-worktree:${database.config.dbName}:`))).toBe(false);
+    expect(locks.held?.some(lock => lock.name?.startsWith(`rx-worktree:${database.config.dbName}:`))).toBe(false);
   });
 
   it('停止新命令后归还全部认领锁，不删除持久检出位', async () => {

@@ -104,9 +104,11 @@ function createFakeClient(subject = USER_A) {
 
   const rpc = vi.fn(async (name: string, params?: { p_tables?: { schema: string; table: string }[] }) => {
     requests.push(`rpc:${name}`);
-    if (name === 'rxdb_caller_grants') return { data: TEAM_GRANTS, error: null, status: 200 };
-    if (name === 'rxdb_caller_buckets') return { data: ['public'], error: null, status: 200 };
-    if (name === 'rxdb_check_rls') {
+    if (name === 'rx_caller_grants') return { data: TEAM_GRANTS, error: null, status: 200 };
+    if (name === 'rx_caller_buckets') return { data: ['public'], error: null, status: 200 };
+    // 完整安装的服务端协议（连接时的改名探针问它）；只装最小安装集的库没有它，只接授权的实例也不问
+    if (name === 'rx_server_protocol') return { data: { protocol: 1, release: '0.0.29' }, error: null, status: 200 };
+    if (name === 'rx_check_rls') {
       const tables = params?.p_tables ?? [];
       rlsTables.push(...tables);
       return {
@@ -221,7 +223,7 @@ describe('实例里没有实体经 Supabase 同步：只接身份与授权（US-
     await rx.connect('wa-sqlite');
     await rx.connect('supabase');
 
-    expect(fake.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(fake.requests).toEqual(['rpc:rx_caller_grants']);
     expect(fake.client.channel).not.toHaveBeenCalled();
     expect(rx.grants.snapshot).toMatchObject({ source: 'remote', grants: TEAM_GRANTS });
     expect(logs()).toEqual([]);
@@ -240,7 +242,7 @@ describe('实例里没有实体经 Supabase 同步：只接身份与授权（US-
     await adapter.callerIdentity();
     await settle();
 
-    expect(fake.requests).toEqual(['rpc:rxdb_caller_grants', 'rpc:rxdb_caller_grants']);
+    expect(fake.requests).toEqual(['rpc:rx_caller_grants', 'rpc:rx_caller_grants']);
     expect(fake.client.channel).not.toHaveBeenCalled();
     expect(logs()).toEqual([]);
   });
@@ -271,7 +273,7 @@ describe('实例里没有实体经 Supabase 同步：只接身份与授权（US-
       expect(error).toBeInstanceOf(SupabaseConfigError);
       expect((error as Error).message).toMatch(/no entity of this AiaoRx instance syncs through the Supabase remote/);
     }
-    expect(new Set(fake.requests)).toEqual(new Set(['rpc:rxdb_caller_grants']));
+    expect(new Set(fake.requests)).toEqual(new Set(['rpc:rx_caller_grants']));
   });
 
   it.each<[string, (adapter: AiaoRxAdapterSupabase) => Promise<unknown>]>([
@@ -311,7 +313,7 @@ describe('实例里没有实体经 Supabase 同步：只接身份与授权（US-
     const branch = await rx.versionManager.createBranch('feature');
 
     expect(branch.id).toBe('feature');
-    expect(fake.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(fake.requests).toEqual(['rpc:rx_caller_grants']);
   });
 
   it('两侧都声明却 SyncType.None 的实体同样不算：它从不碰远端', async () => {
@@ -345,10 +347,10 @@ describe('有实体经 Supabase 同步：与现状一致（US-238 AC#4）', () =
 
     await adapter.connect();
 
-    expect(fake.requests).toEqual(['rpc:rxdb_check_rls', 'rpc:rxdb_caller_buckets']);
+    expect(fake.requests).toEqual(['rpc:rx_server_protocol', 'rpc:rx_check_rls', 'rpc:rx_caller_buckets']);
     expect(fake.rlsTables).toEqual([
-      { schema: 'public', table: 'rxdb_change' },
-      { schema: 'public', table: 'rxdb_branch' },
+      { schema: 'public', table: 'rx_change' },
+      { schema: 'public', table: 'rx_branch' },
       { schema: 'public', table }
     ]);
     expect(fake.client.channel).toHaveBeenCalledWith(RX_CHANGES_TOPIC, { config: { private: true } });
@@ -389,7 +391,7 @@ function functionDefinition(sql: string, signature: string): string {
 }
 
 describe('最小安装集的 SQL（docker/sql/production/rx-identity-grants-only.sql）', () => {
-  it.each(['public.rxdb_caller_grants()', 'public.rxdb_caller_scopes(p_permission text)'])(
+  it.each(['public.rx_caller_grants()', 'public.rx_caller_scopes(p_permission text)'])(
     '%s 与 04 的平台默认逐字一致：两种安装给同一个用户同一份授权',
     signature => {
       expect(functionDefinition(GRANTS_ONLY_SQL, signature)).toBe(functionDefinition(FULL_INSTALL_SQL, signature));
@@ -403,6 +405,6 @@ describe('最小安装集的 SQL（docker/sql/production/rx-identity-grants-only
       )
     ].map(([, kind, name]) => `${kind} ${name}`);
 
-    expect(created).toEqual(['FUNCTION public.rxdb_caller_grants', 'FUNCTION public.rxdb_caller_scopes']);
+    expect(created).toEqual(['FUNCTION public.rx_caller_grants', 'FUNCTION public.rx_caller_scopes']);
   });
 });

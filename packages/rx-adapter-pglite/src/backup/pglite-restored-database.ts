@@ -50,7 +50,7 @@ export class PGliteRestoredDatabase {
   assertAdoptableBy(rx: AiaoRx, extensions: readonly string[]): void {
     if (rx !== this.#rx) {
       throw new AiaoRxBackupError('invalid_state', 'Restored PGlite database belongs to a different AiaoRX instance', {
-        details: { field: 'rxdb', expected: this.#rx.config.dbName, actual: rx.config.dbName }
+        details: { field: 'rx', expected: this.#rx.config.dbName, actual: rx.config.dbName }
       });
     }
     this.#assertClaim(rx.config.dbName, extensions);

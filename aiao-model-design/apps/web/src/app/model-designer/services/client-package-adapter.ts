@@ -53,7 +53,7 @@ export interface ClientDesignContract {
 
 /** 客户端包打包或发布请求。 */
 export interface ClientPackageRequest {
-  /** 符合 `@scope/project-rxdb` 的包名。 */
+  /** 符合 `@scope/project-rx` 的包名。 */
   packageName: string;
   /** 上游生成器产生的 JavaScript 与声明文件。 */
   generatedFiles: GeneratedFile[];

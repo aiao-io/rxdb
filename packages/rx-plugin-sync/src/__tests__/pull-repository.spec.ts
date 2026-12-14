@@ -1000,7 +1000,7 @@ describe('pullRepository 的 limit 必须是正整数', () => {
   });
 });
 
-describe('pullRepository 尊重 RxDBSync.enabled（RXD-029）', () => {
+describe('pullRepository 尊重 AiaoRxSync.enabled（RXD-029）', () => {
   it('enabled = false 时拒绝拉取，且不碰远端', async () => {
     const syncRecord = createSyncRecord('PullSliceItem', 3);
     syncRecord.enabled = false;
@@ -1236,7 +1236,7 @@ describe('pullRepository 的级联把外键环当一个单元拉（US-038）', (
       ['CascadeCycleCard', 'pull-unsupported-member']
     ]);
     expect(String(partial.cause)).toContain(
-      'public:CascadeCycleCard is not pulled into the local database: sync is disabled (RxDBSync.enabled = false)'
+      'public:CascadeCycleCard is not pulled into the local database: sync is disabled (AiaoRxSync.enabled = false)'
     );
     expect(pullBatch).not.toHaveBeenCalled();
   });

@@ -158,11 +158,11 @@ runLocalSupabaseTest(
       assert.equal(duplicatePush.pushResult.pushed, 0);
       await repository.update(backendRecord, { baseRevision: 1, revision: 2 });
 
-      const backendIdentity = await service.rpc('rxdb_backend_id');
+      const backendIdentity = await service.rpc('rx_backend_id');
       if (backendIdentity.error || typeof backendIdentity.data !== 'string')
         throw new Error(`远端身份读取失败：${backendIdentity.error?.message ?? 'missing backend id'}`);
       const rotatedIdentity = randomUUID();
-      const rotated = await service.from('rxdb_backend').update({ id: rotatedIdentity }).eq('singleton', true);
+      const rotated = await service.from('rx_backend').update({ id: rotatedIdentity }).eq('singleton', true);
       if (rotated.error) throw new Error(`远端身份轮换失败：${rotated.error.message}`);
       const activeBackend = backend;
       if (!activeBackend) throw new Error('后台 AiaoRx 尚未创建');
@@ -179,7 +179,7 @@ runLocalSupabaseTest(
           .throwOnError();
         assert.equal(unchanged.data.revision, 1);
       } finally {
-        const restored = await service.from('rxdb_backend').update({ id: backendIdentity.data }).eq('singleton', true);
+        const restored = await service.from('rx_backend').update({ id: backendIdentity.data }).eq('singleton', true);
         if (restored.error) restoreError = new Error(`远端身份恢复失败：${restored.error.message}`);
       }
       if (restoreError) throw restoreError;

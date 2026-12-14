@@ -25,8 +25,8 @@ describe('cleanupSqliteTestAdapter', () => {
               if (sql.includes('sqlite_master')) {
                 return tableResult([
                   ['public$todos', 'CREATE TABLE "public$todos" (...)'],
-                  ['rxdb$rxdb_change', 'CREATE TABLE "rxdb$rxdb_change" (...)'],
-                  ['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']
+                  ['rx$rx_change', 'CREATE TABLE "rx$rx_change" (...)'],
+                  ['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']
                 ]);
               }
               return tableResult([]);
@@ -37,7 +37,7 @@ describe('cleanupSqliteTestAdapter', () => {
         removeTriggersSql: 'DROP TRIGGER todo_insert;',
         restoreTriggersSql: 'CREATE TRIGGER todo_insert;',
         resetToMainBranchSql: () => 'CREATE TRIGGER todo_insert_main;',
-        shouldDeleteTable: tableName => tableName !== 'rxdb$rxdb_change'
+        shouldDeleteTable: tableName => tableName !== 'rx$rx_change'
       }
     );
 
@@ -48,8 +48,8 @@ describe('cleanupSqliteTestAdapter', () => {
       'DROP TRIGGER todo_insert;',
       "SELECT name, sql FROM sqlite_master WHERE type='table';",
       'DELETE FROM "public$todos";',
-      'DELETE FROM "rxdb$rxdb_branch";',
-      `INSERT INTO "rxdb$rxdb_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('main',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`,
+      'DELETE FROM "rx$rx_branch";',
+      `INSERT INTO "rx$rx_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('main',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`,
       'CREATE TRIGGER todo_insert_main;'
     ]);
   });
@@ -77,12 +77,12 @@ describe('cleanupSqliteTestAdapter', () => {
       callback({
         execute: async sql =>
           sql.includes('sqlite_master') ?
-            tableResult([['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']])
+            tableResult([['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']])
           : tableResult([])
       });
 
     await expect(cleanupSqliteTestAdapter({ transaction })).rejects.toThrow(
-      'resetToMainBranchSql is required when cleaning rxdb$rxdb_branch'
+      'resetToMainBranchSql is required when cleaning rx$rx_branch'
     );
   });
 
@@ -99,7 +99,7 @@ describe('cleanupSqliteTestAdapter', () => {
               if (sql.includes('sqlite_master')) {
                 return tableResult([
                   ['public$todos', 'CREATE TABLE "public$todos" (...)'],
-                  ['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']
+                  ['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']
                 ]);
               }
               return tableResult([]);
@@ -108,7 +108,7 @@ describe('cleanupSqliteTestAdapter', () => {
       },
       {
         resetToMainBranchSql,
-        shouldDeleteTable: tableName => tableName !== 'rxdb$rxdb_branch'
+        shouldDeleteTable: tableName => tableName !== 'rx$rx_branch'
       }
     );
 
@@ -120,7 +120,7 @@ describe('cleanupSqliteTestAdapter', () => {
   // - FTS5 虚表若不清，基表 DELETE 又被 removeTriggersSql 掐掉触发器，索引里旧行原样留着，
   //   reset 后仍能搜到「已删除」的文章；影子表（_data/_idx/_content/...）由虚表自己维护，
   //   不能直接 DELETE，只能删虚表本身。
-  // - rxdb$rxdb_change 若不清，上一个测试的 undo/redo 历史完整活到下一个测试。
+  // - rx$rx_change 若不清，上一个测试的 undo/redo 历史完整活到下一个测试。
   it('clears user tables, the change log, and FTS virtual tables by default', async () => {
     const executedSql: string[] = [];
     await cleanupSqliteTestAdapter(
@@ -132,8 +132,8 @@ describe('cleanupSqliteTestAdapter', () => {
               if (sql.includes('sqlite_master')) {
                 return tableResult([
                   ['sqlite_sequence', 'CREATE TABLE sqlite_sequence(name,seq)'],
-                  ['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)'],
-                  ['rxdb$rxdb_change', 'CREATE TABLE "rxdb$rxdb_change" (...)'],
+                  ['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)'],
+                  ['rx$rx_change', 'CREATE TABLE "rx$rx_change" (...)'],
                   ['public$articles', 'CREATE TABLE "public$articles" (...)'],
                   ['public$articles_fts', 'CREATE VIRTUAL TABLE "public$articles_fts" USING fts5(body)'],
                   [
@@ -154,13 +154,13 @@ describe('cleanupSqliteTestAdapter', () => {
     expect(executedSql).not.toContain('DELETE FROM "public$articles_fts_data";');
     expect(executedSql).toContain('DELETE FROM "public$articles";');
     expect(executedSql).toContain('DELETE FROM "public$articles_fts";');
-    expect(executedSql).toContain('DELETE FROM "rxdb$rxdb_change";');
-    expect(executedSql).toContain('DELETE FROM "rxdb$rxdb_branch";');
+    expect(executedSql).toContain('DELETE FROM "rx$rx_change";');
+    expect(executedSql).toContain('DELETE FROM "rx$rx_branch";');
     // 清掉分支表后必须补回 main 分支（此前这条分支在默认配置下永远不可达），
     // 且补回的那一行要带上哨兵键：写 `activated` 不写 `activeKey`，补回来的 main
     // 就退出「至多一个 active」的唯一约束管辖，而且不报任何错。
     expect(executedSql).toContain(
-      `INSERT INTO "rxdb$rxdb_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('main',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`
+      `INSERT INTO "rx$rx_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('main',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`
     );
     expect(executedSql).toContain('SELECT reset_to_main;');
   });
@@ -252,7 +252,7 @@ describe('cleanupSqliteTestAdapter', () => {
             callback({
               execute: async sql => {
                 if (sql.includes('sqlite_master')) {
-                  return tableResult([['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']]);
+                  return tableResult([['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']]);
                 }
                 if (sql.startsWith('INSERT')) throw new Error('branch restore failed');
                 return tableResult([]);
@@ -326,7 +326,7 @@ describe('cleanupSqliteTestAdapter 初始行回放', () => {
             execute: async sql => {
               executedSql.push(sql.trim());
               if (sql.includes('sqlite_master')) {
-                return tableResult([['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']]);
+                return tableResult([['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']]);
               }
               return tableResult([]);
             },
@@ -354,8 +354,8 @@ describe('cleanupSqliteTestAdapter 初始行回放', () => {
       'PRAGMA defer_foreign_keys = ON;',
       'DROP TRIGGER todo_insert;',
       "SELECT name, sql FROM sqlite_master WHERE type='table';",
-      'DELETE FROM "rxdb$rxdb_branch";',
-      `INSERT INTO "rxdb$rxdb_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('main',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`,
+      'DELETE FROM "rx$rx_branch";',
+      `INSERT INTO "rx$rx_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES ('main',1,'${ACTIVE_BRANCH_KEY}',NULL,1,0);`,
       '<saveMany>',
       'CREATE TRIGGER todo_insert_main;'
     ]);
@@ -375,7 +375,7 @@ describe('cleanupSqliteTestAdapter 初始行回放', () => {
               execute: async sql => {
                 executedSql.push(sql.trim());
                 if (sql.includes('sqlite_master')) {
-                  return tableResult([['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']]);
+                  return tableResult([['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']]);
                 }
                 return tableResult([]);
               }
@@ -394,7 +394,7 @@ describe('cleanupSqliteTestAdapter 初始行回放', () => {
     expect(executedSql).not.toContain('CREATE TRIGGER todo_insert_main;');
   });
 
-  // restoreInitialRows 写的是按分支挂靠的行，前提是 rxdb$rxdb_branch 本轮被清空、只剩 main
+  // restoreInitialRows 写的是按分支挂靠的行，前提是 rx$rx_branch 本轮被清空、只剩 main
   // 一行。分支表在库里、却被 shouldDeleteTable 留下时，它可能残留上一轮任意分支组合的旧行，
   // 钩子写进去轻则撞唯一约束、报一条读不出原因的底层 SQL 错误，重则在没有唯一约束的表上
   // 悄悄产出重复行。这是清理配置自相矛盾，与缺 resetToMainBranchSql 同类，必须在任何 DELETE
@@ -414,7 +414,7 @@ describe('cleanupSqliteTestAdapter 初始行回放', () => {
                 if (sql.includes('sqlite_master')) {
                   return tableResult([
                     ['public$todos', 'CREATE TABLE "public$todos" (...)'],
-                    ['rxdb$rxdb_branch', 'CREATE TABLE "rxdb$rxdb_branch" (...)']
+                    ['rx$rx_branch', 'CREATE TABLE "rx$rx_branch" (...)']
                   ]);
                 }
                 return tableResult([]);
@@ -422,13 +422,13 @@ describe('cleanupSqliteTestAdapter 初始行回放', () => {
             })
         },
         {
-          shouldDeleteTable: tableName => tableName !== 'rxdb$rxdb_branch',
+          shouldDeleteTable: tableName => tableName !== 'rx$rx_branch',
           restoreInitialRows: async () => {
             restoreInitialRowsCalled = true;
           }
         }
       )
-    ).rejects.toThrow(/restoreInitialRows requires rxdb\$rxdb_branch to be cleared/);
+    ).rejects.toThrow(/restoreInitialRows requires rx\$rx_branch to be cleared/);
 
     expect(restoreInitialRowsCalled).toBe(false);
     expect(executedSql).toEqual([

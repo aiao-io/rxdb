@@ -170,7 +170,7 @@ describe('抖音 host 接入客户端', () => {
     expect(rows.results[0].rows).toEqual([['抖音 🎵']]);
     expect(paths).toEqual(['/wa-sqlite/wa-sqlite.wasm', '/wa-sqlite/wa-sqlite.wasm']);
     expect([...fileSystem.files.keys()]).toContain(
-      `${FAKE_TT_USER_DATA_PATH}/rxdb-wa-sqlite/rxdb-douyin-reconnect.sqlite.0`
+      `${FAKE_TT_USER_DATA_PATH}/rx-wa-sqlite/rx-douyin-reconnect.sqlite.0`
     );
   });
 

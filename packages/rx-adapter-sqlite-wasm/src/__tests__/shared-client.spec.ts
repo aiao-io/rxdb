@@ -177,7 +177,7 @@ describe.each(TRANSPORTS)('SharedWorker 上多个标签页共用一个客户端�
     const { b, workerName } = await openTabs(transport);
     const orphan = wrap<SqliteClient>(connectSharedWorker(workerName).port);
     await orphan.init(b.config.dbName, { ...LOAD_OPTIONS, sharedWorker: true });
-    await navigator.locks.request(`rxdb-sqlite-shared-client:sqlite-wasm:${b.config.dbName}`, async () => {
+    await navigator.locks.request(`rx-sqlite-shared-client:sqlite-wasm:${b.config.dbName}`, async () => {
       await orphan.execute('CREATE TABLE orphan_probe (x INTEGER)');
       await orphan.execute('BEGIN');
       await orphan.execute('INSERT INTO orphan_probe VALUES (1)');
@@ -218,7 +218,7 @@ describe('同一个 SharedWorker 上换了库名的标签页', () => {
 
 describe('客户端按持有者计数（US-314 B2.3b）', () => {
   /** 一张进 update hook 的表：客户端只为这几张系统表派变更事件 */
-  const WATCHED = '"rxdb$rxdb_change"';
+  const WATCHED = '"rx$rx_change"';
 
   it('最后一个持有者 release 才断开，断开了还能再 init；release 只摘这个持有者登记的监听', async () => {
     const client = new SqliteClient();

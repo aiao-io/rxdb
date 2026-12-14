@@ -6,8 +6,11 @@ use std::path::{Path, PathBuf};
 
 mod upgrade;
 
-const DATABASES: &str = "rxdb-data";
-const FILES: &str = "rxdb-files";
+/// 原生库与文件体的目录名。必须与宿主 crate 的 `DATABASE_DIRECTORY` / `STORAGE_DIRECTORY` 逐字相同：
+/// `DesktopHost` 拿同一个工作区根开库，名字一漂，产品看到的目录与宿主写的目录就是两套。
+/// `directory_names_match_the_desktop_host_crate` 钉着这一条。
+const DATABASES: &str = "rx-data";
+const FILES: &str = "rx-files";
 
 pub struct Workspace {
     pub root: PathBuf,
@@ -42,6 +45,9 @@ impl Workspace {
             ),
             TryLockError::Error(error) => error,
         })?;
+        // 改名前的目录布局先升级成现名（规则与旧名都在宿主 crate 的 `paths.rs`，与 `DesktopHost::new` 同一份），
+        // 必须在拿到租约之后：另一个实例还开着工作区时不动它的目录；也必须在下面建目录之前，否则现名先被建成空目录。
+        aiao_rx_tauri::paths::upgrade_legacy_directories(&root).map_err(|error| io::Error::other(error.to_string()))?;
         ensure_directory(&root.join(DATABASES))?;
         ensure_directory(&root.join(FILES))?;
         remove_directory(&backup::stage_directory(&root))?;
@@ -240,6 +246,58 @@ mod tests {
             matches!(Workspace::open(fixture.0.clone()), Err(error) if error.kind() == ErrorKind::InvalidData)
         );
         assert!(!root.join("workspace-state.sqlite").exists());
+    }
+
+    /// 改名前的产品版本把库与文件体放在旧名目录里；刻意保留旧名，它们是升级的输入。
+    const OLD_DATABASES: &str = "rxdb-data";
+    const OLD_FILES: &str = "rxdb-files";
+
+    #[test]
+    fn directory_names_match_the_desktop_host_crate() {
+        assert_eq!(DATABASES, aiao_rx_tauri::paths::DATABASE_DIRECTORY);
+        assert_eq!(FILES, aiao_rx_tauri::paths::STORAGE_DIRECTORY);
+    }
+
+    /// 旧版本写下的工作区（目录是旧名）重开即升级成现名，库与文件体一个字节都不动。
+    #[test]
+    fn reopening_a_workspace_written_before_the_rename_upgrades_its_directories() {
+        let fixture = Fixture::new();
+        let workspace = Workspace::open(fixture.0.clone()).unwrap();
+        let root = workspace.root.clone();
+        fs::write(root.join(DATABASES).join("aiao-desktop.sqlite"), "database").unwrap();
+        fs::write(root.join(FILES).join("body"), "file body").unwrap();
+        drop(workspace);
+        fs::rename(root.join(DATABASES), root.join(OLD_DATABASES)).unwrap();
+        fs::rename(root.join(FILES), root.join(OLD_FILES)).unwrap();
+
+        let reopened = Workspace::open(fixture.0.clone()).unwrap();
+
+        assert_eq!(
+            fs::read_to_string(reopened.root.join(DATABASES).join("aiao-desktop.sqlite")).unwrap(),
+            "database"
+        );
+        assert_eq!(fs::read_to_string(reopened.root.join(FILES).join("body")).unwrap(), "file body");
+        assert!(!reopened.root.join(OLD_DATABASES).exists());
+        assert!(!reopened.root.join(OLD_FILES).exists());
+    }
+
+    /// 新旧两代都有数据时不择一：工作区打不开，两边原样留给人工。
+    #[test]
+    fn refuses_to_open_a_workspace_holding_both_generations() {
+        let fixture = Fixture::new();
+        let workspace = Workspace::open(fixture.0.clone()).unwrap();
+        let root = workspace.root.clone();
+        drop(workspace);
+        fs::create_dir(root.join(OLD_DATABASES)).unwrap();
+        fs::write(root.join(OLD_DATABASES).join("aiao-desktop.sqlite"), "old").unwrap();
+        fs::write(root.join(DATABASES).join("aiao-desktop.sqlite"), "new").unwrap();
+
+        assert!(Workspace::open(fixture.0.clone()).is_err());
+        assert_eq!(
+            fs::read_to_string(root.join(OLD_DATABASES).join("aiao-desktop.sqlite")).unwrap(),
+            "old"
+        );
+        assert_eq!(fs::read_to_string(root.join(DATABASES).join("aiao-desktop.sqlite")).unwrap(), "new");
     }
 
     #[test]

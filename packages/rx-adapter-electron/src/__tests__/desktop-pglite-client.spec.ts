@@ -317,12 +317,12 @@ describe('DesktopPGliteClient', () => {
 
     const payload = JSON.stringify({ operation: PGliteChangeType.INSERT, ids: ['a', 'b'] });
     for (const listener of listeners) {
-      listener({ kind: 'pg.notify', sessionId: client.sessionId, channel: 'rxdb_change_notify', payload });
+      listener({ kind: 'pg.notify', sessionId: client.sessionId, channel: 'rx_change_notify', payload });
     }
     await new Promise(resolve => setTimeout(resolve, 60));
 
     expect(events).toHaveLength(1);
-    expect(events[0].tableName).toBe('rxdb_change');
+    expect(events[0].tableName).toBe('rx_change');
     expect(events[0].dbName).toBe('todo');
     expect(events[0].rowIds).toEqual(['a', 'b']);
     await client.disconnect();
@@ -337,7 +337,7 @@ describe('DesktopPGliteClient', () => {
 
     const payload = JSON.stringify({ operation: PGliteChangeType.INSERT, ids: ['a'] });
     for (const listener of listeners) {
-      listener({ kind: 'pg.notify', sessionId: 'someone-else', channel: 'rxdb_change_notify', payload });
+      listener({ kind: 'pg.notify', sessionId: 'someone-else', channel: 'rx_change_notify', payload });
       listener({ kind: 'change', sessionId: client.sessionId, event: {} });
     }
     await new Promise(resolve => setTimeout(resolve, 60));
@@ -367,7 +367,7 @@ describe('DesktopPGliteClient', () => {
       for (const listener of listeners) listener(message);
     };
     // kind 与 sessionId 都对得上，过得了前置筛选，只能栽在解析上（缺 payload）。
-    const malformed = { kind: 'pg.notify', sessionId: client.sessionId, channel: 'rxdb_change_notify' };
+    const malformed = { kind: 'pg.notify', sessionId: client.sessionId, channel: 'rx_change_notify' };
     deliver(malformed);
     await new Promise(resolve => setTimeout(resolve, 60));
 
@@ -381,7 +381,7 @@ describe('DesktopPGliteClient', () => {
     deliver({
       kind: 'pg.notify',
       sessionId: client.sessionId,
-      channel: 'rxdb_change_notify',
+      channel: 'rx_change_notify',
       payload: JSON.stringify({ operation: PGliteChangeType.INSERT, ids: ['a'] })
     });
     await new Promise(resolve => setTimeout(resolve, 60));

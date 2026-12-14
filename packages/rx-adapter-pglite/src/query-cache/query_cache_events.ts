@@ -3,8 +3,8 @@
  *
  * @remarks
  * QueryCache 抄的是远端副本，不是本地变更：`upsertMany` / `deleteByIds` 写的时候摘掉主表集的触发器，回填不进
- * `rxdb_change`，否则出站队列把它当离线写推回远端。但变更行同时也是活查询**唯一**的通知来源
- * （触发器 → `rxdb_change` → NOTIFY → `handle_rx_change` → 实体事件 → `QueryManager` 增量合并），
+ * `rx_change`，否则出站队列把它当离线写推回远端。但变更行同时也是活查询**唯一**的通知来源
+ * （触发器 → `rx_change` → NOTIFY → `handle_rx_change` → 实体事件 → `QueryManager` 增量合并），
  * 摘掉触发器就得在这里补回来：同事务里读写入前后的行，提交之后刷新实体缓存里已有的实例、派发实体事件。
  * 与 sqlite-core 的 `query-cache-events.ts` 同口径。
  */

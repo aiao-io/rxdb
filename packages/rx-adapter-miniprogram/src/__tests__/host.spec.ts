@@ -435,7 +435,7 @@ describe('createMiniProgramFileVFS', () => {
   it('默认目录与 VFS 名称取自 host', () => {
     const handle = createMiniProgramFileVFS(module, { host: createFakeHost(), databaseName: 'defaults.sqlite' });
 
-    expect(handle.root).toBe('/fake-user-data/rxdb-wa-sqlite');
+    expect(handle.root).toBe('/fake-user-data/rx-wa-sqlite');
     expect(handle.vfs.name).toBe('wechat-file');
     handle.vfs.close();
   });
@@ -445,7 +445,7 @@ describe('createMiniProgramFileVFS', () => {
     const first = createMiniProgramFileVFS(module, { host, databaseName: 'single.sqlite' });
 
     expect(() => createMiniProgramFileVFS(module, { host, databaseName: 'single.sqlite' })).toThrow(
-      '测试文件 VFS 不支持同一数据库的并发连接: /fake-user-data/rxdb-wa-sqlite/rxdb-single.sqlite'
+      '测试文件 VFS 不支持同一数据库的并发连接: /fake-user-data/rx-wa-sqlite/rx-single.sqlite'
     );
     first.vfs.close();
   });
@@ -468,7 +468,7 @@ describe('createMiniProgramFileVFS', () => {
     );
   });
 
-  it('空串用户目录或空串 root 都拒绝，而不是拼出 /rxdb-wa-sqlite 根路径', () => {
+  it('空串用户目录或空串 root 都拒绝，而不是拼出 /rx-wa-sqlite 根路径', () => {
     expect(() =>
       createMiniProgramFileVFS(module, { host: createFakeHost({ userDataPath: '' }), databaseName: 'empty.sqlite' })
     ).toThrow('测试小程序缺少 fake.env.USER_DATA_PATH，无法推导数据库目录');

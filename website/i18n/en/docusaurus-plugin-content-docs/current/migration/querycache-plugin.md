@@ -21,22 +21,22 @@ pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 ```
 
 ```diff
- import { RxDB, SyncType } from '@aiao/rx';
-+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
-+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+ import { AiaoRx, SyncType } from '@aiao/rx';
++import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
++import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
++import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
 
- const db = new RxDB({ dbName: 'shop', entities: [CachedProduct] });
+ const db = new AiaoRx({ dbName: 'shop', entities: [CachedProduct] });
  db.adapter('sqlite', /* … */).adapter('supabase', /* … */);
 +// Registration order is irrelevant: the host sorts by `inject` topology, history is always installed before sync
-+db.use(rxDBPluginHistory);
-+db.use(rxDBPluginSync);
-+db.use(rxDBPluginQueryCache);
++db.use(aiaoRxPluginHistory);
++db.use(aiaoRxPluginSync);
++db.use(aiaoRxPluginQueryCache);
 
  await db.connect('sqlite');
 ```
 
-`use()` takes the **plugin factory function itself**; do not call it (`db.use(rxDBPluginQueryCache)`, not `db.use(rxDBPluginQueryCache())`).
+`use()` takes the **plugin factory function itself**; do not call it (`db.use(aiaoRxPluginQueryCache)`, not `db.use(aiaoRxPluginQueryCache())`).
 
 Applications already doing push/pull sync have mostly installed history + sync; this step only adds the querycache package. The full sync migration when upgrading from old core is in [History and sync package split](/migration/history-sync-plugins.md).
 
@@ -44,11 +44,11 @@ Entity metadata needs zero changes: `@Entity({ sync: { type: SyncType.QueryCache
 
 ### 2. Symptoms of a missing package
 
-At the end of `connect()`, two slots are checked: the read engine and the outbound queue. Whichever is missing, the error names its package and throws `RxDBMissingPluginError`:
+At the end of `connect()`, two slots are checked: the read engine and the outbound queue. Whichever is missing, the error names its package and throws `AiaoRxMissingPluginError`:
 
 ```text
 Entity 'CachedProduct' declares SyncType.QueryCache but no engine is installed.
-Install '@aiao/rx-plugin-querycache' and register it via rxdb.use(rxDBPluginQueryCache).
+Install '@aiao/rx-plugin-querycache' and register it via rx.use(aiaoRxPluginQueryCache).
 ```
 
 With only querycache installed and sync missing, the first guard passes and the second one stops you — so install all three packages together. With history missing, the sync plugin is not installed at all (dependency unsatisfied, one console warning), and the outbound slot is empty for the same reason.
@@ -79,9 +79,9 @@ What moved out is the **consumer**, not the contract. The following symbols are 
 | `QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter`       | Primitive contracts adapters implement |
 | `QueryCacheLocalReader` / `QueryCacheEntity` / `SyncStats` | Companion types of the same contracts  |
 | `QueryCachePendingWriteIds`                                | Outbound queue occupancy query         |
-| `RxDBQueryCacheCapabilityError`                            | Error when an adapter lacks capability |
+| `AiaoRxQueryCacheCapabilityError`                            | Error when an adapter lacks capability |
 
-Note that `QueryCachePendingWriteIds` is a **contract** — what stays in core is only the interface; the implementation that fills it (the outbound path replaying local changes from the offline period back to the remote) lives in `@aiao/rx-plugin-sync`, and the `rxdb.queryCacheOutbox()` slot in core is registered by that plugin inside the connection epoch.
+Note that `QueryCachePendingWriteIds` is a **contract** — what stays in core is only the interface; the implementation that fills it (the outbound path replaying local changes from the offline period back to the remote) lives in `@aiao/rx-plugin-sync`, and the `rx.queryCacheOutbox()` slot in core is registered by that plugin inside the connection epoch.
 
 ## Plugin / adapter authors
 
@@ -90,11 +90,11 @@ Core gained a **strategy-axis runtime slot** to receive the read engine:
 ```typescript
 import type { QueryCacheEngineFactory, QueryCacheSession, QueryCacheSessionContext } from '@aiao/rx';
 
-rxdb.queryCacheEngine(factory, scope); // registered with epoch scope, revoked on disconnect
-rxdb.getQueryCacheEngine(); // reads the slot; undefined when no plugin is installed
+rx.queryCacheEngine(factory, scope); // registered with epoch scope, revoked on disconnect
+rx.getQueryCacheEngine(); // reads the slot; undefined when no plugin is installed
 ```
 
-It is **not** a registry: `SyncType` is a closed union, and this slot's member is always QueryCache alone. Adding a new sync strategy still requires changing core — unlike the facade-axis `RxDBRepositories` registry, which plugins can extend.
+It is **not** a registry: `SyncType` is a closed union, and this slot's member is always QueryCache alone. Adding a new sync strategy still requires changing core — unlike the facade-axis `AiaoRxRepositories` registry, which plugins can extend.
 
 ## See also
 

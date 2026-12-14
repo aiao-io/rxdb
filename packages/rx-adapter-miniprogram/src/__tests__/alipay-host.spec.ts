@@ -164,7 +164,7 @@ describe('支付宝 host 接入客户端', () => {
 
       expect(rows.results[0].rows).toEqual([['支付宝 💙']]);
       expect([...fake.files.keys()]).toContain(
-        `${FAKE_ALIPAY_USER_DATA_PATH}/rxdb-wa-sqlite/rxdb-alipay-reconnect.sqlite.0`
+        `${FAKE_ALIPAY_USER_DATA_PATH}/rx-wa-sqlite/rx-alipay-reconnect.sqlite.0`
       );
       expect([...fake.files.values()].every(bytes => bytes[0] === ALIPAY_FRAME_HEADER)).toBe(true);
     }

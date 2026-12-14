@@ -43,14 +43,14 @@ const testToken = (subject: string): string => {
 
 /** 桩会话的服务端：授权函数部署了没有，令牌属于谁 */
 interface GrantsServer {
-  /** 产品迁移里有没有 `rxdb_caller_grants()`；默认有 */
+  /** 产品迁移里有没有 `rx_caller_grants()`；默认有 */
   readonly deployed?: boolean;
   /** 会话令牌的主体；默认是作用域里的用户 */
   readonly subject?: string;
 }
 
 /**
- * 团队库连授权来源用的桩会话（ADMIN-US-224）：客户端只像团队项目那样有 `rxdb_caller_grants()`（产品迁移），
+ * 团队库连授权来源用的桩会话（ADMIN-US-224）：客户端只像团队项目那样有 `rx_caller_grants()`（产品迁移），
  * 别的 RPC 一律按「服务端没部署」应答，表访问与频道直接报错；每一次请求都记在 `requests`。
  *
  * @param scope - 团队库的作用域：授权函数交出这个团队应用的那一行
@@ -72,7 +72,7 @@ export function grantsSession(
     : server.deployed === false ?
       {
         data: null,
-        error: { code: 'PGRST202', message: 'Could not find the function public.rxdb_caller_grants' },
+        error: { code: 'PGRST202', message: 'Could not find the function public.rx_caller_grants' },
         status: 404
       }
     : { data: [{ scope: teamAccessScope(scope), permissions: granted }], error: null, status: 200 };
@@ -81,7 +81,7 @@ export function grantsSession(
     rpc: async (name: string) => {
       requests.push(`rpc:${name}`);
       if (!reachable) return { data: null, error: { message: 'TypeError: Failed to fetch' }, status: 0 };
-      if (name === 'rxdb_caller_grants') return grantsRpc();
+      if (name === 'rx_caller_grants') return grantsRpc();
       return {
         data: null,
         error: { code: 'PGRST202', message: `Could not find the function public.${name}` },

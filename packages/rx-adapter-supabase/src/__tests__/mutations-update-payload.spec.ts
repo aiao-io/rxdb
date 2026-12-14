@@ -42,7 +42,7 @@ describe('US-223 mutations() 的更新载荷', () => {
       remove: new Map()
     });
 
-    expect(rpc).toHaveBeenCalledExactlyOnceWith('rxdb_mutations', {
+    expect(rpc).toHaveBeenCalledExactlyOnceWith('rx_mutations', {
       p_upserts: [
         { table: 'todos', schema: 'public', data: [{ ...created, createdBy: 'editor', updatedBy: 'editor' }] }
       ],
@@ -101,7 +101,7 @@ describe('US-223 mutations() 的更新载荷', () => {
     const updatedWithoutCreator: Record<string, unknown> = { ...updated };
     delete updatedWithoutCreator['createdBy'];
     expect(rpc).toHaveBeenCalledWith(
-      'rxdb_mutations',
+      'rx_mutations',
       expect.objectContaining({
         p_upserts: [{ table: 'todos', schema: 'public', data: [created] }],
         p_updates: [{ table: 'todos', schema: 'public', data: [updatedWithoutCreator] }]

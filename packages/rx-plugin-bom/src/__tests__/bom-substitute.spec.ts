@@ -187,7 +187,7 @@ for (const backend of BACKENDS) {
           (error: unknown) => error
         );
       expect(raw).not.toBeNull();
-      expect(String((raw as Error).message)).toContain('rxdb:bom_decimal_format:usageProbability');
+      expect(String((raw as Error).message)).toContain('rx:bom_decimal_format:usageProbability');
     });
 
     it('AC#5 发布合计校验：合计 1 通过、1.01 拒绝并给实际合计', async () => {

@@ -30,7 +30,7 @@ export type DevToolsProviderRuntime = (typeof DEVTOOLS_PROVIDER_RUNTIMES)[number
 
 /** 每个领域允许的语义 kind。 */
 export const DEVTOOLS_PROVIDER_KINDS = {
-  database: ['rxdb', 'unavailable'],
+  database: ['rx', 'unavailable'],
   files: ['opfs', 'native-files', 'unavailable'],
   settings: ['opfs', 'idb', 'sqlite', 'unavailable']
 } as const satisfies Record<DevToolsProviderDomain, readonly string[]>;

@@ -246,7 +246,7 @@ export interface EntityMetadataOptions {
   repository?: AiaoRxRepositoryName;
 
   /**
-   * 是否写变更日志（`rxdb_change`）
+   * 是否写变更日志（`rx_change`）
    *
    * @remarks
    * 关掉之后这张表的写不产生变更日志，于是建在它上面的能力一个也看不见这个实体：

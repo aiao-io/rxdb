@@ -287,7 +287,7 @@ describe('纪元释放', () => {
   let dataDir: string;
 
   beforeEach(async () => {
-    dataDir = await mkdtemp(path.join(tmpdir(), 'rxdb-replay-manager-'));
+    dataDir = await mkdtemp(path.join(tmpdir(), 'rx-replay-manager-'));
   });
 
   afterEach(async () => {

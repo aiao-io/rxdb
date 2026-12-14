@@ -100,7 +100,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   const branchesOfChanges = async (id: string): Promise<string[]> =>
     (
       await adapter.internalQuery<{ branchId: string }>(
-        `SELECT "branchId" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1::text ORDER BY "id"`,
+        `SELECT "branchId" FROM "rx"."rx_change" WHERE "entityId" = $1::text ORDER BY "id"`,
         [encodeAiaoRxChangeEntityId(id)]
       )
     ).rows.map(row => row.branchId);
@@ -114,7 +114,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   const branchRowVersions = async (): Promise<Array<{ id: string; xmin: string }>> =>
     (
       await adapter.internalQuery<{ id: string; xmin: string }>(
-        `SELECT "id", "xmin"::text AS "xmin" FROM "rxdb"."rxdb_branch" ORDER BY "id"`
+        `SELECT "id", "xmin"::text AS "xmin" FROM "rx"."rx_branch" ORDER BY "id"`
       )
     ).rows;
 
@@ -132,7 +132,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   /** 建一条分支，让 `set` 持有它（写持有键） */
   const holdBranchFor = async (set: WorktreeTableSet, branchId: string): Promise<void> => {
     await rx.versionManager.createBranch(branchId);
-    await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
+    await adapter.internalQuery(`UPDATE "rx"."rx_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
       set.holderKey,
       branchId
     ]);
@@ -140,7 +140,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
 
   const countChanges = async (): Promise<number> =>
     Number(
-      (await adapter.internalQuery<{ n: string }>(`SELECT count(*)::text AS "n" FROM "rxdb"."rxdb_change"`)).rows[0].n
+      (await adapter.internalQuery<{ n: string }>(`SELECT count(*)::text AS "n" FROM "rx"."rx_change"`)).rows[0].n
     );
 
   /** 一行 Todo 的变更键：`<命名空间>:<实体>:<身份键>` */
@@ -170,7 +170,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
     rx.use(aiaoRxPluginHistory);
     adapter = await rx.connect('pglite');
     await rx.versionManager.createBranch(heldBranch);
-    await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
+    await adapter.internalQuery(`UPDATE "rx"."rx_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
       tableSet.holderKey,
       heldBranch
     ]);
@@ -192,7 +192,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
     const sourceOf = async (id: string) =>
       (
         await adapter.internalQuery<{ tableSetSuffix: string | null }>(
-          'SELECT "tableSetSuffix" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1',
+          'SELECT "tableSetSuffix" FROM "rx"."rx_change" WHERE "entityId" = $1',
           [encodeAiaoRxChangeEntityId(id)]
         )
       ).rows.map(row => row.tableSetSuffix);
@@ -637,7 +637,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
       expect(written).toEqual(['feature', heldBranch]);
       expect((await rx.versionManager.getCurrentBranch()).id).toBe('feature');
       const rows = await adapter.internalQuery<{ id: string; activated: boolean; activeKey: string | null }>(
-        `SELECT "id", "activated", "activeKey" FROM "rxdb"."rxdb_branch" WHERE "id" IN ('feature', $1::text, 'main') ORDER BY "id"`,
+        `SELECT "id", "activated", "activeKey" FROM "rx"."rx_branch" WHERE "id" IN ('feature', $1::text, 'main') ORDER BY "id"`,
         [heldBranch]
       );
       expect(rows.rows).toEqual([
@@ -732,7 +732,7 @@ describe('可写检出位的影子表带上实例级存储声明（entityStorage
       [id, JSON.stringify({ status: 'ok' })]
     );
     await rx.versionManager.createBranch('held');
-    await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
+    await adapter.internalQuery(`UPDATE "rx"."rx_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
       tableSet.holderKey,
       'held'
     ]);

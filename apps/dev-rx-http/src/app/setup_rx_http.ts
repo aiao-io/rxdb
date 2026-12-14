@@ -27,7 +27,7 @@ import { resolveI18nEnabled } from './remote-i18n';
 import { buildWaSqliteOptions, isSharedWorkerSupported } from './wa-sqlite-options';
 
 /** 本地行缓存的库名。 */
-const DB_NAME = 'rxdb-http-demo';
+const DB_NAME = 'rx-http-demo';
 
 let rx: AiaoRx | undefined;
 

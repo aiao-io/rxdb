@@ -29,11 +29,11 @@ INVEST 检查清单:
 
 ## 修复前症状（`7bb16a90`）
 
-推送路径调 `rxdb_mutations(…, p_skip_sync = true)`：同步触发器在这条路上不记日志，日志只来自客户端随批下发的 `p_changes`。
-客户端只推了父行的删除，数据库按外键级联删掉的子行没有任何一条 `rxdb_change`，其它端拉取时收不到，子行留在它们的本地库里。
+推送路径调 `rx_mutations(…, p_skip_sync = true)`：同步触发器在这条路上不记日志，日志只来自客户端随批下发的 `p_changes`。
+客户端只推了父行的删除，数据库按外键级联删掉的子行没有任何一条 `rx_change`，其它端拉取时收不到，子行留在它们的本地库里。
 
 触发器模式（`p_skip_sync = false`）是对照：级联删掉的子行各落一条 DELETE 日志。两种模式都由回归 SQL
-`rxdb_sql_regression.test_cascade_delete_logging()` 固定（[`supabase-sql-security-regressions.sql`](../../../packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql)，
+`rx_sql_regression.test_cascade_delete_logging()` 固定（[`supabase-sql-security-regressions.sql`](../../../packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql)，
 夹具表 `cascade_parent_ids` / `cascade_child_ids`），修复前推送路径那一段断言的是「子行 0 条日志」。
 
 ## 范围边界
@@ -50,7 +50,7 @@ INVEST 检查清单:
 ### Out of Scope
 
 - 触发器模式（今天已正确）
-- 本地 SQLite / PGlite 后端上的级联语义（不经过 `rxdb_mutations`）
+- 本地 SQLite / PGlite 后端上的级联语义（不经过 `rx_mutations`）
 - 直写路径的 UPDATE 语义（[US-223](US-223-supabase-mutations-update-semantics.md)）
 
 ## 验收标准
@@ -71,11 +71,11 @@ INVEST 检查清单:
 
 ## 技术笔记
 
-- `rxdb.sync_enabled = false` 时，DELETE 触发器把所有实际 DELETE 按（分区根表 oid，`OLD.id::text`）缓存在事务上下文
-  `rxdb.captured_deletes` 中，保存 namespace、entity 与 `OLD`，不立即写日志；叶分区上克隆的触发器按同一分区根取键。
-  业务写完成后，`rxdb_mutations` 按 id 列类型的等值关系（与 DELETE 的 `id = ANY(...)` 同一判据）把显式删除与捕获配对：
+- `rx.sync_enabled = false` 时，DELETE 触发器把所有实际 DELETE 按（分区根表 oid，`OLD.id::text`）缓存在事务上下文
+  `rx.captured_deletes` 中，保存 namespace、entity 与 `OLD`，不立即写日志；叶分区上克隆的触发器按同一分区根取键。
+  业务写完成后，`rx_mutations` 按 id 列类型的等值关系（与 DELETE 的 `id = ANY(...)` 同一判据）把显式删除与捕获配对：
   uuid 大小写、`numeric` 的 `1` 与 `1.00` 认成同一行；配上的沿用客户端源键与映射，其余捕获是隐式删除。
-- RPC 在业务写完成后，先按源顺序整理客户端日志，再追加隐式 DELETE，通过一次 `rxdb_insert_changes` 写入；
+- RPC 在业务写完成后，先按源顺序整理客户端日志，再追加隐式 DELETE，通过一次 `rx_insert_changes` 写入；
   写入使用 `WITH ORDINALITY` 与 `ORDER BY` 保留顺序。这样同批 INSERT / UPDATE 子行再删除父行时，
   拉取顺序为源变化在前、隐式 DELETE 在后，子行不会因晚到的源日志复活。两部分日志与业务写在同一事务里回滚。
 - 隐式日志的 `clientId` / `localId` 为 NULL，不会被推送端当作自己的回声排除。显式日志保留源客户端映射；
@@ -84,7 +84,7 @@ INVEST 检查清单:
   `beforeData = OLD`、`afterData = null`、`snapshotComplete = true`。
 - 回执以实际删除结果为准：显式子行先被策略拒绝、随后被同批父行级联删掉时，最终改为 `applied`，
   清除先前拒绝原因。纯重试由现有幂等键跳过实体副作用，不会再次产生隐式日志。
-- `rxdb.sync_enabled` 与 `rxdb.captured_deletes` 在入口保存、正常出口恢复；失败子事务内的行、日志与设置
+- `rx.sync_enabled` 与 `rx.captured_deletes` 在入口保存、正常出口恢复；失败子事务内的行、日志与设置
   一起回滚，不能污染后续调用。
 - 外键动作可删除调用方按 RLS 看不到的行。完整 `OLD` 进入日志沿用现有触发器模式的可读边界，
   不只暴露 id；业务表 RLS 不等于日志的逐行授权隔离。需要隔离日志读取的应用必须另行限制日志访问。

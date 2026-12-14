@@ -1,9 +1,9 @@
 /**
- * @fileoverview 由 adapter 提供的 `rxdb_db_keyring` 单例行存储绑定。
+ * @fileoverview 由 adapter 提供的 `rx_db_keyring` 单例行存储绑定。
  * 纯接口，不含运行时逻辑。
  */
 
-/** 持久化在 `rxdb_db_keyring` 表中的那一行。 */
+/** 持久化在 `rx_db_keyring` 表中的那一行。 */
 export interface KeyringRow {
   id: 'singleton';
   /** 行创建时的 Unix 毫秒时间戳。 */

@@ -30,9 +30,27 @@
 
 对自己的源码做一次区分大小写的替换即可：`RxDB`→`AiaoRx`、`rxDB`→`aiaoRx`，再把指向实例的变量与属性 `rxdb` 改成 `rx`。
 
+## 数据库里的名字也改了
+
+库里和线上约定的名字一并从 `rxdb` 改成 `rx`。**本地库在新版本第一次 `connect()` 时自动升级**，应用代码不需要为它写迁移；服务端要按[落盘与跨进程标识符改名](/migration/rx-identifier-rename.md)执行一次升级脚本。
+
+| 对象                 | 旧                                                                                                   | 新                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 系统表与物理名       | `rxdb_change`、`rxdb_branch`、`rxdb_migration` 等，SQLite 物理名 `rxdb$rxdb_*`，PGlite schema `rxdb` | `rx_*`、`rx$rx_*`、schema `rx`                                |
+| 实体名字符串         | `'RxDBChange'`、`'RxDBBranch'`、`'RxDBSync'`、`'RxDBMigration'`、`'RxDBGrantState'`                  | `'AiaoRxChange'` 等                                           |
+| 迁移表行名           | `__rxdb_system_schema__:` 等                                                                         | `__rx_system_schema__:` 等                                    |
+| 服务端表、函数、频道 | `rxdb_mutations`、`rxdb_change`、`rxdb:changes` 等                                                   | `rx_*`、`rx:changes` 等（执行升级脚本）                       |
+| 桌面目录与临时文件   | `rxdb-data`、`rxdb-files`、`.rxdb-tmp` 等                                                            | `rx-data`、`rx-files`、`.rx-tmp` 等（宿主首次启动时自动改名） |
+| 备份归档             | 格式 `rxdb-backup`、manifest 键 `rxdb`                                                               | `rx-backup`、`rx`；新版本仍能读旧归档                         |
+
+**刻意不改**（它们参与哈希、内容寻址或落盘编码，改名就会破坏已有数据）：变更行的 `__rxdb_change_id__:` 前缀、值信封键 `$rxdbChangeValue`、提交指纹的哈希域 `rxdb.commit.*` 与 `rxdb.working-tree.*`、备份归档文件头的魔数 `RXDBBAK`。
+
+你自己的 `dbName`、`dataDir`（例如 `idb://rxdb-${dbName}`）和业务表名由你的代码决定，库不会读也不会改：**已有应用保持原来的值**，改了等于换了一个空库。
+
 ## 迁移步骤
 
 1. 按表更新 `package.json`。改名的包使用同一发布批次的版本。
 2. 更新源码的 `import`、配置中的包路径和包的子路径引用，并按上一节改公开标识符与 Angular 选择器。
-3. 重新安装依赖，运行类型检查和测试。数据库路径、系统表（`rxdb_change`、`rxdb_migration` 等）、实体名字符串（如 `'RxDBChange'`）和命名空间 `rxdb` 沿用原值，替换时不要动这些字符串。
-4. 升级前备份数据库并更新所有共享同一数据库的客户端。这次发布把系统 schema 从 7 升到 9，旧客户端无法打开升级后的数据库。
+3. 重新安装依赖，运行类型检查和测试。你自己的数据库路径、`dbName`、`dataDir` 不要改。
+4. 升级前备份数据库（先用旧版导出一份：新版本写出的备份旧版读不了），并更新所有共享同一数据库的客户端。这次发布把系统 schema 从 7 升到 10，旧客户端打开升级后的库会按版本号被拒绝，没有降级路径。
+5. 自建 Supabase / Postgres 服务端的，先于客户端执行升级脚本，见[落盘与跨进程标识符改名](/migration/rx-identifier-rename.md)。

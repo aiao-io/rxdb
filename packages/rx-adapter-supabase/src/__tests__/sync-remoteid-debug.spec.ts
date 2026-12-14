@@ -24,9 +24,9 @@ describe('Pull remoteId 调试测试', () => {
 
   async function cleanupRemoteData(adapter: AiaoRxAdapterSupabase) {
     try {
-      // todos 上有 change 触发器：必须先删实体，再清 rxdb_change，否则会残留 DELETE change
+      // todos 上有 change 触发器：必须先删实体，再清 rx_change，否则会残留 DELETE change
       await adapter.client.from('todos').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await getSupabaseServiceRoleClient().from('rxdb_change').delete().neq('id', 0);
+      await getSupabaseServiceRoleClient().from('rx_change').delete().neq('id', 0);
     } catch (error) {
       console.warn('Cleanup warning:', error);
     }
@@ -86,7 +86,7 @@ describe('Pull remoteId 调试测试', () => {
     }
   });
 
-  it('验证 pull 来的数据不生成本地 RxDBChange 记录', async () => {
+  it('验证 pull 来的数据不生成本地 AiaoRxChange 记录', async () => {
     // 清理之前测试留下的本地 changes
     await cleanupLocalChanges();
 
@@ -113,7 +113,7 @@ describe('Pull remoteId 调试测试', () => {
 
     // 在远程 AiaoRxChange 表插入记录（日志表直写走 service_role）
     const { error } = await getSupabaseServiceRoleClient()
-      .from('rxdb_change')
+      .from('rx_change')
       .insert({
         namespace: 'public',
         entity: 'Todo',
