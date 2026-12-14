@@ -218,7 +218,7 @@ test.describe('ADMIN-US-286 AC#18：管理端配用户端的全流程——上�
     await expect(row).toHaveCount(1, { timeout: 30_000 });
     await expect(row).toHaveAttribute('data-source', 'customer');
     await expect(row).toHaveAttribute('data-status', 'pending');
-    await expect(row).toContainText(t('用户下的'));
+    await expect(row).toContainText(t('用户'));
     await expect(row).toContainText(maskedEmail(alice.email));
     await expect(row).toContainText(money(27));
 
@@ -234,7 +234,7 @@ test.describe('ADMIN-US-286 AC#18：管理端配用户端的全流程——上�
       ].sort(([a], [b]) => a.localeCompare(b))
     );
     await expect(editorPage.getByTestId('orders-detail-facts')).toContainText(money(27));
-    await expect(editorPage.getByTestId('orders-note-hint')).toHaveText(t('用户订单的处理备注，下单的用户看得到'));
+    await expect(editorPage.getByTestId('orders-note-hint')).toHaveText(t('处理备注对下单用户可见'));
 
     // 服务端的这张订单在商品所属（部署的）工作台的分区里，带来源与下单人
     const [server] = await rows<Record<string, unknown>>(

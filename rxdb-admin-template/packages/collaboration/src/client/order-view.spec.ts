@@ -102,6 +102,7 @@ async function mount(
     workbench?: TestWorkbench;
     translate?: (key: string, values: Record<string, string>) => string;
     wait?: boolean;
+    emails?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string>>;
   } = {}
 ) {
   const server = options.server ?? new FakeOrderServer();
@@ -120,11 +121,14 @@ async function mount(
     storage: options.storage ?? localStorage,
     locks,
     open: opened,
+    readEmails: options.emails,
     send: command => server.send(command),
     ...(options.translate && { translate: options.translate })
   });
-  if (options.wait !== false) await vi.waitFor(() => expect(query('orders-loading')).toBeNull());
-  return { server, store, session, host, unmount, opened, held, workbench };
+  const mounted = { server, store, session, host, unmount, opened, held, workbench };
+  if (options.wait === false) return mounted;
+  await vi.waitFor(() => expect(query('orders-loading')).toBeNull());
+  return mounted;
 }
 
 const click = async (node: HTMLElement | null) => {
@@ -140,6 +144,17 @@ const type = (node: HTMLElement | null, value: string) => {
 };
 
 describe('订单页的入口与说明（ADMIN-US-284 AC#1、AC#13）', () => {
+  it('页面在首次异步打开之前卸载，不再创建订单库', async () => {
+    const opened = vi.fn();
+    const unmount = mountOrderPage(document.createElement('div'), {
+      createOrderDatabase: vi.fn(), workbench: new TestWorkbench(),
+      session: new TestSession() as unknown as AuthSession, open: opened
+    });
+    unmount();
+    await settle();
+    expect(opened).not.toHaveBeenCalled();
+  });
+
   it('推送与拉取订单两个入口，旁边常驻「直接生效，不经变更请求」；页面自己显示未推送的条数', async () => {
     const { held } = await mount();
     expect(query('orders-page')!.querySelector('h1')!.textContent).toBe('订单');
@@ -370,7 +385,7 @@ describe('失去查看权时锁定（ADMIN-US-284 AC#11）', () => {
     expect(query('orders-form')).toBeNull();
     expect(reports.at(-1)).toBe(false);
     unregister();
-    expect(store.closed).toBe(true);
+    await vi.waitFor(() => expect(store.closed).toBe(true));
     expect(query('orders-table')).toBeNull();
     expect(query('orders-push')).toBeNull();
     await vi.waitFor(() => expect(held).toEqual([]));
@@ -402,7 +417,7 @@ describe('失去查看权时锁定（ADMIN-US-284 AC#11）', () => {
     Object.assign(session, { user: { id: 'admin' } });
     session.changed();
     await vi.waitFor(() => expect(opened).toHaveBeenCalledTimes(2));
-    expect(store.closed).toBe(true);
+    await vi.waitFor(() => expect(store.closed).toBe(true));
     expect(opened.mock.calls[1]).toMatchObject([
       expect.anything(),
       { userId: 'admin', teamId: 'team', appId: 'app' },
@@ -415,7 +430,7 @@ describe('失去查看权时锁定（ADMIN-US-284 AC#11）', () => {
     const { workbench, store } = await mount();
     workbench.set({ permissions: [] });
     await vi.waitFor(() => expect(query('orders-locked')).not.toBeNull());
-    expect(store.closed).toBe(true);
+    await vi.waitFor(() => expect(store.closed).toBe(true));
 
     document.body.replaceChildren();
     const away = new TestWorkbench();
@@ -533,28 +548,113 @@ describe('订单管理（ADMIN-US-287 AC#1～AC#4、AC#11）', () => {
     document.querySelector<HTMLElement>(`[data-testid="orders-row"][data-order-id="${id}"]`);
   const open = (id: string) => click(rowOf(id)!.querySelector<HTMLElement>('[data-testid="orders-open"]'));
 
+  it('字段显隐、排序、分组与条件筛选共用当前订单列表', async () => {
+    await seeded();
+    await click(query('orders-fields'));
+    await click(query('orders-field-amount'));
+    expect(query('orders-table')!.querySelector('th[data-field=amount]')).toBeNull();
+    await click(query('orders-sort-number'));
+    expect(all('orders-open').map(node => node.textContent)).toEqual(['C-1', 'C-2', 'C-3', 'C-4', 'M-1']);
+    await click(query('orders-group'));
+    select('orders-group-by', 'source');
+    expect(all('orders-group-row')).toHaveLength(2);
+    await click(query('orders-filter'));
+    type(query('orders-search'), 'c-2');
+    expect(all('orders-open').map(node => node.textContent)).toEqual(['C-2']);
+    await click(query('orders-clear-filter'));
+    expect(all('orders-row')).toHaveLength(5);
+  });
+
+  it('完整邮箱接口不可用时列表与详情照常显示脱敏邮箱，不提示也不随重绘重试', async () => {
+    const server = new FakeOrderServer();
+    const id = testUuid();
+    const customerEmail = 'a***@example.test';
+    server.seed({ id, number: 'A', source: 'customer', customerEmail });
+    const store = new MemoryOrderStore(server);
+    store.granted = new Set(['read', 'edit', 'manage']);
+    await store.pull();
+    const workbench = new TestWorkbench();
+    workbench.set({ permissions: ['read', 'edit', 'manage'] });
+    const emails = vi.fn().mockRejectedValue({ code: 'PGRST202' });
+    const { host } = await mount({ store, server, workbench, emails });
+    await open(id);
+    expect(emails).toHaveBeenCalledExactlyOnceWith([id]);
+    expect(rowOf(id)!.textContent).toContain(customerEmail);
+    expect(query('orders-detail')!.textContent).toContain(customerEmail);
+    expect(host.textContent).not.toContain('暂时无法读取完整邮箱');
+    expect(query('orders-email-failure')).toBeNull();
+  });
+
+  it('管理员在线读取完整邮箱，降权即清空，副本始终只保存脱敏邮箱', async () => {
+    const server = new FakeOrderServer();
+    const id = testUuid();
+    server.seed({ id, number: 'A', source: 'customer', customerEmail: 'a***@example.test' });
+    const store = new MemoryOrderStore(server);
+    store.granted = new Set(['read', 'edit', 'manage']);
+    await store.pull();
+    const workbench = new TestWorkbench();
+    workbench.set({ permissions: ['read', 'edit', 'manage'] });
+    const emails = vi.fn(async () => new Map([[id, 'alice@example.test']]));
+    await mount({ store, server, workbench, emails });
+    expect(emails).toHaveBeenCalledWith([id]);
+    expect(rowOf(id)!.textContent).toContain('alice@example.test');
+    expect((await store.load()).orders[0].customerEmail).toBe('a***@example.test');
+    workbench.set({ permissions: ['read'] });
+    expect(rowOf(id)!.textContent).toContain('a***@example.test');
+  });
+
+  it('管理者无需编辑权即可查看邮箱，离线时撤下且忽略旧请求', async () => {
+    const server = new FakeOrderServer();
+    const id = testUuid();
+    server.seed({ id, number: 'A', source: 'customer', customerEmail: 'a***@example.test' });
+    const store = new MemoryOrderStore(server);
+    store.granted = new Set(['read', 'manage']);
+    await store.pull();
+    const workbench = new TestWorkbench();
+    workbench.set({ permissions: ['read', 'manage'] });
+    const first = Promise.withResolvers<Map<string, string>>();
+    const emails = vi.fn(async () => new Map([[id, 'alice@example.test']])).mockReturnValueOnce(first.promise);
+    const { session } = await mount({ store, server, workbench, emails });
+    expect(emails).toHaveBeenCalledOnce();
+    expect(query('orders-create')).toBeNull();
+    session.online = false;
+    session.changed();
+    first.resolve(new Map([[id, 'stale@example.test']]));
+    await settle();
+    expect(rowOf(id)!.textContent).toContain('a***@example.test');
+    session.online = true;
+    session.changed();
+    await settle();
+    expect(rowOf(id)!.textContent).toContain('alice@example.test');
+    session.online = false;
+    session.changed();
+    expect(rowOf(id)!.textContent).toContain('a***@example.test');
+  });
+
   it('列表有订单号、来源、下单人、状态、合计与下单时间；按状态与来源筛选；写明待处理的用户订单有几张', async () => {
     const { orders } = await seeded();
     expect([...query('orders-table')!.querySelectorAll('th')].map(th => th.textContent)).toEqual([
       '订单号',
       '来源',
-      '下单人',
+      '用户邮箱',
       '状态',
       '合计',
       '下单时间',
-      '本机标记'
+      '同步状态',
+      '操作'
     ]);
     expect(all('orders-row')).toHaveLength(5);
     const pending = rowOf(orders.pending.id)!;
     expect([...pending.querySelectorAll('td')].slice(0, 5).map(td => td.textContent)).toEqual([
       'C-1',
-      '用户下的',
+      '用户',
       'a***@example.com',
       '待处理',
       '0.00'
     ]);
     expect(rowOf(orders.member.id)!.querySelectorAll('td')[2].textContent).toBe('—');
     expect(query('orders-pending-customers')!.dataset['count']).toBe('1');
+    await click(query('orders-filter'));
     select('orders-filter-status', 'cancelled');
     expect(all('orders-row').map(row => row.dataset['orderId'])).toEqual([orders.cancelled.id]);
     select('orders-filter-status', 'all');
@@ -565,7 +665,7 @@ describe('订单管理（ADMIN-US-287 AC#1～AC#4、AC#11）', () => {
   it('用户订单的详情写明处理备注下单的用户看得到；确认并写备注记成未推送的操作，推送之后服务端依次已确认', async () => {
     const { orders, server } = await seeded();
     await open(orders.pending.id);
-    expect(query('orders-note-hint')!.textContent).toBe('用户订单的处理备注，下单的用户看得到');
+    expect(query('orders-note-hint')!.textContent).toBe('处理备注对下单用户可见');
     expect(query('orders-edit')).toBeNull();
     expect(query('orders-delete')).toBeNull();
     type(query('orders-note-input'), '今天发货');
@@ -741,7 +841,7 @@ describe('打开与卸载', () => {
     const { unmount, store, held, host } = await mount();
     unmount();
     await vi.waitFor(() => expect(held).toEqual([]));
-    expect(store.closed).toBe(true);
+    await vi.waitFor(() => expect(store.closed).toBe(true));
     expect(host.childElementCount).toBe(0);
   });
 

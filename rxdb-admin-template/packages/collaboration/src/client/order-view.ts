@@ -21,11 +21,12 @@
 import type { RxDBIdentity } from '@aiao/rxdb';
 import { orderWords } from '../glossary.js';
 import { CollaborationError, permissions } from '../model.js';
+import { spaceFeatureState } from '../space-features.js';
 import { alert, button, element } from './elements.js';
-import { dateTime } from './format.js';
 import { icon, type IconName } from './icons.js';
 import {
   OrderBook,
+  orderFeature,
   transitionTarget,
   type OrderBookState,
   type OrderCommandSender,
@@ -43,7 +44,9 @@ import {
   type OrderDatabase,
   type OrderDatabaseFactory
 } from './order-database.js';
-import type { OrderSource, OrderStatus } from './order-entities.js';
+import { readOrderEmails } from './order-emails.js';
+import { ORDER_MODEL } from './order-entities.js';
+import { OrderList, orderCell } from './order-list.js';
 import { orderMessage } from './order-messages.js';
 import { authSession, type AuthSession } from './session.js';
 import { markUnsavedInput, reportSpaceUnsaved } from './space-leave.js';
@@ -88,17 +91,10 @@ export interface OrderPageOptions {
   ) => Promise<OrderDatabase>;
   /** 发订单命令（单测替换），默认经全局会话的 Supabase 客户端 */
   readonly send?: OrderCommandSender;
+  /** 只有管理者能读取完整邮箱，不进入本机副本。 */
+  readonly readEmails?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string>>;
 }
 
-/** 状态的显示名。 */
-const statusLabels: Readonly<Record<OrderStatus, string>> = {
-  pending: '待处理',
-  confirmed: '已确认',
-  completed: '已完成',
-  cancelled: '已取消'
-};
-/** 来源的显示名。 */
-const sourceLabels: Readonly<Record<OrderSource, string>> = { member: '成员建的', customer: '用户下的' };
 /** 本机标记的显示名。 */
 const markerLabels: Readonly<Record<Exclude<OrderView['marker'], 'none'>, string>> = {
   unpushed: '未推送，只在此设备',
@@ -135,7 +131,6 @@ const transitionButtons: readonly { type: OrderTransition; label: string; testid
 ];
 
 const money = (value: number): string => value.toFixed(2);
-const all = 'all';
 
 /** 说明的语气：装饰图标与它的颜色（类名写全，样式扫描才认得）。 */
 const tones = {
@@ -192,8 +187,6 @@ const draftOf = (order: OrderView): OrderDraft => ({
 
 /** 订单页的界面状态（不在订单库里的部分）。 */
 interface PageState {
-  status: OrderStatus | typeof all;
-  source: OrderSource | typeof all;
   selected: string | null;
   /** 正在编辑的处理备注（按订单） */
   note: { orderId: string; text: string } | null;
@@ -213,11 +206,11 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   const session = options.session ?? authSession();
   const storage = options.storage ?? localStorage;
   const locks = options.locks ?? (globalThis.navigator as { locks?: SpaceLocks } | undefined)?.locks;
-  const root = element('section', '', 'flex flex-col gap-4 p-4');
+  const root = element('section', '', 'rxdb-entity-list flex h-full min-h-0 flex-col overflow-auto');
   root.dataset['testid'] = 'orders-page';
   root.setAttribute('aria-labelledby', 'orders-title');
   host.replaceChildren(root);
-  const page: PageState = { status: all, source: all, selected: null, note: null, notice: null };
+  const page: PageState = { selected: null, note: null, notice: null };
   let book: OrderBook | null = null;
   let database: OrderDatabase | null = null;
   /** 开着的订单库属于哪个「身份 × 工作台」 */
@@ -247,9 +240,41 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
 
   const online = () => globalThis.navigator?.onLine !== false && session.online;
 
+  const listView = new OrderList(() => render());
+  let emails: ReadonlyMap<string, string> = new Map();
+  let emailRequest: readonly string[] = [];
+
+  const clearEmails = () => {
+    emailRequest = [];
+    emails = new Map();
+  };
+
+  const syncEmails = (state: OrderBookState) => {
+    const access = options.workbench.access;
+    if (!database || !online() || spaceFeatureState('orders-customer-email', access).state !== 'available' ||
+      !orderFeature(database, 'orders-customer-email')) {
+      if (emailRequest.length) clearEmails();
+      return;
+    }
+    const ids = state.orders.filter(order => order.source === 'customer').map(order => order.id);
+    if (ids.length === emailRequest.length && ids.every((id, index) => id === emailRequest[index])) return;
+    clearEmails();
+    if (!ids.length) return;
+    emailRequest = ids;
+    const request = options.readEmails?.(ids) ?? readOrderEmails(session.auth!, scope!, ids);
+    void request.then(
+      result => {
+        if (ids !== emailRequest) return;
+        emails = result;
+        render();
+      },
+      () => undefined
+    );
+  };
+
   const render = () => {
     if (disposed) return;
-    const title = element('h1', '订单', 'text-xl font-semibold');
+    const title = element('h1', '订单', 'text-sm font-medium');
     title.id = 'orders-title';
     if (failure) {
       root.replaceChildren(title, failed(failure));
@@ -267,15 +292,23 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     // 重绘不打断输入：焦点原本在页面里的控件上时，交还给重绘之后同一个控件
     const active = document.activeElement;
     const focused = active instanceof HTMLElement && root.contains(active) ? active.dataset['testid'] : undefined;
-    root.replaceChildren(
-      title,
-      toolbar(state),
-      ...notices(state),
-      filters(state),
-      list(state),
-      ...(page.selected ? [detail(state)] : [])
-    );
-    if (focused) root.querySelector<HTMLElement>(`[data-testid="${focused}"]`)?.focus();
+    const scroll = root.querySelector('[data-testid="orders-grid"]');
+    syncEmails(state);
+    const grid = list(state);
+    const body = element('div', '', 'flex min-h-64 min-w-0 flex-1 flex-col lg:flex-row');
+    body.append(grid);
+    if (page.selected) body.append(detail(state));
+    root.replaceChildren(toolbar(title, state), ...listView.controls(), ...notices(state), body, syncBar(state));
+    grid.scrollTop = scroll?.scrollTop ?? 0;
+    grid.scrollLeft = scroll?.scrollLeft ?? 0;
+    if (focused) {
+      const next = root.querySelector<HTMLElement>(`[data-testid="${focused}"]`);
+      next?.focus({ preventScroll: true });
+      if (focused === 'orders-search') {
+        const start = (active as HTMLInputElement).selectionStart;
+        (next as HTMLInputElement | null)?.setSelectionRange(start, start);
+      }
+    }
   };
 
   /** 动作失败时写明原因（本机判定或服务端），不改页面的其他部分。 */
@@ -289,7 +322,27 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     render();
   };
 
-  const toolbar = (state: OrderBookState): HTMLElement => {
+  const toolbar = (title: HTMLElement, state: OrderBookState): HTMLElement => {
+    const bar = element('div', '', 'border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1');
+    const heading = element('div', '', 'flex items-center gap-2');
+    const waiting = state.orders.filter(order => order.source === 'customer' && order.status === 'pending').length;
+    const count = element('span', tx('待处理 {v0}', { v0: waiting }), 'badge badge-ghost badge-sm', true);
+    count.dataset['testid'] = 'orders-pending-customers';
+    count.dataset['count'] = String(waiting);
+    heading.append(title, count);
+    const tools = element('div', '', 'flex flex-wrap items-center gap-1');
+    if (state.canEdit) tools.append(
+      button('撤销', () => act(() => book!.undo()), !state.canUndo, { size: 'xs', tone: 'ghost', iconOnly: true, icon: 'undo-2', testid: 'orders-undo' }),
+      button('重做', () => act(() => book!.redo()), !state.canRedo, { size: 'xs', tone: 'ghost', iconOnly: true, icon: 'redo-2', testid: 'orders-redo' }),
+      element('div', '', 'divider divider-horizontal mx-0.5 h-5 self-center')
+    );
+    tools.append(...listView.tools());
+    if (state.canEdit) tools.append(button('新建订单', openCreate, false, { tone: 'primary', icon: 'plus', testid: 'orders-create' }));
+    bar.append(heading, tools);
+    return bar;
+  };
+
+  const syncBar = (state: OrderBookState): HTMLElement => {
     const bar = element('div', '', 'flex flex-wrap items-center gap-2');
     const pushBlocked =
       !state.online ? '需要联网才能推送订单'
@@ -300,22 +353,11 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
       icon: 'cloud-upload',
       testid: 'orders-push'
     });
-    const pull = button(orderWords.pull.zh, () => act(() => book!.pull()), !state.online || state.running !== null, {
+    const pull = button(orderWords.pull.zh, () => act(async () => { clearEmails(); await book!.pull(); }), !state.online || state.running !== null, {
       icon: 'cloud-download',
       testid: 'orders-pull'
     });
     bar.append(push, pull);
-    if (state.canEdit) {
-      bar.append(
-        button('撤销', () => act(() => book!.undo()), !state.canUndo, {
-          tone: 'ghost',
-          icon: 'undo-2',
-          testid: 'orders-undo'
-        }),
-        button('重做', () => act(() => book!.redo()), !state.canRedo, { tone: 'ghost', testid: 'orders-redo' }),
-        button('新建订单', () => openCreate(), false, { tone: 'ghost', icon: 'plus', testid: 'orders-create' })
-      );
-    }
     const hint = element('p', orderWords.direct.zh, 'text-sm text-base-content/70');
     hint.dataset['testid'] = 'orders-direct-hint';
     const reasons = [pushBlocked, !state.online ? '需要联网才能拉取订单' : null].filter(Boolean) as string[];
@@ -329,14 +371,15 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     blocked.hidden = !reasons.length;
     blocked.id = 'orders-push-blocked';
     if (reasons.length) push.setAttribute('aria-describedby', blocked.id);
-    const wrapper = element('div', '', 'space-y-1');
-    wrapper.append(bar, hint, blocked, counts(state));
+    const wrapper = element('footer', '', 'border-base-300 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t px-4 py-2');
+    bar.classList.add('ml-auto');
+    wrapper.append(counts(state), hint, blocked, bar);
     return wrapper;
   };
 
   const counts = (state: OrderBookState): HTMLElement => {
     const line = element('div', '', 'flex flex-wrap gap-x-4 gap-y-1 text-sm');
-    const unpushed = element('span', tx('未推送的订单操作：{v0} 个', { v0: state.unpushed }), '', true);
+    const unpushed = element('span', tx('未推送 {v0}', { v0: state.unpushed }), '', true);
     unpushed.dataset['testid'] = 'orders-unpushed';
     unpushed.dataset['count'] = String(state.unpushed);
     line.append(unpushed);
@@ -354,7 +397,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     if (state.pullable) {
       const pullable = toned(
         'span',
-        tx('有 {v0} 条待拉取的订单变更：点「拉取订单」查看', { v0: state.pullable }),
+        tx('待拉取 {v0}', { v0: state.pullable }),
         'info',
         'inline-flex items-start gap-1'
       );
@@ -454,109 +497,64 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     return box;
   };
 
-  const filters = (state: OrderBookState): HTMLElement => {
-    const bar = element('div', '', 'flex flex-wrap items-end gap-3');
-    bar.append(
-      choice(
-        '状态',
-        'orders-filter-status',
-        page.status,
-        [all, 'pending', 'confirmed', 'completed', 'cancelled'],
-        value => (value === all ? tx('全部') : tx(statusLabels[value as OrderStatus]))
-      ),
-      choice('来源', 'orders-filter-source', page.source, [all, 'member', 'customer'], value =>
-        value === all ? tx('全部') : tx(sourceLabels[value as OrderSource])
-      )
-    );
-    const waiting = state.orders.filter(order => order.source === 'customer' && order.status === 'pending').length;
-    const count = element('p', tx('待处理的用户订单：{v0} 张', { v0: waiting }), 'text-sm', true);
-    count.dataset['testid'] = 'orders-pending-customers';
-    count.dataset['count'] = String(waiting);
-    bar.append(count);
-    return bar;
-  };
-
-  const choice = (
-    label: string,
-    testid: string,
-    value: string,
-    values: readonly string[],
-    text: (value: string) => string
-  ): HTMLElement => {
-    const wrapper = element('label', '', 'flex flex-col gap-1 text-sm');
-    wrapper.append(element('span', label, 'font-medium'));
-    const control = element('select', '', 'select select-sm');
-    control.dataset['testid'] = testid;
-    for (const option of values) {
-      const node = element('option', text(option));
-      node.value = option;
-      node.selected = option === value;
-      control.append(node);
-    }
-    control.addEventListener('change', () => {
-      if (testid === 'orders-filter-status') page.status = control.value as PageState['status'];
-      else page.source = control.value as PageState['source'];
-      render();
-    });
-    wrapper.append(control);
-    return wrapper;
-  };
-
   const list = (state: OrderBookState): HTMLElement => {
-    const visible = state.orders.filter(
-      order =>
-        (page.status === all || order.status === page.status) && (page.source === all || order.source === page.source)
-    );
-    if (!visible.length) {
-      const empty = element(
-        'p',
-        state.orders.length ? '没有符合筛选的订单' : '还没有订单',
-        'text-sm text-base-content/70'
-      );
-      empty.dataset['testid'] = 'orders-empty';
-      return empty;
-    }
-    const table = element('table', '', 'table table-sm');
+    const visible = listView.records(state.orders, emails);
+    const fields = listView.fields;
+    const grid = element('div', '', 'relative flex min-h-36 min-w-0 flex-1 flex-col overflow-auto');
+    grid.dataset['testid'] = 'orders-grid';
+    const table = element('table', '', 'table table-sm w-full whitespace-nowrap text-sm');
     table.dataset['testid'] = 'orders-table';
-    const head = element('tr');
-    for (const column of ['订单号', '来源', '下单人', '状态', '合计', '下单时间', '本机标记'])
-      head.append(element('th', column));
+    const head = element('tr', '', 'bg-base-200/60 text-base-content text-[13px]');
+    head.append(...fields.map(field => listView.header(field)), element('th', '同步状态', 'border-base-300 border-r px-3'), element('th', '操作', 'w-20 text-center'));
     const body = element('tbody');
-    for (const order of visible) body.append(row(order));
-    const thead = element('thead');
+    const group = listView.view.groupBy as (typeof fields)[number] | null;
+    const groups = Map.groupBy(visible, order => group ? order[group] : null);
+    for (const orders of groups.values()) {
+      if (group) {
+        const title = element('tr', '', 'bg-base-200/60');
+        title.dataset['testid'] = 'orders-group-row';
+        const groupCell = element('th', `${orderCell(orders[0], group)} (${orders.length})`, 'px-3 py-2 text-base-content', true);
+        groupCell.colSpan = fields.length + 2;
+        title.append(groupCell);
+        body.append(title);
+      }
+      for (const order of orders) body.append(row(order, fields));
+    }
+    const thead = element('thead', '', 'sticky top-0 z-10 bg-base-100');
     thead.append(head);
     table.append(thead, body);
-    return table;
+    grid.append(table);
+    if (!visible.length) {
+      const empty = element('p', state.orders.length ? '没有符合筛选的订单' : '还没有订单', 'm-auto py-10 text-sm text-base-content/70');
+      empty.dataset['testid'] = 'orders-empty';
+      grid.append(empty);
+    }
+    return grid;
   };
 
-  const row = (order: OrderView): HTMLElement => {
-    const tr = element('tr', '', order.id === page.selected ? 'bg-base-200' : '');
+  const row = (order: OrderView, fields: OrderList['fields']): HTMLElement => {
+    const tr = element('tr', '', order.id === page.selected ? 'bg-base-200' : 'hover:bg-base-200/50');
     tr.dataset['testid'] = 'orders-row';
     tr.dataset['orderId'] = order.id;
     tr.dataset['status'] = order.status;
     tr.dataset['source'] = order.source;
     tr.dataset['marker'] = order.marker;
-    const open = button(order.number, () => select(order.id), false, {
-      tone: 'ghost',
-      size: 'xs',
-      literal: true,
-      testid: 'orders-open'
-    });
-    open.setAttribute('aria-pressed', String(order.id === page.selected));
-    const cell = (content: string | HTMLElement) => {
-      const td = element('td');
-      td.append(content);
-      return td;
-    };
-    tr.append(
-      cell(open),
-      cell(tx(sourceLabels[order.source])),
-      cell(order.customerEmail ?? '—'),
-      cell(tx(statusLabels[order.status])),
-      cell(money(order.amount)),
-      cell(dateTime(order.placedAt)),
-      cell(markerBadge(order))
-    );
+    for (const field of fields) {
+      const cell = element('td', '', 'border-base-300 border-r px-3 py-1.5');
+      const value = orderCell(order, field);
+      if (field === 'number') cell.append(button(value, () => select(order.id), false,
+        { tone: 'ghost', size: 'xs', literal: true, testid: 'orders-open', className: '-ml-2' }));
+      else if (field === 'status') cell.append(element('span', value, 'badge badge-sm badge-ghost', true));
+      else cell.textContent = value;
+      if (field === 'customerEmail') cell.dataset['testid'] = 'orders-customer-email';
+      tr.append(cell);
+    }
+    const marker = element('td', '', 'border-base-300 border-r px-3');
+    marker.append(markerBadge(order));
+    const actions = element('td', '', 'text-center');
+    actions.append(button(tx('查看订单 {v0}', { v0: order.number }), () => select(order.id), false,
+      { tone: 'ghost', icon: 'eye', iconOnly: true, size: 'xs', literal: true, testid: 'orders-view' }));
+    tr.append(marker, actions);
     return tr;
   };
 
@@ -583,8 +581,11 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
 
   const detail = (state: OrderBookState): HTMLElement => {
     const order = state.orders.find(item => item.id === page.selected);
-    const box = element('section', '', 'space-y-3 rounded-box border border-base-300 p-4');
+    const box = element('section', '', 'border-base-300 min-h-48 space-y-4 overflow-auto border-t p-4 lg:w-96 lg:shrink-0 lg:border-t-0 lg:border-l');
     box.dataset['testid'] = 'orders-detail';
+    const closeDetail = button('关闭', () => { page.selected = null; render(); }, !!page.note?.text,
+      { iconOnly: true, icon: 'x', size: 'xs', tone: 'ghost', className: 'float-right', testid: 'orders-close-detail' });
+    box.append(closeDetail);
     if (!order) {
       box.append(element('p', '这张订单已不在列表里', 'text-sm text-base-content/70'));
       return box;
@@ -596,15 +597,18 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     const facts = element(
       'p',
       tx('{v0}；{v1}；合计 {v2}', {
-        v0: tx(sourceLabels[order.source]),
-        v1: tx(statusLabels[order.status]),
+        v0: tx(ORDER_MODEL.source[order.source]),
+        v1: tx(ORDER_MODEL.status[order.status]),
         v2: money(order.amount)
       }),
       'text-sm',
       true
     );
     facts.dataset['testid'] = 'orders-detail-facts';
-    box.append(heading, facts, itemsTable(order), noteBlock(order, state), ...detailActions(order, state));
+    box.append(heading, facts);
+    const email = emails.get(order.id) ?? order.customerEmail;
+    if (email) box.append(element('p', email, 'text-sm break-all', true));
+    box.append(itemsTable(order), noteBlock(order, state), ...detailActions(order, state));
     return box;
   };
 
@@ -639,7 +643,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     if (order.source === 'customer') {
       const hint = toned(
         'p',
-        tx('用户订单的处理备注，下单的用户看得到'),
+        tx('处理备注对下单用户可见'),
         'warning',
         'flex items-start gap-1.5 text-xs'
       );
@@ -648,7 +652,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     }
     if (!state.canEdit || !transitionTarget(order.status, 'note')) return block;
     const id = `orders-note-${order.id}`;
-    const label = element('label', '写处理备注（随下面的动作一起记下）', 'text-sm font-medium');
+    const label = element('label', '处理备注', 'text-sm font-medium');
     label.htmlFor = id;
     const input = element('textarea', '', 'textarea textarea-sm w-full');
     input.id = id;
@@ -673,12 +677,11 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
       if (!transitionTarget(order.status, action.type)) continue;
       bar.append(button(action.label, () => transition(order, action.type), false, { testid: action.testid }));
     }
-    if (order.source === 'member')
+    if (ORDER_MODEL.canEdit(order))
       bar.append(
         button('修改订单', () => openEdit(order), false, { tone: 'ghost', icon: 'pencil', testid: 'orders-edit' })
       );
-    const deletable = order.source === 'member' || (order.status === 'cancelled' && state.canManage);
-    if (deletable)
+    if (ORDER_MODEL.canDelete(order, state.canManage))
       bar.append(
         button('删除订单', () => act(() => removeOrder(order)), false, {
           tone: 'danger',
@@ -777,6 +780,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     const changed = key !== seenAccess;
     seenAccess = key;
     const current = database;
+    if (current && changed) render();
     if (!current || refreshing || !online() || !(changed || disagrees(access, current))) return;
     refreshing = true;
     void current.refreshGrants().then(
@@ -801,14 +805,16 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     page.note = null;
     page.selected = null;
     setDirty(false);
-    await close();
+    const closing = close();
     render();
+    await closing;
     follow();
   };
 
   /** 关掉订单簿与订单库：推送或拉取进行中时先等它落地，再关库、放开锁。 */
   const close = (): Promise<void> => {
     const closing = { book, database, release };
+    clearEmails();
     book = null;
     database = null;
     scope = null;
@@ -827,6 +833,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   const open = async (target: SpaceScope) => {
     opening = true;
     await closed;
+    if (disposed) return;
     const hold = holdOpen(locks, target);
     const opened = await (options.open ?? openOrderDatabase)(
       options.createOrderDatabase,
@@ -838,10 +845,11 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
       return null;
     });
     opening = false;
-    if (!opened || disposed) {
+    if (!opened || disposed || !sameScope(target, reachable())) {
       await opened?.close();
       hold();
       render();
+      if (opened) follow();
       return;
     }
     database = opened;

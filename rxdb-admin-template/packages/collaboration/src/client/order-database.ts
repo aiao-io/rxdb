@@ -21,7 +21,6 @@ import {
   isNetworkError,
   RxDBIdentityMismatchError,
   SyncType,
-  type EntityPermissionOptions,
   type EntitySyncOverride,
   type EntityType,
   type RxDB,
@@ -47,9 +46,8 @@ import type {
   OrderStore
 } from './order-book.js';
 import {
-  AdminOrder,
-  AdminOrderItem,
-  AdminOrderOperation,
+  ORDER_ENTITIES,
+  ORDER_MODEL,
   type OrderSource,
   type OrderStatus
 } from './order-entities.js';
@@ -67,16 +65,6 @@ export type OrderDatabaseFactory = (scope: TeamScope, identity: RxDBIdentity) =>
 
 /** 订单库的远端适配器名：{@link openOrderDatabase} 以全局会话的 Supabase 客户端登记 `RxDBAdapterSupabase`。 */
 export const ORDER_REMOTE_ADAPTER = 'supabase';
-
-/** 只读副本：三种写操作都只许系统写（拉取落库），应用写不进去。 */
-const replicaWrites = {
-  create: 'system',
-  update: 'system',
-  delete: 'system'
-} as const satisfies EntityPermissionOptions;
-
-/** 订单操作：记下要 `edit`；推送的结果、撤销与清理不设规则。 */
-const operationWrites = { create: { requires: 'edit' } } as const satisfies EntityPermissionOptions;
 
 /**
  * 订单库的库名：`<前缀>-<作用域与「orders」的 80 位散列>`，与工作台副本（作用域的散列）不同，长度与前缀的上限都与工作台副本相同
@@ -107,25 +95,19 @@ export function orderDatabaseOptions(
 ): RxDBOptions {
   const local = { adapter: localAdapter };
   const remote = { adapter: ORDER_REMOTE_ADAPTER };
-  const replicas = cloneEntityClasses([AdminOrder, AdminOrderItem], {
-    access: { scope: 'database' },
-    permissions: replicaWrites
-  });
-  const operations = cloneEntityClasses([AdminOrderOperation], {
-    access: { scope: 'database' },
-    permissions: operationWrites
-  });
+  const entities = cloneEntityClasses(ORDER_ENTITIES);
+  const syncOverrides = ORDER_MODEL.entities.map(({ sync: type }, index): EntitySyncOverride => ({
+    entity: entities[index],
+    sync: type === SyncType.None ? { type, local } : { type, local, remote }
+  }));
   return {
     dbName: orderDatabaseName(prefix, scope),
     identity,
     context: { userId: scope.userId },
     access: { scope: teamAccessScope(scope) },
-    entities: [...replicas, ...operations],
+    entities,
     sync: { type: SyncType.Full, local, remote },
-    syncOverrides: [
-      ...replicas.map((entity): EntitySyncOverride => ({ entity, sync: { type: SyncType.Full, local, remote } })),
-      ...operations.map((entity): EntitySyncOverride => ({ entity, sync: { type: SyncType.None, local } }))
-    ]
+    syncOverrides
   };
 }
 

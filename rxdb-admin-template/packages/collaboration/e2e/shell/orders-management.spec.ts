@@ -123,21 +123,22 @@ test(
 
     // 列表：订单号、来源、下单人、状态、合计与下单时间；用户订单的下单人是脱敏邮箱，成员建的订单没有下单人
     await expect(row(page, p1.number)).toHaveAttribute('data-source', 'customer');
-    await expect(cell(page, p1.number, 1)).toHaveText(t('用户下的'));
+    await expect(cell(page, p1.number, 1)).toHaveText(t('用户'));
     await expect(cell(page, p1.number, 2)).toHaveText('c***@example.test');
     await expect(cell(page, p1.number, 3)).toHaveText(t('待处理'));
     await expect(cell(page, p1.number, 4)).toHaveText('20.00');
     await expect(row(page, member)).toHaveAttribute('data-source', 'member');
-    await expect(cell(page, member, 1)).toHaveText(t('成员建的'));
+    await expect(cell(page, member, 1)).toHaveText(t('成员'));
     await expect(cell(page, member, 2)).toHaveText('—');
     for (const number of [p1.number, member]) {
       const [order] = await serverOrders(page, fixture, number);
       await expect(cell(page, number, 5)).toHaveText(await placedText(page, order.placedAt));
     }
     expect(await count(page, 'orders-pending-customers')).toBe('2');
-    await expect(page.getByTestId('orders-pending-customers')).toHaveText(t('待处理的用户订单：{v0} 张', { v0: 2 }));
+    await expect(page.getByTestId('orders-pending-customers')).toHaveText(t('待处理 {v0}', { v0: 2 }));
     // 按状态、再按来源筛选
     const rowsShown = page.getByTestId('orders-row');
+    await page.getByTestId('orders-filter').click();
     await page.getByTestId('orders-filter-status').selectOption('cancelled');
     await expect(rowsShown).toHaveCount(1);
     await expect(row(page, p4.number)).toHaveCount(1);
@@ -158,7 +159,7 @@ test(
     expect(await detailItems(page)).toEqual([['甲', '10.00', '2', '20.00']]);
     await expect(page.getByTestId('orders-detail-facts')).toContainText('20.00');
     await expect(page.getByTestId('orders-detail-facts')).toContainText(t('待处理'));
-    await expect(page.getByTestId('orders-note-hint')).toHaveText(t('用户订单的处理备注，下单的用户看得到'));
+    await expect(page.getByTestId('orders-note-hint')).toHaveText(t('处理备注对下单用户可见'));
     await expect(page.getByTestId('orders-edit')).toHaveCount(0);
     await expect(page.getByTestId('orders-delete')).toHaveCount(0);
     // 确认并写一句处理备注：推送之前标为未推送、只在此设备
@@ -213,6 +214,7 @@ test(
     try {
       await pullOrders(admin.page);
       await expect(row(admin.page, p1.number)).toHaveAttribute('data-status', 'completed');
+      await expect(cell(admin.page, p1.number, 2)).toHaveText(customer.email);
       await openDetail(admin.page, p1.number);
       await expect(admin.page.getByTestId('orders-detail-note')).toContainText('今天发货');
       await expect(row(admin.page, p5.number)).toHaveAttribute('data-status', 'cancelled');
