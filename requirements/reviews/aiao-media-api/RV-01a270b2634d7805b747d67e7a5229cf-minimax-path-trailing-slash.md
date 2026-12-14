@@ -2,7 +2,7 @@
 id: RV-01a270b2634d7805b747d67e7a5229cf
 title: 'MiniMax 原生接口路径允许尾斜杠但 native 协议判断会失效'
 project: 'aiao-media-api'
-status: Open
+status: Fixed
 severity: 'P2'
 anchors:
   [
@@ -64,3 +64,19 @@ pr: https://github.com/aiao-io/rxdb/pull/275
 - 结论：成立。配置层接受尾斜杠路径，而 native 协议选择层用不含尾斜杠的精确后缀判断；同一条合法配置会选择错误的上游协议。影响由 TTS/ASR 的请求构造直接可见。
 - 验证：静态复核 `media-capabilities.ts`、`admin-capability-editor.ts`、`media-provider.ts` 与 MiniMax relay 测试；`pnpm nx run aiao-media-api:test --output-style=static`、`pnpm nx run aiao-media-api:typecheck --output-style=static`、`pnpm nx run aiao-media-api:relay-test --output-style=static` 均通过，但现有测试没有尾斜杠用例。
 - 剩余事项：补充尾斜杠配置的 TTS/ASR 回归测试，并在修复后核对管理端保存、平台配置同步与 Worker 实际请求。
+
+### EV-01a272df7a687d2e9c2f31b077af7e9e：修复
+
+- 时间：2026-12-14T12:49:39+0800
+- 操作：fix
+- 执行者：ai；anthropic/claude-opus-5-5；会话 0026b0e4-e17d-47eb-ab8a-81f8728aac4a（Claude Code）
+- 输入快照：`82970631104b58f85a5e0293dd891b1be3c4c6b7`（提交视图；本问题涉及的源码与文档与 `f291a9f5` 相同）
+- 输出快照：工作区树 `10769069cf44752dd6d37effca9f21b9283ade4c`（`ai-review snapshot --worktree`，基于 `82970631`，未提交）
+- 状态：Open → Fixed
+- 结论：成立，且影响多一项：ASR 路径带末尾斜杠时，服务端 `validateSelection()` 与管理端保存前的「MiniMax 转写最长 500 秒」检查同样按 `endsWith('/speech_to_text')` 判断，会失效，超过 500 秒的输入会被接单并发给上游。
+- 改动：
+  - 服务端 `aiao-media/apps/api/src/media-capabilities.ts` 解析能力目录时去掉接口路径末尾的 `/`（`canonicalPath()`，与 `base()` 去掉供应商地址末尾 `/` 同一口径）。之后拼出的请求地址、原生协议判断（`nativeMiniMaxSpeech()`、`nativeMiniMaxAsr()`）与 500 秒检查都用规范路径；已保存的带斜杠配置无需迁移，下次解析即生效。
+  - 管理端 `aiao-media/apps/admin/src/app/admin-capability-editor.ts` 保存连接时同样去掉末尾 `/` 再写 `path`，500 秒检查也用规范路径。
+  - 选规范化而不是只放宽原生判断：MiniMax 的接口不带末尾斜杠，只放宽判断会按原生协议把请求发到 `/t2a_v2/`。
+- 验证：`aiao-media/apps/api/scripts/relay-task.test.mjs` 新增 TTS、ASR 带末尾斜杠各一个用例，500 秒检查改成两种路径各跑一遍；修复前 3 个失败（请求发到带斜杠的地址、超长 WAV 被接单），修复后通过，`relay-test` 40/40。`aiao-media/apps/admin/src/app/admin-platform-config.spec.ts` 新增用例：路径填 `/speech_to_text/`、时长上限 600000 时被拦，改回 500000 后保存的 `path` 是 `/speech_to_text`；修复前失败（照常保存），修复后 `aiao-media-admin:test` 18 个文件、222 个用例通过。`aiao-media-api`、`aiao-media-admin` 的 `lint`、`typecheck` 通过。
+- 剩余事项：没有用真实 MiniMax 账号核对；Worker 实际请求只在单测与本地 relay 替身里验证。
