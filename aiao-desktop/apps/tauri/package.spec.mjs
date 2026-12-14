@@ -347,5 +347,8 @@ test('主窗口由宿主从同一份配置建出，并装上外链与下载处�
   ]);
   assert.equal(config.app.windows[0].create, false);
   assert.equal(macos.app.windows[0].create, false);
-  assert.match(main, /external::attach\(tauri::WebviewWindowBuilder::from_config\(app\.handle\(\), &config\)\?\)/u);
+  assert.match(
+    main,
+    /external::attach\(tauri::WebviewWindowBuilder::from_config\(\s*app\.handle\(\),\s*&config,?\s*\)\?\)/u
+  );
 });

@@ -1,16 +1,16 @@
 {
   "story": "ADESK-US-010",
   "acceptance": "AC#8",
-  "date": "2026-12-14T06:56:45.657Z",
+  "date": "2026-12-14T07:58:00.977Z",
   "scope": "Engine self-check inside the installed candidate: same page, CSP and cross-origin isolation headers as a normal launch. Native activation is an in-process synthetic system mouse event, not a physical input device.",
   "source": {
-    "baseCommit": "f291a9f59",
-    "workingTree": "uncommitted engine-check, D-34 host and web changes",
-    "webEntry": "main-XGUQYD6T.js",
-    "webEntrySha256": "31a14850ea115ba040716cd23f567e63e680db7ed9f24b38bf673477c084420b",
-    "webIndexSha256": "aacc68fa6111fec4ad2f5f776833103c80f6e8a4409363e617eea2a7c6af1f98",
+    "baseCommit": "2d0224ad2",
+    "workingTree": "branch desktop: engine check, D-34 host and web changes on top of main (#274 dependency upgrades)",
+    "webEntry": "main-PVOGMOXN.js",
+    "webEntrySha256": "06839111b7b7ae1a3c5012e2a6f1e84fcb71b176b1f1a0c1547668d5ca4385e3",
+    "webIndexSha256": "b9f6a230dc1ac43e1de2018acf75942f62a4f6f86d79c54fa1839de52c3d598d",
     "command": "node aiao-desktop/apps/tauri/engine-check.mjs run <isolated candidate .app> <evidence.json> (activation native, LaunchServices launch)",
-    "note": "Final run on the candidate with the D-34 host handlers and the Downloads-folder fix. Both clipboard reads run last; the read with activation showed the system Paste confirmation and kept the page blocked, so the host finalized the report after 25 s (finalizedBy=host) and marked the read without activation as not-run."
+    "note": "Final run on the candidate with the D-34 host handlers and the Downloads-folder fix, rebuilt after rebasing onto main 2d0224ad2 (web bundle uses @tauri-apps/api 2.13.0, host stays on tauri 2.12.5). Both clipboard reads run last; the read with activation showed the system Paste confirmation and kept the page blocked, so the host finalized the report after 25 s (finalizedBy=host) and marked the read without activation as not-run."
   },
   "machine": {
     "platform": "darwin",
@@ -25,7 +25,7 @@
     "identifier": "io.aiao.desktop.workspace-test",
     "version": "0.1.0",
     "architecture": "arm64",
-    "binarySha256": "7a868b83f3bcd2897a8b11ef3fa7384f5fca8deae62f4a7b7780455ca0007dc5",
+    "binarySha256": "3827bd4fe1ade7d078b8b451036c06576f2f76ff09ad90c722a1a73c6e505447",
     "codeResourcesSha256": "c746a51fae4cbb89cf2ff7a713f8a0368bb33f6c446ec3a059bf2453a120c263"
   },
   "run": {
@@ -33,7 +33,7 @@
     "launcher": "launchservices",
     "exitCode": null,
     "signal": null,
-    "durationMs": 31153
+    "durationMs": 31930
   },
   "summary": {
     "engine": {
@@ -110,7 +110,7 @@
   "report": {
     "activation": "native",
     "download": {
-      "name": "aiao-engine-check-s492e9lq.txt"
+      "name": "aiao-engine-check-j6zynfbu.txt"
     },
     "finalizedBy": "host",
     "host": {
@@ -167,7 +167,7 @@
           }
         },
         "id": "clipboard.permission",
-        "ms": 0,
+        "ms": 1,
         "status": "unsupported"
       },
       {
@@ -175,7 +175,7 @@
           "width": 1
         },
         "id": "blob.image",
-        "ms": 75,
+        "ms": 5,
         "status": "supported"
       },
       {
@@ -186,7 +186,7 @@
           }
         },
         "id": "blob.fetch",
-        "ms": 0,
+        "ms": 2,
         "status": "unsupported"
       },
       {
@@ -206,7 +206,7 @@
           "duration": 0.1
         },
         "id": "blob.media",
-        "ms": 183,
+        "ms": 190,
         "status": "supported"
       },
       {
@@ -214,7 +214,7 @@
           "width": 1
         },
         "id": "data.image",
-        "ms": 1,
+        "ms": 0,
         "status": "supported"
       },
       {
@@ -228,14 +228,14 @@
       },
       {
         "detail": {
-          "afterMs": 42,
+          "afterMs": 15,
           "loadEvent": true,
           "onLine": true,
           "url": "https://example.com/",
           "violations": []
         },
         "id": "iframe.credentialless.load",
-        "ms": 42,
+        "ms": 15,
         "status": "info"
       },
       {
@@ -252,18 +252,18 @@
       {
         "detail": {
           "checkedDownloadsFolder": true,
-          "name": "aiao-engine-check-s492e9lq.txt",
+          "name": "aiao-engine-check-j6zynfbu.txt",
           "observedBy": "host",
           "saved": true
         },
         "id": "download.anchor",
-        "ms": 3009,
+        "ms": 3003,
         "status": "supported"
       },
       {
         "detail": {
           "blocked": {
-            "message": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' 'sha256-+6dzONg31thHzsPtSrb284GYqMwn8PwC0C56gj3M6kM=' 'sha256-+q9SfDPTfBi2G4Bd9fGmUfXs",
+            "message": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' 'sha256-+2g+S4uqd/6emvHQLaApWUb8Ymt7gnjJaFSN2pv75do=' 'sha256-+6dzONg31thHzsPtSrb284GY",
             "name": "EvalError"
           }
         },
@@ -277,7 +277,7 @@
           "kind": "message"
         },
         "id": "csp.eval.worker",
-        "ms": 3,
+        "ms": 8,
         "status": "unsupported"
       },
       {
@@ -285,7 +285,7 @@
           "exports": 0
         },
         "id": "wasm.instantiate",
-        "ms": 1,
+        "ms": 0,
         "status": "supported"
       },
       {
@@ -304,7 +304,7 @@
           "readBack": true
         },
         "id": "storage.opfs.writable",
-        "ms": 45,
+        "ms": 6,
         "status": "supported"
       },
       {
@@ -316,7 +316,7 @@
           "kind": "message"
         },
         "id": "storage.opfs.syncAccess",
-        "ms": 5,
+        "ms": 3,
         "status": "supported"
       },
       {
@@ -324,7 +324,7 @@
           "readBack": true
         },
         "id": "storage.indexedDB",
-        "ms": 8,
+        "ms": 6,
         "status": "supported"
       },
       {
@@ -348,7 +348,7 @@
           "received": true
         },
         "id": "storage.broadcastChannel",
-        "ms": 1,
+        "ms": 0,
         "status": "supported"
       },
       {
@@ -368,7 +368,7 @@
           "showSaveFilePicker": false
         },
         "id": "fileSystem.directoryPicker",
-        "ms": 0,
+        "ms": 1,
         "status": "unsupported"
       },
       {
@@ -378,7 +378,7 @@
           "state": "suspended"
         },
         "id": "media.audioContext",
-        "ms": 14,
+        "ms": 11,
         "status": "supported"
       },
       {
@@ -424,7 +424,7 @@
           "version": "WebGL 2.0"
         },
         "id": "graphics.webgl2",
-        "ms": 4,
+        "ms": 7,
         "status": "supported"
       },
       {
@@ -505,7 +505,7 @@
           "gzip": true
         },
         "id": "stream.compression",
-        "ms": 3,
+        "ms": 2,
         "status": "supported"
       },
       {
@@ -534,7 +534,7 @@
           "trusted": true
         },
         "id": "pointerLock.activation",
-        "ms": 11,
+        "ms": 6,
         "status": "unsupported"
       },
       {
