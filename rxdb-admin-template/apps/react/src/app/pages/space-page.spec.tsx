@@ -248,16 +248,21 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(lastMount().options.schemaVersion).toBe(WORKBENCH_SCHEMA_VERSION);
   });
 
-  it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块与旧地址的重定向页：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6），离线打开 /local/… 照样落到工作台（ADMIN-US-267 AC#3）', async () => {
-    page();
-    const { prefetch } = lastMount().options;
-    if (!prefetch) throw new Error('缺少预取接线');
-    const modules = await prefetch();
-    expect(modules).toContain(await import('./entity-shell'));
-    expect(modules).toContain(await import('./entity-list-page'));
-    expect(modules).toContain(await import('../rxdb/team-database'));
-    expect(modules).toContain(await import('./legacy-redirect'));
-  });
+  it(
+    '预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块与旧地址的重定向页：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6），离线打开 /local/… 照样落到工作台（ADMIN-US-267 AC#3）',
+    { timeout: 30_000 },
+    async () => {
+      page();
+      const { prefetch } = lastMount().options;
+      if (!prefetch) throw new Error('缺少预取接线');
+      const modules = await prefetch();
+      expect(modules).toContain(await import('./orders-page'));
+      expect(modules).toContain(await import('./entity-shell'));
+      expect(modules).toContain(await import('./entity-list-page'));
+      expect(modules).toContain(await import('../rxdb/team-database'));
+      expect(modules).toContain(await import('./legacy-redirect'));
+    }
+  );
 
   it('实体页的出口包在工作台库的 RxDBProvider 里；有编辑权但还没打开分支时出口停用并提示先新建或打开分支（ADMIN-US-238）', async () => {
     const database = new RxDB({

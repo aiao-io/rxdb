@@ -591,7 +591,7 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     commands: [],
     reads: [],
     layers: ['page'],
-    entries: ['orders-push', 'orders-create']
+    entries: ['orders-push', 'orders-form']
   },
   {
     key: 'orders-customer-email',

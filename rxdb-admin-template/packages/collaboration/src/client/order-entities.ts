@@ -154,6 +154,7 @@ export const ORDER_MODEL = {
     'amount',
     'placedAt'
   ] as const satisfies readonly (keyof AdminOrder)[],
+  editable: ['number', 'amount'],
   source: { member: '成员', customer: '用户' },
   status: { pending: '待处理', confirmed: '已确认', completed: '已完成', cancelled: '已取消' },
   transitions: {

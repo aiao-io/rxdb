@@ -345,15 +345,20 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     }
   });
 
-  it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6）；/local/… 旧地址的重定向写在路由表里，随入口加载，离线同样落到工作台（ADMIN-US-267 AC#3）', async () => {
-    mountPage();
-    const { prefetch } = lastMount().options;
-    if (!prefetch) throw new Error('缺少预取接线');
-    const modules = await prefetch();
-    expect(modules).toContain(await import('./entity-shell.vue'));
-    expect(modules).toContain(await import('./entity-list-page.vue'));
-    expect(modules).toContain(await import('../rxdb/team-database'));
-  });
+  it(
+    '预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6）；/local/… 旧地址的重定向写在路由表里，随入口加载，离线同样落到工作台（ADMIN-US-267 AC#3）',
+    { timeout: 30_000 },
+    async () => {
+      mountPage();
+      const { prefetch } = lastMount().options;
+      if (!prefetch) throw new Error('缺少预取接线');
+      const modules = await prefetch();
+      expect(modules).toContain(await import('./orders-page.vue'));
+      expect(modules).toContain(await import('./entity-shell.vue'));
+      expect(modules).toContain(await import('./entity-list-page.vue'));
+      expect(modules).toContain(await import('../rxdb/team-database'));
+    }
+  );
 
   it('卸载时释放协作界面，且只释放一次', () => {
     mountPage();

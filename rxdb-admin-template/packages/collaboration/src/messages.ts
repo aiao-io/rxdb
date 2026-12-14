@@ -2427,7 +2427,7 @@ export const collaborationEnglish: Record<string, string> = {
   用户: 'Customer',
   用户邮箱: 'Customer email',
   订单邮箱响应格式错误: 'Invalid response from the order email service',
-  同步状态: 'Sync status',
+  推送状态: 'Push status',
   筛选: 'Filter',
   清除筛选: 'Clear filters',
   搜索订单号或用户邮箱: 'Search order number or email',

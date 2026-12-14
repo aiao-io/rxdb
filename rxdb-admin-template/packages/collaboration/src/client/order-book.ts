@@ -247,6 +247,7 @@ export interface OrderBookState {
   readonly pullable: number;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
+  readonly redoCount: number;
   readonly rejected: readonly RejectedOperation[];
   /** 正在推送或拉取 */
   readonly running: 'push' | 'pull' | null;
@@ -505,6 +506,7 @@ const emptyState: OrderBookState = {
   pullable: 0,
   canUndo: false,
   canRedo: false,
+  redoCount: 0,
   rejected: [],
   running: null,
   summary: null,
@@ -924,6 +926,7 @@ export class OrderBook {
       unconfirmed: count('unconfirmed'),
       canUndo: !!undoable(operations),
       canRedo: !!redoable(operations),
+      redoCount: count('undone'),
       rejected: rejectedOf(this.#snapshot, orders)
     });
     this.#deps.onUnpushed?.(count('pending') + count('unconfirmed'));
