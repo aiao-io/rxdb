@@ -73,7 +73,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import type { ListTableConstructorOptions } from '@visactor/vtable';
 import type { ColumnDefine } from '@visactor/vtable/es/ts-types/index.js';
 import { Funnel, Redo2, Undo2, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type JSX, type ReactNode } from 'react';
 import { of, type ObservedValueOf } from 'rxjs';
 import { Dialog } from '../dialog/dialog';
 import { EntityCreateDialog, EntityDetail, type EntityDetailDialogData } from '../entity-detail/entity-detail';
@@ -171,6 +171,10 @@ interface PendingEntityChange {
 
 /** {@link EntityList} 的 props。 */
 export interface EntityListProps {
+  /** 列表标题与计数之后的工具。 */
+  toolbarStart?: ReactNode;
+  /** 标准视图工具之后、新增按钮之前的工具。 */
+  toolbarEnd?: ReactNode;
   /** 独立数据源。提供时查询、写入和历史均由该来源负责。 */
   dataSource?: EntityListDataSource;
   /** 实体命名空间（必填）。 */
@@ -226,6 +230,8 @@ export interface EntityListProps {
  * 实体列表组件：无限滚动表格 + 行内编辑 + 撤销/重做 + 筛选弹层 + 级联新增 + M2M 选择模式。
  */
 export function EntityList({
+  toolbarStart,
+  toolbarEnd,
   dataSource,
   namespace,
   name,
@@ -1151,12 +1157,13 @@ export function EntityList({
         })}
 
       {/* 顶栏：实体名称 + 计数 + 筛选按钮 + 新增按钮 */}
-      <div className='border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1'>
-        <div className='flex items-center gap-2 text-sm'>
+      <div data-entity-list-toolbar='' className='border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1'>
+        <div className='flex min-w-0 flex-wrap items-center gap-2 text-sm'>
           <span className='font-medium'>{displayName}</span>
           {isFilterQuery && (
             <span className='badge badge-ghost badge-sm'>{t('text.3a517ca2dd', { p0: filteredCount })}</span>
           )}
+          {toolbarStart}
         </div>
         <div className='flex flex-wrap items-center gap-2'>
           {!isSelectMode && (
@@ -1218,6 +1225,7 @@ export function EntityList({
               {t('text.657d9cbf45')}
             </Button>
           )}
+          {toolbarEnd}
           {!isCreateBlocked &&
             (isSelectMode ?
               <Button className='btn btn-sm btn-outline' onClick={openCreateDialog} type='button'>

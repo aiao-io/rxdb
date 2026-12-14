@@ -5,13 +5,14 @@
 }
 
 <!-- 顶栏：实体名称 + 计数 + 筛选按钮 + 新增按钮 -->
-<div class="border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1">
-  <div class="flex items-center gap-2 text-sm">
+<div data-entity-list-toolbar class="border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1">
+  <div class="flex min-w-0 flex-wrap items-center gap-2 text-sm">
     <span class="font-medium">{{ displayName() }}</span>
     @if ($isFilterQuery()) {
       <span class="badge badge-ghost badge-sm">{{ t('text.3a517ca2dd', { p0: filteredCount() }) }}</span>
     }
-  </div>
+  <ng-content select="[toolbarStart]" />
+</div>
   <div class="flex flex-wrap items-center gap-2">
     @if (!isSelectMode()) {
       <!-- Undo / Redo -->
@@ -111,7 +112,8 @@
         {{ t('text.657d9cbf45') }}
       </button>
     }
-    @if (!isCreateBlocked()) {
+    <ng-content select="[toolbarEnd]" />
+@if (!isCreateBlocked()) {
       @if (isSelectMode()) {
         <button class="btn btn-sm btn-outline" (action)="openCreateDialog()" type="button" uiButton>
           {{ t('text.e514cb19f5') }}

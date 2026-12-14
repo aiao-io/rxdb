@@ -2,12 +2,17 @@
 /** 独立订单库的本机投影使用工作台标准实体列表。 */
 import type { EntityListDataSource } from '@aiao/rxdb-model';
 import { EntityList } from '@aiao/rxdb-model-vue';
-import { defaultSyncWorkbench, mountOrderPage } from '@rxdb-admin-template/collaboration';
+import { createPageSlot, defaultSyncWorkbench, mountOrderPage } from '@rxdb-admin-template/collaboration';
 import { authSession } from '@rxdb-admin-template/collaboration/auth';
-import { onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue';
+import { onMounted, onUnmounted, shallowRef, useTemplateRef, watchEffect } from 'vue';
 import { createOrderDatabase } from '../rxdb/order-database';
 import { workbenchShell } from '../shell/workbench-shell';
 
+const toolbar = createPageSlot();
+const toolbarHost = useTemplateRef<HTMLElement>('toolbarHost');
+watchEffect(onCleanup => {
+  if (toolbarHost.value) onCleanup(toolbar.attach(toolbarHost.value));
+});
 const source = shallowRef<EntityListDataSource | null>(null);
 const host = useTemplateRef<HTMLDivElement>('host');
 let dispose: (() => void) | undefined;
@@ -15,6 +20,7 @@ onMounted(() => {
   if (!host.value) return;
   dispose = mountOrderPage(host.value, {
     createOrderDatabase,
+    toolbar,
     onSource: data => {
       source.value = data;
     },
@@ -32,7 +38,7 @@ onUnmounted(() => dispose?.());
 
 <template>
   <section
-    class="page-host grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden"
+    class="page-host grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)] overflow-hidden"
     data-testid="orders-page"
   >
     <div
@@ -48,6 +54,7 @@ onUnmounted(() => dispose?.());
         namespace="public"
         name="AdminOrder"
         :data-source="source"
-    /></div>
+      ><template #toolbarStart><span ref="toolbarHost" class="contents" /></template>
+      </EntityList></div>
   </section>
 </template>

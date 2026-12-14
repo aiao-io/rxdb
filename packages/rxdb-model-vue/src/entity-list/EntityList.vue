@@ -611,6 +611,8 @@ const createFormFieldConfigs = computed<FormFieldConfig[]>(() => {
 
 // shallowRef：对话框数据含 EntityMetadata（不可配置 Map 属性），深响应式会破坏核心契约
 defineSlots<{
+  toolbarStart?(): unknown;
+  toolbarEnd?(): unknown;
   relationFieldAction?(context: RelationFieldActionContext): unknown;
 }>();
 
@@ -1199,16 +1201,17 @@ defineExpose({
     </div>
 
     <!-- 顶栏：实体名称 + 计数 + 筛选按钮 + 新增按钮 -->
-    <div class="border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1">
-      <div class="flex items-center gap-2 text-sm">
+    <div data-entity-list-toolbar class="border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1">
+      <div class="flex min-w-0 flex-wrap items-center gap-2 text-sm">
         <span class="font-medium">{{ displayName }}</span>
         <span
           v-if="$isFilterQuery"
           class="badge badge-ghost badge-sm"
           >{{ t('text.3a517ca2dd', { p0: filteredCount }) }}</span
         >
-      </div>
-      <div class="flex items-center gap-2">
+      <slot name="toolbarStart" />
+</div>
+      <div class="flex flex-wrap items-center gap-2">
         <template v-if="!isSelectMode">
           <!-- Undo / Redo -->
           <Button
@@ -1334,7 +1337,8 @@ defineExpose({
           />
           {{ t('text.657d9cbf45') }}
         </Button>
-        <Button
+        <slot name="toolbarEnd" />
+<Button
           v-if="!isCreateBlocked && isSelectMode"
           class="btn btn-sm btn-outline"
           type="button"

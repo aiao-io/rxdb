@@ -53,6 +53,7 @@ import { readOrderEmails } from './order-emails.js';
 import { AdminOrder, AdminOrderItem, ORDER_MODEL } from './order-entities.js';
 import { orderListSource } from './order-list.js';
 import { orderMessage } from './order-messages.js';
+import { pageStatusSlot, type createPageSlot } from './page-slot.js';
 import { authSession, type AuthSession } from './session.js';
 import { markUnsavedInput, reportSpaceUnsaved } from './space-leave.js';
 import { openLockName, spaceKey, type SpaceLocks } from './space-lock.js';
@@ -73,6 +74,8 @@ export interface OrderPageWorkbench {
 
 /** 挂载订单页的选项；三端传入的内容对称。 */
 export interface OrderPageOptions {
+  /** 标准实体列表的顶栏扩展位。 */
+  readonly toolbar: ReturnType<typeof createPageSlot>;
   /** 工作台只负责挂载标准列表，库关闭时撤下数据。 */
   readonly onSource: (source: EntityListDataSource | null) => void;
   /** 应用的订单库工厂 */
@@ -209,6 +212,13 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   const locks = options.locks ?? (globalThis.navigator as { locks?: SpaceLocks } | undefined)?.locks;
   const root = element('div', '', 'contents');
   host.replaceChildren(root);
+  const tools = element('div', '', 'flex min-w-0 flex-wrap items-center gap-1.5');
+  tools.dataset['testid'] = 'orders-tools';
+  const status = element('span', '', 'flex min-w-0 shrink items-center gap-3 overflow-x-auto border-l border-base-300 pl-2 text-xs [scrollbar-width:none]');
+  status.dataset['testid'] = 'orders-status';
+  status.setAttribute('role','status');
+  let releaseTools: (() => void) | undefined;
+  let releaseStatus: (() => void) | undefined;
   const page: PageState = { selected: null, note: null, notice: null };
   let book: OrderBook | null = null;
   let database: OrderDatabase | null = null;
@@ -293,7 +303,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     const state = book.state;
     // 重绘不打断输入：焦点原本在页面里的控件上时，交还给重绘之后同一个控件
     const active = document.activeElement;
-    const focused = active instanceof HTMLElement && root.contains(active) ? active.dataset['testid'] : undefined;
+    const focused = active instanceof HTMLElement && (root.contains(active) || tools.contains(active)) ? active.dataset['testid'] : undefined;
     syncEmails(state);
     const current = book;
     options.onSource(
@@ -311,8 +321,12 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     );
     const messages = element('div', '', 'col-span-full row-start-1 max-h-52 overflow-auto');
     messages.append(...notices(state));
-    root.replaceChildren(messages, ...(page.selected ? [detail(state)] : []), syncBar(state));
-    if (focused) root.querySelector<HTMLElement>(`[data-testid="${focused}"]`)?.focus({ preventScroll: true });
+    renderSlots(state);
+    root.replaceChildren(messages, ...(page.selected ? [detail(state)] : []));
+    if (focused) {
+      const selector = `[data-testid="${focused}"]`;
+      (tools.querySelector<HTMLElement>(selector) ?? root.querySelector<HTMLElement>(selector))?.focus({preventScroll:true});
+    }
   };
 
   /** 动作失败时写明原因（本机判定或服务端），不改页面的其他部分。 */
@@ -326,14 +340,13 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     render();
   };
 
-  const syncBar = (state: OrderBookState): HTMLElement => {
-    const bar = element('div', '', 'flex flex-wrap items-center gap-2');
+  const renderSlots = (state: OrderBookState): void => {
     const pushBlocked =
       !state.online ? '需要联网才能推送订单'
       : !state.canEdit ? '没有编辑权，不能推送订单操作'
       : null;
     const push = button(orderWords.push.zh, () => act(() => book!.push()), !!pushBlocked || state.running !== null, {
-      tone: 'primary',
+      tone: 'ghost',
       icon: 'cloud-upload',
       testid: 'orders-push'
     });
@@ -346,12 +359,12 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
         }),
       !state.online || state.running !== null,
       {
+        tone: 'ghost',
         icon: 'cloud-download',
         testid: 'orders-pull'
       }
     );
-    bar.append(push, pull);
-    const hint = element('p', orderWords.direct.zh, 'text-sm text-base-content/70');
+    const hint = element('span', orderWords.direct.zh, 'text-xs text-base-content/75');
     hint.dataset['testid'] = 'orders-direct-hint';
     const reasons = [pushBlocked, !state.online ? '需要联网才能拉取订单' : null].filter(Boolean) as string[];
     const blocked = toned(
@@ -364,25 +377,24 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     blocked.hidden = !reasons.length;
     blocked.id = 'orders-push-blocked';
     if (reasons.length) push.setAttribute('aria-describedby', blocked.id);
-    const wrapper = element(
-      'footer',
-      '',
-      'col-span-full row-start-3 border-base-300 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t px-4 py-2'
-    );
-    bar.classList.add('ml-auto');
+    tools.replaceChildren(push, pull, hint, blocked);
+    releaseTools ??= options.toolbar.show(tools);
     const waiting = state.orders.filter(order => order.source === 'customer' && order.status === 'pending').length;
-    const count = element('span', tx('待处理 {v0}', { v0: waiting }), 'badge badge-ghost badge-sm', true);
+    const count = element('span', tx('待处理 {v0}', { v0: waiting }), 'inline-flex shrink-0 items-center gap-1', true);
+    count.prepend(icon('clock', 'size-3.5'));
     count.dataset['testid'] = 'orders-pending-customers';
     count.dataset['count'] = String(waiting);
-    wrapper.append(count, counts(state), hint, blocked, bar);
-    return wrapper;
+    status.replaceChildren(count, counts(state));
+    releaseStatus ??= pageStatusSlot.show(status);
   };
 
   const counts = (state: OrderBookState): HTMLElement => {
-    const line = element('div', '', 'flex flex-wrap gap-x-4 gap-y-1 text-sm');
+    const line = element('span', '', 'inline-flex shrink-0 items-center gap-3');
     const unpushed = element('span', tx('未推送 {v0}', { v0: state.unpushed }), '', true);
     unpushed.dataset['testid'] = 'orders-unpushed';
     unpushed.dataset['count'] = String(state.unpushed);
+    unpushed.className='inline-flex items-center gap-1';
+    unpushed.prepend(icon('cloud-upload', 'size-3.5'));
     line.append(unpushed);
     if (state.unconfirmed) {
       const unconfirmed = toned(
@@ -751,6 +763,10 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   /** 关掉订单簿与订单库：推送或拉取进行中时先等它落地，再关库、放开锁。 */
   const close = (): Promise<void> => {
     const closing = { book, database, release };
+    releaseTools?.();
+    releaseStatus?.();
+    releaseTools = undefined;
+    releaseStatus = undefined;
     clearEmails();
     options.onSource(null);
     book = null;
