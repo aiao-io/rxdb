@@ -2,7 +2,7 @@
 id: RV-01a2711b6e2d733296e4a1800a6f081f
 title: '未决 AI 分支没有绑定或阻止模型切换，跨模型操作会写入错误分支并一起合并'
 project: 'aiao-model-design-web'
-status: Open
+status: Fixed
 severity: 'P1'
 anchors:
   [
@@ -65,3 +65,19 @@ AI 首次写入会把整个 RxDB 版本管理器切到一个全局 AI 分支，�
 - 结论：分支对象由全局 version manager 管理，模型切换入口不受守卫约束，已有分支复用路径不校验 `designId`，可以把 B 的操作带进 A 的 AI 分支并一起合并。
 - 验证：静态复核 `agent-conversation.service.ts`、`ai-branch.service.ts`、`designer.component.ts`、`ai-operation-guard.service.ts`、模型操作写入器与对应服务测试；未修改业务代码，未将跨模型场景假设为已覆盖。
 - 剩余事项：补模型切换守卫或实现按模型隔离的分支生命周期，并新增跨模型回归测试。
+
+### EV-01a272df7a0b76e8913bb86c17229dd7：修复
+
+- 时间：2026-12-14T12:49:39+0800
+- 操作：fix
+- 执行者：ai；anthropic/claude-opus-5-5；会话 0026b0e4-e17d-47eb-ab8a-81f8728aac4a（Claude Code）
+- 输入快照：`82970631104b58f85a5e0293dd891b1be3c4c6b7`（提交视图；本问题涉及的源码与文档与 `f291a9f5` 相同）
+- 输出快照：工作区树 `10769069cf44752dd6d37effca9f21b9283ade4c`（`ai-review snapshot --worktree`，基于 `82970631`，未提交）
+- 状态：Open → Fixed
+- 结论：成立。服务级用例在原实现上复现：模型 A 的 AI 写入 fork 出 `ai-1` 后切到模型 B，B 的这一轮照常发出、`error` 为 `null`，B 的 `addEntity` 写进同一条 `ai-1`，`forkAiBranch` 只调用一次；重开 B 的旧会话补写，同样写进 `ai-1` 并把该输出登记为已写入。
+- 改动：
+  - `aiao-model-design/apps/web/src/app/model-designer/services/agent-conversation.service.ts`：AI 分支状态带上 fork 时所属的模型（fork 时取写入的模型，刷新恢复时取 `AgentBranch.modelDesignId`），公开为 `aiBranchDesignId`。已有 AI 分支属于别的模型时，`#prepareTurn()`（发送、回答、重试共用）与 `#ensureBranch()` 都拒绝并说明原因：别的模型不发出这一轮，补写的输出不写入、也不登记为已写入。新增 `blocksModelSwitch(target)`：当前显示的正是 AI 分支所属的模型时，切到别的模型或新建模型返回 `true`。刷新后恢复 AI 分支时，显示的不是它所属的模型就切回去。
+  - `aiao-model-design/apps/web/src/app/model-designer/designer.component.ts`：`onModelSelected()`、`onModelCreated()` 先问 `blocksModelSwitch()`；被拦时在设计器错误横幅说明原因（中英文案 `ai.pendingBranchBlocksSwitch`）并打开 AI 面板，等用户合并或丢弃。版本管理器切的是整个库的分支，切走后对别的模型的手动修改同样会进这条 AI 分支、丢弃时一起丢掉，所以按修复方向的最小方案在切换入口拦下，不只拦 AI 写入。
+  - 没做「每个模型独立的分支上下文」：同一时刻库只能检出一个分支，要做得重新设计分支生命周期，超出本问题。
+- 验证：`agent-conversation.service.spec.ts` 新增 4 个用例：B 的发送被拒且不复用 A 的分支；B 补写的输出不写入、不登记；A 预览期间切换与新建被拦，显示的不是 A 或丢弃之后放行；刷新后切回 AI 分支所属的模型。修复前 4 个全红，修复后全绿。`aiao-model-design-web` 全量 67 个文件、705 个用例通过，覆盖率语句 87.83%、分支 82.31%、函数 83.97%、行 89.55%；`lint`、`typecheck` 通过（`--exclude-task-dependencies`，上游用本检出位已有构建）。
+- 剩余事项：设计器没有组件级测试装置，`onModelSelected()`、`onModelCreated()` 的接线只经类型检查与读码确认，被拦时的横幅与打开 AI 面板未在浏览器里点过。
