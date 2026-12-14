@@ -230,7 +230,7 @@ pnpm nx run bom-workspace:build --output-style=static
 ## PR 检查状态
 
 - PR 继续保持 Draft。运行 `49171882095` 与随后运行 `49180581274` 的 `ci / setup` 都在 `pnpm check-format` 阶段失败，日志列出了本轮六份评审 Markdown，后续 lint、build、test、e2e 任务因此被跳过。
-- 提交 `3af7c88cb` 已用 Nx 格式化这六份记录，`pnpm check-format` 本地通过。新一轮运行 `49181816336` 已重新排队，当前还没有完整 CI 结果。
+- 提交 `3af7c88cb` 已用 Nx 格式化这六份记录，`pnpm check-format` 本地通过。新一轮运行 `49182231628` 已重新排队，当前还没有完整 CI 结果。
 
 ## 限制和后续
 
