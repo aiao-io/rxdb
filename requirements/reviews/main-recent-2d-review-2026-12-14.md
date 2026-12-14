@@ -229,8 +229,8 @@ pnpm nx run bom-workspace:build --output-style=static
 
 ## PR 检查状态
 
-- 本次推送后 CodeQL、dependency review 和 PR 检查已重新排队，PR 继续保持 Draft。
-- 之前的 CI gate 运行 `49171882095` 在 Draft PR 的 `setup` 阶段失败，后续 lint、build、test、e2e 任务被跳过，日志没有显示业务测试断言失败。当前仍保留 Draft，因此该检查结果不能当作完整 CI 通过。
+- PR 继续保持 Draft。运行 `49171882095` 与随后运行 `49180581274` 的 `ci / setup` 都在 `pnpm check-format` 阶段失败，日志列出了本轮六份评审 Markdown，后续 lint、build、test、e2e 任务因此被跳过。
+- 提交 `3af7c88cb` 已用 Nx 格式化这六份记录，`pnpm check-format` 本地通过。新一轮运行 `49181816336` 已重新排队，当前还没有完整 CI 结果。
 
 ## 限制和后续
 
