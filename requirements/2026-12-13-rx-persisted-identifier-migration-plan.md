@@ -444,7 +444,7 @@ U1～U12 每个后端都跑；后端特有的补充见表后。
 
 ## 8. 落地结果与决议（2026-12-14）
 
-状态：本地库（SQLite 家族、PGlite）、桌面与小程序宿主、Supabase 服务端与产品库的旧名升级都已落地；旧名闸门（`pnpm audit:legacy-names`）与账本（`requirements/persisted-identifiers.json`，A / C 条目均为 `migrated`、D 条目 `frozen`）并入 CI setup。未处理的只有 §8.4 列出的几项。
+状态：本地库（SQLite 家族、PGlite）、桌面与小程序宿主、Supabase 服务端与产品库的旧名升级都已落地；旧名闸门（`pnpm audit:legacy-names`）与账本（`requirements/persisted-identifiers.json`，A / C 条目均为 `migrated`、D 条目 `frozen`）并入 CI setup。未处理的只有 §8.5 列出的几项；§8.4 是用真实 0.0.28 产物做的升级演练。
 
 ### 8.1 开放问题的决议
 
@@ -480,7 +480,34 @@ U1～U12 每个后端都跑；后端特有的补充见表后。
 
 `rx-version` 上同期有人落了 P0（`persisted-identifiers.json` 账本、备份 manifest 兼容读）。并法：账本收成一份（状态按实现收紧，旧名闸门配置并进 `legacyNameGate`，冻结值取自 `frozen` 条目）；备份解析沿用 `compatibleFormatAt` / `compatibleObjectAt`，在 `assertAiaoRxBackupCompatible` 里加系统 schema 版本窗口；`DevTools` 主题键的旧键读取（`LEGACY_THEME_STORAGE_KEY`）保留。
 
-### 8.4 未验证与遗留
+### 8.4 用真实 0.0.28 产物的升级演练
+
+共享套件里的旧库是「新代码建库后按旧名改写」的夹具，不是 0.0.28 真写出来的东西，所以另做了两条演练：拿 npm 上已发布的 `@aiao/rxdb@0.0.28` 系列建库，再用本分支的构建产物打开。脚本是一次性的，放在仓库外的临时目录，配方如下：
+
+1. 空目录里 `npm install` 0.0.28 的 `@aiao/rxdb`、`@aiao/rxdb-adapter-electron`、`@aiao/rxdb-adapter-pglite`、`@aiao/rxdb-plugin-history` / `-sync` / `-working-tree` 与 `@electric-sql/pglite`。
+2. 旧端脚本建库并写数据：两条明文实体（其中一条更新过）；SQLite 那条另有一个带加密列的实体（先 `encryption.unlock`），并装上同步与工作树插件，让系统表齐全。SQLite 走 `createElectronSqliteHost` 的 `node:sqlite` 文件库（纯 Node 就能跑，不需要 Electron），PGlite 走磁盘目录。
+3. 备份一份「黄金」目录；新端脚本用 `packages/*/dist` 打开、读旧数据、解锁、再写；再用旧端打开升级后的拷贝，并用 `sqlite_master` / `information_schema` 核对残留的旧名。
+
+结果（2026-12-14）：
+
+| 核对项                      | SQLite（Electron 宿主文件库）                                                      | PGlite（磁盘目录）                                          |
+| --------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 旧数据读出                  | 两条明文；加密行口令不变解得开（密钥环 `rxdb_db_keyring` → `rx_db_keyring`）       | 两条明文                                                    |
+| 升级后写入                  | 明文新增、更新、加密新增都成功，变更送达错误 0                                     | 新增成功，`rx_change` 有 3 行（旧 2 + 新 1）                |
+| 系统表与索引                | 全部 `rx$rx_*`、`idx_rx$rx_*`；旧名只剩墓碑表 `rxdb$rxdb_migration`                | schema `rxdb` → `rx`（5 张表）；`rxdb` 里只剩墓碑表及其索引 |
+| 迁移行                      | `__rx_*` 前缀，能力行包说明符换成 `@aiao/rx-plugin-*`；水位 `:7` 之后追加 `:10`    | `__rx_system_schema__:7`、`:10`、`__rx_change_codec__:1`    |
+| 墓碑                        | `__rxdb_system_schema__:10`、`__rxdb_change_codec__:1`                             | 同                                                          |
+| 触发器与触发器函数正文      | 只剩冻结的 `__rxdb_change_id__:`                                                   | 同                                                          |
+| 序号                        | `sqlite_sequence` 的 `rx$rx_change` 接着旧值往下数                                 | 序列 `rx.rx_change_id_seq`                                  |
+| 0.0.28 客户端打开升级后的库 | `UnsupportedRxDBSystemVersionError: stored=10, supported=7`                        | 同                                                          |
+| 新端第二次打开              | 干净，数据完整                                                                     | 干净                                                        |
+| 错口令                      | `EncryptedUnlockError: verifier decryption failed`（密钥环搬对了，错口令照常被拒） | 未演练（该条演练没有加密实体）                              |
+
+服务端同样补了一条：`git show v0.0.28:docker/sql/…` 取出 tag 上真实的参考 SQL（01 / 02 / 04 与 `production/rxdb-change-grants.sql`）在 PGlite 上建旧服务端（Supabase 托管对象用最小桩），登记一张业务表的同步并写几行，再按迁移指南的整批顺序（`rx-rename-upgrade.sql`、`rx-sync-access-upgrade.sql`、现版 02、04、生产授权）一个事务升级。结果：旧名的表、函数、触发器、策略一个不剩，函数体里只剩分区列 `rxdb_bucket` 的双名识别；变更日志 3 行与序列当前值保持；`rx_server_protocol()` 返回 `{release: 0.0.29, protocol: 1}`；业务表触发器照常按新名写日志；新表可登记同步；整批再执行一次幂等。共享的 SQL 回归与 `supabase-rename-upgrade.spec.mjs` 的旧服务端是「现版 SQL 逆变换」出来的「改名前 main」形状，这一条补的是 tag 上真实发布过的形状。
+
+仍没有覆盖的：浏览器里 OPFS / IndexedDB 上的真实 0.0.28 库（共享套件的夹具在 Chromium 的 OPFS 上跑过，但旧库不是 0.0.28 真写的）、FTS5 双语分词函数的真实旧触发器、PGlite 上的加密与工作树、真实 0.0.28 服务端在 Docker 的 Supabase 全栈（GoTrue / Realtime）上的升级。
+
+### 8.5 未验证与遗留
 
 - Q8 旧 bundle 隔离策略未定案；`release:preflight`、`migration-release.json` 的迁移声明留给发版提交。
 - 没有跑 Electron / Tauri 打包 e2e、小程序三平台真机、Windows 上目录被占用时 `rename` 失败的行为；Electron 旧锁「先关连接再删文件」只按 Windows 语义写、没在 Windows 上实测。
