@@ -10,7 +10,7 @@
 - 评审视图：`commit`
 - 首父提交：7 个
 - 当前分支：`codex/review-main-2d-20261213`
-- Draft PR：[ #275 ](https://github.com/aiao-io/rxdb/pull/275)
+- Draft PR：[#275](https://github.com/aiao-io/rxdb/pull/275)
 
 ## 提交清单
 
@@ -242,11 +242,13 @@ pnpm nx run bom-workspace:build --output-style=static
 ## PR 检查状态
 
 - PR 继续保持 Draft。运行 `49171882095` 与随后运行 `49180581274` 的 `ci / setup` 都在 `pnpm check-format` 阶段失败，日志列出了本轮六份评审 Markdown，后续 lint、build、test、e2e 任务因此被跳过。
-- 提交 `3af7c88cb` 已用 Nx 格式化这六份记录，`pnpm check-format` 本地通过。新一轮运行 `49182231628` 已重新排队，当前还没有完整 CI 结果。
+- 提交 `3af7c88cb` 用 Nx 格式化这六份记录后，`829706311` 的运行 `49183562688` 全部通过。
+- 合入 main `2d0224ad2`（#274 依赖升级）时没有冲突。合入后本地复跑了 `ci / setup` 的门禁、受影响项目的 lint 与 typecheck，以及本分支改动项目的测试，全部通过。之后的检查结果以 PR 页面为准。
 
 ## 限制和后续
 
 - 评审基于冻结快照 `f291a9f5978706ad18a54c3488e35c8df93b8057`。GitHub fetch 曾出现 HTTP/2 framing error，后续继续使用该快照，避免把远端变动混入当前结论。
+- 为与 main 同步合入的 `2d0224ad2`（#274）不在本轮评审范围内，评审结论仍以冻结快照为准。
 - PGMQ 当前是默认关闭的 PoC，没有接入生产 `local-first-worker.ts`，本轮没有把它登记为生产缺陷。
 - 范围外线索：`packages/rxdb-plugin-working-tree/src/working-tree/raw-write-judgment.ts` 中的 `words.includes('set_config')` 在基线与冻结快照之间没有变化，未作为本轮问题登记。
 - 四条 Fixed 记录的修复改了业务代码，改过的文件下一轮增量评审会重审；修复不登记覆盖，上表的覆盖数字没有因此变化。
