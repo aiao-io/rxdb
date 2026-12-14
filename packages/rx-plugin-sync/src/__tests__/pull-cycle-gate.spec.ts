@@ -37,7 +37,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
   resolvePullIneligibility: vi.fn(async (_rxdb: unknown, namespace: string, entity: string, syncType: string) => {
     if (syncType === 'none' || syncType === 'local') return `syncType ${syncType} does not pull`;
     return disabledRepositories.has(`${namespace}:${entity}`) ?
-        'sync is disabled (RxDBSync.enabled = false)'
+        'sync is disabled (AiaoRxSync.enabled = false)'
       : undefined;
   })
 }));
@@ -219,7 +219,7 @@ describe('pull() 挡下拉取补不齐的外键环（US-038）', () => {
       ['GateStamp', 'depends on GateCard']
     ]);
     expect(String(result.failures[0].error)).toContain(
-      'gate:GateCard is not pulled into the local database: sync is disabled (RxDBSync.enabled = false)'
+      'gate:GateCard is not pulled into the local database: sync is disabled (AiaoRxSync.enabled = false)'
     );
     expect(excludedOf()).toEqual(new Set(['gate:GateUser', 'gate:GateCard', 'gate:GateStamp']));
   });

@@ -1,7 +1,7 @@
 # SYNC_DISABLED_REASON
 
 ```ts
-const SYNC_DISABLED_REASON: 'sync is disabled (RxDBSync.enabled = false)';
+const SYNC_DISABLED_REASON: 'sync is disabled (AiaoRxSync.enabled = false)';
 ```
 
 Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:175](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/sync-type-utils.ts#L175)

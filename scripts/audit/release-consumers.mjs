@@ -448,7 +448,7 @@ const namespaces: unknown[] = [aiaoRx, ${packageNames
     .join(', ')}];
 void namespaces;
 
-const database: AiaoRx = rx.AiaoRx.prototype as unknown as AiaoRx;
+const database: AiaoRx = aiaoRx.AiaoRx.prototype as unknown as AiaoRx;
 void database;
 
 declare const entity: EntityBase;

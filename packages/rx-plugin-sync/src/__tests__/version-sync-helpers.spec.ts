@@ -153,7 +153,7 @@ describe('push-branch', () => {
       []
     );
 
-    await expect(pushBranch(harness.vm)).rejects.toThrow(/RxDBChange id=42/);
+    await expect(pushBranch(harness.vm)).rejects.toThrow(/AiaoRxChange id=42/);
     expect(pushBranches).not.toHaveBeenCalled();
   });
 

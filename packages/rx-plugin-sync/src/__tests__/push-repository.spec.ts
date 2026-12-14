@@ -1348,7 +1348,7 @@ describe('pushRepository 级联依赖闸门按相位翻转', () => {
 });
 
 // RXD-029：同 pull 一侧，`enabled` 此前对推送同样毫无约束力
-describe('pushRepository 尊重 RxDBSync.enabled（RXD-029）', () => {
+describe('pushRepository 尊重 AiaoRxSync.enabled（RXD-029）', () => {
   it('enabled = false 时拒绝推送，且不碰远端', async () => {
     const harness = createHarness({ changes: [createChange({ id: 1 })] });
     harness.currentSync.enabled = false;
@@ -2161,7 +2161,7 @@ describe('推送按外键依赖排序（US-037）', () => {
 
       expect(summary(result)).toEqual([
         ['Missing', false, 'Entity not found: public:Missing'],
-        ['Post', false, 'Cannot push repository public:Post: sync is disabled (RxDBSync.enabled = false).'],
+        ['Post', false, 'Cannot push repository public:Post: sync is disabled (AiaoRxSync.enabled = false).'],
         ['User', true, null]
       ]);
       expect(mergeTrace(harness.mergeChanges)).toEqual(['User:INSERT']);
