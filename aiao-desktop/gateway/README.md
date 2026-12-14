@@ -114,6 +114,15 @@ node aiao-desktop/gateway/operator-cli.mjs
 
 运行 `pnpm nx run aiao-desktop:gateway-shell-browser-test` 验证正式构建。提供上述 Docker 变量后，该命令同时检验真实 PTY、尺寸、中断和本机时延，并通过 `docker` CLI 核对旧容器在网关重启时已经回收。`pnpm nx run aiao-desktop:gateway-shell-verify` 可直接检验网关与 Docker。
 
+### 远程文件
+
+[ADESK-US-219](../requirements/stories/application/ADESK-US-219-remote-files.md) 的网关侧（[D-35](../requirements/decisions.md#d-35远程文件管理的协议与授权边界)）。在目标机器设置 `AIAO_FILES_ROOTS` 为一个或多个逗号分隔的绝对目录；未设置时回退 `AIAO_CODING_WORKTREE`，再回退 `AIAO_OVERLAY_WORKTREE`，都没有就不开放。只开放远程文件时可以省略模型凭据，配对用网关显示的一次性配对码。启用后 `ready` 帧带 `files: true`。
+
+- 索引：`files_index { requestId, since?, limit? }` 返回 `{ cursor, reset, more, truncated, roots, upserts, removals }`。不带游标或游标来自别的网关进程时 `reset: true`，桌面应先清掉这个网关的旧索引。目录变化后网关推送 `files_changed { cursor }`；监听漏掉的变化按 10 秒一次的快照比对补上。
+- 读：`files_stat { root, path }` 返回大小、修改时间、版本与 SHA-256；`files_read { root, path, version, offset, length }` 单次不超过 64 KiB，按版本校验。读族不经确认。
+- 写：`files_copy { root, path, version, destination }` 先推送 `files_confirm`，桌面回 `files_decision { id, allow }`，60 秒没有回答视为拒绝；允许后推送 `files_progress`，完成时回 `files_copied { path }`，重名按 Finder 规则追加序号，绝不覆盖。`files_cancel { requestId }` 取消挂起的确认或进行中的复制。
+- 拒绝：`.git`、`.ssh`、凭据与密钥文件等受保护或敏感的名字不出现在索引里；符号链接、硬链接与特殊文件标为不可操作；越界、链接或过期版本一律返回 `files_error { error: refused | missing | conflict }`，裁决在网关进行，不依赖界面。
+
 ### 局域网延迟测量
 
 在采样窗口前后各请求八次已授权的 `GET /session`。浏览器记录发出和收到响应的 Unix 毫秒值，从响应头 `Aiao-Gateway-Time` 读取网关时间。用「网关时间减浏览器收到时间」与「网关时间减浏览器发出时间」作为偏差区间，每侧再留 1 ms 取整量，分别取前、后各八次的区间交集。前后区间不相交时，这轮样本需要重采。取前后两个上界中较大的值，修正网关事件到浏览器显示的时延，连续采集 30 次，按第 29 个排序值核对 P95 门槛。保留每次校时与事件时间戳，由同一浏览器采集终点。
