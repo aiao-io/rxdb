@@ -141,7 +141,7 @@ describe('assertAiaoRxBackupCompatible', () => {
   });
 
   it('兼容读取旧格式和旧 manifest 键，并规范化为新键', () => {
-    const legacy = structuredClone(sampleManifest()) as Record<string, unknown>;
+    const legacy = structuredClone(sampleManifest()) as unknown as Loose;
     legacy.format = 'rxdb-backup';
     legacy.rxdb = legacy.rx;
     delete legacy.rx;
@@ -151,7 +151,7 @@ describe('assertAiaoRxBackupCompatible', () => {
   });
 
   it('新旧 manifest 键同时存在但内容不一致时拒绝', () => {
-    const legacy = structuredClone(sampleManifest()) as Record<string, unknown>;
+    const legacy = structuredClone(sampleManifest()) as unknown as Loose;
     legacy.rxdb = { ...(legacy.rx as object), version: '0.0.28' };
     expectThrows(() => parseAiaoRxBackupManifest(legacy), 'incompatible_archive', 'rx');
   });

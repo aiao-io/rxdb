@@ -124,20 +124,28 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
   await chooseViewOption(page, '分组字段', '说明');
   await expectSnapshot(page, value => expect(value.groups).toEqual([{ value: null, count: 2 }]));
   await page.getByText('分组 1', { exact: true }).click();
-  const toggleGroup = () =>
-    page
-      .getByTestId('entity-shell')
-      .locator('canvas')
-      .first()
-      .evaluate(element => {
-        const table = (element as unknown as { __vtable__: { toggleHierarchyState(col: number, row: number): void } })
-          .__vtable__;
-        table.toggleHierarchyState(1, 1);
-      });
-  await toggleGroup();
-  await expectSnapshot(page, value => expect(value.rowCount).toBe(2));
-  await toggleGroup();
-  await expectSnapshot(page, value => expect(value.rowCount).toBe(4));
+  // 列表数据重新推送时表格整体 setRecords，分组回到默认的展开：只切一次再等结果，碰上这次重推就一直停在展开
+  // （CI 上 React 端出现过）。所以每次重试先读当前状态、不是目标才切，切换与行数断言一起重试。
+  const setGroupExpanded = (expanded: boolean, rowCount: number) =>
+    expect(async () => {
+      const count = await page
+        .getByTestId('entity-shell')
+        .locator('canvas')
+        .first()
+        .evaluate((element, wanted) => {
+          interface GroupTable {
+            rowCount: number;
+            getHierarchyState(col: number, row: number): string;
+            toggleHierarchyState(col: number, row: number): void;
+          }
+          const table = (element as unknown as { __vtable__: GroupTable }).__vtable__;
+          if ((table.getHierarchyState(1, 1) === 'expand') !== wanted) table.toggleHierarchyState(1, 1);
+          return table.rowCount;
+        }, expanded);
+      expect(count).toBe(rowCount);
+    }).toPass({ timeout: 10000 });
+  await setGroupExpanded(false, 2);
+  await setGroupExpanded(true, 4);
   const view = await expectActionIcon(page, 'view-action', 2);
   await page.mouse.click(view.x, view.y);
   await expect(page.getByRole('group', { name: '分类名' }).getByRole('textbox')).toHaveValue('beta');
