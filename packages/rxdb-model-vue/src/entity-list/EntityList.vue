@@ -1201,7 +1201,10 @@ defineExpose({
     </div>
 
     <!-- 顶栏：实体名称 + 计数 + 筛选按钮 + 新增按钮 -->
-    <div data-entity-list-toolbar class="border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1">
+    <div
+      data-entity-list-toolbar
+      class="border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1"
+    >
       <div class="flex min-w-0 flex-wrap items-center gap-2 text-sm">
         <span class="font-medium">{{ displayName }}</span>
         <span
@@ -1209,8 +1212,8 @@ defineExpose({
           class="badge badge-ghost badge-sm"
           >{{ t('text.3a517ca2dd', { p0: filteredCount }) }}</span
         >
-      <slot name="toolbarStart" />
-</div>
+        <slot name="toolbarStart" />
+      </div>
       <div class="flex flex-wrap items-center gap-2">
         <template v-if="!isSelectMode">
           <!-- Undo / Redo -->
@@ -1338,7 +1341,7 @@ defineExpose({
           {{ t('text.657d9cbf45') }}
         </Button>
         <slot name="toolbarEnd" />
-<Button
+        <Button
           v-if="!isCreateBlocked && isSelectMode"
           class="btn btn-sm btn-outline"
           type="button"

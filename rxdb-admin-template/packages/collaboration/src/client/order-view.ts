@@ -214,9 +214,13 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   host.replaceChildren(root);
   const tools = element('div', '', 'flex min-w-0 flex-wrap items-center gap-1.5');
   tools.dataset['testid'] = 'orders-tools';
-  const status = element('span', '', 'flex min-w-0 shrink items-center gap-1.5 overflow-x-auto border-l border-base-300 pl-2 text-xs sm:gap-3 [scrollbar-width:none]');
+  const status = element(
+    'span',
+    '',
+    'flex min-w-0 shrink items-center gap-1 overflow-x-auto border-l border-base-300 pl-1 text-xs sm:gap-3 sm:pl-2 [scrollbar-width:none]'
+  );
   status.dataset['testid'] = 'orders-status';
-  status.setAttribute('role','status');
+  status.setAttribute('role', 'status');
   let releaseTools: (() => void) | undefined;
   let releaseStatus: (() => void) | undefined;
   const page: PageState = { selected: null, note: null, notice: null };
@@ -303,7 +307,10 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     const state = book.state;
     // 重绘不打断输入：焦点原本在页面里的控件上时，交还给重绘之后同一个控件
     const active = document.activeElement;
-    const focused = active instanceof HTMLElement && (root.contains(active) || tools.contains(active)) ? active.dataset['testid'] : undefined;
+    const focused =
+      active instanceof HTMLElement && (root.contains(active) || tools.contains(active)) ?
+        active.dataset['testid']
+      : undefined;
     syncEmails(state);
     const current = book;
     options.onSource(
@@ -325,7 +332,9 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     root.replaceChildren(messages, ...(page.selected ? [detail(state)] : []));
     if (focused) {
       const selector = `[data-testid="${focused}"]`;
-      (tools.querySelector<HTMLElement>(selector) ?? root.querySelector<HTMLElement>(selector))?.focus({preventScroll:true});
+      (tools.querySelector<HTMLElement>(selector) ?? root.querySelector<HTMLElement>(selector))?.focus({
+        preventScroll: true
+      });
     }
   };
 
@@ -386,20 +395,22 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     const pending = statusItem('orders-pending-customers', 'clock', '待处理 {v0}', waiting);
     const unpushed = statusItem('orders-unpushed', 'cloud-upload', '未推送 {v0}', state.unpushed);
     status.replaceChildren(pending, unpushed);
-    if (state.unconfirmed) status.append(statusItem('orders-unconfirmed', 'triangle-alert', '结果待确认：{v0} 个', state.unconfirmed));
+    if (state.unconfirmed)
+      status.append(statusItem('orders-unconfirmed', 'triangle-alert', '结果待确认：{v0} 个', state.unconfirmed));
     if (state.pullable) status.append(statusItem('orders-pullable', 'cloud-download', '待拉取 {v0}', state.pullable));
     releaseStatus ??= pageStatusSlot.show(status);
   };
 
   const statusItem = (testid: string, glyph: IconName, label: string, count: number) => {
-    const item = element('span', '', 'inline-flex shrink-0 items-center gap-1 tabular-nums');
+    const item = element('span', '', 'inline-flex shrink-0 items-center gap-0.5 tabular-nums sm:gap-1');
     item.dataset['testid'] = testid;
     item.dataset['count'] = String(count);
     item.title = tx(label, { v0: count });
+    if (!count) item.classList.add('max-sm:sr-only');
     const compact = element('span', '', 'after:content-[attr(data-count)] sm:hidden');
     compact.dataset['count'] = String(count);
     compact.setAttribute('aria-hidden', 'true');
-    item.append(icon(glyph, 'size-3.5'), element('span', item.title, 'max-sm:sr-only', true), compact);
+    item.append(icon(glyph, 'size-3 sm:size-3.5'), element('span', item.title, 'max-sm:sr-only', true), compact);
     return item;
   };
 

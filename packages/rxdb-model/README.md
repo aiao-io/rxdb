@@ -73,3 +73,11 @@ Angular, React and Vue `EntityList` accept an optional `dataSource` of type `Ent
 The standard toolbar, query builder, grouping, keyboard navigation and table work with both sources. `fields` defines the visible schema. `editable`, `canEdit` and `update` must all allow an edit. `canDelete` and `remove` control deletion. `view` and `create` open the host's business workflows. Enforce permissions again when handling a command. A source without `history` has no undo or redo actions.
 
 See the [order projection](../../rxdb-admin-template/packages/collaboration/src/client/order-list.ts) for a local command queue with an independent history.
+
+## EntityList toolbar slots
+
+`toolbarStart` follows the title and filtered count. `toolbarEnd` follows the view controls and precedes the create button. Both slots are optional. Keep commands in the toolbar and publish contextual status through the host layout's status bar.
+
+- Angular projects elements with the `toolbarStart` or `toolbarEnd` attribute.
+- React accepts `ReactNode` props named `toolbarStart` and `toolbarEnd`.
+- Vue accepts `#toolbarStart` and `#toolbarEnd` named slots.

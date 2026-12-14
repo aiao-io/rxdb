@@ -1157,7 +1157,10 @@ export function EntityList({
         })}
 
       {/* 顶栏：实体名称 + 计数 + 筛选按钮 + 新增按钮 */}
-      <div data-entity-list-toolbar='' className='border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1'>
+      <div
+        data-entity-list-toolbar=''
+        className='border-base-300 flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1'
+      >
         <div className='flex min-w-0 flex-wrap items-center gap-2 text-sm'>
           <span className='font-medium'>{displayName}</span>
           {isFilterQuery && (

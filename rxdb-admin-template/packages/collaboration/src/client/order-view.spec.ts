@@ -5,8 +5,8 @@ import { collaborationEnMessages } from '../messages.js';
 import { orderCopyKey } from './order-copy.js';
 import type { OrderDatabase } from './order-database.js';
 import { mountOrderPage } from './order-view.js';
-import { createPageSlot, pageStatusSlot } from './page-slot.js';
 import { FakeOrderServer, MemoryOrderStore, testUuid } from './order.testing.js';
+import { createPageSlot, pageStatusSlot } from './page-slot.js';
 import type { AuthSession } from './session.js';
 import { focusOpenForm, registerSpaceUnsavedSink } from './space-leave.js';
 import type { SpaceLocks } from './space-lock.js';
@@ -145,7 +145,11 @@ async function mount(
     send: command => server.send(command),
     ...(options.translate && { translate: options.translate })
   });
-  const unmount = () => { dispose(); releaseTools(); releaseStatus(); };
+  const unmount = () => {
+    dispose();
+    releaseTools();
+    releaseStatus();
+  };
   const mounted = { server, store, session, host, tools, footer, unmount, opened, held, workbench };
   if (options.wait === false) return mounted;
   await vi.waitFor(() => expect(query('orders-loading')).toBeNull());

@@ -54,7 +54,11 @@ onUnmounted(() => dispose?.());
         namespace="public"
         name="AdminOrder"
         :data-source="source"
-      ><template #toolbarStart><span ref="toolbarHost" class="contents" /></template>
-      </EntityList></div>
+        ><template #toolbarStart
+          ><span
+            ref="toolbarHost"
+            class="contents"
+        /></template> </EntityList
+    ></div>
   </section>
 </template>
