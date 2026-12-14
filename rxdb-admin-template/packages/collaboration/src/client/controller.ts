@@ -644,6 +644,8 @@ export class CollaborationController extends EventTarget {
   message = '';
   /** 最近一条提示的语气：界面据此选提示条的图标与颜色。 */
   messageTone: MessageTone = 'info';
+  /** 短提示交给界面显示一次，页内提示保留到关闭或被替换。 */
+  messageDisplay: 'inline' | 'toast' = 'inline';
   /** 最近一条失败提示的技术详情（错误码与原始消息，默认折叠，ADMIN-US-232）；协作错误与其余提示为 null。 */
   messageDetail: { readonly code: string; readonly raw: string } | null = null;
   /**
@@ -759,7 +761,8 @@ export class CollaborationController extends EventTarget {
     this.dispatchEvent(new Event('change'));
   }
   /** 设置提示与语气（不派发 `change`，调用方随后重绘）；传空串即清除提示。 */
-  notify(message: string, tone: MessageTone = 'info'): void {
+  notify(message: string, tone: MessageTone = 'info', display: 'inline' | 'toast' = 'inline'): void {
+    this.messageDisplay = display;
     this.message = message;
     this.messageTone = tone;
     this.messageDetail = null;
