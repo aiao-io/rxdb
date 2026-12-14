@@ -32,15 +32,15 @@ CREATE TABLE IF NOT EXISTS public.storefront_my_orders (
   "updatedAt" timestamptz(3) NOT NULL DEFAULT now(),
   "createdBy" varchar,
   "updatedBy" varchar,
-  rxdb_bucket text GENERATED ALWAYS AS ('user:' || "userId"::text) STORED
+  rx_bucket text GENERATED ALWAYS AS ('user:' || "userId"::text) STORED
 );
 SELECT admin_private.ensure_index(
-  'public.storefront_my_orders_bucket', 'CREATE INDEX storefront_my_orders_bucket ON public.storefront_my_orders (rxdb_bucket)'
+  'public.storefront_my_orders_bucket', 'CREATE INDEX storefront_my_orders_bucket ON public.storefront_my_orders (rx_bucket)'
 );
 SELECT admin_private.ensure_read_policy(
   'public.storefront_my_orders', 'storefront_my_orders_read',
-  'rxdb_bucket = ANY ((SELECT public.rx_caller_scopes(''read''))::text[])',
-  '(rxdb_bucket = ANY (( SELECT public.rx_caller_scopes(''read''::text) AS rx_caller_scopes)::text[]))'
+  'rx_bucket = ANY ((SELECT public.rx_caller_scopes(''read''))::text[])',
+  '(rx_bucket = ANY (( SELECT public.rx_caller_scopes(''read''::text) AS rx_caller_scopes)::text[]))'
 );
 REVOKE ALL ON public.storefront_my_orders FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.storefront_my_orders TO authenticated;

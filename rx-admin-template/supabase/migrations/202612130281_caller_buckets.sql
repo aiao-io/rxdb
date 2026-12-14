@@ -57,8 +57,8 @@ BEGIN
   IF v_relation IS NULL THEN
     RAISE EXCEPTION 'sync registration: table public.% does not exist', p_table USING ERRCODE = '42P01';
   END IF;
-  SELECT 'rxdb_bucket' FROM pg_catalog.pg_attribute
-    WHERE attrelid = v_relation AND attname = 'rxdb_bucket' AND attnum > 0 AND NOT attisdropped
+  SELECT 'rx_bucket' FROM pg_catalog.pg_attribute
+    WHERE attrelid = v_relation AND attname = 'rx_bucket' AND attnum > 0 AND NOT attisdropped
     INTO v_expected_bucket;
   SELECT EXISTS (
     SELECT 1 FROM pg_catalog.pg_attribute
@@ -77,7 +77,7 @@ BEGIN
   IF v_bucket IS DISTINCT FROM v_expected_bucket THEN
     v_problems := v_problems || pg_catalog.format(
       '分区列：登记为 %s，表上%s', COALESCE(v_bucket, '无'),
-      CASE WHEN v_expected_bucket IS NULL THEN '没有 rxdb_bucket' ELSE '有 rxdb_bucket' END
+      CASE WHEN v_expected_bucket IS NULL THEN '没有 rx_bucket' ELSE '有 rx_bucket' END
     );
   END IF;
   -- 日志触发器：AFTER INSERT OR UPDATE OR DELETE，逐行，参数是（命名空间，实体名）

@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS public.published_catalog_items (
   "updatedAt" timestamptz(3) NOT NULL DEFAULT now(),
   "createdBy" varchar,
   "updatedBy" varchar,
-  rxdb_bucket text GENERATED ALWAYS AS ('public') STORED
+  rx_bucket text GENERATED ALWAYS AS ('public') STORED
 );
 -- 写不进（AC#11）：开着行级安全且只有读策略，表权限即使被整库授权放开，更新与删除也命中 0 行，插入被拒
 ALTER TABLE public.published_catalog_items ENABLE ROW LEVEL SECURITY;

@@ -22,10 +22,10 @@ CREATE TABLE IF NOT EXISTS public.storefront_cart_items (
   "updatedAt" timestamptz(3) NOT NULL DEFAULT now(),
   "createdBy" varchar,
   "updatedBy" varchar,
-  rxdb_bucket text GENERATED ALWAYS AS ('user:' || "userId"::text) STORED,
+  rx_bucket text GENERATED ALWAYS AS ('user:' || "userId"::text) STORED,
   CONSTRAINT storefront_cart_items_one_row UNIQUE ("userId", "productId")
 );
-CREATE INDEX IF NOT EXISTS storefront_cart_items_bucket ON public.storefront_cart_items (rxdb_bucket);
+CREATE INDEX IF NOT EXISTS storefront_cart_items_bucket ON public.storefront_cart_items (rx_bucket);
 
 -- 每个账号的购物车密钥
 CREATE TABLE IF NOT EXISTS admin_private.cart_keys (
@@ -192,14 +192,14 @@ BEGIN
   FOR v_policy IN
     SELECT * FROM (VALUES
       ('storefront_cart_items_read', 'SELECT',
-        'rxdb_bucket = ANY ((SELECT public.rx_caller_scopes(''read''))::text[])', NULL),
+        'rx_bucket = ANY ((SELECT public.rx_caller_scopes(''read''))::text[])', NULL),
       ('storefront_cart_items_insert', 'INSERT', NULL,
-        'rxdb_bucket = ANY ((SELECT public.rx_caller_scopes(''edit''))::text[]) AND "userId" = (SELECT auth.uid()) AND "updatedBy" = (SELECT auth.uid())::text'),
+        'rx_bucket = ANY ((SELECT public.rx_caller_scopes(''edit''))::text[]) AND "userId" = (SELECT auth.uid()) AND "updatedBy" = (SELECT auth.uid())::text'),
       ('storefront_cart_items_update', 'UPDATE',
-        'rxdb_bucket = ANY ((SELECT public.rx_caller_scopes(''edit''))::text[])',
-        'rxdb_bucket = ANY ((SELECT public.rx_caller_scopes(''edit''))::text[]) AND "userId" = (SELECT auth.uid()) AND "updatedBy" = (SELECT auth.uid())::text'),
+        'rx_bucket = ANY ((SELECT public.rx_caller_scopes(''edit''))::text[])',
+        'rx_bucket = ANY ((SELECT public.rx_caller_scopes(''edit''))::text[]) AND "userId" = (SELECT auth.uid()) AND "updatedBy" = (SELECT auth.uid())::text'),
       ('storefront_cart_items_delete', 'DELETE',
-        'rxdb_bucket = ANY ((SELECT public.rx_caller_scopes(''edit''))::text[])', NULL)
+        'rx_bucket = ANY ((SELECT public.rx_caller_scopes(''edit''))::text[])', NULL)
     ) AS p(name, command, using_expr, check_expr)
   LOOP
     EXECUTE pg_catalog.format(

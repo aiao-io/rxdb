@@ -307,13 +307,13 @@
     "public.admin_order_items:admin_order_items_read": {
       "command": "SELECT",
       "roles": ["authenticated"],
-      "using": "8d66cb466617e5fcd8a9fb62a832d698",
+      "using": "256ba5ea4deb2c931cfb1b6e424486a4",
       "check": null
     },
     "public.admin_orders:admin_orders_read": {
       "command": "SELECT",
       "roles": ["authenticated"],
-      "using": "8d66cb466617e5fcd8a9fb62a832d698",
+      "using": "256ba5ea4deb2c931cfb1b6e424486a4",
       "check": null
     },
     "public.admin_shared:admin_collaboration_service": {
@@ -361,7 +361,7 @@
     "public.rx_change:rx_change_read_by_bucket": {
       "command": "SELECT",
       "roles": ["anon", "authenticated"],
-      "using": "7d38f1d593366143674f903e5a0461ef",
+      "using": "673b09286c091445da5e0f75df071b4a",
       "check": null
     },
     "public.shared_records:admin_collaboration_service": {
@@ -379,31 +379,31 @@
     "public.storefront_cart_items:storefront_cart_items_delete": {
       "command": "DELETE",
       "roles": ["authenticated"],
-      "using": "5dbb343d79ef4616e9813e78d0cef896",
+      "using": "ee1c655ed14fada46116c9e9c2ca3a86",
       "check": null
     },
     "public.storefront_cart_items:storefront_cart_items_insert": {
       "command": "INSERT",
       "roles": ["authenticated"],
       "using": null,
-      "check": "acd1c96d47f9bb404d85d6d969b63681"
+      "check": "448f41a141da85d5a553efbd0ff9b323"
     },
     "public.storefront_cart_items:storefront_cart_items_read": {
       "command": "SELECT",
       "roles": ["authenticated"],
-      "using": "ecc9e9223754e450ca4e1e888087af77",
+      "using": "f94d304ffeeac8cc932f0691e4309edf",
       "check": null
     },
     "public.storefront_cart_items:storefront_cart_items_update": {
       "command": "UPDATE",
       "roles": ["authenticated"],
-      "using": "5dbb343d79ef4616e9813e78d0cef896",
-      "check": "acd1c96d47f9bb404d85d6d969b63681"
+      "using": "ee1c655ed14fada46116c9e9c2ca3a86",
+      "check": "448f41a141da85d5a553efbd0ff9b323"
     },
     "public.storefront_my_orders:storefront_my_orders_read": {
       "command": "SELECT",
       "roles": ["authenticated"],
-      "using": "ecc9e9223754e450ca4e1e888087af77",
+      "using": "f94d304ffeeac8cc932f0691e4309edf",
       "check": null
     },
     "realtime.messages:admin_collaboration_presence": {
@@ -421,30 +421,30 @@
     "realtime.messages:rx_changes_receive": {
       "command": "SELECT",
       "roles": ["authenticated"],
-      "using": "121fa0c6f0b86151880b84d7f330563e",
+      "using": "a1618af015328a4eea737a57d5f01b22",
       "check": null
     }
   },
   "registrations": {
     "public.AdminOrder": {
       "table": "public.admin_orders",
-      "bucketColumn": "rxdb_bucket"
+      "bucketColumn": "rx_bucket"
     },
     "public.AdminOrderItem": {
       "table": "public.admin_order_items",
-      "bucketColumn": "rxdb_bucket"
+      "bucketColumn": "rx_bucket"
     },
     "public.CartItem": {
       "table": "public.storefront_cart_items",
-      "bucketColumn": "rxdb_bucket"
+      "bucketColumn": "rx_bucket"
     },
     "public.MyOrder": {
       "table": "public.storefront_my_orders",
-      "bucketColumn": "rxdb_bucket"
+      "bucketColumn": "rx_bucket"
     },
     "public.PublishedCatalogItem": {
       "table": "public.published_catalog_items",
-      "bucketColumn": "rxdb_bucket"
+      "bucketColumn": "rx_bucket"
     }
   },
   "relations": {

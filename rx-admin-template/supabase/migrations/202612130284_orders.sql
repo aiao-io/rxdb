@@ -2,7 +2,7 @@
 -- 订单服务端优先（ADMIN-US-284，D-37）：订单与订单项只经服务端命令写入，按工作台分区，成员本机装只读副本
 -- ============================================
 -- - 两张登记了同步的业务表 public.admin_orders / public.admin_order_items，一对多，订单项以同工作台的复合外键指向订单并级联删除；
---   分区列 rxdb_bucket 是生成列，取工作台的作用域键 team:<团队>:app:<应用>（与授权函数、分区函数同口径）。
+--   分区列 rx_bucket 是生成列，取工作台的作用域键 team:<团队>:app:<应用>（与授权函数、分区函数同口径）。
 -- - 客户端只读：对登录角色只有按分区函数的读策略，没有任何写入路径；访客读不到（未分区的平台日志对任何登录账号可读，所以必须分区）。
 -- - 写入是命令 public.admin_order_command(jsonb)：定义者权限，只授给登录角色，经 PostgREST 调用，按 rx_caller_grants() 判这个工作台的
 --   edit，在普通事务里执行，平台的同步触发器照常记日志。一个命令整体生效或整体被拒（建单时一条订单项不合规，整张不生成）。
@@ -98,13 +98,13 @@ CREATE TABLE IF NOT EXISTS public.admin_orders (
   "updatedAt" timestamptz(3) NOT NULL DEFAULT now(),
   "createdBy" varchar,
   "updatedBy" varchar,
-  rxdb_bucket text GENERATED ALWAYS AS ('team:' || "teamId" || ':app:' || "appId") STORED,
+  rx_bucket text GENERATED ALWAYS AS ('team:' || "teamId" || ':app:' || "appId") STORED,
   CONSTRAINT admin_orders_workspace_id UNIQUE ("teamId", "appId", id),
   CONSTRAINT admin_orders_customer CHECK ((source = 'customer') = ("customerId" IS NOT NULL)),
   CONSTRAINT admin_orders_workspace_fkey FOREIGN KEY ("teamId", "appId")
     REFERENCES admin_private.workspaces (team_id, app_id) ON DELETE CASCADE
 );
-SELECT admin_private.ensure_index('public.admin_orders_bucket', 'CREATE INDEX admin_orders_bucket ON public.admin_orders (rxdb_bucket)');
+SELECT admin_private.ensure_index('public.admin_orders_bucket', 'CREATE INDEX admin_orders_bucket ON public.admin_orders (rx_bucket)');
 
 CREATE TABLE IF NOT EXISTS public.admin_order_items (
   id uuid PRIMARY KEY,
@@ -118,7 +118,7 @@ CREATE TABLE IF NOT EXISTS public.admin_order_items (
   "updatedAt" timestamptz(3) NOT NULL DEFAULT now(),
   "createdBy" varchar,
   "updatedBy" varchar,
-  rxdb_bucket text GENERATED ALWAYS AS ('team:' || "teamId" || ':app:' || "appId") STORED,
+  rx_bucket text GENERATED ALWAYS AS ('team:' || "teamId" || ':app:' || "appId") STORED,
   -- 订单项与所属订单同属一个工作台（AC#21）：只按记录标识建外键的话，一个工作台的订单项可以挂到另一个工作台的订单上
   CONSTRAINT admin_order_items_order_fkey FOREIGN KEY ("teamId", "appId", "orderId")
     REFERENCES public.admin_orders ("teamId", "appId", id) ON DELETE CASCADE
@@ -127,7 +127,7 @@ SELECT admin_private.ensure_index(
   'public.admin_order_items_order', 'CREATE INDEX admin_order_items_order ON public.admin_order_items ("orderId")'
 );
 SELECT admin_private.ensure_index(
-  'public.admin_order_items_bucket', 'CREATE INDEX admin_order_items_bucket ON public.admin_order_items (rxdb_bucket)'
+  'public.admin_order_items_bucket', 'CREATE INDEX admin_order_items_bucket ON public.admin_order_items (rx_bucket)'
 );
 
 -- 工作台归属不能修改（AC#21）：命令不接受，数据库再兜一层
@@ -168,8 +168,8 @@ BEGIN
   FOREACH v_table IN ARRAY ARRAY['admin_orders', 'admin_order_items'] LOOP
     PERFORM admin_private.ensure_read_policy(
       pg_catalog.format('public.%I', v_table)::regclass, v_table || '_read',
-      'rxdb_bucket = ANY ((SELECT public.rx_caller_buckets())::text[])',
-      '(rxdb_bucket = ANY (( SELECT public.rx_caller_buckets() AS rx_caller_buckets)::text[]))'
+      'rx_bucket = ANY ((SELECT public.rx_caller_buckets())::text[])',
+      '(rx_bucket = ANY (( SELECT public.rx_caller_buckets() AS rx_caller_buckets)::text[]))'
     );
     EXECUTE pg_catalog.format('REVOKE ALL ON public.%I FROM PUBLIC, anon, authenticated', v_table);
     EXECUTE pg_catalog.format('GRANT SELECT ON public.%I TO authenticated', v_table);
