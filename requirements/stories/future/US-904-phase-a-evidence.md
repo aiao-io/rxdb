@@ -23,7 +23,7 @@
 | Chromium | 150.0.7871.224                             | 152.0.7977.54                                   |
 | Node     | 24.18.1（Electron 内置，非工作区 Node 26） | 24.18.1                                         |
 | 平台     | darwin arm64 (Darwin 25.5.0)               | darwin arm64 + linux arm64（noble 容器 + Xvfb） |
-| 扩展     | `AiaoRx DevTools`，`manifest_version: 3`     | 同左                                            |
+| 扩展     | `AiaoRx DevTools`，`manifest_version: 3`   | 同左                                            |
 
 ```bash
 # 门禁（推荐）：自动构建扩展产物后跑断言

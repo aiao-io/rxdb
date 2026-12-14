@@ -60,7 +60,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 | 宿主               | 多个项目             | `host` 的上下文译法；需说明是 AiaoRX、应用、DOM 元素还是桌面进程 |
 | 活查询             | rx / rx-test         | 项目内既有术语（live query）                                     |
 | 同步水位线         | rx / supabase        | 每个实体的 `sinceId` 游标                                        |
-| 迁移执行标记       | rx                   | `rx_migration.name` 中已执行的迁移集合                         |
+| 迁移执行标记       | rx                   | `rx_migration.name` 中已执行的迁移集合                           |
 | 系统版本标记       | rx                   | schema / change codec 的固定版本标记                             |
 | 就绪门             | sqlite-core          | `ready()` 的项目内标准术语                                       |
 | 半成品             | 多个项目             | 准确、简洁                                                       |
@@ -192,7 +192,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 | 宿主         | `IAiaoRxPlugin.install(scope)` 或具体 `host` 类型                             | 说明宿主是谁：AiaoRX 实例、应用、DOM 元素或桌面进程，不使用全局单一定义 |
 | 认领执行权   | `runMigrations()` / `MIGRATION_CLAIM_RETRIES`（`system/migration-runner.ts`） | 通过唯一键 `INSERT` 竞争迁移执行权；冲突时整批回滚并重试                |
 | 同步水位线   | `AiaoRxAdapterRemoteBase.pullChangesBatch` 的 `PullBatchRequest.sinceId`      | 某个实体已处理到的远程 change ID，不包含该 ID 本身                      |
-| 迁移执行标记 | `rx_migration.name`                                                         | 已成功执行的迁移名称集合，不等同于同步水位线                            |
+| 迁移执行标记 | `rx_migration.name`                                                           | 已成功执行的迁移名称集合，不等同于同步水位线                            |
 | 系统版本标记 | `RX_SYSTEM_SCHEMA_WATERMARK` / `RX_CHANGE_CODEC_WATERMARK`                    | 固定的系统 schema 或 change codec 版本，不等同于远程游标                |
 | 就绪门       | `AiaoRxAdapterSqliteBase.ready()`                                             | `connect()` 完成、表结构就绪后才放行的等待门                            |
 

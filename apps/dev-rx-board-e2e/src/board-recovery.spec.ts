@@ -105,9 +105,7 @@ for (const pending of [false, true]) {
     await page.reload();
     await expect(page.getByTestId('task-card')).toHaveCount(12);
     await expect(page.getByTestId('app-error')).toContainText('清理失败');
-    expect(await page.evaluate(() => localStorage.getItem('rx-board-restore-target'))).toBe(
-      'rx-board-failed-target'
-    );
+    expect(await page.evaluate(() => localStorage.getItem('rx-board-restore-target'))).toBe('rx-board-failed-target');
     expect(await page.evaluate(() => localStorage.getItem('rx-board-restoring'))).toBeNull();
     await page.getByTestId('add-task').first().click();
     await page.getByTestId('add-task-input').fill('清理失败后的新任务');

@@ -79,7 +79,7 @@ What moved out is the **consumer**, not the contract. The following symbols are 
 | `QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter`       | Primitive contracts adapters implement |
 | `QueryCacheLocalReader` / `QueryCacheEntity` / `SyncStats` | Companion types of the same contracts  |
 | `QueryCachePendingWriteIds`                                | Outbound queue occupancy query         |
-| `AiaoRxQueryCacheCapabilityError`                            | Error when an adapter lacks capability |
+| `AiaoRxQueryCacheCapabilityError`                          | Error when an adapter lacks capability |
 
 Note that `QueryCachePendingWriteIds` is a **contract** — what stays in core is only the interface; the implementation that fills it (the outbound path replaying local changes from the offline period back to the remote) lives in `@aiao/rx-plugin-sync`, and the `rx.queryCacheOutbox()` slot in core is registered by that plugin inside the connection epoch.
 

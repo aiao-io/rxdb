@@ -277,12 +277,7 @@ describe('SQLite system schema migration', () => {
   it('remoteBackendId 已在、水位线仍停在模式 8 时不重复加列', async () => {
     const { client, state } = createMigrationClient(
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RX_CHANGE_CODEC_WATERMARK],
-      [
-        'rx$rx_change.rejectedAt',
-        'rx$rx_change.rejection',
-        'rx$rx_change.tableSetSuffix',
-        'rx$rx_sync.remoteBackendId'
-      ]
+      ['rx$rx_change.rejectedAt', 'rx$rx_change.rejection', 'rx$rx_change.tableSetSuffix', 'rx$rx_sync.remoteBackendId']
     );
     const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();

@@ -53,7 +53,10 @@ const createClient = (script: ClientScript) => {
       );
     }
     if (statement.includes(`SELECT name FROM sqlite_master WHERE type = 'table'`)) {
-      return result(statement, script.tables.map(name => [name]));
+      return result(
+        statement,
+        script.tables.map(name => [name])
+      );
     }
     if (statement.includes(`SELECT sql FROM sqlite_master WHERE type = 'table'`)) {
       return result(statement, [[`CREATE TABLE "${LEGACY_MIGRATION_TABLE}" ("id" INTEGER PRIMARY KEY, "name" TEXT)`]]);

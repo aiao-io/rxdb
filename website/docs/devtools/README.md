@@ -119,8 +119,8 @@ dev 配置的四个 env 开关：`DEV_RX_DEVTOOLS`、`DEV_RX_DEVTOOLS_EXTENSION`
 
 QUERY_ENTITY、事件、历史/分支与冲突载荷统一走版本化 DevTools serializer（`DEVTOOLS_WIRE_VERSION = 1`）：
 
-| 类型     | wire 表示                                                                | 说明                                     |
-| -------- | ------------------------------------------------------------------------ | ---------------------------------------- |
+| 类型     | wire 表示                                                              | 说明                                     |
+| -------- | ---------------------------------------------------------------------- | ---------------------------------------- |
 | `bigint` | `{ $rx: 1, type: 'bigint', value }`                                    | 十进制精确字符串，无精度下降             |
 | `binary` | `{ $rx: 1, type: 'binary', encoding: 'base64url', value, byteLength }` | 只编码当前 `Uint8Array` 视图，不改源数组 |
 

@@ -32,12 +32,12 @@ INVEST 检查清单:
 用 Playwright 在 `dev-rx-angular`（装了 storage、workspace 与工作树插件）上从空库走一遍，每步之后直接读 IndexedDB 里
 草稿缓存的 `workspace` 对象仓库，按 `namespace:entity` 计数新增的键：
 
-| 步骤                 | 新增的草稿                                  |
-| -------------------- | ------------------------------------------- |
-| 启动后自动启用工作树 | `rx:Commit` ×1                            |
-| 写一条 Todo          | `rx:WorkingTreeEntry` ×1                  |
+| 步骤                 | 新增的草稿                              |
+| -------------------- | --------------------------------------- |
+| 启动后自动启用工作树 | `rx:Commit` ×1                          |
+| 写一条 Todo          | `rx:WorkingTreeEntry` ×1                |
 | 提交                 | `rx:Commit` ×1、`rx:CommitChangeSet` ×1 |
-| 上传一个文件         | `storage:StorageFileMeta` ×1                |
+| 上传一个文件         | `storage:StorageFileMeta` ×1            |
 
 这些键不会再被清掉：它们留在 `workspace.list()` 与 `cacheCount` 里，新建时广播给其他标签页，每次启动经
 `AiaoRxPluginWorkspace` 的恢复流程读回内存，实体类型已登记的还会在实体缓存里建出标记为未保存的实例。
@@ -92,12 +92,12 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 | 2   | 一个 `log: false` 的已登记业务实体                                           | 构造它（NEW）                                                        | 不进缓存、不广播、不落盘                                                                                                   | ✅   |
 | 3   | IndexedDB 里有插件系统表或 `log: false` 实体的草稿                           | 启动恢复                                                             | 身份自洽的删掉，不进 `list()`、不计入 `corruptedEntries`；身份不自洽的照旧登记为坏记录                                     | ✅   |
 | 4   | 另一个标签页广播这两类实体的 `add`                                           | 收到消息                                                             | 丢弃                                                                                                                       | ✅   |
-| 5   | 核心四张系统表；`rx` 命名空间下的自定义实体；写变更日志的业务实体          | 派发 NEW                                                             | 前者不收，后两者照收                                                                                                       | ✅   |
+| 5   | 核心四张系统表；`rx` 命名空间下的自定义实体；写变更日志的业务实体            | 派发 NEW                                                             | 前者不收，后两者照收                                                                                                       | ✅   |
 | 6   | 版本化域登记一个 `log: false` 的实体                                         | `classifyEntity` / `versionedTables` / `isUntrackedField`            | `'untracked'`；它的表不在 `versionedTables`；每个字段都是 untracked；`log` 缺省或为 `true` 时仍是 tracked                  | ✅   |
 | 7   | 捕获运行时按实体元数据建域，库里有 `log: false` 的业务实体与 QueryCache 实体 | `targetClassOf()`                                                    | 两者都是 `'untracked'`，写变更日志的业务实体是 `'versioned'`                                                               | ✅   |
 | 8   | 目标类别为 `untracked`                                                       | 任一写入口                                                           | `no_capture`，理由 `untracked_target`                                                                                      | ✅   |
 | 9   | 混用守卫                                                                     | 同一事务登记 `log: false` 实体与 tracked 实体；QueryCache 与 tracked | 前者不抛；后者抛 `MixedVersionedCacheTransactionError`                                                                     | ✅   |
-| 10  | Angular demo，空库                                                           | 启用 → 写 Todo → 提交；上传一个文件                                  | IndexedDB 草稿仓库里没有 `rx:*` 与 `storage:StorageFileMeta` 的键                                                        | ✅   |
+| 10  | Angular demo，空库                                                           | 启用 → 写 Todo → 提交；上传一个文件                                  | IndexedDB 草稿仓库里没有 `rx:*` 与 `storage:StorageFileMeta` 的键                                                          | ✅   |
 | 11  | 文档                                                                         | 收尾                                                                 | epic-006 第四类按 `log: false` 表述、第一条不变量限定为 QueryCache；核心 `log` TSDoc、storage / workspace / 工作树文档同步 | ✅   |
 | 12  | 门禁                                                                         | 收尾                                                                 | 三个包的 lint / test / typecheck、workspace 浏览器用例、覆盖率、`audit:requirements`、`audit:api-surface` 全绿             | ✅   |
 

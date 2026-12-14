@@ -122,7 +122,7 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 | 外壳文案       | `useAdminText()`                  | `useAdminText()`                           | `injectAdminText()`                             |
 | 布局           | `<AdminLayout>`                   | `<AdminLayout>`                            | `<rx-admin-layout>`                             |
 | 菜单图标类型   | `ReactNode`                       | `Component`                                | `AdminIcon`                                     |
-| 路由出口       | `children`                        | 默认插槽                                   | 默认投影；刷新重建需 `*rxAdminPage`           |
+| 路由出口       | `children`                        | 默认插槽                                   | 默认投影；刷新重建需 `*rxAdminPage`             |
 | 品牌图标       | `brandIcon`                       | 插槽 `brand-icon`                          | 投影 `[brandIcon]`                              |
 | 菜单项附加内容 | `renderMenuExtra(node)`           | 插槽 `menu-extra`（`{ node }`）            | 输入 `menuExtra`（`TemplateRef`，`let-node`）   |
 | 顶栏扩展       | `headerStart` / `headerEnd`       | 插槽 `header-start` / `header-end`         | 投影 `[headerStart]` / `[headerEnd]`            |

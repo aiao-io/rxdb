@@ -6,11 +6,11 @@ The system entity `AiaoRxBranch` is no longer a tree entity: its decorator chang
 
 ## What was removed
 
-| Location                                                   | Removed members                                                             |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `AiaoRxBranch` static methods                                | `findDescendants` / `findAncestors` / `countDescendants` / `countAncestors` |
+| Location                                                       | Removed members                                                             |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `AiaoRxBranch` static methods                                  | `findDescendants` / `findAncestors` / `countDescendants` / `countAncestors` |
 | `LocalAiaoRxBranchRepository` / `RemoteAiaoRxBranchRepository` | The same four methods                                                       |
-| Top-level exports of `@aiao/rx`                            | The `AiaoRxBranchTreeRuleGroup` type                                          |
+| Top-level exports of `@aiao/rx`                                | The `AiaoRxBranchTreeRuleGroup` type                                        |
 
 The remaining branch queries (`find` / `findAll` / `findOne` / `count` / `get` and so on), plus `parentId`, `parent$`, and `children$`, are all kept with unchanged behavior.
 

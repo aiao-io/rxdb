@@ -4,8 +4,7 @@ export default defineConfig({
   testDir: './src',
   outputDir: process.env['AIAO_FIXTURE_RESULTS'],
   projects:
-    process.env['AIAO_FIXTURE_BACKEND_RX'] === '1' ?
-      [{ name: 'backend-rx', testMatch: 'backend-rx-supabase.spec.mts' }]
+    process.env['AIAO_FIXTURE_BACKEND_RX'] === '1' ? [{ name: 'backend-rx', testMatch: 'backend-rx-supabase.spec.mts' }]
     : process.env['AIAO_FIXTURE_SYNC_MANAGEMENT'] === '1' ?
       [
         {

@@ -567,9 +567,7 @@ describe('AiaoRxAdapterSqliteBase', () => {
 
       expect(client.execute).toHaveBeenNthCalledWith(1, 'BEGIN;');
       expect(client.execute).toHaveBeenNthCalledWith(2, 'PRAGMA defer_foreign_keys = ON;');
-      expect(client.execute).toHaveBeenNthCalledWith(3, 'DELETE FROM sqlite_sequence WHERE name = ?', [
-        'rx$rx_change'
-      ]);
+      expect(client.execute).toHaveBeenNthCalledWith(3, 'DELETE FROM sqlite_sequence WHERE name = ?', ['rx$rx_change']);
       expect(client.execute).toHaveBeenNthCalledWith(4, 'INSERT INTO sqlite_sequence(name, seq) VALUES(?, ?)', [
         'rx$rx_change',
         42

@@ -1,6 +1,6 @@
 # AiaoRX 落盘与跨进程标识符改名迁移方案
 
-> 2026-12-13 起草 · 状态：P0 账本与备份兼容已落地；P1 本地库 / 服务端 / 宿主迁移进行中 · 取证基线：改名分支提交 `1b4dd05a1` · 已发布对照基线：`v0.0.28`
+> 2026-12-13 起草 · 状态：P0～P5 已落地（落地结果与决议见 §8）· 取证基线：改名分支提交 `1b4dd05a1` · 已发布对照基线：`v0.0.28`
 >
 > 背景：owner 已拍板「落盘 / 跨进程标识符也要改名并写迁移」。此前的口径是相反的——[改名方案](2026-12-04-rxdb-to-rx-rename-plan.md) §3-2 写明「持久化标识符一律不改」。本文给出清单、分级、迁移算法与落地顺序；`requirements/persisted-identifiers.json` 与 `pnpm audit:persisted-identifiers` 已作为 P0 审计入口，备份 manifest 已先落双读兼容。
 
@@ -441,3 +441,49 @@ U1～U12 每个后端都跑；后端特有的补充见表后。
 | **合计**                                                                      | **40** | **57.5** | **87** |
 
 敏感性：采 Q1 = A2 且 Q3 不留别名，约少 7 人天（别名生成与双发约 4、墓碑与双探约 3）；Q1 = A1 且留别名，约多 5。Q6 不被批准（走 codec 2 整库重写）约多 15～25 人天且风险显著升高，不建议。不含：外部仓库（aiao-model-design、aiao-pool 等）的跟进、Chrome 商店审核等待。
+
+## 8. 落地结果与决议（2026-12-14）
+
+状态：本地库（SQLite 家族、PGlite）、桌面与小程序宿主、Supabase 服务端与产品库的旧名升级都已落地；旧名闸门（`pnpm audit:legacy-names`）与账本（`requirements/persisted-identifiers.json`，A / C 条目均为 `migrated`、D 条目 `frozen`）并入 CI setup。未处理的只有 §8.4 列出的几项。
+
+### 8.1 开放问题的决议
+
+按 owner 的「全部改掉、不要浪费时间」，§7.2 的问题一律按「建议」列拍板，仅 Q1 与 Q5 有偏离：
+
+| #   | 决议                                                                                                                                                                                                                                                                                                                   |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | **偏离建议**：不冻结引导信道。迁移表与行名前缀都改成现名（`rx_migration`、`__rx_system_schema__:` 等），升级时在**旧名迁移表**里留一张只含 `__rxdb_system_schema__:10`、`__rxdb_change_codec__:1` 的墓碑，0.0.28 客户端据此按版本号被拒（已用 npm 上真实的 0.0.28 客户端验证）。旧名只存在于迁移模块与墓碑里           |
+| Q2  | 系统 schema 新增 10，`systemSchemaUpgrade: true`、`changeCodecUpgrade: false`                                                                                                                                                                                                                                          |
+| Q3  | 服务端不留兼容别名；客户端不做兼容模式，`connect()` 先探 `rx_server_protocol()`，服务端还停在 0.0.28 参考 SQL 时抛带升级指引的 `SupabaseConfigError`                                                                                                                                                                   |
+| Q4  | 用户表上存量的 `rxdb_bucket` 列不改名、永久识别（`rx_sync_entity."bucketColumn"` 记实际列名，pull / push 函数按它读）；新分区表用 `rx_bucket`；同一张表两列并存报错                                                                                                                                                    |
+| Q5  | **偏离建议**：0.0.28 之后新增的标识符（`rxdb_grant_state`、`rxdb_sync_bucket_*`、`__rxdb_identity*`、`rxdb-supabase-session` 等）直接改。含身份键哈希输入 `rxdb-identity` → `rx-identity`：已按身份绑定过的开发库升级后身份键对不上、按身份派生的库名变化，等于打开另一个空库；产品（Admin、aiao-desktop）未上线，接受 |
+| Q6  | 同意冻结，并补充冻结：多对多连接行 id 的 uuid v5 名字前缀 `rxdb-junction:v1:`（改名后 `junction-entity-id.spec` 的黄金向量变红才发现）、备份归档魔数 `RXDBBAK`。全部登记在账本的 `frozen` 条目里，改动即报错                                                                                                           |
+| Q7  | 保留命名空间 `rx`；接入方实体落在 `rx` 命名空间必须声明系统实体权限（既有校验），PGlite 升级时 `rx` schema 被占用则整体回滚并报 `LEGACY_SYSTEM_SCHEMA_OCCUPIED`                                                                                                                                                        |
+| Q8  | **未处理**：旧 bundle 隔离策略（`oldBundlePolicy`）仍是发布前必须由 owner 定案并落地的事项                                                                                                                                                                                                                             |
+| Q9  | 旧备份恢复：系统 schema 在 [7, 目标] 内都接受（目标版本之下的归档，恢复出旧名库后首次 `connect()` 升级）；新备份旧版读不了，写进迁移页                                                                                                                                                                                 |
+| Q10 | 分支上被替换动过的值：备份 `format` 与 manifest 键两种都读；DevTools 标记 `$rxdb` → `$rx` 随页面与面板同发布直接改；replay 导出格式写新值                                                                                                                                                                              |
+| Q11 | 产品私有标识符一并改（Admin 偏好键与 `rx-admin-schema-version` 频道、aiao-media 下载文件名；aiao-desktop 备份容器条目名读两种）                                                                                                                                                                                        |
+| Q12 | 先升级服务端、再升级客户端；aiao-media 线上库先在 staging 用线上快照演练                                                                                                                                                                                                                                               |
+
+### 8.2 与方案不同的实现细节
+
+- **SQLite 的 `ALTER TABLE … RENAME` 会改写触发器正文与外键引用**（SQLite 3.54 实测，与 §3.2 第 3 步的说法相反）。仍然「先删触发器、改名后用改写过的正文重建」：当前生成器写出的触发器引用 `tableSetSuffix` 列，schema 7 的库还没有它；这样也覆盖影子表集与孤儿表，且不受 `legacy_alter_table` 影响。
+- **密钥环表的真实名字是 `rxdb_db_keyring`**（裸表名，没有命名空间前缀），不是 `rxdb$rxdb_db_keyring`。
+- **墓碑的判定**：旧名迁移表里有不低于 10 的旧前缀系统水位，就是升级留下的墓碑。墓碑旁边的旧名系统表只可能是旧客户端被版本号拒绝之前补建的残渣，空不空都删（PGlite 在残渣里 `rxdb_change` 或 `rxdb_branch` 有行时按冲突报错）；不是墓碑而是空表就删，旁边若有非空旧名表报冲突；只有墓碑、没有现名迁移表报冲突。墓碑版本号冻结为 10，不跟 `RX_SYSTEM_SCHEMA_VERSION` 走。
+- **恢复后核对**：现名迁移表在就读现名表，只有旧名表时才读旧名并换成现名口径（升级过的库做出的归档里也带着旧名墓碑，先读它会把绑定了身份的库看成未绑定）。
+- **小程序不走 rename**：宿主文件系统契约没有 `renameSync`，一律「复制 → 读回逐字节比对 → 删旧」，期间立 `<库>.rx-upgrade` 标记，打断后从中断处接着搬；没有标记却新旧都在则拒绝择一。
+- **桌面目录升级**：旧目录为空且现名已在时直接删空旧目录；先把所有目录探测一遍再动手，冲突时一个目录都不动。Tauri 的 `DesktopHost::new` 因此返回 `Result`（破坏性），三处调用点与文档已更新。
+- **服务端升级脚本**多了「提交时核对」：延迟约束触发器在 COMMIT 时检查旧名对象没有被重建、函数体不再引用旧名、接收策略已改成新频道、新版 04 已重放、扩展点（`rx_caller_buckets` 等）没有被冲回默认；有一项不满足整批回滚并逐条列出原因。
+- aiao-media：schema 30 之前的升级包改为按旧名生成（`scripts/supabase/legacy-system-names.mjs` 做逆变换），旧库才能一路升到 29 再走 030。
+
+### 8.3 与 rx-version 上同期工作的并法
+
+`rx-version` 上同期有人落了 P0（`persisted-identifiers.json` 账本、备份 manifest 兼容读）。并法：账本收成一份（状态按实现收紧，旧名闸门配置并进 `legacyNameGate`，冻结值取自 `frozen` 条目）；备份解析沿用 `compatibleFormatAt` / `compatibleObjectAt`，在 `assertAiaoRxBackupCompatible` 里加系统 schema 版本窗口；`DevTools` 主题键的旧键读取（`LEGACY_THEME_STORAGE_KEY`）保留。
+
+### 8.4 未验证与遗留
+
+- Q8 旧 bundle 隔离策略未定案；`release:preflight`、`migration-release.json` 的迁移声明留给发版提交。
+- 没有跑 Electron / Tauri 打包 e2e、小程序三平台真机、Windows 上目录被占用时 `rename` 失败的行为；Electron 旧锁「先关连接再删文件」只按 Windows 语义写、没在 Windows 上实测。
+- IndexedDB 存储上的 PGlite 升级没有单独测（Node 磁盘、内存恢复、Electron IPC 三条路径覆盖）。
+- aiao-media 线上库是 schema 16 一路升上来的混合布局，正式跑 `upgrade-rx-rename.sql` 前要在 staging 用线上快照演练。
+- 0.0.29 新建的库没有墓碑：0.0.28 去开这种库会报「表已存在」并整体回滚，库不受损但拿不到版本错误。

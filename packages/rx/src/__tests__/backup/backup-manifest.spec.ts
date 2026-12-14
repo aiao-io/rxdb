@@ -238,7 +238,9 @@ describe('系统 schema 版本窗口', () => {
 
   it('0.0.28 的 7 到目标版本之间的归档可恢复（首次 connect 时升级）', () => {
     for (const version of [7, 8, 9, 10]) {
-      expect(() => assertAiaoRxBackupCompatible(withSchemaVersion(version), target({ systemSchemaVersion: 10 }))).not.toThrow();
+      expect(() =>
+        assertAiaoRxBackupCompatible(withSchemaVersion(version), target({ systemSchemaVersion: 10 }))
+      ).not.toThrow();
     }
   });
 

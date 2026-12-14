@@ -114,19 +114,19 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 
 ## API comparison
 
-| Capability            | React                          | Vue                                        | Angular                                                     |
-| --------------------- | ------------------------------ | ------------------------------------------ | ----------------------------------------------------------- |
-| Provide the shell     | `<AdminShellProvider shell>`   | `<AdminShellProvider :shell>`              | `provideAdminShell(shell)`                                  |
-| Read the shell        | `useAdminShell()`              | `useAdminShell()`                          | `injectAdminShell()`                                        |
-| Subscribe to stores   | `useAdminStore(store)` → value | `useAdminStore(store)` → readonly `ref`    | `injectAdminStore(store)` → `Signal`                        |
-| Shell text            | `useAdminText()`               | `useAdminText()`                           | `injectAdminText()`                                         |
-| Layout                | `<AdminLayout>`                | `<AdminLayout>`                            | `<rx-admin-layout>`                                         |
-| Menu icon type        | `ReactNode`                    | `Component`                                | `AdminIcon`                                                 |
+| Capability            | React                          | Vue                                        | Angular                                                   |
+| --------------------- | ------------------------------ | ------------------------------------------ | --------------------------------------------------------- |
+| Provide the shell     | `<AdminShellProvider shell>`   | `<AdminShellProvider :shell>`              | `provideAdminShell(shell)`                                |
+| Read the shell        | `useAdminShell()`              | `useAdminShell()`                          | `injectAdminShell()`                                      |
+| Subscribe to stores   | `useAdminStore(store)` → value | `useAdminStore(store)` → readonly `ref`    | `injectAdminStore(store)` → `Signal`                      |
+| Shell text            | `useAdminText()`               | `useAdminText()`                           | `injectAdminText()`                                       |
+| Layout                | `<AdminLayout>`                | `<AdminLayout>`                            | `<rx-admin-layout>`                                       |
+| Menu icon type        | `ReactNode`                    | `Component`                                | `AdminIcon`                                               |
 | Router outlet         | `children`                     | default slot                               | default projection; refresh/recreate needs `*rxAdminPage` |
-| Brand icon            | `brandIcon`                    | `brand-icon` slot                          | `[brandIcon]` projection                                    |
-| Menu item extra       | `renderMenuExtra(node)`        | `menu-extra` slot (`{ node }`)             | `menuExtra` input (`TemplateRef`, `let-node`)               |
-| Top bar extensions    | `headerStart` / `headerEnd`    | `header-start` / `header-end` slots        | `[headerStart]` / `[headerEnd]` projections                 |
-| Custom header widgets | `renderHeaderWidget(key)`      | `header-widget` scoped slot (`{ widget }`) | `headerWidget` input (`TemplateRef`, `let-key`)             |
+| Brand icon            | `brandIcon`                    | `brand-icon` slot                          | `[brandIcon]` projection                                  |
+| Menu item extra       | `renderMenuExtra(node)`        | `menu-extra` slot (`{ node }`)             | `menuExtra` input (`TemplateRef`, `let-node`)             |
+| Top bar extensions    | `headerStart` / `headerEnd`    | `header-start` / `header-end` slots        | `[headerStart]` / `[headerEnd]` projections               |
+| Custom header widgets | `renderHeaderWidget(key)`      | `header-widget` scoped slot (`{ widget }`) | `headerWidget` input (`TemplateRef`, `let-key`)           |
 
 ### Refresh = remount
 

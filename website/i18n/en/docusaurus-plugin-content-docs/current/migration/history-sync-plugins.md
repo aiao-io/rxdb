@@ -6,12 +6,12 @@ Applications that only use local storage and never touch history or sync are una
 
 ## First decide which packages you need
 
-| Capability in use                                              | Packages needed                                                |
-| -------------------------------------------------------------- | -------------------------------------------------------------- |
-| Local reads and writes only                                    | No plugin                                                      |
+| Capability in use                                            | Packages needed                                                |
+| ------------------------------------------------------------ | -------------------------------------------------------------- |
+| Local reads and writes only                                  | No plugin                                                      |
 | Undo/redo / history queries / branches (`rx.versionManager`) | `@aiao/rx-plugin-history`                                      |
-| Push/pull sync (`syncRepository` / `push` / `pull`, etc.)      | `+ @aiao/rx-plugin-sync`                                       |
-| `SyncType.QueryCache` entities                                 | `+ @aiao/rx-plugin-querycache` (all three together, see below) |
+| Push/pull sync (`syncRepository` / `push` / `pull`, etc.)    | `+ @aiao/rx-plugin-sync`                                       |
+| `SyncType.QueryCache` entities                               | `+ @aiao/rx-plugin-querycache` (all three together, see below) |
 
 The sync plugin declares `inject: ['plugin:history']`: the history plugin is a hard prerequisite before it can become active. **Installing sync requires installing history too.** With only sync installed, the host does not install it and warns once; the `rx.syncManager` slot therefore does not exist.
 
@@ -101,12 +101,12 @@ Without the plugins installed, reading either slot yields `undefined`, **not** a
 
 ## 4. Symptoms of a missing package
 
-| Symptom                                                                         | Cause                                                                                |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Type does not exist at the import (`Property 'versionManager' …`)               | `@aiao/rx-plugin-history` is not installed                                           |
-| Type exists, runtime `undefined`                                                | The package is installed but not `use()`d, or `await connect()` has not happened yet |
+| Symptom                                                                       | Cause                                                                                |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Type does not exist at the import (`Property 'versionManager' …`)             | `@aiao/rx-plugin-history` is not installed                                           |
+| Type exists, runtime `undefined`                                              | The package is installed but not `use()`d, or `await connect()` has not happened yet |
 | `rx.syncManager` is always `undefined`, one dependency warning in the console | Sync is installed but history is not                                                 |
-| `versionManager.syncRepository is not a function`                               | Sync methods moved to `syncManager` (see the table above)                            |
+| `versionManager.syncRepository is not a function`                             | Sync methods moved to `syncManager` (see the table above)                            |
 
 ## QueryCache applications need all three packages
 

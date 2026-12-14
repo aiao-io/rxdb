@@ -19,15 +19,15 @@ tags: [adapter, supabase, sync]
 
 ## 验收标准
 
-| #   | 前置条件                        | 操作            | 预期结果                                             | 状态 |
-| --- | ------------------------------- | --------------- | ---------------------------------------------------- | ---- |
-| 1   | 配置 Supabase 适配器            | 连接            | 通过 PostgREST 执行远程查询                          | ✅   |
+| #   | 前置条件                        | 操作            | 预期结果                                           | 状态 |
+| --- | ------------------------------- | --------------- | -------------------------------------------------- | ---- |
+| 1   | 配置 Supabase 适配器            | 连接            | 通过 PostgREST 执行远程查询                        | ✅   |
 | 2   | 本地有新变更                    | 执行 push       | 变更压缩后通过 `rx_mutations` RPC 上传，逐实体回执 | ✅   |
-| 3   | 远程有新变更                    | 执行 pull       | 增量拉取并合并到本地                                 | ✅   |
-| 4   | 本地和远程有冲突                | 发现冲突        | 通过 LWW 或自定义 `ConflictResolver` 解决            | ✅   |
-| 5   | 配置 Realtime channel           | 远程数据变更    | 自动通过 Realtime 订阅接收通知                       | ✅   |
-| 6   | 同步模式 full/filter/querycache | 选择 querycache | 仅同步查询缓存命中的数据                             | ✅   |
-| 7   | PostgREST filter builder        | 执行远程查询    | RuleGroup DSL 正确转换为 PostgREST 参数              | ✅   |
+| 3   | 远程有新变更                    | 执行 pull       | 增量拉取并合并到本地                               | ✅   |
+| 4   | 本地和远程有冲突                | 发现冲突        | 通过 LWW 或自定义 `ConflictResolver` 解决          | ✅   |
+| 5   | 配置 Realtime channel           | 远程数据变更    | 自动通过 Realtime 订阅接收通知                     | ✅   |
+| 6   | 同步模式 full/filter/querycache | 选择 querycache | 仅同步查询缓存命中的数据                           | ✅   |
+| 7   | PostgREST filter builder        | 执行远程查询    | RuleGroup DSL 正确转换为 PostgREST 参数            | ✅   |
 
 ## 技术笔记
 

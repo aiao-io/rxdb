@@ -26,7 +26,8 @@ const okResult = (sql: string, rows: SQLiteCompatibleType[][] = []): SqliteSucce
 
 /** 真实 SQLite 上的最小适配器替身：读、写、事务都落在同一个库上，事务用 BEGIN / COMMIT 包起来。 */
 const createRealAdapter = (db: RealSqliteDatabase): AiaoRxAdapterSqliteBase => {
-  const query: QueryHandler = async (sql, params = []) => okResult(sql, db.all(sql, params) as SQLiteCompatibleType[][]);
+  const query: QueryHandler = async (sql, params = []) =>
+    okResult(sql, db.all(sql, params) as SQLiteCompatibleType[][]);
   const transaction = async (work: (executor: { execute: QueryHandler }) => Promise<unknown>) => {
     db.exec('BEGIN;');
     try {

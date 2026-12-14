@@ -268,7 +268,9 @@ export const legacyUpgradeSuite = (harness: SqliteBackupHarness, options: Legacy
         expect(catalog).toContainEqual(expect.objectContaining({ type: 'table', name: physical(Entity) }));
       }
       const tombstone = quote_sql_identifier(LEGACY_MIGRATION_TABLE);
-      expect(await readColumn(adapter, `SELECT "name" FROM ${tombstone} ORDER BY "id"`)).toEqual(legacyTombstoneRowNames());
+      expect(await readColumn(adapter, `SELECT "name" FROM ${tombstone} ORDER BY "id"`)).toEqual(
+        legacyTombstoneRowNames()
+      );
 
       const migrationTable = quote_sql_identifier(physical(AiaoRxMigration));
       const names = await readColumn(adapter, `SELECT "name" FROM ${migrationTable} ORDER BY "id"`);
@@ -399,7 +401,9 @@ export const legacyUpgradeSuite = (harness: SqliteBackupHarness, options: Legacy
     it('旧客户端恢复到一半留下的旧名标记：连接报 restore_incomplete，cleanupIncompleteRestore() 能清掉', async () => {
       const dbName = uniqueDbName('legacy-marker');
       await withRawClient(harness, dbName, async client => {
-        await client.execute(`CREATE TABLE ${quote_sql_identifier(LEGACY_RESTORE_MARKER_TABLE)} (started_at TEXT NOT NULL)`);
+        await client.execute(
+          `CREATE TABLE ${quote_sql_identifier(LEGACY_RESTORE_MARKER_TABLE)} (started_at TEXT NOT NULL)`
+        );
         await client.execute(`CREATE TABLE "half_restored" ("id" TEXT)`);
       });
 

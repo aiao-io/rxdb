@@ -30,8 +30,8 @@ Tauri 与平台同步继续实施；充值计费仍按 D-17 暂缓。Tauri 正�
 | 跨用户业务后台          | ⚠️ 用户、模板、任务与来源明确的用量已通过真实本地服务/浏览器验收；生产启用属后续范围                                                                        | [MEDIA-US-203](stories/account/MEDIA-US-203-business-admin.md)                |
 | 移动设备验收            | ⬜ 暂缓，不阻断桌面、同步和后台工作                                                                                                                         | [MEDIA-US-107](stories/generation/MEDIA-US-107-mobile-verification.md)        |
 | Supabase 后台权限边界   | ✅ 8/8 条 AC 通过，In Review。本人积分经 RLS 直读，跨账号积分走 Edge。生产包扫描与旧 Worker 隔离对照通过，两地正式切换待验                                  | [MEDIA-US-208](stories/account/MEDIA-US-208-supabase-admin-boundary.md)       |
-| 后台服务 AiaoRX 同步    | 👀 后台与 Web 双向同步、断线补拉、跨进程回执恢复、修订冲突、权限暂停与远端身份更换均已通过隔离验收。双区域正式验证待完成                                    | [MEDIA-US-306](stories/local-first/MEDIA-US-306-backend-rx-sync.md)         |
-| `rx-model` 后台配置编辑 | ⚠️ Admin 已接入共享配置实体、repository、本地 working-tree projection 与 `rx-model-angular` EntityList；完整 DOM/Playwright、无障碍状态和冲突 UI 验收待完成 | [MEDIA-US-307](stories/local-first/MEDIA-US-307-admin-rx-model.md)          |
+| 后台服务 AiaoRX 同步    | 👀 后台与 Web 双向同步、断线补拉、跨进程回执恢复、修订冲突、权限暂停与远端身份更换均已通过隔离验收。双区域正式验证待完成                                    | [MEDIA-US-306](stories/local-first/MEDIA-US-306-backend-rx-sync.md)           |
+| `rx-model` 后台配置编辑 | ⚠️ Admin 已接入共享配置实体、repository、本地 working-tree projection 与 `rx-model-angular` EntityList；完整 DOM/Playwright、无障碍状态和冲突 UI 验收待完成 | [MEDIA-US-307](stories/local-first/MEDIA-US-307-admin-rx-model.md)            |
 | 配置分支与提交投影      | ✅ 9/9 条 AC 通过。本地分支合并到 main 后可应用、显式发布模板。隔离验收覆盖访客读取、回滚重试与刷新恢复，In Review                                          | [MEDIA-US-308](stories/local-first/MEDIA-US-308-config-branch-commit-sync.md) |
 | PGMQ 生成任务队列       | ⚠️ 7/10 条 AC 已通过。隔离队列、积分事务、私有 Storage、三个中断点、长任务续租与回收已验，双区域待验                                                        | [MEDIA-US-110](stories/generation/MEDIA-US-110-pgmq-task-queue-poc.md)        |
 

@@ -50,7 +50,7 @@
     },
     {
       "name": "@aiao/rx-adapter-encrypted",
-      "description": "Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rxdb).",
+      "description": "Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rx).",
       "role": "capability",
       "hosts": ["browser", "node", "electron", "tauri"],
       "slots": [],

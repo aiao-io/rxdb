@@ -833,7 +833,9 @@ describe('挂载点 4：upsertMany / deleteByIds 的门禁', () => {
     const stage = scene();
     const sentinel = passthrough();
 
-    expect(stage.runtime.interceptBulkWrite(stage.host, () => sentinel, 'AiaoRxChange', 'delete_by_ids')).toBe(sentinel);
+    expect(stage.runtime.interceptBulkWrite(stage.host, () => sentinel, 'AiaoRxChange', 'delete_by_ids')).toBe(
+      sentinel
+    );
   });
 });
 

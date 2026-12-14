@@ -6,10 +6,10 @@
 
 | 能力               | Angular (`@aiao/rx-angular`)              | React (`@aiao/rx-react`)                  | Vue (`@aiao/rx-vue`)                      |
 | :----------------- | :---------------------------------------- | :---------------------------------------- | :---------------------------------------- |
-| 提供数据库实例     | `provideAiaoRx(source)`                     | `<AiaoRxProvider db={source}>`              | `provideAiaoRx(source)`                     |
-| 数据库形态         | `AiaoRxSource`                              | `AiaoRxSource`                              | `AiaoRxSource` + `Ref` / `undefined`        |
-| 读取数据库（严格） | `useAiaoRx()` / `inject(AiaoRx)`              | `useAiaoRx()`                               | `useAiaoRx()`                               |
-| 读取数据库（可选） | `useAiaoRxOptional()`                       | `useAiaoRxOptional()`                       | `useAiaoRxOptional()` / `injectAiaoRx()`      |
+| 提供数据库实例     | `provideAiaoRx(source)`                   | `<AiaoRxProvider db={source}>`            | `provideAiaoRx(source)`                   |
+| 数据库形态         | `AiaoRxSource`                            | `AiaoRxSource`                            | `AiaoRxSource` + `Ref` / `undefined`      |
+| 读取数据库（严格） | `useAiaoRx()` / `inject(AiaoRx)`          | `useAiaoRx()`                             | `useAiaoRx()`                             |
+| 读取数据库（可选） | `useAiaoRxOptional()`                     | `useAiaoRxOptional()`                     | `useAiaoRxOptional()` / `injectAiaoRx()`  |
 | 谁负责断开         | provider 只断开自己造的（工厂 / Promise） | provider 只断开自己造的（工厂 / Promise） | provider 只断开自己造的（工厂 / Promise） |
 | 基础查询           | `useFind` / `useGet` …                    | `useFind` / `useGet` …                    | `useFind` / `useGet` …                    |
 | 无限滚动           | `useInfiniteScroll`                       | `useInfiniteScroll`                       | `useInfiniteScroll`                       |

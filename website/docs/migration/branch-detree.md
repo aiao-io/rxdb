@@ -6,11 +6,11 @@
 
 ## 移除了什么
 
-| 位置                                                       | 移除的成员                                                                  |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `AiaoRxBranch` 静态方法                                      | `findDescendants` / `findAncestors` / `countDescendants` / `countAncestors` |
+| 位置                                                           | 移除的成员                                                                  |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `AiaoRxBranch` 静态方法                                        | `findDescendants` / `findAncestors` / `countDescendants` / `countAncestors` |
 | `LocalAiaoRxBranchRepository` / `RemoteAiaoRxBranchRepository` | 同名的四个方法                                                              |
-| `@aiao/rx` 顶层导出                                        | `AiaoRxBranchTreeRuleGroup` 类型                                              |
+| `@aiao/rx` 顶层导出                                            | `AiaoRxBranchTreeRuleGroup` 类型                                            |
 
 分支的其余查询（`find` / `findAll` / `findOne` / `count` / `get` 等）与 `parentId`、`parent$`、`children$` 全部保留，用法不变。
 

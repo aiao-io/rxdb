@@ -119,8 +119,8 @@ Four env switches for the dev configuration: `DEV_RX_DEVTOOLS`, `DEV_RX_DEVTOOLS
 
 QUERY_ENTITY, events, history/branches, and conflict payloads all go through the versioned DevTools serializer (`DEVTOOLS_WIRE_VERSION = 1`):
 
-| Type     | Wire representation                                                      | Notes                                                                     |
-| -------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Type     | Wire representation                                                    | Notes                                                                     |
+| -------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `bigint` | `{ $rx: 1, type: 'bigint', value }`                                    | Exact decimal string, no precision loss                                   |
 | `binary` | `{ $rx: 1, type: 'binary', encoding: 'base64url', value, byteLength }` | Encodes only the current `Uint8Array` view; the source array is untouched |
 

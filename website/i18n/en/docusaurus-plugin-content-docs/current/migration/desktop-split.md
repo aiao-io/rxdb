@@ -82,7 +82,7 @@ Main entry (renderer / WebView):
 | Old                                               | New                                            | Notes                                                                                 |
 | ------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `DESKTOP_ADAPTER_NAME`                            | `ELECTRON_ADAPTER_NAME` / `TAURI_ADAPTER_NAME` | The value changed too, see the previous section                                       |
-| `AiaoRxAdapterDesktop`                              | `AiaoRxAdapterElectron` / `AiaoRxAdapterTauri`     | One class split into two, each bound to one runtime                                   |
+| `AiaoRxAdapterDesktop`                            | `AiaoRxAdapterElectron` / `AiaoRxAdapterTauri` | One class split into two, each bound to one runtime                                   |
 | `assertSupportedDesktopStorage(runtime, storage)` | `assertDesktopSqliteStorage(storage)`          | One parameter fewer; the return type is an assertion signature that narrows the input |
 | `DesktopRuntime`                                  | Removed                                        | The runtime is now determined by which package you import                             |
 | `SupportedDesktopStorage<TRuntime>`               | Removed                                        | Same reason: the generic parameter has no values left                                 |

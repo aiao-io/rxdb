@@ -317,14 +317,17 @@ describe('AiaoRxPluginWorkspace', () => {
       expect(plugin.cacheCount).toBe(0);
     });
 
-    it.each(['AiaoRxBranch', 'AiaoRxChange', 'AiaoRxMigration', 'AiaoRxSync'])('忽略系统实体 %s 的 NEW 事件', entity => {
-      rx.dispatchEvent({
-        type: ENTITY_LOCAL_NEW_EVENT,
-        entities: [{ ...newEventData(TODO_ID_1), namespace: 'rx', entity }]
-      });
+    it.each(['AiaoRxBranch', 'AiaoRxChange', 'AiaoRxMigration', 'AiaoRxSync'])(
+      '忽略系统实体 %s 的 NEW 事件',
+      entity => {
+        rx.dispatchEvent({
+          type: ENTITY_LOCAL_NEW_EVENT,
+          entities: [{ ...newEventData(TODO_ID_1), namespace: 'rx', entity }]
+        });
 
-      expect(plugin.cacheCount).toBe(0);
-    });
+        expect(plugin.cacheCount).toBe(0);
+      }
+    );
 
     it('不误伤 rx namespace 下的自定义实体', () => {
       rx.dispatchEvent({

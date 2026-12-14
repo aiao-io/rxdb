@@ -59,18 +59,18 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 
 归档最前面是 manifest（`AiaoRxBackupManifest`），恢复时在写入目标**之前**完成兼容性校验。字段与比较规则：
 
-| 字段                                                   | 内容                                                                        | 恢复时                            |
-| ------------------------------------------------------ | --------------------------------------------------------------------------- | --------------------------------- |
-| `format` / `formatVersion`                             | `rx-backup` / `1`                                                           | 必须逐字相等                      |
-| `scope`                                                | 数据库与外置文件的包含声明                                                  | 校验                              |
-| `adapter.name`                                         | adapter 标识，如 `pglite`                                                   | 相等                              |
-| `adapter.engine` / `adapter.engineCompatibility`       | 引擎与数据兼容键（`sqlite` / `sqlite-3`，`postgres` / `postgres-<大版本>`） | 相等                              |
-| `adapter.extensions`                                   | 源库加载的扩展                                                              | 目标须提供归档用到的全部          |
-| `adapter.engineVersion` / `adapter.storage`            | 引擎完整版本、源存储后端                                                    | 仅记录                            |
-| `rx.version`                                         | 源 AiaoRX 版本                                                              | 仅记录                            |
+| 字段                                               | 内容                                                                        | 恢复时                            |
+| -------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------- |
+| `format` / `formatVersion`                         | `rx-backup` / `1`                                                           | 必须逐字相等                      |
+| `scope`                                            | 数据库与外置文件的包含声明                                                  | 校验                              |
+| `adapter.name`                                     | adapter 标识，如 `pglite`                                                   | 相等                              |
+| `adapter.engine` / `adapter.engineCompatibility`   | 引擎与数据兼容键（`sqlite` / `sqlite-3`，`postgres` / `postgres-<大版本>`） | 相等                              |
+| `adapter.extensions`                               | 源库加载的扩展                                                              | 目标须提供归档用到的全部          |
+| `adapter.engineVersion` / `adapter.storage`        | 引擎完整版本、源存储后端                                                    | 仅记录                            |
+| `rx.version`                                       | 源 AiaoRX 版本                                                              | 仅记录                            |
 | `rx.systemSchemaVersion` / `rx.changeCodecVersion` | 内部版本                                                                    | 相等                              |
-| `schemaFingerprint`                                    | 实体结构指纹                                                                | 相等                              |
-| `encryption.authDomain`                                | 加密认证域（无加密为 `null`）                                               | 相等，否则 `auth_domain_mismatch` |
+| `schemaFingerprint`                                | 实体结构指纹                                                                | 相等                              |
+| `encryption.authDomain`                            | 加密认证域（无加密为 `null`）                                               | 相等，否则 `auth_domain_mismatch` |
 
 ### schema 指纹
 

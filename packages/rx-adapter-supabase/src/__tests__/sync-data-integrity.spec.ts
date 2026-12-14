@@ -462,10 +462,7 @@ describe('Pull/Push 数据完整性测试', () => {
       expect(result.pushed).toBe(0);
 
       // 验证远程没有记录
-      const { data: remoteChanges } = await remoteAdapter.client
-        .from('rx_change')
-        .select('*')
-        .eq('entityId', todo.id);
+      const { data: remoteChanges } = await remoteAdapter.client.from('rx_change').select('*').eq('entityId', todo.id);
       expect(remoteChanges?.length).toBe(0);
 
       const { data: remoteTodo } = await remoteAdapter.client.from('todos').select('*').eq('id', todo.id);

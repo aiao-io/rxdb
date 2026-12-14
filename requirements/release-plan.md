@@ -78,7 +78,7 @@ BOM 本机性能门禁见 [benchmarks/README](../benchmarks/README.md#bom-基准
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `release.kind`                                | `migration`                                                                                           |
 | `release.version`                             | `0.0.29`，与新包版本和 `v0.0.29` tag 一致。先 dry-run 并核对 registry                                 |
-| `release.systemSchemaUpgrade`                 | `true`（7→10）                                                                                         |
+| `release.systemSchemaUpgrade`                 | `true`（7→10）                                                                                        |
 | `release.changeCodecUpgrade`                  | `false`（codec 仍为 1）                                                                               |
 | `bridge.tag` / `bridge.version`               | `v0.0.28` / `0.0.28`，tag 存在且为待发布提交的祖先                                                    |
 | `oldBundlePolicy.strategy`                    | `force-update` / `cache-invalidation` / `server-version` / `database-namespace` 四选一，待 owner 定案 |

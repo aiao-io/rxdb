@@ -195,7 +195,10 @@ describe('legacy system names', () => {
       for (const version of [7, 8, 9]) {
         expect(isLegacyTombstone([`__rxdb_system_schema__:${version}`, '__rxdb_change_codec__:1'])).toBe(false);
       }
-      const reopened = [...legacyTombstoneRowNames(), '__rxdb_capability__:workingTree:1:@aiao/rxdb-plugin-working-tree'];
+      const reopened = [
+        ...legacyTombstoneRowNames(),
+        '__rxdb_capability__:workingTree:1:@aiao/rxdb-plugin-working-tree'
+      ];
       expect(isLegacyTombstone(reopened)).toBe(true);
       expect(isCanonicalLegacyTombstone(reopened)).toBe(false);
       expect(isLegacyTombstone([])).toBe(false);

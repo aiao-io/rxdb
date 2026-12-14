@@ -359,9 +359,8 @@ export const upgradeLegacySystemNamesInTransaction = async (
   }
   // 改名与删残渣的中途，表之间的外键引用会短暂悬空（父表先改名或先删）；推迟到提交时再查，提交时它们已经对上了。
   await executor.execute('PRAGMA defer_foreign_keys = ON');
-  const legacyRows = tables.has(LEGACY_MIGRATION_TABLE) ?
-      await readMigrationRowNames(executor, LEGACY_MIGRATION_TABLE)
-    : undefined;
+  const legacyRows =
+    tables.has(LEGACY_MIGRATION_TABLE) ? await readMigrationRowNames(executor, LEGACY_MIGRATION_TABLE) : undefined;
   const currentExists = tables.has(currentMigrationTable());
   const action = decideLegacyUpgrade(legacyRows, currentExists);
   if (action === 'conflict') {

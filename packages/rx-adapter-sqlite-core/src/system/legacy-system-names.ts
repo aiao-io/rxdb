@@ -28,8 +28,8 @@ import {
 } from '@aiao/rx';
 import { SQLITE_KEYRING_TABLE } from '../keyring/keyring-table.js';
 import { quote_sql_identifier } from '../sqlite-core.utils.js';
-import { EXCLUSION_EXISTING_ALIAS } from '../table/exclusion_trigger_sql.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
+import { EXCLUSION_EXISTING_ALIAS } from '../table/exclusion_trigger_sql.js';
 
 /**
  * 改名进入的系统 schema 版本。
@@ -260,7 +260,8 @@ export const legacyIndexName = (indexName: string, currentTable: string): string
 };
 
 /** `CREATE [UNIQUE] INDEX [IF NOT EXISTS] <名字> ON …` 里的名字那一段。 */
-const INDEX_NAME_PATTERN = /^(\s*CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?)("(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]|[^\s(]+)(\s+ON\b)/i;
+const INDEX_NAME_PATTERN =
+  /^(\s*CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?)("(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]|[^\s(]+)(\s+ON\b)/i;
 
 /**
  * 把 `CREATE INDEX` 文本里的索引名换掉，其余部分（表、列、`WHERE`）原样保留。

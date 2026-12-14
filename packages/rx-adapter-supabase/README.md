@@ -335,7 +335,7 @@ class SupabaseTreeRepository<T> extends SupabaseRepository<T> {
 | `p_upserts`   | `[{ table, schema, data: [{ id, ...全部列 }] }]`   | 新增实体：`INSERT … ON CONFLICT (id) DO UPDATE`                                            |
 | `p_updates`   | `[{ table, schema, data: [{ id, ...修改的列 }] }]` | 修改实体：普通 `UPDATE`，只改出现的列，未出现的列保持原值                                  |
 | `p_deletes`   | `[{ table, schema, ids: [...] }]`                  | 删除实体                                                                                   |
-| `p_changes`   | `AiaoRxChange[]`                                   | 写入 `rx_change`；`(clientId, localId)` 重复时整批实体操作跳过                           |
+| `p_changes`   | `AiaoRxChange[]`                                   | 写入 `rx_change`；`(clientId, localId)` 重复时整批实体操作跳过                             |
 | `p_skip_sync` | `boolean`                                          | `true` 时显式变更使用 `p_changes`，触发器捕获实际删除，RPC 在源日志之后统一写入隐式 DELETE |
 
 推送返回对象含 `upserted`（新增行）/ `updated`（修改计数）/ `deleted` / `changes` / `max_change_id` / `change_id_mapping`；直写事务的 `upserted` 另包含修改的服务器行，推送不返回这些修改行。

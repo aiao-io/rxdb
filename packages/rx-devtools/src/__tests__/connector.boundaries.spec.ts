@@ -1367,7 +1367,8 @@ describe('DevToolsConnector boundaries', () => {
 
   describe('capability tiers', () => {
     class BranchEntity {}
-    const branchMetadata: GetEntityMetadata = entity => (entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined);
+    const branchMetadata: GetEntityMetadata = entity =>
+      entity === BranchEntity ? { name: 'AiaoRxBranch' } : undefined;
 
     function initWith(capabilities: 'none' | 'readonly' | 'full'): {
       rx: MockAiaoRx;

@@ -326,6 +326,8 @@ const sidebars: SidebarsConfig = {
         id: 'migration/README'
       },
       items: [
+        'migration/package-rename',
+        'migration/persisted-identifiers',
         'migration/v1',
         'migration/frameworks',
         'migration/adapters',

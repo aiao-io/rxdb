@@ -21,7 +21,7 @@ pnpm nx serve dev-rx-vue
 | 视图与表单        | 双后端28+2                                                | `pnpm nx test rx-plugin-bom --run src/__tests__/bom-view.spec.ts src/__tests__/bom-view-fields.spec.ts --coverage=false`           |
 | 生命周期与编辑    | 27/27，含旧SQLite守卫持久升级                             | `pnpm nx test rx-plugin-bom --run src/__tests__/bom-view-lifecycle.spec.ts src/__tests__/bom-view-editor.spec.ts --coverage=false` |
 | 查询成本回归      | 2/2，两端99条路径不合并、单事务一次子头查询、下一事务重读 | `pnpm nx test rx-plugin-bom --run src/__tests__/bom-view-query-cost.spec.ts --coverage=false`                                      |
-| 三框架浏览器      | Angular/React/Vue各17/17，共51；最终完整应用回归均通过    | `pnpm nx e2e dev-rx-<framework>-e2e --grep='BOM 三框架共享验收' --workers=1`                                                     |
+| 三框架浏览器      | Angular/React/Vue各17/17，共51；最终完整应用回归均通过    | `pnpm nx e2e dev-rx-<framework>-e2e --grep='BOM 三框架共享验收' --workers=1`                                                       |
 | 原BOM演示         | 23/23                                                     | `pnpm nx e2e aiao-bom-e2e --grep='BOM demo' --workers=1`                                                                           |
 | 最终完整BOM演示   | 24/24，含新联产与原23条，50.9s                            | 本地日志`bom-affected-complete3.log`（未留存）                                                                                     |
 

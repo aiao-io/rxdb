@@ -112,10 +112,7 @@ export async function verifyImageAccountSwitch(browser, origin, env, admin, png)
     await button(page, '确认并启用图片同步').click();
     await expect(imageSync).toContainText(/已选 0 张.*待传 0/);
     const peer = await sessionClient(accounts[1]);
-    const logs = await peer
-      .from('rx_change')
-      .select('id', { count: 'exact', head: true })
-      .eq('entityId', work.data.id);
+    const logs = await peer.from('rx_change').select('id', { count: 'exact', head: true }).eq('entityId', work.data.id);
     assert.ifError(logs.error);
     assert.equal(logs.count, 0);
     const ownMedia = await peer.from('media_sync_records').select('id').eq('kind', 'work');

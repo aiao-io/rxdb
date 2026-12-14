@@ -149,9 +149,9 @@ pnpm nx e2e dev-rx-angular-e2e -- replay.spec
 
 Angular e2e 默认不打开录制，e2e 失败时留下的现场里**没有** rrweb 录像：
 
-| 产物                                    | 何时产生                                               | 怎么看                                                            |
-| --------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
-| Playwright trace（`trace.zip`）         | 用例失败时保留，通过的用例不留                         | `npx playwright show-trace <trace.zip>`，或在 HTML 报告里点 Trace |
+| 产物                                  | 何时产生                                               | 怎么看                                                            |
+| ------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| Playwright trace（`trace.zip`）       | 用例失败时保留，通过的用例不留                         | `npx playwright show-trace <trace.zip>`，或在 HTML 报告里点 Trace |
 | 数据归档（附件 `rx-failure-archive`） | 用例失败时自动导出；`failure-archive.spec.ts` 主动导出 | demo 的 `/failure-archive` 页导入                                 |
 
 两者都在 `apps/dev-rx-angular-e2e/test-output/playwright/` 下：trace 在 `output/<用例>/`，附件在 `report/data/*.bin`（以 `RXDBBAK` 开头）。用

@@ -15,9 +15,9 @@ The lease tried to block, at runtime, an old client that "connected earlier, hun
 | Category  | Removed symbols                                                                                                                                                                        |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Constants | `RX_WRITER_PROTOCOL_VERSION` / `RX_WRITER_LEASE_TTL_MS` / `RX_WRITER_HEARTBEAT_INTERVAL_MS` / `RX_UPGRADE_OWNER_TTL_MS` / `RX_WRITER_LEASE_TABLE_NAME` / `RX_UPGRADE_GUARD_TABLE_NAME` |
-| Functions | `readAiaoRxUpgradeGuard` / `assertAiaoRxUpgradeClaimable` / `readAiaoRxWriterLease` / `resolveAiaoRxWriterEpoch` / `createAiaoRxActiveWriterLeaseError`                                          |
-| Types     | `AiaoRxUpgradeGuardState` / `AiaoRxUpgradeGuardSnapshot` / `AiaoRxWriterLeaseSnapshot` / `AiaoRxWriterLeaseErrorCode`                                                                          |
-| Errors    | `AiaoRxWriterLeaseError`                                                                                                                                                                 |
+| Functions | `readAiaoRxUpgradeGuard` / `assertAiaoRxUpgradeClaimable` / `readAiaoRxWriterLease` / `resolveAiaoRxWriterEpoch` / `createAiaoRxActiveWriterLeaseError`                                |
+| Types     | `AiaoRxUpgradeGuardState` / `AiaoRxUpgradeGuardSnapshot` / `AiaoRxWriterLeaseSnapshot` / `AiaoRxWriterLeaseErrorCode`                                                                  |
+| Errors    | `AiaoRxWriterLeaseError`                                                                                                                                                               |
 
 ```diff
 -import { AiaoRxWriterLeaseError } from '@aiao/rx';

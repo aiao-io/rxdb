@@ -59,18 +59,18 @@ The two adapter families lay out the archive differently:
 
 The archive begins with a manifest (`AiaoRxBackupManifest`); compatibility is validated **before** anything is written to the target. Fields and comparison rules:
 
-| field                                                  | content                                                                                     | on restore                                      |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `format` / `formatVersion`                             | `rx-backup` / `1`                                                                           | must match verbatim                             |
-| `scope`                                                | declaration of database and external file coverage                                          | validated                                       |
-| `adapter.name`                                         | adapter id, e.g. `pglite`                                                                   | equal                                           |
-| `adapter.engine` / `adapter.engineCompatibility`       | engine and data compatibility keys (`sqlite` / `sqlite-3`, `postgres` / `postgres-<major>`) | equal                                           |
-| `adapter.extensions`                                   | extensions loaded by the source database                                                    | target must provide everything the archive used |
-| `adapter.engineVersion` / `adapter.storage`            | full engine version, source storage backend                                                 | recorded only                                   |
-| `rx.version`                                         | source AiaoRX version                                                                       | recorded only                                   |
+| field                                              | content                                                                                     | on restore                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `format` / `formatVersion`                         | `rx-backup` / `1`                                                                           | must match verbatim                             |
+| `scope`                                            | declaration of database and external file coverage                                          | validated                                       |
+| `adapter.name`                                     | adapter id, e.g. `pglite`                                                                   | equal                                           |
+| `adapter.engine` / `adapter.engineCompatibility`   | engine and data compatibility keys (`sqlite` / `sqlite-3`, `postgres` / `postgres-<major>`) | equal                                           |
+| `adapter.extensions`                               | extensions loaded by the source database                                                    | target must provide everything the archive used |
+| `adapter.engineVersion` / `adapter.storage`        | full engine version, source storage backend                                                 | recorded only                                   |
+| `rx.version`                                       | source AiaoRX version                                                                       | recorded only                                   |
 | `rx.systemSchemaVersion` / `rx.changeCodecVersion` | internal versions                                                                           | equal                                           |
-| `schemaFingerprint`                                    | entity schema fingerprint                                                                   | equal                                           |
-| `encryption.authDomain`                                | encryption auth domain (`null` without encryption)                                          | equal, otherwise `auth_domain_mismatch`         |
+| `schemaFingerprint`                                | entity schema fingerprint                                                                   | equal                                           |
+| `encryption.authDomain`                            | encryption auth domain (`null` without encryption)                                          | equal, otherwise `auth_domain_mismatch`         |
 
 ### Schema fingerprint
 

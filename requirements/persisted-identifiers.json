@@ -337,7 +337,10 @@
       "**/*legacy*",
       "**/*rename-upgrade*",
       "packages/rx/src/__tests__/backup/backup-manifest.spec.ts",
-      "packages/rx/src/backup/backup-manifest.ts"
+      "packages/rx/src/backup/backup-manifest.ts",
+      "aiao-media/deploy/supabase/*-schema16-image-sync.sql",
+      "packages/rx-adapter-electron/src/__tests__/pglite-data-directory.spec.ts",
+      "modules/rx-devtools-panel/src/services/theme.service.spec.ts"
     ],
     "exemptLinePatterns": [
       ".*rxdb\\.info.*",
@@ -358,7 +361,9 @@
       ".*\\b(?:LEGACY|OLD)_[A-Z_]+.*",
       ".*[Ll]egacy.*",
       ".*(?:旧名|改名前|改名之前|改名以前|改名之后|改名后).*",
-      ".*rxdb_bucket.*"
+      ".*rxdb_bucket.*",
+      ".*rxdb-(?:import-verification|product-incubation)\\.md.*",
+      ".*pre-rename.*"
     ]
   },
   "version": 1

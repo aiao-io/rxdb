@@ -15,9 +15,9 @@ lease 想在运行时挡住「先连上、又长时间挂起、之后才恢复�
 | 类别 | 移除的符号                                                                                                                                                                             |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 常量 | `RX_WRITER_PROTOCOL_VERSION` / `RX_WRITER_LEASE_TTL_MS` / `RX_WRITER_HEARTBEAT_INTERVAL_MS` / `RX_UPGRADE_OWNER_TTL_MS` / `RX_WRITER_LEASE_TABLE_NAME` / `RX_UPGRADE_GUARD_TABLE_NAME` |
-| 函数 | `readAiaoRxUpgradeGuard` / `assertAiaoRxUpgradeClaimable` / `readAiaoRxWriterLease` / `resolveAiaoRxWriterEpoch` / `createAiaoRxActiveWriterLeaseError`                                          |
-| 类型 | `AiaoRxUpgradeGuardState` / `AiaoRxUpgradeGuardSnapshot` / `AiaoRxWriterLeaseSnapshot` / `AiaoRxWriterLeaseErrorCode`                                                                          |
-| 错误 | `AiaoRxWriterLeaseError`                                                                                                                                                                 |
+| 函数 | `readAiaoRxUpgradeGuard` / `assertAiaoRxUpgradeClaimable` / `readAiaoRxWriterLease` / `resolveAiaoRxWriterEpoch` / `createAiaoRxActiveWriterLeaseError`                                |
+| 类型 | `AiaoRxUpgradeGuardState` / `AiaoRxUpgradeGuardSnapshot` / `AiaoRxWriterLeaseSnapshot` / `AiaoRxWriterLeaseErrorCode`                                                                  |
+| 错误 | `AiaoRxWriterLeaseError`                                                                                                                                                               |
 
 ```diff
 -import { AiaoRxWriterLeaseError } from '@aiao/rx';

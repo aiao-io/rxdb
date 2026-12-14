@@ -117,16 +117,16 @@ US-210 → US-505
 
 ## 能力矩阵
 
-| 运行时 / 后端                         | 逻辑数据库 / 事件  | 物理文件页         | 数据库下载 / 清理                           | 承载   |
-| ------------------------------------- | ------------------ | ------------------ | ------------------------------------------- | ------ |
-| Chrome / Web（OPFS）                  | 保持现状           | 现有 OPFS provider | 下载 unsupported；清理保持现状              | 阶段 C |
-| Electron / desktop SQLite（US-207）   | `rx`             | 不适用             | 下载 unsupported；清理按 provider 能力启用  | 阶段 D |
-| Electron / native files（US-504）     | metadata 经 `rx` | `native-files`     | 下载 unsupported；文件操作限插件专用根      | 阶段 D |
-| Tauri / wa-sqlite `OPFSCoopSyncVFS`   | `rx`             | `opfs`             | 下载 unsupported；清理按 `settings: opfs`   | US-905 |
-| Tauri / wa-sqlite `IDBBatchAtomicVFS` | `rx`             | `unavailable`      | 下载 unsupported；清理按 `settings: idb`    | US-905 |
-| Tauri / wa-sqlite `unavailable`       | `unavailable`      | `unavailable`      | 下载与清理均 unsupported，不创建 fallback   | US-905 |
-| Tauri / US-210 SQLite                 | `rx`             | `unavailable`      | 下载 unsupported；清理按 `settings: sqlite` | US-905 |
-| Tauri / US-505 native files           | metadata 经 `rx` | `native-files`     | 下载 unsupported；文件操作限插件专用根      | US-905 |
+| 运行时 / 后端                         | 逻辑数据库 / 事件 | 物理文件页         | 数据库下载 / 清理                           | 承载   |
+| ------------------------------------- | ----------------- | ------------------ | ------------------------------------------- | ------ |
+| Chrome / Web（OPFS）                  | 保持现状          | 现有 OPFS provider | 下载 unsupported；清理保持现状              | 阶段 C |
+| Electron / desktop SQLite（US-207）   | `rx`              | 不适用             | 下载 unsupported；清理按 provider 能力启用  | 阶段 D |
+| Electron / native files（US-504）     | metadata 经 `rx`  | `native-files`     | 下载 unsupported；文件操作限插件专用根      | 阶段 D |
+| Tauri / wa-sqlite `OPFSCoopSyncVFS`   | `rx`              | `opfs`             | 下载 unsupported；清理按 `settings: opfs`   | US-905 |
+| Tauri / wa-sqlite `IDBBatchAtomicVFS` | `rx`              | `unavailable`      | 下载 unsupported；清理按 `settings: idb`    | US-905 |
+| Tauri / wa-sqlite `unavailable`       | `unavailable`     | `unavailable`      | 下载与清理均 unsupported，不创建 fallback   | US-905 |
+| Tauri / US-210 SQLite                 | `rx`              | `unavailable`      | 下载 unsupported；清理按 `settings: sqlite` | US-905 |
+| Tauri / US-505 native files           | metadata 经 `rx`  | `native-files`     | 下载 unsupported；文件操作限插件专用根      | US-905 |
 
 - 表中 `database` / `files` / `settings` 是**可组合能力，不是互斥运行模式**：US-207 SQLite 与 US-504
   native files 会在同一 session 同时出现，US-210 与 US-505 同理。
@@ -381,7 +381,7 @@ content script 也可能还没注入（注入要等 `chrome.permissions.request`
 
 | 领域       | kind                                      | 可声明操作                                              |
 | ---------- | ----------------------------------------- | ------------------------------------------------------- |
-| `database` | `rx` / `unavailable`                    | inspect、query、events、get/switch/create/delete branch |
+| `database` | `rx` / `unavailable`                      | inspect、query、events、get/switch/create/delete branch |
 | `files`    | `opfs` / `native-files` / `unavailable`   | list、download、upload、create-directory、delete        |
 | `settings` | `opfs` / `idb` / `sqlite` / `unavailable` | clear；export 固定存在但只返回 `export_unsupported`     |
 

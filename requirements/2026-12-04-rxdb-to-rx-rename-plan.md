@@ -15,7 +15,7 @@
 - `packages/` 的 69 份包清单里已无 `@aiao/rxdb` 前缀。BOM 打包报告按改名后的产物重生成，五个入口均通过体积预算。Admin 模板和 DevTools 的补改名见上一组记录。
 - 本机通过 49 条迁移发布门禁测试、680 条脚本测试和 43 条 Tauri DevTools 原生冒烟。API 面与包组合审计通过。与 `origin/main` 对照的 11 组三框架、33 份公开 API 基线在常量名归一后相同。
 - `website:build` 生成了中英文迁移页。英文 API 快照更新 228 页、新增 292 个文件，含 BOM 四包。`rx-plugin-bom:test` 单独复跑通过 1565 条。React 旧选择器断言修正后复验通过。中英文源码定位以对应 Git 树校验，站点脚本测试通过 108 条。全量门禁仍需完成。
-- 2026-12-14 补上落盘迁移 P0：`requirements/persisted-identifiers.json` 登记 26 条高风险值，`pnpm audit:persisted-identifiers` 可审计全仓命中；备份写入改为 `rx`，恢复兼容旧 `rxdb` manifest 键和 `rxdb-backup` 格式名。物理系统表、桌面目录、跨进程命令的原子迁移仍按独立 P1 批次推进。
+- 2026-12-14 补上落盘迁移 P0：`requirements/persisted-identifiers.json` 登记 26 条高风险值，`pnpm audit:persisted-identifiers` 可审计全仓命中；备份写入改为 `rx`，恢复兼容旧 `rxdb` manifest 键和 `rxdb-backup` 格式名。2026-12-14 P1 落地：物理系统表（SQLite 家族、PGlite）、迁移表行名、密钥环、桌面与小程序目录与临时后缀、Tauri 命令、Supabase 参考 SQL 与升级脚本、产品库迁移都已改名并写了迁移，账本里 A / C 条目均为 `migrated`；冻结值与遗留见[迁移方案](2026-12-13-rx-persisted-identifier-migration-plan.md) §8。旧名闸门 `pnpm audit:legacy-names` 并入 CI setup。
 - Graphify 已重建本地代码图 `graphify-out/graph.json`，含 141,825 个节点和 294,065 条边。本次生成未做社区聚类。
 - 看板磁盘库升级用例同步 #269 的 30 秒超时配置后，通过 181 条核心测试。Angular 和 React 的外壳用例按实测收敛时间调整各自等待上限，三端看板测试串行通过。VS Code 按锁文件补齐 Chromium 后通过 48 条浏览器测试，Aiao Desktop 通过 82 组 Chromium 冒烟。
 - PR #267 与主干 #269 的合并预演保存在本地 `codex/rx-version-main-sync`。预演已解决 8 个冲突，冻结锁文件安装通过。Angular、React、Vue demo 分别通过 555、412、349 条测试，Model Design 浏览器冒烟通过，Aiao Media 通过 97 条脚本测试和 997 条应用测试。

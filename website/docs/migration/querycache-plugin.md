@@ -79,7 +79,7 @@ Install '@aiao/rx-plugin-querycache' and register it via rx.use(aiaoRxPluginQuer
 | `QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter`       | 适配器要实现的原语契约 |
 | `QueryCacheLocalReader` / `QueryCacheEntity` / `SyncStats` | 同一组契约的配套类型   |
 | `QueryCachePendingWriteIds`                                | 出站队列占用查询       |
-| `AiaoRxQueryCacheCapabilityError`                            | 适配器能力不足时的错误 |
+| `AiaoRxQueryCacheCapabilityError`                          | 适配器能力不足时的错误 |
 
 注意 `QueryCachePendingWriteIds` 是**契约**，留在 core 的只是这张接口；填它的实现（离线期本地改动重放回远端的那条出站路径）在 `@aiao/rx-plugin-sync` 里，core 的 `rx.queryCacheOutbox()` 槽由该插件在连接纪元内注册。
 

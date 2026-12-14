@@ -85,7 +85,9 @@ const upgrade = async (db: RealSqliteDatabase) => {
 };
 
 const catalog = (db: RealSqliteDatabase): unknown[][] =>
-  db.all(`SELECT type, name, tbl_name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY type, name`);
+  db.all(
+    `SELECT type, name, tbl_name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY type, name`
+  );
 
 const names = (db: RealSqliteDatabase, type: string): string[] =>
   db.all(`SELECT name FROM sqlite_master WHERE type = ? ORDER BY name`, [type]).map(row => String(row[0]));
@@ -93,7 +95,10 @@ const names = (db: RealSqliteDatabase, type: string): string[] =>
 const migrationNames = (db: RealSqliteDatabase, table: string): string[] =>
   db.all(`SELECT "name" FROM "${table}" ORDER BY "id"`).map(row => String(row[0]));
 
-const tombstoneRows = [`__rxdb_system_schema__:${RX_SYSTEM_SCHEMA_VERSION}`, `__rxdb_change_codec__:${RX_CHANGE_CODEC_VERSION}`];
+const tombstoneRows = [
+  `__rxdb_system_schema__:${RX_SYSTEM_SCHEMA_VERSION}`,
+  `__rxdb_change_codec__:${RX_CHANGE_CODEC_VERSION}`
+];
 
 describe('legacy system name upgrade (real SQLite)', () => {
   it('只有旧名：表、索引、触发器、行名就地改成现名，数据与自增序号不动，留下只有水位的墓碑', async () => {
@@ -120,7 +125,9 @@ describe('legacy system name upgrade (real SQLite)', () => {
       'idx_rx$rx_migration_name'
     ]);
     // 除了墓碑，目录里没有任何对象的名字或正文还带着旧名系统表
-    const leftovers = catalog(db).filter(([, name, , sql]) => name !== 'rxdb$rxdb_migration' && /rxdb\$rxdb_/.test(`${name} ${sql}`));
+    const leftovers = catalog(db).filter(
+      ([, name, , sql]) => name !== 'rxdb$rxdb_migration' && /rxdb\$rxdb_/.test(`${name} ${sql}`)
+    );
     expect(leftovers).toEqual([]);
     expect(db.all(`SELECT sql FROM sqlite_master WHERE name = 'rx$rx_sync_bucket_row'`)[0][0]).toContain(
       'REFERENCES "rx$rx_sync"'
@@ -302,7 +309,9 @@ describe('legacy system name upgrade (real SQLite)', () => {
     const salts = (db: RealSqliteDatabase): unknown[][] => db.all(`SELECT salt FROM rx_db_keyring`);
 
     it('升级时旧名密钥环与系统表同一个事务改名，单例行原样', async () => {
-      const db = await open(`${LEGACY_SCHEMA} ${KEYRING_DDL('rxdb_db_keyring')} ${KEYRING_ROW('rxdb_db_keyring', 'old-salt')}`);
+      const db = await open(
+        `${LEGACY_SCHEMA} ${KEYRING_DDL('rxdb_db_keyring')} ${KEYRING_ROW('rxdb_db_keyring', 'old-salt')}`
+      );
       await upgrade(db);
       expect(names(db, 'table')).not.toContain('rxdb_db_keyring');
       expect(salts(db)).toEqual([['old-salt']]);
@@ -316,14 +325,18 @@ describe('legacy system name upgrade (real SQLite)', () => {
     });
 
     it('旧名是空表：删掉旧名，现名不动', async () => {
-      const db = await open(`${KEYRING_DDL('rxdb_db_keyring')} ${KEYRING_DDL('rx_db_keyring')} ${KEYRING_ROW('rx_db_keyring', 'new-salt')}`);
+      const db = await open(
+        `${KEYRING_DDL('rxdb_db_keyring')} ${KEYRING_DDL('rx_db_keyring')} ${KEYRING_ROW('rx_db_keyring', 'new-salt')}`
+      );
       await settleLegacyKeyringTable(executorOf(db));
       expect(names(db, 'table')).toEqual(['rx_db_keyring']);
       expect(salts(db)).toEqual([['new-salt']]);
     });
 
     it('现名是空表（读路径先建了空表）：删空的现名表，旧名改名过来', async () => {
-      const db = await open(`${KEYRING_DDL('rx_db_keyring')} ${KEYRING_DDL('rxdb_db_keyring')} ${KEYRING_ROW('rxdb_db_keyring', 'old-salt')}`);
+      const db = await open(
+        `${KEYRING_DDL('rx_db_keyring')} ${KEYRING_DDL('rxdb_db_keyring')} ${KEYRING_ROW('rxdb_db_keyring', 'old-salt')}`
+      );
       await settleLegacyKeyringTable(executorOf(db));
       expect(names(db, 'table')).toEqual(['rx_db_keyring']);
       expect(salts(db)).toEqual([['old-salt']]);

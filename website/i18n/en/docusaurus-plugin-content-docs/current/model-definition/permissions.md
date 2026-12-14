@@ -335,10 +335,10 @@ rx.grants.snapshot$.subscribe(render); // emits the current value on subscribe, 
 
 The snapshot has two possible sources, and an instance accepts only one:
 
-| Source         | When                                                                                                       | How it is updated                                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Source         | When                                                                                                     | How it is updated                                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Remote         | Some entity declares a scope and the remote adapter reports grants (Supabase reads `rx_caller_grants()`) | The remote is asked when it connects, at the start of every sync round, and on `rx.grants.refresh()`; `set()` is rejected |
-| Set by the app | Otherwise: no remote, or a remote that does not report grants                                              | `await rx.grants.set([{ scope: 'tenant:a', permissions: ['read', 'edit'] }])`                                             |
+| Set by the app | Otherwise: no remote, or a remote that does not report grants                                            | `await rx.grants.set([{ scope: 'tenant:a', permissions: ['read', 'edit'] }])`                                             |
 
 Before asking the remote, the caller identity is verified (when `AiaoRxOptions.identity` is declared): the grants are data that land in this identity's database. When no entity declares a scope, the remote is never asked, so older servers without the grant function keep working.
 

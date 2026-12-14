@@ -108,8 +108,7 @@ import { bucketLabel } from './catalog-view';
                 </dd>
               </dl>
               <p class="text-base-content/60 text-xs">
-                能读的区由服务端 <code>rx_caller_buckets()</code> 与 RLS
-                裁决，客户端改不了；同步规则只在这些区里挑行。
+                能读的区由服务端 <code>rx_caller_buckets()</code> 与 RLS 裁决，客户端改不了；同步规则只在这些区里挑行。
               </p>
               <p class="text-base-content/60 text-xs" data-testid="catalog-grants-note">
                 角色来自引擎的授权快照 <code>rx.grants</code>：Supabase 适配器读服务端

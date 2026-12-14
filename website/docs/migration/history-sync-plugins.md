@@ -6,12 +6,12 @@
 
 ## 先确认你要装哪几个包
 
-| 你在用的能力                                        | 需要的包                                           |
-| --------------------------------------------------- | -------------------------------------------------- |
-| 只有本地读写                                        | 不装插件                                           |
+| 你在用的能力                                      | 需要的包                                           |
+| ------------------------------------------------- | -------------------------------------------------- |
+| 只有本地读写                                      | 不装插件                                           |
 | 撤销重做 / 历史查询 / 分支（`rx.versionManager`） | `@aiao/rx-plugin-history`                          |
-| 推拉同步（`syncRepository` / `push` / `pull` 等）   | `+ @aiao/rx-plugin-sync`                           |
-| `SyncType.QueryCache` 实体                          | `+ @aiao/rx-plugin-querycache`（三个包一起，见下） |
+| 推拉同步（`syncRepository` / `push` / `pull` 等） | `+ @aiao/rx-plugin-sync`                           |
+| `SyncType.QueryCache` 实体                        | `+ @aiao/rx-plugin-querycache`（三个包一起，见下） |
 
 同步插件声明 `inject: ['plugin:history']`：历史插件是它进入 active 的硬前置。**装 sync 必须同时装 history**，只装 sync 时宿主不安装它、只告警一次，`rx.syncManager` 这个槽位于是不存在。
 
@@ -101,12 +101,12 @@ rx.syncManager; // ❌ 槽位已删除
 
 ## 4. 漏装的表现
 
-| 症状                                                    | 原因                                         |
-| ------------------------------------------------------- | -------------------------------------------- |
-| `import` 处类型不存在（`Property 'versionManager' …`）  | 没装 `@aiao/rx-plugin-history`               |
-| 类型有、运行时 `undefined`                              | 装了包但没 `use()`，或还没 `await connect()` |
-| `rx.syncManager` 恒为 `undefined`，控制台一条依赖告警 | 装了 sync 但没装 history                     |
-| `versionManager.syncRepository is not a function`       | 同步方法已搬到 `syncManager`（见上面对照表） |
+| 症状                                                   | 原因                                         |
+| ------------------------------------------------------ | -------------------------------------------- |
+| `import` 处类型不存在（`Property 'versionManager' …`） | 没装 `@aiao/rx-plugin-history`               |
+| 类型有、运行时 `undefined`                             | 装了包但没 `use()`，或还没 `await connect()` |
+| `rx.syncManager` 恒为 `undefined`，控制台一条依赖告警  | 装了 sync 但没装 history                     |
+| `versionManager.syncRepository is not a function`      | 同步方法已搬到 `syncManager`（见上面对照表） |
 
 ## QueryCache 应用要装三个包
 

@@ -259,7 +259,7 @@ aiao-media/
 | I. Code Quality                  | PASS   | 设计将 provider adapter、输入上传、任务状态、本机交付和 UI session 分开。新增公开符号的 TSDoc、strict、零 warning 和三层嵌套限制进入任务门禁。没有 any、客户端 Key 或隐藏 fallback。                    |
 | II. Testing Standards            | PASS   | 每个新 validator、状态转移、存储恢复和 UI 操作都有先失败再实现的测试位置。覆盖率按仓库脚本为准，fixture 与正式 provider 证据分开，provider acceptance 不进入默认全量测试。                              |
 | III. User Experience Consistency | PASS   | 四类能力共享目录、登录、积分、任务状态、刷新续接、保存失败和错误语义。Angular 私有 UI 在 `/create` 统一呈现，作品库为音频、视频和 Transcript 定义播放、复制、下载、删除和无障碍状态。图片入口继续兼容。 |
-| IV. Performance Requirements     | PASS   | 首屏、AiaoRX 事务、Worker 非供应商处理、contracts gzip 和大视频结果均有指标与验证入口。R2 结果对象避免视频经过 JSON/base64 传输。                                                                         |
+| IV. Performance Requirements     | PASS   | 首屏、AiaoRX 事务、Worker 非供应商处理、contracts gzip 和大视频结果均有指标与验证入口。R2 结果对象避免视频经过 JSON/base64 传输。                                                                       |
 
 设计后的 gate 通过。没有需要宪法例外批准的条目。
 

@@ -139,7 +139,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rxdb).",
+        "description": "Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rx).",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/adapters/encrypted",
         "hosts": [
@@ -1903,7 +1903,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rxdb).",
+        "description": "Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rx).",
         "framework": null,
         "homepage": "https://rx.aiao.io/docs/adapters/encrypted",
         "hosts": [
@@ -3986,7 +3986,7 @@
       }
     ]
   },
-  "digest": "e6a6da0e8b986a5f3405c63c89d9362fe7fd593e50b3a265cb26823c4ada2566",
+  "digest": "42178a4a75ca3a3aae13a6d5fb14d1fee4bb3a94168dfd90d34b1a77f10b5ecc",
   "sample": {
     "compilerOptions": {
       "experimentalDecorators": true,

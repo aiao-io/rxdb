@@ -157,9 +157,7 @@ const handle_rx_change_table = async <T extends EntityType>(
   if (event.type === SQLiteChangeType.SQLITE_INSERT) {
     // 必须等解密完成再派发元事件：两者的先后顺序是既有契约（实体事件在前）
     await emit_change_event(adapter, entities);
-    const aiaoRxChangeEvent = entities.map(d =>
-      build_rx_change_meta_event(d as unknown as InstanceType<T>, metadata)
-    );
+    const aiaoRxChangeEvent = entities.map(d => build_rx_change_meta_event(d as unknown as InstanceType<T>, metadata));
     adapter.rx.dispatchEvent(new EntityLocalCreatedEvent(aiaoRxChangeEvent));
     return;
   }

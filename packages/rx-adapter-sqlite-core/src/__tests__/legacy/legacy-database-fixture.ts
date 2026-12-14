@@ -98,7 +98,12 @@ export const snapshotDatabase = async (client: LegacyFixtureSqlRunner): Promise<
       `SELECT type, name, tbl_name, sql FROM sqlite_master
        WHERE name NOT LIKE 'sqlite\\_%' ESCAPE '\\' AND sql IS NOT NULL ORDER BY rowid`
     )
-  ).map(([type, name, table, sql]) => ({ type: textOf(type), name: textOf(name), table: textOf(table), sql: textOf(sql) }));
+  ).map(([type, name, table, sql]) => ({
+    type: textOf(type),
+    name: textOf(name),
+    table: textOf(table),
+    sql: textOf(sql)
+  }));
   const rows = new Map<string, SnapshotRows>();
   for (const object of objects) {
     if (object.type !== 'table') continue;
@@ -206,7 +211,9 @@ export const replayAsLegacyDatabase = async (
   snapshot: DatabaseSnapshot,
   options: LegacyReplayOptions
 ): Promise<void> => {
-  const existing = new Set(resultRows(await target.execute('SELECT name FROM sqlite_master')).map(row => textOf(row[0])));
+  const existing = new Set(
+    resultRows(await target.execute('SELECT name FROM sqlite_master')).map(row => textOf(row[0]))
+  );
   const objects = snapshot.objects.filter(object => !existing.has(object.name));
   await target.execute('BEGIN;');
   try {

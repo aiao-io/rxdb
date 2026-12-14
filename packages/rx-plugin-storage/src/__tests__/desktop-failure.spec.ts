@@ -56,9 +56,7 @@ const collectDiskNames = async (directory: string): Promise<string[]> => {
 
 /** 存储根下残留的临时条目；补偿走完后应当为空。 */
 const temporaryNames = async (): Promise<string[]> =>
-  (await collectDiskNames(workspace))
-    .filter(name => name.includes('.rx-storage-') || name.endsWith('.rx-tmp'))
-    .sort();
+  (await collectDiskNames(workspace)).filter(name => name.includes('.rx-storage-') || name.endsWith('.rx-tmp')).sort();
 
 /** 捕获 rejected 的错误对象本身；`rejects.toThrow` 只比对消息，断言不到 `code`。 */
 const captureRejection = async (task: Promise<unknown>): Promise<unknown> => {
