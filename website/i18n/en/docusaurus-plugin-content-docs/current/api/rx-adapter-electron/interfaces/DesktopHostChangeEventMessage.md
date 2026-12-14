@@ -1,6 +1,6 @@
 # DesktopHostChangeEventMessage
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:195
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:208
 
 host 主动推送给 renderer 的变更事件。
 
@@ -12,7 +12,7 @@ host 主动推送给 renderer 的变更事件。
 readonly event: SqliteChangeEvent;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:198
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:211
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly kind: "change";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:196
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:209
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly sessionId: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:197
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:210

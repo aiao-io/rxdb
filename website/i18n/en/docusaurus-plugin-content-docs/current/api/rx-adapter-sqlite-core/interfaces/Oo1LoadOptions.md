@@ -1,6 +1,6 @@
 # Oo1LoadOptions
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L22)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:22](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L22)
 
 `oo1` WASM 加载选项，所有 sqlite/sqliteai 适配器共享。
 
@@ -23,7 +23,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:22](ht
 batchTimeout?: number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L30)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:30](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L30)
 
 ---
 
@@ -33,7 +33,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:30](ht
 cacheSizeKb?: number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L29)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:29](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L29)
 
 ---
 
@@ -43,7 +43,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:29](ht
 locateFile?: (name) => string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L26)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L26)
 
 #### Parameters
 
@@ -63,7 +63,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:26](ht
 opfs?: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L23)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:23](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L23)
 
 ---
 
@@ -73,7 +73,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:23](ht
 opfsProxyPath?: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L25)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L25)
 
 ---
 
@@ -83,7 +83,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:25](ht
 print?: (msg) => void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L27)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L27)
 
 #### Parameters
 
@@ -103,7 +103,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:27](ht
 printErr?: (msg) => void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L28)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:28](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L28)
 
 #### Parameters
 
@@ -123,4 +123,4 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:28](ht
 wasmPath?: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L24)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:24](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L24)

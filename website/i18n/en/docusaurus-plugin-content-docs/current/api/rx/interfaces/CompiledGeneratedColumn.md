@@ -1,6 +1,6 @@
 # CompiledGeneratedColumn
 
-Defined in: [packages/rx/src/entity/generated-column.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L18)
+Defined in: [rx/src/entity/generated-column.ts:18](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L18)
 
 生成列的物理定义；名称包含定义哈希，便于只读漂移检查。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/entity/generated-column.ts:18](https://github.com/a
 columnName: string;
 ```
 
-Defined in: [packages/rx/src/entity/generated-column.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L20)
+Defined in: [rx/src/entity/generated-column.ts:20](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L20)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx/src/entity/generated-column.ts:20](https://github.com/a
 dataType: JsonScalarDataType;
 ```
 
-Defined in: [packages/rx/src/entity/generated-column.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L23)
+Defined in: [rx/src/entity/generated-column.ts:23](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L23)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx/src/entity/generated-column.ts:23](https://github.com/a
 definition: string;
 ```
 
-Defined in: [packages/rx/src/entity/generated-column.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L28)
+Defined in: [rx/src/entity/generated-column.ts:28](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L28)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx/src/entity/generated-column.ts:28](https://github.com/a
 expression: string;
 ```
 
-Defined in: [packages/rx/src/entity/generated-column.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L25)
+Defined in: [rx/src/entity/generated-column.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L25)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx/src/entity/generated-column.ts:25](https://github.com/a
 name: string;
 ```
 
-Defined in: [packages/rx/src/entity/generated-column.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L19)
+Defined in: [rx/src/entity/generated-column.ts:19](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L19)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [packages/rx/src/entity/generated-column.ts:19](https://github.com/a
 nullable: true;
 ```
 
-Defined in: [packages/rx/src/entity/generated-column.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L27)
+Defined in: [rx/src/entity/generated-column.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L27)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [packages/rx/src/entity/generated-column.ts:27](https://github.com/a
 sourceColumn: string;
 ```
 
-Defined in: [packages/rx/src/entity/generated-column.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L22)
+Defined in: [rx/src/entity/generated-column.ts:22](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L22)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx/src/entity/generated-column.ts:22](https://github.com/a
 sourceProperty: string;
 ```
 
-Defined in: [packages/rx/src/entity/generated-column.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L21)
+Defined in: [rx/src/entity/generated-column.ts:21](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L21)
 
 ---
 
@@ -92,7 +92,7 @@ Defined in: [packages/rx/src/entity/generated-column.ts:21](https://github.com/a
 sqlType: string;
 ```
 
-Defined in: [packages/rx/src/entity/generated-column.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L24)
+Defined in: [rx/src/entity/generated-column.ts:24](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L24)
 
 ---
 
@@ -102,4 +102,4 @@ Defined in: [packages/rx/src/entity/generated-column.ts:24](https://github.com/a
 storage: 'virtual' | 'stored';
 ```
 
-Defined in: [packages/rx/src/entity/generated-column.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/generated-column.ts#L26)
+Defined in: [rx/src/entity/generated-column.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/generated-column.ts#L26)

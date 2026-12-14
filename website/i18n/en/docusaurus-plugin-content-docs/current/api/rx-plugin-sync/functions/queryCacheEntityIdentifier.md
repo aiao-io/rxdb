@@ -4,7 +4,7 @@
 function queryCacheEntityIdentifier(namespace, entity): string;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-entity-identifier.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/query-cache-entity-identifier.ts#L28)
+Defined in: [rx-plugin-sync/src/query-cache-entity-identifier.ts:28](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/query-cache-entity-identifier.ts#L28)
 
 QueryCache 适配器契约里的实体标识：`public` 命名空间写裸实体名，其余命名空间写成 `namespace:entity`。
 

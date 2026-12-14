@@ -4,7 +4,7 @@
 function hasCjk(value): boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts#L41)
+Defined in: [rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:43](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts#L43)
 
 判断字符串是否含有连续 CJK 文本。
 

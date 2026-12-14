@@ -1,6 +1,6 @@
 # BomInstanceTreeResult
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L36)
+Defined in: [rx-plugin-bom/src/instance.ts:36](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L36)
 
 按层稳定排序的实例树；预算不足时明确标记截断。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-bom/src/instance.ts:36](https://github.com/aiao-
 nodes: BomInstanceTreeNode[];
 ```
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L38)
+Defined in: [rx-plugin-bom/src/instance.ts:38](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L38)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-bom/src/instance.ts:38](https://github.com/aiao-
 rootId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L37)
+Defined in: [rx-plugin-bom/src/instance.ts:37](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L37)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-plugin-bom/src/instance.ts:37](https://github.com/aiao-
 truncated: boolean;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L39)
+Defined in: [rx-plugin-bom/src/instance.ts:39](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L39)

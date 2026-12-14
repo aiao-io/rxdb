@@ -4,7 +4,7 @@
 function scopedDatabaseName(baseName, identity): string;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:320](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L320)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:320](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/scoped-sync.ts#L320)
 
 按身份算本地库名
 

@@ -44,7 +44,7 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
   template: `
     <rx-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
       <svg [lucideIcon]="Database" [size]="16" brandIcon></svg>
-      <router-outlet *rxdbAdminPage />
+      <router-outlet *rxAdminPage />
     </rx-admin-layout>
     <ng-template #extra let-node><span class="badge badge-ghost badge-xs">0</span></ng-template>
   `
@@ -71,7 +71,7 @@ export class App {
 | `[headerStart]`/`[headerEnd]`       | 顶栏部件区之前 / 之后的扩展内容                           |
 | `[statusBarStart]`/`[statusBarEnd]` | 底部状态栏左 / 右的扩展内容；两侧都没有内容时不渲染状态栏 |
 
-**刷新 = 重挂载。** 顶栏与页签右键的「刷新」要重新创建页面内容，但 Angular 的 `<ng-content>` 投影内容归父视图所有，布局无法重建它。把页面内容放进 `*rxdbAdminPage`（如上例的 `<router-outlet *rxdbAdminPage />`）后，布局以模板方式实例化它，刷新时旧实例销毁、新实例创建。直接投影内容（不用该指令）时，刷新只重建 `.admin-page` 容器，投影内容本身不会被重建。
+**刷新 = 重挂载。** 顶栏与页签右键的「刷新」要重新创建页面内容，但 Angular 的 `<ng-content>` 投影内容归父视图所有，布局无法重建它。把页面内容放进 `*rxAdminPage`（如上例的 `<router-outlet *rxAdminPage />`）后，布局以模板方式实例化它，刷新时旧实例销毁、新实例创建。直接投影内容（不用该指令）时，刷新只重建 `.admin-page` 容器，投影内容本身不会被重建。
 
 ## 状态栏
 
@@ -81,7 +81,7 @@ export class App {
 <rx-admin-layout [menu]="menu" [url]="url()">
   <app-branch-chip statusBarStart />
   <app-sync-status statusBarEnd />
-  <router-outlet *rxdbAdminPage />
+  <router-outlet *rxAdminPage />
 </rx-admin-layout>
 ```
 

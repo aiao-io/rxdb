@@ -4,7 +4,7 @@
 function get<T>(obj, path, defaultValue?): T;
 ```
 
-Defined in: [packages/utils/src/object/get.ts:35](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/object/get.ts#L35)
+Defined in: [utils/src/object/get.ts:35](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/object/get.ts#L35)
 
 安全读取点号、方括号或逗号分隔的嵌套路径
 

@@ -1,6 +1,6 @@
 # BoardReadSnapshot
 
-Defined in: [packages/rx-plugin-board/src/board-read.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-read.ts#L11)
+Defined in: [rx-plugin-board/src/board-read.ts:11](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/board-read.ts#L11)
 
 一块板的完整读取快照，关联与任务来自同一轮查询。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-board/src/board-read.ts:11](https://github.com/a
 readonly columns: readonly Column[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-read.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-read.ts#L12)
+Defined in: [rx-plugin-board/src/board-read.ts:12](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/board-read.ts#L12)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-board/src/board-read.ts:12](https://github.com/a
 readonly labels: readonly BoardLabel[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-read.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-read.ts#L14)
+Defined in: [rx-plugin-board/src/board-read.ts:14](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/board-read.ts#L14)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-board/src/board-read.ts:14](https://github.com/a
 readonly taskLabels: ReadonlyMap<`${string}-${string}-${string}-${string}-${string}`, readonly BoardLabel[]>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-read.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-read.ts#L15)
+Defined in: [rx-plugin-board/src/board-read.ts:15](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/board-read.ts#L15)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [packages/rx-plugin-board/src/board-read.ts:15](https://github.com/a
 readonly tasks: readonly Task[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-read.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-read.ts#L13)
+Defined in: [rx-plugin-board/src/board-read.ts:13](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/board-read.ts#L13)

@@ -45,7 +45,7 @@ type P2PFrame =
     };
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/frame.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/session/frame.ts#L27)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-p2p/src/session/frame.ts#L27)
 
 会话帧：JSON 元数据加二进制负载；只有请求与应答带负载。
 

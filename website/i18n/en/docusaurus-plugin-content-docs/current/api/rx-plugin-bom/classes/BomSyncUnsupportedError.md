@@ -1,6 +1,6 @@
 # BomSyncUnsupportedError
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:133](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L133)
+Defined in: [rx-plugin-bom/src/types.ts:133](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L133)
 
 BOM 实体声明同步配置（US-509 AC#12）：首轮不参与同步，配置校验即拒绝。
 
@@ -16,7 +16,7 @@ BOM 实体声明同步配置（US-509 AC#12）：首轮不参与同步，配置�
 new BomSyncUnsupportedError(entity): BomSyncUnsupportedError;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:134](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L134)
+Defined in: [rx-plugin-bom/src/types.ts:134](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L134)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:136](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L136)
+Defined in: [rx-plugin-bom/src/types.ts:136](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L136)
 
 实体名。
 

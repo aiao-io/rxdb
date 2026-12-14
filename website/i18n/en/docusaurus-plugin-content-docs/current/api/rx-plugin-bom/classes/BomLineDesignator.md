@@ -1,6 +1,6 @@
 # BomLineDesignator
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:593](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L593)
+Defined in: [rx-plugin-bom/src/entities.ts:593](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L593)
 
 位号（`bom$bom_line_designator`，US-507 阶段 C）：「这个位号装在哪条行发生项上」。
 
@@ -83,7 +83,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 designator: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:594](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L594)
+Defined in: [rx-plugin-bom/src/entities.ts:594](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L594)
 
 ---
 
@@ -110,7 +110,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 occurrenceId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:595](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L595)
+Defined in: [rx-plugin-bom/src/entities.ts:595](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L595)
 
 ---
 

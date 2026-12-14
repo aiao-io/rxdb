@@ -1,6 +1,6 @@
 # VersionHandler
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:209](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L209)
+Defined in: [rx-adapter-http/src/http.interface.ts:209](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L209)
 
 `version()` 的协议 mapping。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:209](https://github.
 parse(body): string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:212](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L212)
+Defined in: [rx-adapter-http/src/http.interface.ts:212](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L212)
 
 解析出**远端服务端版本**，与 sqlite / pglite / supabase 三家口径一致
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:212](https://github.
 request(): HttpRequestSpec;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:210](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L210)
+Defined in: [rx-adapter-http/src/http.interface.ts:210](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L210)
 
 #### Returns
 

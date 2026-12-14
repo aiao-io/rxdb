@@ -35,7 +35,7 @@ type DesktopHostResponse =
     };
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:208
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:221
 
 host 对一次请求的应答。
 

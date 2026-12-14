@@ -1,6 +1,6 @@
 # BomInstanceQueryOptions
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L8)
+Defined in: [rx-plugin-bom/src/instance.ts:8](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L8)
 
 实例查询时点与预算；没有时点表示读取历史。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-bom/src/instance.ts:8](https://github.com/aiao-i
 asOfDate?: Date;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L9)
+Defined in: [rx-plugin-bom/src/instance.ts:9](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L9)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-bom/src/instance.ts:9](https://github.com/aiao-i
 maxDepth?: number;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L10)
+Defined in: [rx-plugin-bom/src/instance.ts:10](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L10)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-plugin-bom/src/instance.ts:10](https://github.com/aiao-
 maxNodes?: number;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L11)
+Defined in: [rx-plugin-bom/src/instance.ts:11](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L11)

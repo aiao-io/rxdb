@@ -1,6 +1,6 @@
 # AiaoRxAdapterBase
 
-Defined in: [packages/rx/src/rx-adapter.ts:379](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L379)
+Defined in: [rx/src/rx-adapter.ts:379](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L379)
 
 数据库适配器基类
 
@@ -17,7 +17,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:379](https://github.com/aiao-io/rxdb/
 new AiaoRxAdapterBase(rx): AiaoRxAdapterBase;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L383)
+Defined in: [rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L383)
 
 #### Parameters
 
@@ -37,7 +37,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rxdb/
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:381](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L381)
+Defined in: [rx/src/rx-adapter.ts:381](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L381)
 
 ---
 
@@ -47,7 +47,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:381](https://github.com/aiao-io/rxdb/
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<AiaoRxAdapterBase, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:380](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L380)
+Defined in: [rx/src/rx-adapter.ts:380](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L380)
 
 ---
 
@@ -57,7 +57,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:380](https://github.com/aiao-io/rxdb/
 readonly rx: AiaoRx;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L383)
+Defined in: [rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L383)
 
 ## Methods
 
@@ -67,7 +67,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rxdb/
 abstract getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:385](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L385)
+Defined in: [rx/src/rx-adapter.ts:385](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L385)
 
 #### Type Parameters
 
@@ -94,7 +94,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:385](https://github.com/aiao-io/rxdb/
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:387](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L387)
+Defined in: [rx/src/rx-adapter.ts:387](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L387)
 
 #### Type Parameters
 

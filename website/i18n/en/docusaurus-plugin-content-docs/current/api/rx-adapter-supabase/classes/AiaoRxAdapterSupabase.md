@@ -1,6 +1,6 @@
 # AiaoRxAdapterSupabase
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:168](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L168)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:169](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L169)
 
 Supabase 适配器
 
@@ -12,7 +12,7 @@ authenticated 只读已授权区。通用日志拉取、推送、分支登记与
 时适配器自建一个没有会话的客户端，只适合公开区只读 RPC 或直读业务表。
 
 实例里没有实体经它同步（实体全部只存本地，共享数据由应用自己的服务端命令改变）时，适配器只接身份与授权（US-238）：
-连接时不做 RLS 自检、不订阅变更频道、不问分区，服务端只需部署授权函数 `rxdb_caller_grants()`；
+连接时不做 RLS 自检、不订阅变更频道、不问分区，服务端只需部署授权函数 `rx_caller_grants()`；
 日志同步的方法（`backendId()`、`syncIdentity()`、日志的拉取与推送、分区的读取、分支的推送与拉取）报 [SupabaseConfigError](/api/rx-adapter-supabase/classes/SupabaseConfigError.md)；
 `branchExists()` 不发请求、答 `false`：这样的实例从不把分支登记到远端，history 插件在本地建分支之前的远端预检照常放行。
 经它同步的实体指生效配置带远端、同步类型会从远端拉取的业务实体：`Full`、`Filter`、`QueryCache` 与只读远程。
@@ -42,7 +42,7 @@ rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: supabase })
 new AiaoRxAdapterSupabase(rx, options): AiaoRxAdapterSupabase;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:210](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L210)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:213](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L213)
 
 #### Parameters
 
@@ -67,7 +67,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:210](http
 readonly name: "supabase" = ADAPTER_NAME;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:196](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L196)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:199](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L199)
 
 适配器名，与 `AiaoRx.adapter()` 登记时用的键同值；错误消息与 `getAdapter()` 都按它认人
 
@@ -83,7 +83,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:196](http
 readonly options: SupabaseAdapterOptions;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:212](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L212)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:215](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L215)
 
 ---
 
@@ -135,13 +135,13 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:349
 readonly supportsDeferredForeignKeys: true = true;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:204](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L204)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:207](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L207)
 
-`rxdb_mutations` 能先把外键写空、再补写（`p_deferred_columns`，US-038）
+`rx_mutations` 能先把外键写空、再补写（`p_deferred_columns`，US-038）
 
 #### Remarks
 
-服务端要升级到带第七个参数的 `rxdb_mutations`；没升级时需要补写的批次报 [SupabaseConfigError](/api/rx-adapter-supabase/classes/SupabaseConfigError.md)，
+服务端要升级到带第七个参数的 `rx_mutations`；没升级时需要补写的批次报 [SupabaseConfigError](/api/rx-adapter-supabase/classes/SupabaseConfigError.md)，
 不需要补写的推送照常可用。
 
 #### Overrides
@@ -158,7 +158,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:204](http
 get client(): SupabaseClient;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:206](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L206)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:209](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L209)
 
 ##### Returns
 
@@ -172,15 +172,15 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:206](http
 backendId(): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:293](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L293)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:297](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L297)
 
-远端身份：`rxdb_backend` 单行表里的 id
+远端身份：`rx_backend` 单行表里的 id
 
 #### Returns
 
 `Promise`&lt;`string`&gt;
 
-远端库的身份值；库重建或 `TRUNCATE rxdb_change` 后换新值
+远端库的身份值；库重建或 `TRUNCATE rx_change` 后换新值
 
 #### Throws
 
@@ -202,7 +202,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:293](http
 branchExists(branchId): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1149](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1149)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1153](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1153)
 
 远端有没有这条分支：history 插件在本地建分支之前的预检（远端已有同名分支就拒绝）
 
@@ -240,7 +240,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1149](htt
 callerGrants(): Promise<readonly AiaoRxGrant[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:586](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L586)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:590](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L590)
 
 当前调用者在各作用域上的成员权限（US-029）
 
@@ -248,12 +248,12 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:586](http
 
 `Promise`&lt;readonly [`AiaoRxGrant`](/api/rx/interfaces/AiaoRxGrant.md)[]&gt;
 
-`rxdb_caller_grants()` 的结果，每行映射成 `{ scope, permissions }`；平台默认是登录用户自己的
+`rx_caller_grants()` 的结果，每行映射成 `{ scope, permissions }`；平台默认是登录用户自己的
 `user:<id>` 区 `read + edit`，anon 一行都没有，应用经覆盖加上租户成员权限
 
 #### Throws
 
-服务端没有部署 `rxdb_caller_grants()`（PostgREST 回 `PGRST202`）
+服务端没有部署 `rx_caller_grants()`（PostgREST 回 `PGRST202`）
 
 #### Throws
 
@@ -266,7 +266,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:586](http
 #### Remarks
 
 授权由服务端按当前会话裁决，成员表改了下一次请求就生效，不取自令牌里的声明。核心只在有实体声明了作用域时问它：
-远端连接时、同步每一轮进门时与 `rx.grants.refresh()`。写策略与这里读的是同一份授权（`rxdb_caller_scopes`），
+远端连接时、同步每一轮进门时与 `rx.grants.refresh()`。写策略与这里读的是同一份授权（`rx_caller_scopes`），
 本机按它判定的结果与 RLS 对得上。
 
 #### Overrides
@@ -281,7 +281,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:586](http
 callerIdentity(): Promise<AiaoRxIdentity>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:319](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L319)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:323](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L323)
 
 当前调用者的身份（US-035）
 
@@ -318,7 +318,7 @@ supabase-js 对 `client.auth` 的任何访问都抛错；而 Realtime 持有的�
 connect(): Promise<IAiaoRxAdapter>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:238](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L238)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:241](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L241)
 
 建立连接并把系统表补到当前水位。
 
@@ -345,7 +345,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:238](http
 countPendingChanges(probes, branchIds): Promise<number[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:711](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L711)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:715](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L715)
 
 一次数清多个待拉数探针（US-236）
 
@@ -368,7 +368,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:711](http
 
 #### Remarks
 
-以调用者身份数（`rxdb_pending_change_counts` 是 `SECURITY INVOKER`）：`rxdb_change` 的 RLS 只放行调用者可读的分区
+以调用者身份数（`rx_pending_change_counts` 是 `SECURITY INVOKER`）：`rx_change` 的 RLS 只放行调用者可读的分区
 与 authenticated 的未分区日志，分区此刻已被撤销时数出 0，与 [AiaoRxAdapterSupabase.getBucketChangeCount](#getbucketchangecount) 同口径。
 本库推上去的远端 id 随请求体发出，不受请求地址长度的限制，不用分批。旧服务端没有这个函数时同
 [AiaoRxAdapterSupabase.getEntitySyncInfos](#getentitysyncinfos)，报 `PGRST202`。
@@ -381,7 +381,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:711](http
 disconnect(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:259](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L259)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:263](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L263)
 
 断开连接并释放底层句柄。
 
@@ -406,7 +406,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:259](http
 fetchMetadata(entityName, queryFilter): Observable<QueryCacheEntityMetadata[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1204](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1204)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1208](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1208)
 
 获取实体元数据，用于新鲜度比较（QueryCache 专用）
 
@@ -445,7 +445,7 @@ adapter
 findByIds<T>(entityName, ids): Observable<T[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1250](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1250)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1254](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1254)
 
 按 ID 列表批量获取完整数据（QueryCache 专用）
 
@@ -487,7 +487,7 @@ getBucketChangeCount(
 ): Promise<number>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:789](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L789)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:793](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L793)
 
 分区在游标之后的日志条数（US-233）
 
@@ -514,7 +514,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:789](http
 
 #### Remarks
 
-直接数 `rxdb_change`：表上的 `rxdb_change_read_by_bucket` 策略只放行调用者可读分区的行，
+直接数 `rx_change`：表上的 `rx_change_read_by_bucket` 策略只放行调用者可读分区的行，
 分区此刻已被撤销时数出来是 0，不需要另开 RPC。不求值实体同步规则，与快照点同口径。
 不按 `clientId` 排除自己推的：它每次启动都换，刷新之后认不出上一次会话推的；
 同步插件拿本地记下的远端 id 按 `ids` 再数一次，两次相减。
@@ -532,7 +532,7 @@ getBucketSnapshotPoint(
 ): Promise<number>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:751](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L751)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:755](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L755)
 
 分区日志的水位：某个 bucket 在给定分支上的最大日志 id（US-033）
 
@@ -570,7 +570,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:751](http
 getCallerBuckets(): Promise<string[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:561](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L561)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:565](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L565)
 
 当前调用者可读的分区（US-033）
 
@@ -578,7 +578,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:561](http
 
 `Promise`&lt;`string`[]&gt;
 
-`rxdb_caller_buckets()` 的结果：anon 默认 `['public']`，登录用户默认再加 `user:<id>`，应用可扩展租户区
+`rx_caller_buckets()` 的结果：anon 默认 `['public']`，登录用户默认再加 `user:<id>`，应用可扩展租户区
 
 #### Throws
 
@@ -609,7 +609,7 @@ getChangeCount(
 }>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:938](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L938)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:942](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L942)
 
 获取远程变更数量（轻量级，不下载数据）(T042, US2)
 
@@ -658,7 +658,7 @@ getEntityHistory<T>(
 ): Promise<SupabaseEntityHistoryItem[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:624](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L624)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:628](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L628)
 
 读一行的远端变更历史（US-229）
 
@@ -689,7 +689,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:624](http
 #### Remarks
 
 历史与同步日志分开存放：同步日志按区开放读取、分区日志不带正文；历史记每次生效的业务写入的完整前后快照、
-操作者与来源，只经服务端的 `rxdb_entity_history` 读取。能不能看由服务端的 `rxdb_caller_can_edit` 按每条历史
+操作者与来源，只经服务端的 `rx_entity_history` 读取。能不能看由服务端的 `rx_caller_can_edit` 按每条历史
 记录时的行判定：一行换了租户之后，改动前的历史只对旧租户的成员可见；行删掉之后，它的历史照样按删除前的行开放。
 修改的前像另判一次：换租户那一条记在新租户，调用者不能编辑改动前的行时 `beforeData` 与 `inversePatch` 为 `null`。
 
@@ -709,7 +709,7 @@ for (const entry of history) console.log(entry.createdAt, entry.actor, entry.pat
 getEntitySyncInfo(namespace, entity): Promise<SupabaseEntitySyncInfo>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:652](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L652)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:656](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L656)
 
 实体在远端的登记信息（US-033）
 
@@ -724,7 +724,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:652](http
 
 `Promise`&lt;[`SupabaseEntitySyncInfo`](/api/rx-adapter-supabase/interfaces/SupabaseEntitySyncInfo.md)&gt;
 
-业务表名与是否按 `rxdb_bucket` 分区；没登记过的实体 `bucketed` 为 `false`
+业务表名与是否按 `rx_bucket` 分区；没登记过的实体 `bucketed` 为 `false`
 
 #### Throws
 
@@ -738,7 +738,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:652](http
 getEntitySyncInfos(entities): Promise<SupabaseEntitySyncInfo[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:679](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L679)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:683](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L683)
 
 一次问齐多个实体的登记信息（US-236）
 
@@ -760,10 +760,10 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:679](http
 
 #### Remarks
 
-同步状态统计与拉取每一轮问一次，不再逐个实体打 `rxdb_entity_sync_info`。按下标交回答案，所以逐项核对实体：
+同步状态统计与拉取每一轮问一次，不再逐个实体打 `rx_entity_sync_info`。按下标交回答案，所以逐项核对实体：
 错位会把别的实体的分区标记安到这个实体头上，分区实体被当成不分区，拉取只读未分区日志、静默拉空。
 
-服务端要部署了 `rxdb_entity_sync_infos`（参考 SQL 的 `02-rx-sync-functions.sql`），旧服务端报 PostgREST 的 `PGRST202`：
+服务端要部署了 `rx_entity_sync_infos`（参考 SQL 的 `02-rx-sync-functions.sql`），旧服务端报 PostgREST 的 `PGRST202`：
 与按区函数同一个升级顺序，先升级 SQL，再升级客户端。
 
 ---
@@ -774,7 +774,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:679](http
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:403](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L403)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:407](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L407)
 
 取该实体在**本适配器**上的仓储实例。
 
@@ -816,7 +816,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:403](http
 isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:424](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L424)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:428](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L428)
 
 该实体对应的表在库里是否已存在。
 
@@ -851,11 +851,11 @@ mergeChanges(
 ): Promise<RemoteMergeResult>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:991](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L991)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:995](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L995)
 
 应用压缩后的变更到远程（事务）
 
-通过 rxdb_mutations RPC 在单个事务中：
+通过 rx_mutations RPC 在单个事务中：
 
 1. 写入 AiaoRxChange 表（用于其他客户端 pull）
 2. 应用 actions 到实体表（INSERT/UPDATE/DELETE）
@@ -863,12 +863,12 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:991](http
 
 #### Parameters
 
-| Parameter   | Type                                                                 | Description                                                                               |
-| ----------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `actions`   | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合                                                                      |
-| `branchId?` | `string`                                                             | 分支 ID                                                                                   |
-| `changes?`  | [`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md)[]             | 完整的原始变更记录（可选，用于保留完整历史）                                              |
-| `options?`  | [`RemoteMergeOptions`](/api/rx/interfaces/RemoteMergeOptions.md)     | 外键成环时先写空、再补写的外键（US-038），换成 `p_deferred_columns` 发给 `rxdb_mutations` |
+| Parameter   | Type                                                                 | Description                                                                             |
+| ----------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `actions`   | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合                                                                    |
+| `branchId?` | `string`                                                             | 分支 ID                                                                                 |
+| `changes?`  | [`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md)[]             | 完整的原始变更记录（可选，用于保留完整历史）                                            |
+| `options?`  | [`RemoteMergeOptions`](/api/rx/interfaces/RemoteMergeOptions.md)     | 外键成环时先写空、再补写的外键（US-038），换成 `p_deferred_columns` 发给 `rx_mutations` |
 
 #### Returns
 
@@ -876,12 +876,12 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:991](http
 
 #### Throws
 
-带了延迟外键、服务端的 `rxdb_mutations` 却还没有 `p_deferred_columns`（PGRST202）
+带了延迟外键、服务端的 `rx_mutations` 却还没有 `p_deferred_columns`（PGRST202）
 
 #### Remarks
 
 载荷一律以 `id` 键定位行，不读实体主键的 columnName：同步协议的两端（变更日志触发器记 `NEW.id`、
-`rxdb_mutations` 按 `id` 判冲突）都绑定业务表的 `id` 列，只在本地改了主键列名的同步实体照常推送。
+`rx_mutations` 按 `id` 判冲突）都绑定业务表的 `id` 列，只在本地改了主键列名的同步实体照常推送。
 
 延迟外键只在推 main 分支、且确有要补写的列时才带：非 main 推送只写日志、不写业务表；
 不带时请求与从前逐字相同，没升级的服务端照常可用。列名即载荷里的键（属性名），与其他列同一口径。
@@ -898,11 +898,11 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:991](http
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:362](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L362)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:366](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L366)
 
 批量修改实体（事务）
 
-通过 PostgreSQL RPC 调用 `rxdb_mutations` 存储过程，
+通过 PostgreSQL RPC 调用 `rx_mutations` 存储过程，
 在单个数据库事务中执行所有操作，确保原子性。
 
 #### Type Parameters
@@ -943,7 +943,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:362](http
 pullBranches(): Promise<RemoteBranchInfo[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1161](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1161)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1165](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1165)
 
 #### Returns
 
@@ -969,7 +969,7 @@ pullBucketChanges(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:866](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L866)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:870](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L870)
 
 拉某个分区在游标之后的增量日志（US-033）
 
@@ -1010,7 +1010,7 @@ pullBucketSnapshot(
 ): Promise<Record<string, unknown>[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:827](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L827)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:831](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L831)
 
 按分区从业务表读一页快照（US-033）
 
@@ -1053,7 +1053,7 @@ pullChanges(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:467](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L467)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:471](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L471)
 
 从远程拉取变更记录
 
@@ -1080,7 +1080,7 @@ AiaoRxChange 记录数组，按 id ASC 排序
 只拉未分区日志（`bucket IS NULL`）。分区日志只带元数据，正文要按调用者身份从业务表派生，经
 [AiaoRxAdapterSupabase.pullBucketChanges](#pullbucketchanges) 拉取。
 
-当提供 filter 参数时，调用 `rxdb_pull_changes` RPC 在变更日志的快照上求值，不 JOIN 当前业务表：
+当提供 filter 参数时，调用 `rx_pull_changes` RPC 在变更日志的快照上求值，不 JOIN 当前业务表：
 `beforeData` 或 `afterData` 任一命中即返回整条变更，`snapshotComplete = false` 的历史变更不经过滤直接返回。
 因此 filter 只用于少拉数据，不是行级隔离边界。
 
@@ -1100,7 +1100,7 @@ pullChangesBatch(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1065](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1065)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1069](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1069)
 
 批量拉取多个实体的变更记录（单次 HTTP 请求）
 
@@ -1136,7 +1136,7 @@ pushBranches(branches): Promise<{
 }>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1122](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1122)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1126](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1126)
 
 #### Parameters
 
@@ -1163,7 +1163,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:1122](htt
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:347](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L347)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:351](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L351)
 
 批量删除实体（非事务）
 
@@ -1226,7 +1226,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:354
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:336](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L336)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:340](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L340)
 
 批量保存实体（upsert 语义，非事务）
 
@@ -1262,7 +1262,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:336](http
 syncIdentity(): Promise<AiaoRxIdentity>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:915](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L915)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:919](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L919)
 
 同步插件绑定本地库时用的调用者身份（US-033）
 
@@ -1288,7 +1288,7 @@ Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:915](http
 version(): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:271](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L271)
+Defined in: [rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts:275](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L275)
 
 底层数据库引擎的版本号（如 SQLite 的 `3.45.0`），用于诊断与能力判断。
 

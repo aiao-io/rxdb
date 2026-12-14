@@ -4,7 +4,7 @@
 function discardWorkingTree(executor, context, options): Promise<WorkingTreeDiscardResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/discard-command.ts:174](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L174)
+Defined in: [rx-plugin-working-tree/src/working-tree/discard-command.ts:174](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L174)
 
 把当前分支的工作树整体退回当前 HEAD，业务表一起退（FR-016、US-320）。
 

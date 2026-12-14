@@ -4,7 +4,7 @@
 function exportBom(adapter, context, target, options?): Promise<BomExportPayload>;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/integration-api.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/integration-api.ts#L16)
+Defined in: [rx-plugin-bom/src/resolve/integration-api.ts:16](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/integration-api.ts#L16)
 
 按需装载同快照导出，完整性与原始错误仍由共享实现验证。
 

@@ -13,7 +13,7 @@ type BigIntRules<T, K, VT> =
   | RuleBetween<T, K, VT>;
 ```
 
-Defined in: [packages/rx/src/repository/query.interface.ts:222](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query.interface.ts#L222)
+Defined in: [rx/src/repository/query.interface.ts:222](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query.interface.ts#L222)
 
 bigint
 

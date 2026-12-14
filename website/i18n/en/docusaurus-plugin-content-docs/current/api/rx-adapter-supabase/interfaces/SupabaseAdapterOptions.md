@@ -1,6 +1,6 @@
 # SupabaseAdapterOptions
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:153](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/supabase.interface.ts#L153)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:153](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/supabase.interface.ts#L153)
 
 Supabase Adapter 配置选项
 
@@ -21,7 +21,7 @@ Supabase Adapter 配置选项
 client?: SupabaseClient<any, "public", "public", any, any>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:161](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/supabase.interface.ts#L161)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:161](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/supabase.interface.ts#L161)
 
 自定义 Supabase 客户端（优先级高于 URL + Key）
 
@@ -33,12 +33,12 @@ Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:161](https:/
 rlsCheck?: boolean | SupabaseRlsCheckOptions;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:175](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/supabase.interface.ts#L175)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:175](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/supabase.interface.ts#L175)
 
 连接时执行 RLS 自检。
 
 - `false`: 禁用自检
-- `true` / `undefined`: 使用默认 RPC `rxdb_check_rls`，失败时告警但不中断连接
+- `true` / `undefined`: 使用默认 RPC `rx_check_rls`，失败时告警但不中断连接
 - `object`: 自定义 RPC、失败模式或检查表列表
 
 #### Remarks
@@ -55,7 +55,7 @@ Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:175](https:/
 supabaseKey?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:158](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/supabase.interface.ts#L158)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:158](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/supabase.interface.ts#L158)
 
 Supabase API Key（与 supabaseUrl 配合使用）
 
@@ -67,6 +67,6 @@ Supabase API Key（与 supabaseUrl 配合使用）
 supabaseUrl?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:155](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/supabase.interface.ts#L155)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:155](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/supabase.interface.ts#L155)
 
 Supabase 项目 URL（与 supabaseKey 配合使用）

@@ -1,6 +1,6 @@
 # DesktopHostHandshakeRequest
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:99
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:112
 
 协商线协议版本。
 
@@ -24,4 +24,4 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly kind: "handshake";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:100
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:113

@@ -1,6 +1,6 @@
 # TabItem
 
-Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:2](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/tabs/tabs-ops.ts#L2)
+Defined in: [rx-admin/src/tabs/tabs-ops.ts:2](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/tabs/tabs-ops.ts#L2)
 
 一个页签。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:2](https://github.com/aiao-i
 readonly key: string;
 ```
 
-Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:4](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/tabs/tabs-ops.ts#L4)
+Defined in: [rx-admin/src/tabs/tabs-ops.ts:4](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/tabs/tabs-ops.ts#L4)
 
 唯一键，等于去掉查询串与哈希的路径。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:4](https://github.com/aiao-i
 readonly pinned: boolean;
 ```
 
-Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/tabs/tabs-ops.ts#L10)
+Defined in: [rx-admin/src/tabs/tabs-ops.ts:10](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/tabs/tabs-ops.ts#L10)
 
 固定：不可被关闭，排在最前。
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:10](https://github.com/aiao-
 readonly title: string;
 ```
 
-Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/tabs/tabs-ops.ts#L8)
+Defined in: [rx-admin/src/tabs/tabs-ops.ts:8](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/tabs/tabs-ops.ts#L8)
 
 标题。
 
@@ -48,6 +48,6 @@ Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:8](https://github.com/aiao-i
 readonly url: string;
 ```
 
-Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:6](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/tabs/tabs-ops.ts#L6)
+Defined in: [rx-admin/src/tabs/tabs-ops.ts:6](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/tabs/tabs-ops.ts#L6)
 
 跳转地址。

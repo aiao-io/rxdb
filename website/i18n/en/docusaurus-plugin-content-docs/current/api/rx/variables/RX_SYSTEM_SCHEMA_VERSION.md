@@ -1,18 +1,18 @@
 # RX_SYSTEM_SCHEMA_VERSION
 
 ```ts
-const RX_SYSTEM_SCHEMA_VERSION: 9;
+const RX_SYSTEM_SCHEMA_VERSION: 10;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L61)
+Defined in: [rx/src/system/migration.ts:66](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L66)
 
 系统表结构版本
 
 ## Remarks
 
-2：`rxdb_migration."name"` 加唯一索引。
+2：`rx_migration."name"` 加唯一索引。
 4：epic-006 的 10 张工作树 / 提交图表（当时长在核心）。
-5：`rxdb_branch.activeKey` 可空唯一列（FR-048 的「至多一个 active」那一半）。
+5：`rx_branch.activeKey` 可空唯一列（FR-048 的「至多一个 active」那一半）。
 6：`activeKey` 就位，且 v4 那十张表**不再归核心管**——它们随
 `@aiao/rx-plugin-working-tree` 走，认领与否改由能力水位裁决（见 `system/capability-watermark.ts`）。
 
@@ -35,6 +35,11 @@ Defined in: [packages/rx/src/system/migration.ts:61](https://github.com/aiao-io/
 
 9：`AiaoRxSync` 补可空列 `remoteBackendId`，记下游标所属的远端身份。8 尚未发布也照样 bump：
 开发机上已经标成 8 的库不会再走升级路径，复用 8 会让它们缺这一列。旧行为 `null`，首次同步时绑定。
+
+10：系统对象从旧品牌名改成现名（系统表名、物理名、PG schema、实体名字符串、迁移表里的行名前缀）。改名本身由适配器的
+`upgradeLegacySystemNames()` 在读迁移表之前完成，按目录探测而不看版本号，所以停在 7、8、9 的库走同一条路径；本版本号
+只负责把「已经是现名」的库标出来，让 0.0.28 的客户端（只认到 7）按 [UnsupportedAiaoRxSystemVersionError](/api/rx/classes/UnsupportedAiaoRxSystemVersionError.md) 拒绝，
+而不是把它当新库。旧客户端重开时读到的，是适配器在**旧名迁移表**里留下的那行水位（墓碑）。
 
 有一种库它**接不住**，要写进发布说明：抽包**之前**就启用过提交能力的库停在 4/5，十张表
 带着真实数据物理还在，却没有能力水位行（那是抽包之后才有的形态）。于是新客户端即便不装插件

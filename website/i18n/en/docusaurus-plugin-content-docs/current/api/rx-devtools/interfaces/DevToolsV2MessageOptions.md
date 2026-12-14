@@ -1,6 +1,6 @@
 # DevToolsV2MessageOptions
 
-Defined in: [packages/rx-devtools/src/v2/wire.ts:226](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/wire.ts#L226)
+Defined in: [rx-devtools/src/v2/wire.ts:226](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/wire.ts#L226)
 
 [createDevToolsV2Message](/api/rx-devtools/functions/createDevToolsV2Message.md) 的固定字段。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-devtools/src/v2/wire.ts:226](https://github.com/aiao-io
 readonly direction?: DevToolsV2Direction;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/wire.ts:231](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/wire.ts#L231)
+Defined in: [rx-devtools/src/v2/wire.ts:231](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/wire.ts#L231)
 
 仅双向消息需要且必须提供；单向消息提供了不一致的值会抛错。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-devtools/src/v2/wire.ts:231](https://github.com/aiao-io
 readonly sequence: number;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/wire.ts:228](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/wire.ts#L228)
+Defined in: [rx-devtools/src/v2/wire.ts:228](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/wire.ts#L228)
 
 ---
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-devtools/src/v2/wire.ts:228](https://github.com/aiao-io
 readonly sessionId: string | null;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/wire.ts:227](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/wire.ts#L227)
+Defined in: [rx-devtools/src/v2/wire.ts:227](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/wire.ts#L227)
 
 ---
 
@@ -44,4 +44,4 @@ Defined in: [packages/rx-devtools/src/v2/wire.ts:227](https://github.com/aiao-io
 readonly timestamp: number;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/wire.ts:229](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/wire.ts#L229)
+Defined in: [rx-devtools/src/v2/wire.ts:229](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/wire.ts#L229)

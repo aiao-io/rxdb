@@ -1,6 +1,6 @@
 # PushRepositoryOptions
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:461](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L461)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:461](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L461)
 
 推送仓库选项
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:461](http
 batchSize?: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:466](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L466)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:466](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L466)
 
 单批次推送的最大变更数
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:466](http
 includeRelated?: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:482](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L482)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:482](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L482)
 
 是否包含关联实体（级联同步）
 

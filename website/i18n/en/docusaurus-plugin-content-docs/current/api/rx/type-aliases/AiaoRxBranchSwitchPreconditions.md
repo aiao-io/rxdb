@@ -4,7 +4,7 @@
 type AiaoRxBranchSwitchPreconditions = object;
 ```
 
-Defined in: [packages/rx/src/rx-plugin-system.ts:120](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-plugin-system.ts#L120)
+Defined in: [rx/src/rx-plugin-system.ts:120](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-plugin-system.ts#L120)
 
 切分支时调用方能提出的前置条件
 
@@ -27,7 +27,7 @@ Defined in: [packages/rx/src/rx-plugin-system.ts:120](https://github.com/aiao-io
 
 ## Properties
 
-| Property                                                                       | Modifier   | Type      | Description                                  | Defined in                                                                                                                                                        |
-| ------------------------------------------------------------------------------ | ---------- | --------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="property-expectedactivationrevision"></a> `expectedActivationRevision?` | `readonly` | `number`  | 提供时，激活代际与它对不上就拒绝切换         | [packages/rx/src/rx-plugin-system.ts:125](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-plugin-system.ts#L125) |
-| <a id="property-requireclean"></a> `requireClean?`                             | `readonly` | `boolean` | 缺省即当前行为：无条件切换，与今天逐字节一致 | [packages/rx/src/rx-plugin-system.ts:122](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-plugin-system.ts#L122) |
+| Property                                                                       | Modifier   | Type      | Description                                  | Defined in                              |
+| ------------------------------------------------------------------------------ | ---------- | --------- | -------------------------------------------- | --------------------------------------- |
+| <a id="property-expectedactivationrevision"></a> `expectedActivationRevision?` | `readonly` | `number`  | 提供时，激活代际与它对不上就拒绝切换         | packages/rx/src/rx-plugin-system.ts:125 |
+| <a id="property-requireclean"></a> `requireClean?`                             | `readonly` | `boolean` | 缺省即当前行为：无条件切换，与今天逐字节一致 | packages/rx/src/rx-plugin-system.ts:122 |

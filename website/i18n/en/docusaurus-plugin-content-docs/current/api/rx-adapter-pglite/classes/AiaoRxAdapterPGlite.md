@@ -1,6 +1,6 @@
 # AiaoRxAdapterPGlite
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:178](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L178)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:179](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L179)
 
 AiaoRx PGlite 适配器
 
@@ -28,7 +28,7 @@ AiaoRx PGlite 适配器
 new AiaoRxAdapterPGlite(rx, options): AiaoRxAdapterPGlite;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:270](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L270)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:271](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L271)
 
 #### Parameters
 
@@ -53,7 +53,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:270](https://
 readonly changeErrors$: Observable<Error>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:240](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L240)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:241](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L241)
 
 PGlite NOTIFY 变更处理错误流。
 
@@ -70,7 +70,7 @@ PGlite NOTIFY 变更处理错误流。
 name: string = ADAPTER_NAME;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:231](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L231)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:232](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L232)
 
 适配器名称
 
@@ -130,7 +130,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:349
 get encryption(): AdapterEncryptionFacade;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:250](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L250)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:251](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L251)
 
 ##### Returns
 
@@ -146,7 +146,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:250](https://
 get encryptionContext(): EncryptionContext;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:242](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L242)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:243](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L243)
 
 ##### Returns
 
@@ -257,7 +257,7 @@ raw 语句上都被调用，而它不含 per-call 状态。两个字段只在那
 adoptWorktreeEncryption(source): void;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:348](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L348)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:349](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L349)
 
 沿用主库适配器的密钥环（只读检出位，US-313）。
 
@@ -287,7 +287,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:348](https://
 backup(sink, options?): Promise<AiaoRxBackupResult>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:967](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L967)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:973](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L973)
 
 把整个数据库写成一份可恢复的归档。
 
@@ -337,7 +337,7 @@ console.log(result.sha256);
 protected backupExtensions(): Promise<readonly string[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1087](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1087)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1093](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1093)
 
 备份 manifest 记录的扩展名（已排序）。
 
@@ -359,7 +359,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1087](https:/
 protected backupStorage(): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1074](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1074)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1080](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1080)
 
 备份 manifest 记录的存储后端。
 
@@ -386,7 +386,7 @@ AiaoRxBackupError `unsupported_combination` 当前存储不支持备份
 bootstrapTransaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:922](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L922)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:928](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L928)
 
 **`Internal`**
 
@@ -421,7 +421,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:922](https://
 canDropStorage(): boolean;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:360](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L360)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:361](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L361)
 
 按当前数据目录，`dropStorage()` 删不删得掉本库（只读检出位建快照库之前问一次，US-313）。
 
@@ -443,7 +443,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:360](https://
 checkEntityConstraints(EntityTypes): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:846](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L846)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:847](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L847)
 
 只读漂移检查：元数据声明的存储约束与目录里的实际对象比对（US-030 AC#10）。
 
@@ -475,7 +475,7 @@ AiaoRxConstraintDriftError。
 completeBootstrap(): void;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:654](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L654)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:655](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L655)
 
 **`Internal`**
 
@@ -504,7 +504,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:654](https://
 connect(): Promise<IAiaoRxAdapter>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:630](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L630)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:631](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L631)
 
 连接到数据库
 
@@ -526,7 +526,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:630](https://
 protected createClient(): IPGliteClient;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1049](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1049)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1055](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1055)
 
 创建底层客户端。子类覆写它即可换掉整条数据通路。
 
@@ -551,7 +551,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1049](https:/
 createTables<T>(EntityTypes, entities?): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:757](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L757)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:758](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L758)
 
 创建数据库表。建表走引导链路，不能等就绪门。
 
@@ -595,7 +595,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:757](https://
 createUncachedRepository<T>(entity, host): IRepository<T>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:724](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L724)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:725](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L725)
 
 **`Internal`**
 
@@ -631,7 +631,7 @@ createWorktreeTableSet(
 ): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:792](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L792)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:793](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L793)
 
 在调用方的事务里建一套可写检出位的表并播种（US-314 B1.5），做法见 `worktree/worktree-table-set.ts`。
 
@@ -668,7 +668,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:792](https://
 deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:469](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L469)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:470](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L470)
 
 QueryCache 按 id 批量删除；摘触发器、补事件的理由同 [upsertMany](#upsertmany)。
 
@@ -695,7 +695,7 @@ QueryCache 按 id 批量删除；摘触发器、补事件的理由同 [upsertMan
 disconnect(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:663](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L663)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:664](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L664)
 
 断开数据库连接
 
@@ -717,7 +717,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:663](https://
 dispatchAfterCommit(event): void;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:574](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L574)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:575](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L575)
 
 **`Internal`**
 
@@ -747,7 +747,7 @@ PGlite 不派核心的事务事件，核心不会替它把事务里派的事件�
 dropStorage(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:375](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L375)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:376](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L376)
 
 删掉本库的持久存储（只读检出位回收快照库，US-313）。
 
@@ -778,7 +778,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:375](https://
 dropWorktreeTableSet(executor, tableSet): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:810](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L810)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:811](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L811)
 
 在调用方的事务里删掉一套可写检出位的表（US-314 B1.5）：按目录找这套表的 schema，整个删掉。
 
@@ -813,7 +813,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:810](https://
 getAiaoRxChangeSequence(): Promise<number>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:509](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L509)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:510](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L510)
 
 AiaoRxChange 序列当前值。
 契约对齐 sqlite_sequence：返回最后已用 id；`is_called=false` 时减 1。
@@ -834,7 +834,7 @@ AiaoRxChange 序列当前值。
 getMetadataByIds(entityName, ids): Observable<Map<string, string>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:405](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L405)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:406](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L406)
 
 QueryCache：id → updatedAt。物理定位经 `resolveQueryCacheTarget`（PGL-012）。
 
@@ -861,7 +861,7 @@ QueryCache：id → updatedAt。物理定位经 `resolveQueryCacheTarget`（PGL-
 getRepository<T, RT>(entity): RT;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:733](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L733)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:734](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L734)
 
 取该实体在**本适配器**上的仓储实例。
 
@@ -903,7 +903,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:733](https://
 getTableColumns<T>(EntityType): Promise<PgliteTableColumn[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:894](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L894)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:900](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L900)
 
 获取表的列信息
 
@@ -933,7 +933,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:894](https://
 importWorktreeSnapshot(snapshot): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:329](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L329)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:330](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L330)
 
 把主库读出的行与增量写进本库（只读检出位建快照，US-313）。
 
@@ -968,7 +968,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:329](https://
 internalQuery<T>(sql, params?): Promise<Results<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1002](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1002)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1008](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1008)
 
 内部查询方法 (Public Alias)
 供核心同步逻辑使用，绕过队列直接查询。
@@ -998,7 +998,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1002](https:/
 isEncryptedAtRest(value): boolean;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:297](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L297)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:298](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L298)
 
 判定一个落库值是否已处于加密后的 at-rest 形态（FR-038）。
 
@@ -1033,7 +1033,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:297](https://
 isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:875](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L875)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:881](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L881)
 
 判断表是否存在
 
@@ -1065,7 +1065,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:875](https://
 listWorktreeTableSetSuffixes(executor): Promise<readonly string[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:821](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L821)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:822](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L822)
 
 按目录列出现存的可写检出位表集（US-314 B2.6）：名字末尾是 `$<后缀>` 的 schema 各属于哪一套。
 
@@ -1097,7 +1097,7 @@ liveQuery<T>(
 ): Promise<LiveQuery<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1025](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1025)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1031](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1031)
 
 PGlite live query。调用方负责 unsubscribe。
 
@@ -1131,7 +1131,7 @@ mergeChanges(
 ): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:496](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L496)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:497](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L497)
 
 合并远程变更。`disableTriggers` 用于 pull，避免再写 AiaoRxChange。
 
@@ -1159,7 +1159,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:496](https://
 migrateSystemSchema(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:859](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L859)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:860](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L860)
 
 在应用迁移或仓储运行前升级 AiaoRx 拥有的表。
 不需要持久化系统 schema 状态的 adapter 保持默认的 no-op 实现。
@@ -1180,7 +1180,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:859](https://
 mutations<T>(mutations): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:488](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L488)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:489](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L489)
 
 批量修改实体（创建/更新/删除）
 
@@ -1259,7 +1259,7 @@ raw 写门禁认不出某张受版本控制的表，于是**静默放行**一条
 query<T>(sql, bindings?): Promise<Results<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:984](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L984)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:990](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L990)
 
 查询入口。引导窗外走 writeQuery；引导窗就绪后再入队。
 
@@ -1288,7 +1288,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:984](https://
 rawQuery(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1018](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1018)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1024](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1024)
 
 原始 SQL。
 
@@ -1330,7 +1330,7 @@ readWorktreeSnapshotPage(
 ): Promise<WorktreeSnapshotPage>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:310](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L310)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:311](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L311)
 
 读一页存储形态的行（只读检出位建快照，US-313）。
 
@@ -1361,7 +1361,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:310](https://
 protected ready(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1060](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1060)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1066](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1066)
 
 就绪门。必须在获取队列槽位之前调用。
 等的是整个 `AiaoRx.connect()`，引导链路走 [bootstrapTransaction](#bootstraptransaction)。
@@ -1378,7 +1378,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1060](https:/
 reconcileEntityIndexes(EntityTypes): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:825](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L825)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:826](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L826)
 
 在用户迁移和缺表补建后幂等收敛实体索引。
 
@@ -1404,7 +1404,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:825](https://
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:537](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L537)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:538](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L538)
 
 批量删除实体
 
@@ -1469,7 +1469,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:354
 restoreEntity<T>(entity, options): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:699](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L699)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:700](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L700)
 
 尚未实现。
 
@@ -1498,7 +1498,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:699](https://
 runInTransaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:933](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L933)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:939](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L939)
 
 真实适配器一律新开事务。「已在事务中就复用」由 executor 门面接管。
 
@@ -1531,7 +1531,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:933](https://
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:579](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L579)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:580](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L580)
 
 按类型分组 UPSERT，再更新实体状态。
 
@@ -1563,7 +1563,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:579](https://
 sealWorktreeReadOnly(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:399](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L399)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:400](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L400)
 
 把本库封成只读（只读检出位，US-313）：此后每个事务都是只读事务，写语句被 Postgres 拒绝。
 
@@ -1591,7 +1591,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:399](https://
 setAiaoRxChangeSequence(sequence): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:526](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L526)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:527](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L527)
 
 设置 AiaoRxChange 序列。`sequence` 是最后已用 id；`< 1` 用 `setval(1, false)`。
 
@@ -1613,7 +1613,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:526](https://
 protected settleRepositoryTransaction(executor, committed): void;
 ```
 
-Defined in: packages/rx/dist/rx-adapter.d.ts:795
+Defined in: packages/rx/dist/rx-adapter.d.ts:813
 
 提交或回滚公开仓库的实体状态，必须在交还事务队列之前调用。
 
@@ -1679,9 +1679,9 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:431
 switchBranch(options): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:686](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L686)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:687](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L687)
 
-切换分支期间抑制 `rxdb_branch` NOTIFY。
+切换分支期间抑制 `rx_branch` NOTIFY。
 
 #### Parameters
 
@@ -1705,7 +1705,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:686](https://
 transaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:908](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L908)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:914](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L914)
 
 通过执行器在同一事务内读写。
 
@@ -1766,7 +1766,7 @@ await adapter.transaction(async () => {
 protected transactionalRepository<T, R>(EntityType, repository): R;
 ```
 
-Defined in: packages/rx/dist/rx-adapter.d.ts:797
+Defined in: packages/rx/dist/rx-adapter.d.ts:815
 
 将公开仓库的整次操作放进事务，执行器创建仓库时不调用本方法。
 
@@ -1794,13 +1794,38 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:797
 
 ---
 
+### upgradeLegacySystemNames() \{#upgradelegacysystemnames\}
+
+```ts
+upgradeLegacySystemNames(): Promise<void>;
+```
+
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:871](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L871)
+
+把 `@aiao/rxdb` 时代的旧名系统对象（schema `rxdb`、表 `rxdb.rxdb_*`、旧名密钥环）就地改成现名。
+
+#### Returns
+
+`Promise`&lt;`void`&gt;
+
+#### Remarks
+
+由 `AiaoRx.connect()` 在读迁移表之前调用；做法、四种目录状态与失败语义见 `system/upgrade_legacy_system_names.ts`。
+新库与已升级的库上只做一次目录查询（升级过的库再读一次两行的墓碑表）。
+
+#### Overrides
+
+[`AiaoRxAdapterLocalBase`](/api/rx/classes/AiaoRxAdapterLocalBase.md).[`upgradeLegacySystemNames`](/api/rx/classes/AiaoRxAdapterLocalBase.md#upgradelegacysystemnames)
+
+---
+
 ### upsertMany() \{#upsertmany\}
 
 ```ts
 upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:440](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L440)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:441](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L441)
 
 QueryCache upsert。未知键与缺必填列一律 fail-fast。
 
@@ -1828,7 +1853,7 @@ QueryCache upsert。未知键与缺必填列一律 fail-fast。
 「有没有开始写」之前给出 —— 读者看到错误时数据库连 `BEGIN` 都没发过，
 「一行都没有落地」这句话才是能自证的。
 
-写的时候摘掉主表集的触发器：抄的是远端副本，不是本地变更，记进 `rxdb_change` 就会被出站队列当离线写推回远端。
+写的时候摘掉主表集的触发器：抄的是远端副本，不是本地变更，记进 `rx_change` 就会被出站队列当离线写推回远端。
 QueryCache 同步的实体只在主表集，挂在可写检出位上摘的也是主表集（US-314 B2.1）。摘掉触发器之后活查询收不到
 变更行的通知，同事务里读回写入前后的行，提交之后补刷缓存、补发事件（`query_cache_events.ts`）。
 
@@ -1844,7 +1869,7 @@ QueryCache 同步的实体只在主表集，挂在可写检出位上摘的也是
 version(): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:713](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L713)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:714](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L714)
 
 获取 PostgreSQL 版本
 
@@ -1893,7 +1918,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:461
 writeQuery<T>(sql, bindings?): Promise<Results<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:994](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L994)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:1000](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L1000)
 
 #### Type Parameters
 

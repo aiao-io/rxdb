@@ -4,4 +4,4 @@
 const BomLineEditor: ReturnType<typeof defineComponent>;
 ```
 
-Defined in: [packages/rx-plugin-bom-vue/src/vue-shims.d.ts:3](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom-vue/src/vue-shims.d.ts#L3)
+Defined in: [rx-plugin-bom-vue/src/vue-shims.d.ts:3](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom-vue/src/vue-shims.d.ts#L3)

@@ -4,7 +4,7 @@
 function serialize(event, sequence): SerializedEvent;
 ```
 
-Defined in: [packages/rx-devtools/src/serializer.ts:222](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/serializer.ts#L222)
+Defined in: [rx-devtools/src/serializer.ts:222](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/serializer.ts#L222)
 
 序列化 AiaoRx 事件
 

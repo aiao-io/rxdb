@@ -1,6 +1,6 @@
 # SwitchBranchEventBase
 
-Defined in: [packages/rx/src/rx-events.ts:422](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L422)
+Defined in: [rx/src/rx-events.ts:422](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L422)
 
 三个分支切换事件的共同载荷
 
@@ -23,7 +23,7 @@ Defined in: [packages/rx/src/rx-events.ts:422](https://github.com/aiao-io/rxdb/b
 new SwitchBranchEventBase(branchName): SwitchBranchEventBase;
 ```
 
-Defined in: [packages/rx/src/rx-events.ts:423](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L423)
+Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L423)
 
 #### Parameters
 
@@ -43,6 +43,6 @@ Defined in: [packages/rx/src/rx-events.ts:423](https://github.com/aiao-io/rxdb/b
 readonly branchName: string;
 ```
 
-Defined in: [packages/rx/src/rx-events.ts:425](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L425)
+Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L425)
 
 分支名称

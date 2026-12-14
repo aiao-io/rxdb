@@ -1,6 +1,6 @@
 # Abstract Interface: AiaoRxAdapterSqliteBase
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:46
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:47
 
 与后端无关的 SQLite adapter 基类。
 
@@ -26,7 +26,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:46
 protected readonly clientOwner: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:55
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:56
 
 本适配器在客户端上的持有者键：`createClient()` 里 `init` 时交给客户端，登记监听、断开时交还都带它（US-314 B2.3b）。
 
@@ -43,7 +43,7 @@ SharedWorker 里只有一个客户端，每个标签页的适配器都连着它�
 abstract readonly name: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:56
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:57
 
 适配器名，与 `AiaoRx.adapter()` 登记时用的键同值；错误消息与 `getAdapter()` 都按它认人
 
@@ -103,7 +103,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:349
 get encryption(): AdapterEncryptionFacade;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:63
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:64
 
 ##### Returns
 
@@ -119,7 +119,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:63
 get encryptionContext(): EncryptionContext;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:62
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:63
 
 ##### Returns
 
@@ -230,7 +230,7 @@ raw 语句上都被调用，而它不含 per-call 状态。两个字段只在那
 addChangeErrorListener(listener): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:118
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:119
 
 订阅变更处理失败。
 
@@ -256,7 +256,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:11
 adoptWorktreeEncryption(source): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:105
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:106
 
 沿用主库适配器的密钥环（只读检出位，US-313）。
 
@@ -286,7 +286,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:10
 protected assertDisconnectedForDrop(): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:354
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:372
 
 `dropStorage()` 的前置守卫：还连着就拒绝（只读检出位回收快照库，US-313）。
 
@@ -311,7 +311,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:35
 backup(sink, options?): Promise<AiaoRxBackupResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:186
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:187
 
 把整个数据库写成一份可恢复的归档。
 
@@ -357,7 +357,7 @@ console.log(result.sha256);
 protected backupStorage(): SqliteBackupStorage;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:364
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:382
 
 当前配置对应的备份存储后端，决定 [backup](#backup) / [restore](#restore) 能否使用以及恢复走哪条路径。
 
@@ -380,7 +380,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:36
 bootstrapTransaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:327
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:345
 
 **`Internal`**
 
@@ -423,7 +423,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:32
 cacheRowIdEntity(rowId, entity): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:281
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:299
 
 #### Parameters
 
@@ -444,7 +444,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:28
 canDropStorage?(): boolean;
 ```
 
-Defined in: packages/rx/dist/rx-adapter.d.ts:693
+Defined in: packages/rx/dist/rx-adapter.d.ts:711
 
 按当前配置，[dropStorage](/api/rx/classes/AiaoRxAdapterLocalBase.md#dropstorage) 删不删得掉这个库（只读检出位建快照库之前问一次，US-313）。
 
@@ -471,7 +471,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:693
 checkEntityConstraints(EntityTypes): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:160
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:161
 
 只读漂移检查：元数据声明的存储约束与 `sqlite_master` 里的实际对象比对（US-030 AC#10）。
 
@@ -503,7 +503,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:16
 cleanAllCache(): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:285
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:303
 
 #### Returns
 
@@ -517,7 +517,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:28
 cleanupIncompleteRestore(): Promise<boolean>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:226
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:227
 
 清理一次没做完的恢复（页面在恢复中途关闭、或恢复失败后清理本身也失败）。
 
@@ -544,7 +544,7 @@ AiaoRxBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`
 completeBootstrap(): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:151
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:152
 
 **`Internal`**
 
@@ -573,7 +573,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:15
 connect(): Promise<IAiaoRxAdapter>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:150
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:151
 
 建立连接并把系统表补到当前水位。
 
@@ -600,7 +600,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:15
 abstract protected createClient(): Promise<SqliteClientLike>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:61
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:62
 
 创建或获取 SQLite 客户端。
 具体 adapter 用各自后端的逻辑实现此方法。
@@ -617,7 +617,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:61
 protected createRestoreTargetClient(): Promise<SqliteClientLike>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:393
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:411
 
 打开恢复或清理用的目标连接。
 
@@ -641,7 +641,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:39
 createTables<T>(EntityTypes, entities?): Promise<boolean>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:231
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:232
 
 #### Type Parameters
 
@@ -672,7 +672,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:23
 createUncachedRepository<T>(EntityType, host): IRepository<T>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:149
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:150
 
 **`Internal`**
 
@@ -713,7 +713,7 @@ createWorktreeTableSet(
 ): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:243
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:244
 
 在调用方的事务里建一套可写检出位的表并播种（US-314 B1.5），做法见 `worktree/worktree-table-set.ts`。
 
@@ -749,7 +749,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:24
 deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:344
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:362
 
 按 ID 列表批量删除（QueryCache 专用）
 
@@ -786,7 +786,7 @@ adapter.deleteByIds('Product', ['p1', 'p2']).subscribe();
 disconnect(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:161
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:162
 
 断开连接并释放底层句柄。
 
@@ -811,7 +811,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:16
 dropStorage?(): Promise<void>;
 ```
 
-Defined in: packages/rx/dist/rx-adapter.d.ts:683
+Defined in: packages/rx/dist/rx-adapter.d.ts:701
 
 永久删除本适配器这个库的持久存储（只读检出位回收快照库，US-313）。
 
@@ -840,7 +840,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:683
 dropWorktreeTableSet(executor, tableSet): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:254
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:255
 
 在调用方的事务里删掉一套可写检出位的表（US-314 B1.5）：按目录找，先摘触发器再删表。
 
@@ -875,7 +875,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:25
 emitChangeError(event): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:134
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:135
 
 报告一次变更处理失败。
 
@@ -902,7 +902,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:13
 getAiaoRxChangeSequence(): Promise<number>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:340
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:358
 
 #### Returns
 
@@ -920,7 +920,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:34
 getEntityByRowId(rowId, EntityType): any;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:283
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:301
 
 #### Parameters
 
@@ -941,7 +941,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:28
 getMetadataByIds(entityName, ids): Observable<Map<string, string>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:342
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:360
 
 获取指定 ID 列表的元数据（QueryCache 专用）
 
@@ -980,7 +980,7 @@ adapter.getMetadataByIds('Product', ['p1', 'p2']).subscribe(map => {
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:135
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:136
 
 #### Type Parameters
 
@@ -1015,7 +1015,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:13
 getRowIdByEntity(entity): bigint | undefined;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:284
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:302
 
 #### Parameters
 
@@ -1035,7 +1035,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:28
 importWorktreeSnapshot(snapshot): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:98
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:99
 
 把主库读出的行与增量写进本库（只读检出位建快照，US-313）。
 
@@ -1070,7 +1070,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:98
 internalQuery(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:339
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:357
 
 #### Parameters
 
@@ -1091,7 +1091,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:33
 isEncryptedAtRest(value): boolean;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:77
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:78
 
 判定一个落库值是否已处于加密后的 at-rest 形态（FR-038）。
 
@@ -1126,7 +1126,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:77
 isTableExisted<T>(EntityType): Promise<boolean>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:230
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:231
 
 #### Type Parameters
 
@@ -1160,7 +1160,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:23
 listWorktreeTableSetSuffixes(executor): Promise<readonly string[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:261
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:262
 
 按目录列出现存的可写检出位表集（US-314 B2.6）：表名末尾是 `$<后缀>` 的表各属于哪一套。
 
@@ -1192,7 +1192,7 @@ mergeChanges(
 ): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:280
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:298
 
 应用压缩后的变更到本地实体表
 
@@ -1228,7 +1228,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:28
 migrateSystemSchema(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:262
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:280
 
 在应用迁移或仓储运行前升级 AiaoRx 拥有的表。
 不需要持久化系统 schema 状态的 adapter 保持默认的 no-op 实现。
@@ -1249,7 +1249,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:26
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:229
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:230
 
 批量修改实体（创建/更新/删除）
 
@@ -1281,7 +1281,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:22
 protected persistentBackupStorage(label): SqliteBackupStorage;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:371
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:389
 
 生成持久化存储后端的描述。
 
@@ -1305,7 +1305,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:37
 physicalTableNames(metadata): readonly string[];
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:278
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:296
 
 SQLite 家族把命名空间折进表名：`public$todos`。
 
@@ -1343,7 +1343,7 @@ raw 写门禁对它静默放行。
 query(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:292
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:310
 
 #### Parameters
 
@@ -1364,7 +1364,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:29
 rawQuery(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:310
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:328
 
 原始 SQL。
 
@@ -1410,7 +1410,7 @@ readWorktreeSnapshotPage(
 ): Promise<WorktreeSnapshotPage>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:87
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:88
 
 读一页存储形态的行（只读检出位建快照，US-313）。
 
@@ -1441,7 +1441,7 @@ SQLite 原值的行，按 rowid 分页
 protected ready(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:408
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:426
 
 就绪门：**必须在获取队列槽位之前调用，绝不能在队列任务内部调用**。
 
@@ -1469,7 +1469,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:40
 reconcileEntityIndexes ? EntityTypes : Promise<void>;
 ```
 
-Defined in: packages/rx/dist/rx-adapter.d.ts:613
+Defined in: packages/rx/dist/rx-adapter.d.ts:631
 
 在用户迁移和缺表补建后幂等收敛实体索引。
 
@@ -1495,7 +1495,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:613
 removeCacheEntity(entity): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:282
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:300
 
 #### Parameters
 
@@ -1515,7 +1515,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:28
 removeChangeErrorListener(listener): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:124
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:125
 
 取消 [addChangeErrorListener](#addchangeerrorlistener) 的订阅。
 
@@ -1537,7 +1537,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:12
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:228
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:229
 
 批量删除实体。
 
@@ -1602,7 +1602,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:354
 restore(source, options?): Promise<AiaoRxRestoreResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:215
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:216
 
 把 [backup](#backup) 产出的归档恢复进本 adapter 配置的空存储。
 
@@ -1653,7 +1653,7 @@ await rx.connect('wa-sqlite');
 runInTransaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:338
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:356
 
 执行事务工作。
 
@@ -1693,7 +1693,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:33
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:227
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:228
 
 批量写入实体（不存在则插入，存在则更新）。
 
@@ -1727,7 +1727,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:22
 sealWorktreeReadOnly(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:109
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:110
 
 把本库封成只读（只读检出位，US-313）：此后这条连接上的写语句被 SQLite 拒绝。
 
@@ -1747,7 +1747,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:10
 setAiaoRxChangeSequence(sequence): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:341
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:359
 
 #### Parameters
 
@@ -1767,7 +1767,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:34
 protected settleRepositoryTransaction(executor, committed): void;
 ```
 
-Defined in: packages/rx/dist/rx-adapter.d.ts:795
+Defined in: packages/rx/dist/rx-adapter.d.ts:813
 
 提交或回滚公开仓库的实体状态，必须在交还事务队列之前调用。
 
@@ -1833,7 +1833,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:431
 protected shadowTablesWritable(): boolean;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:382
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:400
 
 本后端能否写虚表的影子表（FTS5 的 `_data`、`_idx` 等）。
 
@@ -1857,7 +1857,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:38
 protected sharedClientLockName(): string | undefined;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:419
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:437
 
 客户端被多个标签页共用时，跨标签页串行事务用的 Web Lock 名；不共用返回 `undefined`（默认）。
 
@@ -1881,7 +1881,7 @@ SharedWorker 传输下，每个标签页的适配器只串行自己的队列：�
 switchBranch(options): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:279
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:297
 
 #### Parameters
 
@@ -1905,7 +1905,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:27
 transaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:311
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:329
 
 通过执行器在同一事务内读写。
 
@@ -1966,7 +1966,7 @@ await adapter.transaction(async () => {
 protected transactionalRepository<T, R>(EntityType, repository): R;
 ```
 
-Defined in: packages/rx/dist/rx-adapter.d.ts:797
+Defined in: packages/rx/dist/rx-adapter.d.ts:815
 
 将公开仓库的整次操作放进事务，执行器创建仓库时不调用本方法。
 
@@ -2000,7 +2000,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:797
 protected transactionBusyError(error): unknown;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:421
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:439
 
 写事务序幕的 SQLite 忙重试耗尽时，由适配器提供对应的错误。
 
@@ -2016,13 +2016,58 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:42
 
 ---
 
+### upgradeLegacySystemNames() \{#upgradelegacysystemnames\}
+
+```ts
+upgradeLegacySystemNames(): Promise<void>;
+```
+
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:279
+
+把改名之前（`rx` 改名、系统 schema 10 之前）落盘的系统对象就地升级成现名。
+
+#### Returns
+
+`Promise`&lt;`void`&gt;
+
+#### Remarks
+
+由 `AiaoRx.connect()` 在读迁移表之前调用。新库与已经是现名的库只问一次目录就返回（升级过的库再读一次两行的墓碑），
+不开事务。要干活时在与 [migrateSystemSchema](#migratesystemschema) 同一种独占事务里做完：拿不到锁抛
+AiaoRxSystemMigrationLockError、库一行未动；任一步失败整段回滚，库停在改名前的完整状态，下次连接重来。
+系统 schema 水位不在这里写，由随后的 [migrateSystemSchema](#migratesystemschema) 写。
+
+判据（按目录、不看版本号）与改名步骤见 `system/legacy-system-upgrade.ts`，旧名清单见 `system/legacy-system-names.ts`。
+
+#### Throws
+
+AiaoRxSystemMigrationLockError 拿不到独占锁时
+
+#### Throws
+
+AiaoRxBackupError `restore_incomplete`：库里留着恢复进行中标记
+
+#### Throws
+
+[AiaoRxAdapterSqliteError](/api/rx-adapter-sqlite-wasm/classes/AiaoRxAdapterSqliteError.md) `legacy_system_names_conflict`：新旧两套系统表都有内容
+
+#### Throws
+
+EncryptedConfigurationError `keyring_singleton_conflict`：新旧两张密钥环表都有单例行
+
+#### Overrides
+
+[`AiaoRxAdapterLocalBase`](/api/rx/classes/AiaoRxAdapterLocalBase.md).[`upgradeLegacySystemNames`](/api/rx/classes/AiaoRxAdapterLocalBase.md#upgradelegacysystemnames)
+
+---
+
 ### upsertMany() \{#upsertmany\}
 
 ```ts
 upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:343
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:361
 
 批量 upsert 数据（QueryCache 专用）
 
@@ -2065,7 +2110,7 @@ adapter.upsertMany('Product', [product1, product2]).subscribe();
 version(): Promise<string>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:162
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:163
 
 底层数据库引擎的版本号（如 SQLite 的 `3.45.0`），用于诊断与能力判断。
 
@@ -2089,7 +2134,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:16
 worktreeTableSetMounted(): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:291
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:309
 
 **`Internal`**
 
@@ -2111,7 +2156,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:29
 writeQuery(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:293
+Defined in: packages/rx-adapter-sqlite-core/dist/AiaoRxAdapterSqliteBase.d.ts:311
 
 #### Parameters
 

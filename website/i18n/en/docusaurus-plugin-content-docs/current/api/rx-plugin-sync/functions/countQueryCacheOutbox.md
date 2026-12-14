@@ -4,7 +4,7 @@
 function countQueryCacheOutbox(rx): Promise<number>;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:420](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/query-cache-outbox.ts#L420)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:420](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/query-cache-outbox.ts#L420)
 
 数一遍所有 QueryCache 仓库在当前分支上还没推回远端的变更行。
 

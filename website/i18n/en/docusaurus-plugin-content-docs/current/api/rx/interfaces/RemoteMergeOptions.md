@@ -1,6 +1,6 @@
 # RemoteMergeOptions
 
-Defined in: [packages/rx/src/rx-adapter.ts:964](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L964)
+Defined in: [rx/src/rx-adapter.ts:985](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L985)
 
 [AiaoRxAdapterRemoteBase.mergeChanges](/api/rx/classes/AiaoRxAdapterRemoteBase.md#mergechanges) 的可选项
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:964](https://github.com/aiao-io/rxdb/
 readonly deferredForeignKeys?: readonly RemoteDeferredForeignKey[];
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:971](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L971)
+Defined in: [rx/src/rx-adapter.ts:992](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L992)
 
 先写空、同一请求里再补写的外键属性
 

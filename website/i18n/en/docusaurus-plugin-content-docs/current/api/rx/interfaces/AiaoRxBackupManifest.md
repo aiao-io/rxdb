@@ -1,6 +1,6 @@
 # AiaoRxBackupManifest
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L39)
+Defined in: [rx/src/backup/backup.interface.ts:36](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L36)
 
 归档元数据。写在归档最前面，恢复时在写入目标之前完成兼容性校验。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:39](https://github.com/a
 readonly adapter: object;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L45)
+Defined in: [rx/src/backup/backup.interface.ts:42](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L42)
 
 #### engine
 
@@ -70,7 +70,7 @@ readonly storage: string;
 readonly constraintFingerprint?: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L74)
+Defined in: [rx/src/backup/backup.interface.ts:71](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L71)
 
 实体级存储约束指纹（[getAiaoRxBackupConstraintFingerprint](/api/rx/functions/getAiaoRxBackupConstraintFingerprint.md) 的结果）。
 
@@ -87,7 +87,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:74](https://github.com/a
 readonly createdAt: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L43)
+Defined in: [rx/src/backup/backup.interface.ts:40](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L40)
 
 快照捕获时间（ISO 8601）。
 
@@ -103,7 +103,7 @@ readonly encryption:
   | null;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L76)
+Defined in: [rx/src/backup/backup.interface.ts:73](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L73)
 
 加密认证域；无加密列时为 `null`。
 
@@ -115,7 +115,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:76](https://github.com/a
 readonly format: "rx-backup";
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L40)
+Defined in: [rx/src/backup/backup.interface.ts:37](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L37)
 
 ---
 
@@ -125,7 +125,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:40](https://github.com/a
 readonly formatVersion: 1;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L41)
+Defined in: [rx/src/backup/backup.interface.ts:38](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L38)
 
 ---
 
@@ -135,7 +135,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:41](https://github.com/a
 readonly rx: object;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L59)
+Defined in: [rx/src/backup/backup.interface.ts:56](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L56)
 
 #### changeCodecVersion
 
@@ -165,7 +165,7 @@ readonly version: string;
 readonly schemaFingerprint: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L66)
+Defined in: [rx/src/backup/backup.interface.ts:63](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L63)
 
 [computeAiaoRxSchemaFingerprint](/api/rx/functions/computeAiaoRxSchemaFingerprint.md) 的结果。
 
@@ -177,4 +177,4 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:66](https://github.com/a
 readonly scope: AiaoRxBackupScope;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L44)
+Defined in: [rx/src/backup/backup.interface.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L41)

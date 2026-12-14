@@ -1,6 +1,6 @@
 # RemoteEntityInvalidatedEvent
 
-Defined in: [packages/rx/src/rx-events.ts:643](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L643)
+Defined in: [rx/src/rx-events.ts:643](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L643)
 
 远端实体失效事件（US-023）。
 
@@ -18,7 +18,7 @@ Defined in: [packages/rx/src/rx-events.ts:643](https://github.com/aiao-io/rxdb/b
 new RemoteEntityInvalidatedEvent(namespace, entity): RemoteEntityInvalidatedEvent;
 ```
 
-Defined in: [packages/rx/src/rx-events.ts:646](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L646)
+Defined in: [rx/src/rx-events.ts:646](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L646)
 
 #### Parameters
 
@@ -39,7 +39,7 @@ Defined in: [packages/rx/src/rx-events.ts:646](https://github.com/aiao-io/rxdb/b
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/rx-events.ts:650](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L650)
+Defined in: [rx/src/rx-events.ts:650](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L650)
 
 实体名称
 
@@ -51,7 +51,7 @@ Defined in: [packages/rx/src/rx-events.ts:650](https://github.com/aiao-io/rxdb/b
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx/src/rx-events.ts:648](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L648)
+Defined in: [rx/src/rx-events.ts:648](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L648)
 
 命名空间
 
@@ -63,4 +63,4 @@ Defined in: [packages/rx/src/rx-events.ts:648](https://github.com/aiao-io/rxdb/b
 readonly type: "REMOTE_ENTITY_INVALIDATED" = REMOTE_ENTITY_INVALIDATED_EVENT;
 ```
 
-Defined in: [packages/rx/src/rx-events.ts:644](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L644)
+Defined in: [rx/src/rx-events.ts:644](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L644)

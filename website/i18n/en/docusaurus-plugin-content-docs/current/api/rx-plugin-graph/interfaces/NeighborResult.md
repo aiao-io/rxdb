@@ -4,7 +4,7 @@ sidebar_label: 'NeighborResult⟨T, EdgeInfoType⟩'
 
 # NeighborResult`<T, EdgeInfoType>`
 
-Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/graph-repository.interface.ts#L124)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:124](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/graph-repository.interface.ts#L124)
 
 图邻居查询结果（基础）
 
@@ -23,7 +23,7 @@ Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:124](htt
 edge: EdgeInfoType;
 ```
 
-Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:133](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/graph-repository.interface.ts#L133)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:133](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/graph-repository.interface.ts#L133)
 
 连接边信息
 
@@ -35,7 +35,7 @@ Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:133](htt
 level: number;
 ```
 
-Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:141](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/graph-repository.interface.ts#L141)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:141](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/graph-repository.interface.ts#L141)
 
 跳数（从起始节点的距离）
 
@@ -51,6 +51,6 @@ Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:141](htt
 node: InstanceType<T>;
 ```
 
-Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:128](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/graph-repository.interface.ts#L128)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:128](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/graph-repository.interface.ts#L128)
 
 邻居节点

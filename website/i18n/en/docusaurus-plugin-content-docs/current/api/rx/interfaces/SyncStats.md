@@ -1,6 +1,6 @@
 # SyncStats
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:142](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L142)
+Defined in: [rx/src/repository/query-cache.interface.ts:142](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache.interface.ts#L142)
 
 同步统计信息
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/repository/query-cache.interface.ts:142](https://gi
 durationMs: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:164](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L164)
+Defined in: [rx/src/repository/query-cache.interface.ts:164](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache.interface.ts#L164)
 
 耗时（毫秒）
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx/src/repository/query-cache.interface.ts:164](https://gi
 freshCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:150](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L150)
+Defined in: [rx/src/repository/query-cache.interface.ts:150](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache.interface.ts#L150)
 
 新鲜数量（无需同步）
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx/src/repository/query-cache.interface.ts:150](https://gi
 heldCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:160](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L160)
+Defined in: [rx/src/repository/query-cache.interface.ts:160](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache.interface.ts#L160)
 
 因为还压在出站队列里而被本轮跳过的行数。
 
@@ -53,7 +53,7 @@ Defined in: [packages/rx/src/repository/query-cache.interface.ts:160](https://gi
 missingCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:146](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L146)
+Defined in: [rx/src/repository/query-cache.interface.ts:146](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache.interface.ts#L146)
 
 缺失数量（需要拉取）
 
@@ -65,7 +65,7 @@ Defined in: [packages/rx/src/repository/query-cache.interface.ts:146](https://gi
 orphanCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:152](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L152)
+Defined in: [rx/src/repository/query-cache.interface.ts:152](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache.interface.ts#L152)
 
 孤儿数量（本地有远程无），已扣掉被出站队列占着、本轮没删的那些
 
@@ -77,7 +77,7 @@ Defined in: [packages/rx/src/repository/query-cache.interface.ts:152](https://gi
 pulledCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:162](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L162)
+Defined in: [rx/src/repository/query-cache.interface.ts:162](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache.interface.ts#L162)
 
 实际拉取数量
 
@@ -89,7 +89,7 @@ Defined in: [packages/rx/src/repository/query-cache.interface.ts:162](https://gi
 remoteCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:144](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L144)
+Defined in: [rx/src/repository/query-cache.interface.ts:144](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache.interface.ts#L144)
 
 远程元数据数量
 
@@ -101,6 +101,6 @@ Defined in: [packages/rx/src/repository/query-cache.interface.ts:144](https://gi
 staleCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:148](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L148)
+Defined in: [rx/src/repository/query-cache.interface.ts:148](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache.interface.ts#L148)
 
 过时数量（需要更新）

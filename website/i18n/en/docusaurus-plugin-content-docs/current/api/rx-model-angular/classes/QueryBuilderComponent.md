@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderComponent⟨T⟩'
 
 # QueryBuilderComponent`<T>`
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:150](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L150)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:150](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L150)
 
 Angular Query Builder 主组件
 
@@ -42,7 +42,7 @@ Angular Query Builder 主组件
 new QueryBuilderComponent<T>(): QueryBuilderComponent<T>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:254](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L254)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:254](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L254)
 
 #### Returns
 
@@ -56,7 +56,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly dragDropHandler: QueryDragDropHandler;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:200](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L200)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:200](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L200)
 
 ---
 
@@ -66,7 +66,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly enableCollapse: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:198](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L198)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:198](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L198)
 
 是否开启分组展开/收起功能（默认开启）
 
@@ -78,7 +78,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly enableDrag: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:193](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L193)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:193](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L193)
 
 是否开启拖拽排序功能（默认开启）
 
@@ -90,7 +90,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly fields: InputSignal<FieldMetadata[]>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:173](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L173)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:173](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L173)
 
 字段列表（直接传入，优先于 schema）
 
@@ -102,7 +102,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly fieldsComputed: Signal<FieldMetadata[]>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:213](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L213)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:213](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L213)
 
 计算后的字段列表
 
@@ -114,7 +114,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly hasRules: Signal<boolean | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:236](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L236)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:236](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L236)
 
 是否有规则
 
@@ -126,7 +126,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly height: InputSignal<string>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:188](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L188)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:188](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L188)
 
 内容区域最大高度（超出后滚动），支持任意 CSS 长度值，如 `'400px'`、`'50vh'`
 
@@ -140,7 +140,7 @@ readonly initialQuery: InputSignal<
   | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:178](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L178)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:178](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L178)
 
 初始查询条件（可选）
 
@@ -152,7 +152,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly maxDepth: InputSignal<number>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:183](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L183)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:183](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L183)
 
 最大嵌套层级（默认 5）
 
@@ -164,7 +164,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly queryChange: OutputEmitterRef<AiaoRxQueryOutput<T>>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:205](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L205)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:205](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L205)
 
 查询条件变更事件
 
@@ -176,7 +176,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly rootGroup: Signal<UIRuleGroup | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:225](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L225)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:225](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L225)
 
 根规则组
 
@@ -188,7 +188,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly ruleCount: Signal<number>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:242](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L242)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:242](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L242)
 
 条件数（含子分组里的条件），显示在标题栏。
 
@@ -200,7 +200,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly schema: InputSignal<SchemaInfo | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:168](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L168)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:168](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L168)
 
 Schema 信息，包含字段定义
 
@@ -212,7 +212,7 @@ Schema 信息，包含字段定义
 readonly validationChange: OutputEmitterRef<ValidationResult>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:210](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L210)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:210](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L210)
 
 验证状态变更事件
 
@@ -224,7 +224,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 readonly validationErrors: Signal<ValidationError[]>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:230](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L230)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:230](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L230)
 
 验证错误列表
 
@@ -238,7 +238,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:250](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L250)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:250](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L250)
 
 ##### Returns
 
@@ -254,7 +254,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 get t(): (key, params?) => string;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:247](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L247)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:247](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L247)
 
 ##### Returns
 
@@ -268,7 +268,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 addFirstRule(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:310](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L310)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:310](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L310)
 
 添加第一个规则
 
@@ -284,7 +284,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 clearAll(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:327](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L327)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:327](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L327)
 
 清空所有规则
 
@@ -300,7 +300,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 ngOnDestroy(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:305](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L305)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:305](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L305)
 
 销毁服务
 
@@ -320,7 +320,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 onAddGroup(parentId): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:337](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L337)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:337](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L337)
 
 添加子组到指定组
 
@@ -342,7 +342,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 onAddRule(event): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:332](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L332)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:332](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L332)
 
 添加规则到指定组
 
@@ -366,7 +366,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 onRemoveItem(id): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:342](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L342)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:342](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L342)
 
 删除规则或组
 
@@ -388,7 +388,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 onUpdateCombinator(event): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:352](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L352)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:352](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L352)
 
 更新组合器
 
@@ -412,7 +412,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-bui
 onUpdateRule(event): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:347](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L347)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:347](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L347)
 
 更新规则
 

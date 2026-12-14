@@ -4,7 +4,7 @@
 function assertSwitchBranchPreconditions(executor, options?): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L85)
+Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:85](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L85)
 
 校验调用方**显式提出**的那些前置条件（FR-017、FR-020）。
 

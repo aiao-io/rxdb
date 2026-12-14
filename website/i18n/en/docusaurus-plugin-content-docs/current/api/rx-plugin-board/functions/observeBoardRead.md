@@ -4,7 +4,7 @@
 function observeBoardRead(rx, boardId): Observable<BoardReadState>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-read.ts:111](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-read.ts#L111)
+Defined in: [rx-plugin-board/src/board-read.ts:111](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/board-read.ts#L111)
 
 观察当前板的全部子集合；退订会同时取消所有在途子查询。
 

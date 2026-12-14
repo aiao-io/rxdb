@@ -4,7 +4,7 @@ sidebar_label: 'EventDispatcher⟨Events⟩'
 
 # EventDispatcher`<Events>`
 
-Defined in: [packages/utils/src/tools/event.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/tools/event.ts#L27)
+Defined in: [utils/src/tools/event.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/tools/event.ts#L27)
 
 类型安全的同步事件调度器。
 
@@ -52,7 +52,7 @@ new EventDispatcher<Events>(): EventDispatcher<Events>;
 addEventListener<T>(type, listener): void;
 ```
 
-Defined in: [packages/utils/src/tools/event.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/tools/event.ts#L36)
+Defined in: [utils/src/tools/event.ts:36](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/tools/event.ts#L36)
 
 注册监听器。同一 `listener` 重复注册只保留一份（集合语义）。
 
@@ -85,7 +85,7 @@ Defined in: [packages/utils/src/tools/event.ts:36](https://github.com/aiao-io/rx
 dispatchEvent<T>(type, data): void;
 ```
 
-Defined in: [packages/utils/src/tools/event.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/tools/event.ts#L81)
+Defined in: [utils/src/tools/event.ts:81](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/tools/event.ts#L81)
 
 同步派发事件。
 
@@ -125,7 +125,7 @@ Defined in: [packages/utils/src/tools/event.ts:81](https://github.com/aiao-io/rx
 hasEventListener<T>(type, listener): boolean;
 ```
 
-Defined in: [packages/utils/src/tools/event.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/tools/event.ts#L52)
+Defined in: [utils/src/tools/event.ts:52](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/tools/event.ts#L52)
 
 查询监听器是否已注册。不会为未知事件名建立集合。
 
@@ -160,7 +160,7 @@ Defined in: [packages/utils/src/tools/event.ts:52](https://github.com/aiao-io/rx
 removeAllEventListeners(): void;
 ```
 
-Defined in: [packages/utils/src/tools/event.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/tools/event.ts#L90)
+Defined in: [utils/src/tools/event.ts:90](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/tools/event.ts#L90)
 
 清空所有事件名下的全部监听器。
 
@@ -180,7 +180,7 @@ Defined in: [packages/utils/src/tools/event.ts:90](https://github.com/aiao-io/rx
 removeEventListener<T>(type, listener): void;
 ```
 
-Defined in: [packages/utils/src/tools/event.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/tools/event.ts#L64)
+Defined in: [utils/src/tools/event.ts:64](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/tools/event.ts#L64)
 
 移除监听器。未知事件名或未注册的监听器都是无操作，且不会建立空集合。
 

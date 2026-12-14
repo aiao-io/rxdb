@@ -1,6 +1,6 @@
 # AlipayMiniProgramHostOptions
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L22)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:22](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L22)
 
 [createAlipayMiniProgramHost](/api/rx-adapter-miniprogram/functions/createAlipayMiniProgramHost.md) 的参数。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:22](https://git
 readonly randomWorker: AlipayRandomWorker;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L29)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:29](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L29)
 
 跑着包内 `alipay-random-worker.js` 的 Worker：逻辑层没有任何安全随机源，只有 Worker 里有 `crypto.getRandomValues`。
 
@@ -27,7 +27,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:29](https://git
 readonly runtimeGlobal?: typeof globalThis;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L40)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:40](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L40)
 
 真实全局对象，见 [MiniProgramHost.runtimeGlobal](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md#runtimeglobal)；缺省时环境有 `globalThis` 就用它（iOS 真机），
 没有（开发者工具模拟器）就经 `Object.prototype` getter 找出来。
@@ -40,7 +40,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:40](https://git
 readonly webAssembly: AlipayStandardWasmApi | undefined;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:35](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L35)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:35](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L35)
 
 逻辑层的标准 `WebAssembly`；拿不到就传 `undefined`，引导运行时时以 `logic-layer-webassembly` 缺失报错。
 

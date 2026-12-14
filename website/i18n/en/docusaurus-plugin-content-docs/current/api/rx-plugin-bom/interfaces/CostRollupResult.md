@@ -1,6 +1,6 @@
 # CostRollupResult
 
-Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:147](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L147)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:147](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/cost.ts#L147)
 
 卷算结果：根节点明细树（金额均为规范十进制串，币种由上下文给出）。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:147](https://github.com
 context: CostRollupContext;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:148](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L148)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:148](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/cost.ts#L148)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:148](https://github.com
 jointManifest?: object;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:151](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L151)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:151](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/cost.ts#L151)
 
 仅实际消费联产来源时记录本快照的选择依据。
 
@@ -40,4 +40,4 @@ sources: readonly JointCostSourceUse[];
 root: CostNodeDetail;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:149](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L149)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:149](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/cost.ts#L149)

@@ -1,6 +1,6 @@
 # FetchMetadataContext
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L59)
+Defined in: [rx-adapter-http/src/http.interface.ts:59](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L59)
 
 单页 `fetchMetadata` 请求的上下文。
 
@@ -21,7 +21,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:59](https://github.c
 entityName: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:60](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L60)
+Defined in: [rx-adapter-http/src/http.interface.ts:60](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L60)
 
 ---
 
@@ -31,7 +31,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:60](https://github.c
 limit: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L65)
+Defined in: [rx-adapter-http/src/http.interface.ts:65](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L65)
 
 来自 `pageSize`，适配器保证为 finite 正整数
 
@@ -43,7 +43,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:65](https://github.c
 offset: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L63)
+Defined in: [rx-adapter-http/src/http.interface.ts:63](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L63)
 
 本页起始偏移；token 形态可忽略
 
@@ -55,7 +55,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:63](https://github.c
 pageToken?: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L75)
+Defined in: [rx-adapter-http/src/http.interface.ts:75](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L75)
 
 上一页返回的 `nextPageToken`；首页为 `undefined`。
 
@@ -74,4 +74,4 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:75](https://github.c
 where: RuleGroup<unknown>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L61)
+Defined in: [rx-adapter-http/src/http.interface.ts:61](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L61)

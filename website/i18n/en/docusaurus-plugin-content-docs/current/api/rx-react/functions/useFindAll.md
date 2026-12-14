@@ -4,7 +4,7 @@
 function useFindAll<T>(EntityType, options): AiaoRxResource<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-react/src/hooks.ts:253](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/hooks.ts#L253)
+Defined in: [rx-react/src/hooks.ts:253](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-react/src/hooks.ts#L253)
 
 查找全部实体。
 

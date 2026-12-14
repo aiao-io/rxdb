@@ -1,6 +1,6 @@
 # DesktopHostExecuteRequest
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:116
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:129
 
 在已打开的会话上执行 SQL。
 
@@ -12,7 +12,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly bindings: readonly SQLiteCompatibleType[];
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:120
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:133
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly kind: "execute";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:117
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:130
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly sessionId: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:118
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:131
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly sql: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:119
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:132

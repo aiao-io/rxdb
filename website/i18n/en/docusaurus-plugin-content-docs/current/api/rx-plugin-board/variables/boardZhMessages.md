@@ -4,7 +4,7 @@
 const boardZhMessages: object;
 ```
 
-Defined in: [packages/rx-plugin-board/src/i18n/messages.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/i18n/messages.ts#L13)
+Defined in: [rx-plugin-board/src/i18n/messages.ts:13](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/i18n/messages.ts#L13)
 
 看板简体中文文案目录；键集合是 [BoardMessageKey](/api/rx-plugin-board/type-aliases/BoardMessageKey.md) 的唯一来源。
 
@@ -259,7 +259,7 @@ readonly "shell.startup.hint": "选择如何开始；选择前不会连接或创
 #### shell.startup.restoreDesc \{#shellstartuprestoredesc\}
 
 ```ts
-readonly "shell.startup.restoreDesc": "选择 .rxdb 备份文件，恢复到新库后打开" = '选择 .rxdb 备份文件，恢复到新库后打开';
+readonly "shell.startup.restoreDesc": "选择 .rx 备份文件，恢复到新库后打开" = '选择 .rx 备份文件，恢复到新库后打开';
 ```
 
 #### shell.startup.restoreTitle \{#shellstartuprestoretitle\}

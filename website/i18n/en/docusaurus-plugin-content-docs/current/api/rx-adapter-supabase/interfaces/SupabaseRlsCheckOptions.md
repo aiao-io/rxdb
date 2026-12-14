@@ -1,6 +1,6 @@
 # SupabaseRlsCheckOptions
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/supabase.interface.ts#L135)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:135](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/supabase.interface.ts#L135)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:135](https:/
 failureMode?: "warn" | "throw";
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/supabase.interface.ts#L140)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:140](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/supabase.interface.ts#L140)
 
 检查失败时仅告警还是直接阻断连接
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:140](https:/
 rpcName?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:137](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/supabase.interface.ts#L137)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:137](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/supabase.interface.ts#L137)
 
 自检使用的 RPC 名称
 
@@ -34,6 +34,6 @@ Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:137](https:/
 tables?: SupabaseRlsCheckTable[];
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:143](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/supabase.interface.ts#L143)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:143](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/supabase.interface.ts#L143)
 
 自定义要检查的表；默认从 rx.entities 推导

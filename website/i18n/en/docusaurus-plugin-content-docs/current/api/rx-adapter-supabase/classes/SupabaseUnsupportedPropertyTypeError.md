@@ -1,6 +1,6 @@
 # SupabaseUnsupportedPropertyTypeError
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L33)
+Defined in: [rx-adapter-supabase/src/errors.ts:33](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/errors.ts#L33)
 
 Supabase remote 遇到不支持的实体属性类型时抛出的配置错误。
 
@@ -20,7 +20,7 @@ new SupabaseUnsupportedPropertyTypeError(
 ): SupabaseUnsupportedPropertyTypeError;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L36)
+Defined in: [rx-adapter-supabase/src/errors.ts:36](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/errors.ts#L36)
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "UNSUPPORTED_PROPERTY_TYPE" = 'UNSUPPORTED_PROPERTY_TYPE';
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L34)
+Defined in: [rx-adapter-supabase/src/errors.ts:34](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/errors.ts#L34)
 
 #### Overrides
 
@@ -74,7 +74,7 @@ Defined in: [packages/rx-adapter-supabase/src/errors.ts:34](https://github.com/a
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L37)
+Defined in: [rx-adapter-supabase/src/errors.ts:37](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/errors.ts#L37)
 
 ---
 
@@ -112,7 +112,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly property: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L38)
+Defined in: [rx-adapter-supabase/src/errors.ts:38](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/errors.ts#L38)
 
 ---
 
@@ -124,7 +124,7 @@ readonly propertyType:
   | binary;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L39)
+Defined in: [rx-adapter-supabase/src/errors.ts:39](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/errors.ts#L39)
 
 ---
 

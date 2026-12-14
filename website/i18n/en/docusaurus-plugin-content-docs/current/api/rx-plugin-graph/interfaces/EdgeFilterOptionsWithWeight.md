@@ -1,6 +1,6 @@
 # EdgeFilterOptionsWithWeight
 
-Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/graph-repository.interface.ts#L41)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/graph-repository.interface.ts#L41)
 
 边过滤条件（带权重）
 
@@ -20,7 +20,7 @@ Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:41](http
 weight?: object;
 ```
 
-Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/graph-repository.interface.ts#L46)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:46](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/graph-repository.interface.ts#L46)
 
 权重范围过滤
 

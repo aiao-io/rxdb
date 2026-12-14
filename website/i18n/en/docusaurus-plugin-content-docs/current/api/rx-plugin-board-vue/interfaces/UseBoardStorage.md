@@ -1,6 +1,6 @@
 # UseBoardStorage
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board-vue/src/use-board.ts#L58)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:58](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board-vue/src/use-board.ts#L58)
 
 本地记录存储：记住上次打开的板（默认 localStorage，测试注入内存表）。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:58](https://github.co
 get(key): string | null;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board-vue/src/use-board.ts#L59)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:59](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board-vue/src/use-board.ts#L59)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:59](https://github.co
 set(key, value): void;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:60](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board-vue/src/use-board.ts#L60)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:60](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board-vue/src/use-board.ts#L60)
 
 #### Parameters
 

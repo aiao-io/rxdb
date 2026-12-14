@@ -1,6 +1,6 @@
 # HttpHandlerContractError
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:125](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L125)
+Defined in: [rx-adapter-http/src/errors.ts:125](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/errors.ts#L125)
 
 handler 的 `parse` 返回了不合契约的形态。
 
@@ -26,7 +26,7 @@ new HttpHandlerContractError(
 ): HttpHandlerContractError;
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:126](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L126)
+Defined in: [rx-adapter-http/src/errors.ts:126](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/errors.ts#L126)
 
 #### Parameters
 
@@ -66,7 +66,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L29)
+Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/errors.ts#L29)
 
 #### Inherited from
 
@@ -80,7 +80,7 @@ Defined in: [packages/rx-adapter-http/src/errors.ts:29](https://github.com/aiao-
 readonly entityName: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:128](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L128)
+Defined in: [rx-adapter-http/src/errors.ts:128](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/errors.ts#L128)
 
 ---
 
@@ -90,7 +90,7 @@ Defined in: [packages/rx-adapter-http/src/errors.ts:128](https://github.com/aiao
 readonly handler: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L127)
+Defined in: [rx-adapter-http/src/errors.ts:127](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/errors.ts#L127)
 
 ---
 

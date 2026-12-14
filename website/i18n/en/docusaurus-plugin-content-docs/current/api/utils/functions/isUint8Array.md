@@ -4,7 +4,7 @@
 function isUint8Array(value): value is Uint8Array<ArrayBufferLike>;
 ```
 
-Defined in: [packages/utils/src/types/isUint8Array.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/types/isUint8Array.ts#L25)
+Defined in: [utils/src/types/isUint8Array.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/types/isUint8Array.ts#L25)
 
 检查值是否为Uint8Array类型
 使用instanceof运算符进行判断

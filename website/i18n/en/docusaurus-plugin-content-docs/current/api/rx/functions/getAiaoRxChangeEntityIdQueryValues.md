@@ -4,7 +4,7 @@
 function getAiaoRxChangeEntityIdQueryValues(ids): string[];
 ```
 
-Defined in: [packages/rx/src/system/change-codec.ts:370](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/change-codec.ts#L370)
+Defined in: [rx/src/system/change-codec.ts:370](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/change-codec.ts#L370)
 
 把一组 ID 拆成"用于 SQL `IN (...)` 列表"的字符串集合。
 

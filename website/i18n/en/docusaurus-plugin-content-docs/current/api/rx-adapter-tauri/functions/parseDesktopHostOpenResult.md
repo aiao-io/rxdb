@@ -4,7 +4,7 @@
 function parseDesktopHostOpenResult(value): DesktopHostOpenResult;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:481
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:494
 
 校验 `open` 响应。
 

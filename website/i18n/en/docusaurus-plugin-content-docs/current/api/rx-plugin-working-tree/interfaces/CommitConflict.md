@@ -1,6 +1,6 @@
 # CommitConflict
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L53)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:53](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L53)
 
 一次被拒的提交 / 丢弃给出的类型化诊断（contracts/core-api.md §4.1）。
 
@@ -21,7 +21,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts
 readonly actual: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L61)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:61](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L61)
 
 事务里读到的当前值
 
@@ -33,7 +33,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L64)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:64](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L64)
 
 **当前** active 分支 id；与捕获的分支不同时，这就是调用方认错分支的证据
 
@@ -45,7 +45,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts
 readonly expected: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L58)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:58](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L58)
 
 调用方捕获的值
 
@@ -57,6 +57,6 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts
 readonly kind: CommitConflictKind;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L55)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:55](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L55)
 
 哪一次比较没通过；见 [CommitConflictKind](/api/rx-plugin-working-tree/type-aliases/CommitConflictKind.md)

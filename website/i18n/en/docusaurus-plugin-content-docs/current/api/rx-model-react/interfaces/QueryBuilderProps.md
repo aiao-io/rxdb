@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderProps⟨T⟩'
 
 # QueryBuilderProps`<T>`
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L40)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:40](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L40)
 
 [QueryBuilder](/api/rx-model-react/functions/QueryBuilder.md) 的 props。
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-build
 enableCollapse?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L54)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:54](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L54)
 
 是否开启分组展开/收起功能，缺省 `true`。
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-build
 enableDrag?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L52)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:52](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L52)
 
 是否开启拖拽排序功能，缺省 `true`。
 
@@ -46,7 +46,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-build
 fields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L44)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:44](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L44)
 
 字段列表（直接传入，优先于 schema）。
 
@@ -58,7 +58,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-build
 height?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L50)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:50](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L50)
 
 内容区域最大高度（超出后滚动），支持任意 CSS 长度值，如 `'400px'`、`'50vh'`，缺省 `'80vh'`。
 
@@ -70,7 +70,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-build
 initialQuery?: AiaoRxQueryOutput<T>;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L46)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:46](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L46)
 
 初始查询条件（可选）。
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-build
 maxDepth?: number;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L48)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:48](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L48)
 
 最大嵌套层级，缺省 `5`。
 
@@ -94,7 +94,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-build
 onQueryChange?: (query) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L56)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:56](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L56)
 
 查询条件变更事件。
 
@@ -116,7 +116,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-build
 onValidationChange?: (result) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L58)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:58](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L58)
 
 验证状态变更事件。
 
@@ -138,6 +138,6 @@ Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-build
 schema?: SchemaInfo;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L42)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:42](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L42)
 
 Schema 信息，包含字段定义。

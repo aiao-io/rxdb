@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderRuleGroup⟨T⟩'
 
 # QueryBuilderRuleGroup`<T>`
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L81)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:81](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/query-builder-state.ts#L81)
 
 规则组（复用 AiaoRx RuleGroup 类型 + UI 元数据）
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:8
 combinator: 'and' | 'or';
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L90)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:90](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/query-builder-state.ts#L90)
 
 逻辑组合符
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:9
 id: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L85)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:85](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/query-builder-state.ts#L85)
 
 规则组唯一标识符
 
@@ -48,6 +48,6 @@ rules: (
   | QueryBuilderRule<T>)[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L95)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:95](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/query-builder-state.ts#L95)
 
 子规则列表（支持嵌套）

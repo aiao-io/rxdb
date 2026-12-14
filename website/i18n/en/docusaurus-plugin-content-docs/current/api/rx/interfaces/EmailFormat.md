@@ -1,6 +1,6 @@
 # EmailFormat
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/cascade-options.interface.ts#L56)
+Defined in: [rx/src/entity/cascade-options.interface.ts:56](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/cascade-options.interface.ts#L56)
 
 邮箱地址。
 
@@ -12,4 +12,4 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:56](https://git
 kind: 'email';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:57](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/cascade-options.interface.ts#L57)
+Defined in: [rx/src/entity/cascade-options.interface.ts:57](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/cascade-options.interface.ts#L57)

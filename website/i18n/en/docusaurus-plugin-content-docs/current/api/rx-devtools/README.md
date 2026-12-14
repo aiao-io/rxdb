@@ -24,7 +24,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 - `init()` 第三个参数可显式补充 `i18n` 与 `mutationPolicy`；同实例只有选项改变时才清理旧会话并重新握手。
 - 当前协议明确只支持一个 AiaoRX 实例。第二个不同实例会在读取其 metadata、修改映射或注册监听前抛错。
 - `disconnect()` 只断开 connector 通信、清理监听和缓冲区，不调用 `rx.disconnectAll()`。
-- `DISCONNECT_RXDB` 或 `window.__AIAO_RX_DEVTOOLS__.disconnectAiaoRx()` 会请求关闭 AiaoRX：
+- `DISCONNECT_RX` 或 `window.__AIAO_RX_DEVTOOLS__.disconnectAiaoRx()` 会请求关闭 AiaoRX：
   - `graceful`：`disconnectAll()` 成功，随后清理实例和监听；
   - `forced`：graceful 失败，但本地 Worker 终止或 SharedWorker port 关闭成功，随后清理；
   - `failed`：关闭、超时或强制释放失败，保留实例、监听和全局 helper，允许重试；
@@ -64,7 +64,7 @@ connector 只接受：
 
 ### 危险命令
 
-- `DISCONNECT_RXDB`：关闭当前 AiaoRX 实例；
+- `DISCONNECT_RX`：关闭当前 AiaoRX 实例；
 - `QUERY_ENTITY`：读取指定实体，`limit` 仅允许缺省或 `1..1000` 的安全整数；
 - `SWITCH_BRANCH`：切换分支；
 - `CREATE_BRANCH`：创建分支；
@@ -90,9 +90,9 @@ malformed envelope 或 payload 会被静默拒绝，不会进入命令 handler�
 `QUERY_ENTITY`、`EVENT`、history/change、conflict 和分支响应共用只读 serializer。该表示只服务 DevTools 通信与展示，不用于实体写回或 change 持久化：
 
 ```ts
-type DevToolsBigIntValue = { $rxdb: 1; type: 'bigint'; value: string };
+type DevToolsBigIntValue = { $rx: 1; type: 'bigint'; value: string };
 type DevToolsBinaryValue = {
-  $rxdb: 1;
+  $rx: 1;
   type: 'binary';
   encoding: 'base64url';
   value: string;
@@ -104,7 +104,7 @@ type DevToolsBinaryValue = {
 - binary 复制当前 `Uint8Array` 视图后编码为无 padding 的 base64url；
 - serializer 不修改实体、patch 或输入字节；
 - metadata 声明的加密字段先替换为 `[encrypted]`，再进入 serializer，因此不会暴露明文或 binary 长度；
-- 面板只识别 `$rxdb: 1` 的合法已知 envelope，其他版本显示 `unsupported`，不会猜测解码。
+- 面板只识别 `$rx: 1` 的合法已知 envelope，其他版本显示 `unsupported`，不会猜测解码。
 
 ## Fileoverview
 

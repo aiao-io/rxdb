@@ -1,6 +1,6 @@
 # AiaoRxMigration
 
-Defined in: [packages/rx/src/system/migration.ts:375](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L375)
+Defined in: [rx/src/system/migration.ts:380](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L380)
 
 数据库迁移记录
 
@@ -28,7 +28,7 @@ new AiaoRxMigration(): AiaoRxMigration;
 executedAt: Date;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:386](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L386)
+Defined in: [rx/src/system/migration.ts:391](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L391)
 
 执行时间
 
@@ -46,7 +46,7 @@ new Date();
 id: number;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:381](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L381)
+Defined in: [rx/src/system/migration.ts:386](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L386)
 
 id
 
@@ -58,7 +58,7 @@ id
 name: string;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:390](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L390)
+Defined in: [rx/src/system/migration.ts:395](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L395)
 
 名称
 
@@ -70,7 +70,7 @@ Defined in: [packages/rx/src/system/migration.ts:390](https://github.com/aiao-io
 remove: () => Promise<AiaoRxMigration>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:447](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L447)
+Defined in: [rx/src/system/migration.ts:452](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L452)
 
 删除
 
@@ -86,7 +86,7 @@ Defined in: [packages/rx/src/system/migration.ts:447](https://github.com/aiao-io
 reset: () => void;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:451](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L451)
+Defined in: [rx/src/system/migration.ts:456](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L456)
 
 重置数据
 
@@ -102,7 +102,7 @@ Defined in: [packages/rx/src/system/migration.ts:451](https://github.com/aiao-io
 save: () => Promise<AiaoRxMigration>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:455](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L455)
+Defined in: [rx/src/system/migration.ts:460](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L460)
 
 保存
 
@@ -118,7 +118,7 @@ Defined in: [packages/rx/src/system/migration.ts:455](https://github.com/aiao-io
 static [ENTITY_STATIC_TYPES]: AiaoRxMigrationStaticTypes;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:376](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L376)
+Defined in: [rx/src/system/migration.ts:381](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L381)
 
 ---
 
@@ -128,7 +128,7 @@ Defined in: [packages/rx/src/system/migration.ts:376](https://github.com/aiao-io
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:396](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L396)
+Defined in: [rx/src/system/migration.ts:401](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L401)
 
 count 查询
 
@@ -150,7 +150,7 @@ count 查询
 static find: (options) => Observable<AiaoRxMigration[]>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:402](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L402)
+Defined in: [rx/src/system/migration.ts:407](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L407)
 
 find 查询
 
@@ -172,7 +172,7 @@ find 查询
 static findAll: (options) => Observable<AiaoRxMigration[]>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:410](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L410)
+Defined in: [rx/src/system/migration.ts:415](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L415)
 
 findAll 查询
 
@@ -194,7 +194,7 @@ findAll 查询
 static findByCursor: (options) => Observable<AiaoRxMigration[]>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:418](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L418)
+Defined in: [rx/src/system/migration.ts:423](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L423)
 
 findByCursor 查询
 
@@ -216,7 +216,7 @@ findByCursor 查询
 static findOne: (options) => Observable<AiaoRxMigration | null>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:426](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L426)
+Defined in: [rx/src/system/migration.ts:431](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L431)
 
 findOne 查询
 
@@ -238,7 +238,7 @@ findOne 查询
 static findOneOrFail: (options) => Observable<AiaoRxMigration>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:434](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L434)
+Defined in: [rx/src/system/migration.ts:439](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L439)
 
 findOneOrFail 查询
 
@@ -260,7 +260,7 @@ findOneOrFail 查询
 static get: (options) => Observable<AiaoRxMigration>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:442](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L442)
+Defined in: [rx/src/system/migration.ts:447](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L447)
 
 get 查询
 

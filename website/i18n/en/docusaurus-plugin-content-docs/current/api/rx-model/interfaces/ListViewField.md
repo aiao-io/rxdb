@@ -1,6 +1,6 @@
 # ListViewField
 
-Defined in: [packages/rx-model/src/entity-list/list-view.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view.ts#L21)
+Defined in: [rx-model/src/entity-list/list-view.ts:21](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/list-view.ts#L21)
 
 可配置的数据字段及查询能力。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-model/src/entity-list/list-view.ts:21](https://github.c
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view.ts#L23)
+Defined in: [rx-model/src/entity-list/list-view.ts:23](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/list-view.ts#L23)
 
 字段名。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-model/src/entity-list/list-view.ts:23](https://github.c
 sortable: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view.ts#L27)
+Defined in: [rx-model/src/entity-list/list-view.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/list-view.ts#L27)
 
 是否支持数据库排序与分组。
 
@@ -36,6 +36,6 @@ Defined in: [packages/rx-model/src/entity-list/list-view.ts:27](https://github.c
 title: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view.ts#L25)
+Defined in: [rx-model/src/entity-list/list-view.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/list-view.ts#L25)
 
 显示名称。

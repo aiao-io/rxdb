@@ -4,7 +4,7 @@
 function assertValidExtension(extension): void;
 ```
 
-Defined in: [packages/rx-admin/src/preferences/schema/extension.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/preferences/schema/extension.ts#L39)
+Defined in: [rx-admin/src/preferences/schema/extension.ts:39](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/preferences/schema/extension.ts#L39)
 
 校验扩展声明本身，注册时调用，非法立即抛错。
 

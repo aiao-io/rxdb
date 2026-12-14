@@ -1,6 +1,6 @@
 # SupabaseDataError
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L83)
+Defined in: [rx-adapter-supabase/src/errors.ts:83](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/errors.ts#L83)
 
 数据错误
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-supabase/src/errors.ts:83](https://github.com/a
 new SupabaseDataError(message, options?): SupabaseDataError;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L87)
+Defined in: [rx-adapter-supabase/src/errors.ts:87](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/errors.ts#L87)
 
 #### Parameters
 
@@ -61,7 +61,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L13)
+Defined in: [rx-adapter-supabase/src/errors.ts:13](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/errors.ts#L13)
 
 #### Inherited from
 
@@ -75,7 +75,7 @@ Defined in: [packages/rx-adapter-supabase/src/errors.ts:13](https://github.com/a
 readonly details?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L85)
+Defined in: [rx-adapter-supabase/src/errors.ts:85](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-supabase/src/errors.ts#L85)
 
 数据库错误的 `DETAIL`，远端没给时为 `undefined`
 

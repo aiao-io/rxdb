@@ -1,6 +1,6 @@
 # RootTarget
 
-Defined in: [packages/rx-admin/src/shell/root-binding.ts:4](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/root-binding.ts#L4)
+Defined in: [rx-admin/src/shell/root-binding.ts:4](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/root-binding.ts#L4)
 
 根节点（`<html>`）的最小契约。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-admin/src/shell/root-binding.ts:4](https://github.com/a
 readonly style: object;
 ```
 
-Defined in: [packages/rx-admin/src/shell/root-binding.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/root-binding.ts#L10)
+Defined in: [rx-admin/src/shell/root-binding.ts:10](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/root-binding.ts#L10)
 
 内联样式。
 
@@ -57,7 +57,7 @@ setProperty(name, value): void;
 removeAttribute(name): void;
 ```
 
-Defined in: [packages/rx-admin/src/shell/root-binding.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/root-binding.ts#L8)
+Defined in: [rx-admin/src/shell/root-binding.ts:8](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/root-binding.ts#L8)
 
 移除属性。
 
@@ -79,7 +79,7 @@ Defined in: [packages/rx-admin/src/shell/root-binding.ts:8](https://github.com/a
 setAttribute(name, value): void;
 ```
 
-Defined in: [packages/rx-admin/src/shell/root-binding.ts:6](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/root-binding.ts#L6)
+Defined in: [rx-admin/src/shell/root-binding.ts:6](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/root-binding.ts#L6)
 
 设置属性。
 

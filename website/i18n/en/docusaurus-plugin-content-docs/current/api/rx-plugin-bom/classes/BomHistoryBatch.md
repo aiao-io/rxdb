@@ -1,6 +1,6 @@
 # BomHistoryBatch
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:213](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L213)
+Defined in: [rx-plugin-bom/src/entities.ts:213](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L213)
 
 历史装载批次（`bom$bom_history_batch`，US-508 历史装载通道）。
 
@@ -49,7 +49,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 batchNo: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:214](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L214)
+Defined in: [rx-plugin-bom/src/entities.ts:214](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L214)
 
 ---
 
@@ -176,7 +176,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 state: 'open' | 'closed';
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:215](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L215)
+Defined in: [rx-plugin-bom/src/entities.ts:215](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L215)
 
 ---
 

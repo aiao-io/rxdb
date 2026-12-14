@@ -4,7 +4,7 @@
 function parseCron(expression): CronParts;
 ```
 
-Defined in: [packages/utils/src/cron/describeCron.ts:298](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/cron/describeCron.ts#L298)
+Defined in: [utils/src/cron/describeCron.ts:298](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/cron/describeCron.ts#L298)
 
 解析 cron 表达式并返回各字段
 

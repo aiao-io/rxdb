@@ -4,7 +4,7 @@
 type AiaoRxSyncOverrideErrorReason = 'unregistered' | 'system-entity' | 'duplicate' | 'invalid-entry' | 'invalid-sync';
 ```
 
-Defined in: [packages/rx/src/entity/sync-override.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/sync-override.ts#L43)
+Defined in: [rx/src/entity/sync-override.ts:43](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/sync-override.ts#L43)
 
 覆盖条目非法的原因。
 

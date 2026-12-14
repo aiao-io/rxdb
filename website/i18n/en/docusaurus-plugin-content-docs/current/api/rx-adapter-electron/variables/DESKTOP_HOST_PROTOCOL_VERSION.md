@@ -4,7 +4,7 @@
 const DESKTOP_HOST_PROTOCOL_VERSION: 2 = 2;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:24
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:35
 
 线协议版本。
 

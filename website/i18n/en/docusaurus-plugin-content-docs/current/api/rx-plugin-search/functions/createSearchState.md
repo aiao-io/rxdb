@@ -4,7 +4,7 @@
 function createSearchState(): object;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-state.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/core/search-state.ts#L59)
+Defined in: [rx-plugin-search/src/core/search-state.ts:59](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/core/search-state.ts#L59)
 
 创建一个全新的搜索状态机。
 

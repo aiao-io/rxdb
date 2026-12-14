@@ -1,6 +1,6 @@
 # JsonScalarStorageExpression
 
-Defined in: [packages/rx/src/entity/storage-expression.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/storage-expression.ts#L13)
+Defined in: [rx/src/entity/storage-expression.ts:13](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/storage-expression.ts#L13)
 
 同一行 JSON 对象的单个字面键；字符串列必须明确声明 JSON 文本编码。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/entity/storage-expression.ts:13](https://github.com
 dataType: JsonScalarDataType;
 ```
 
-Defined in: [packages/rx/src/entity/storage-expression.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/storage-expression.ts#L17)
+Defined in: [rx/src/entity/storage-expression.ts:17](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/storage-expression.ts#L17)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx/src/entity/storage-expression.ts:17](https://github.com
 jsonText?: true;
 ```
 
-Defined in: [packages/rx/src/entity/storage-expression.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/storage-expression.ts#L18)
+Defined in: [rx/src/entity/storage-expression.ts:18](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/storage-expression.ts#L18)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx/src/entity/storage-expression.ts:18](https://github.com
 key: string;
 ```
 
-Defined in: [packages/rx/src/entity/storage-expression.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/storage-expression.ts#L16)
+Defined in: [rx/src/entity/storage-expression.ts:16](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/storage-expression.ts#L16)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx/src/entity/storage-expression.ts:16](https://github.com
 kind: 'jsonScalar';
 ```
 
-Defined in: [packages/rx/src/entity/storage-expression.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/storage-expression.ts#L14)
+Defined in: [rx/src/entity/storage-expression.ts:14](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/storage-expression.ts#L14)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx/src/entity/storage-expression.ts:14](https://github.com
 property: string;
 ```
 
-Defined in: [packages/rx/src/entity/storage-expression.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/storage-expression.ts#L15)
+Defined in: [rx/src/entity/storage-expression.ts:15](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/storage-expression.ts#L15)

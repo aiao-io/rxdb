@@ -4,6 +4,6 @@
 type RepositorySyncDirection = 'pull' | 'push' | 'sync';
 ```
 
-Defined in: [packages/rx/src/rx-events.ts:566](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L566)
+Defined in: [rx/src/rx-events.ts:566](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L566)
 
 Repository 同步方向

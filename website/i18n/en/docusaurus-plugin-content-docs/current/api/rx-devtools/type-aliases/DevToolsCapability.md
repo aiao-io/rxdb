@@ -4,7 +4,7 @@
 type DevToolsCapability = 'none' | 'readonly' | 'full';
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L71)
+Defined in: [rx-devtools/src/types.ts:71](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L71)
 
 页面授予 DevTools 的命令能力档位。
 
@@ -20,7 +20,7 @@ Defined in: [packages/rx-devtools/src/types.ts:71](https://github.com/aiao-io/rx
   不泄漏任何库内数据，也不改变任何状态。
 - `'readonly'`：额外放行只读遥测（INSPECT_DB / QUERY_ENTITY / GET_BRANCHES）。
   会把实体数据发到页面消息总线上，但不改变数据库状态。
-- `'full'`：额外放行破坏性命令（DISCONNECT_RXDB / SWITCH_BRANCH /
+- `'full'`：额外放行破坏性命令（DISCONNECT_RX / SWITCH_BRANCH /
   CREATE_BRANCH / DELETE_BRANCH）。
 
 被拒绝的命令**静默丢弃**：回一条错误等于给伪造方一个存在性探针。

@@ -1,6 +1,6 @@
 # EntitySyncResolver
 
-Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/entity-sync-resolver.ts#L30)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:30](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/entity-sync-resolver.ts#L30)
 
 实体生效同步配置的**唯一**解析入口。
 
@@ -21,7 +21,7 @@ Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:30](https://g
 readonly databaseSync: SyncOptions | undefined;
 ```
 
-Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/entity-sync-resolver.ts#L32)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:32](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/entity-sync-resolver.ts#L32)
 
 数据库级默认 `sync`（`rx.config.sync`）
 
@@ -33,7 +33,7 @@ Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:32](https://g
 resolve(target): SyncOptions | undefined;
 ```
 
-Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/entity-sync-resolver.ts#L45)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/entity-sync-resolver.ts#L45)
 
 解析目标实体的生效同步配置。
 
@@ -63,7 +63,7 @@ Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:45](https://g
 resolveType(target): RepositorySyncType;
 ```
 
-Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:57](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/entity-sync-resolver.ts#L57)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:57](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/entity-sync-resolver.ts#L57)
 
 解析目标实体的生效同步类型。
 

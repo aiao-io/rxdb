@@ -1,6 +1,6 @@
 # ListViewSettingsController
 
-Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view-settings.ts#L26)
+Defined in: [rx-model/src/entity-list/list-view-settings.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/list-view-settings.ts#L26)
 
 三框架共用的列表配置弹层定位、指针拖拽与键盘重排。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:26](https:/
 new ListViewSettingsController(root, options): ListViewSettingsController;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view-settings.ts#L34)
+Defined in: [rx-model/src/entity-list/list-view-settings.ts:34](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/list-view-settings.ts#L34)
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:34](https:/
 cancelDrag(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view-settings.ts#L71)
+Defined in: [rx-model/src/entity-list/list-view-settings.ts:71](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/list-view-settings.ts#L71)
 
 弹层关闭时丢弃尚未提交的拖拽。
 
@@ -49,7 +49,7 @@ Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:71](https:/
 dispose(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:60](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view-settings.ts#L60)
+Defined in: [rx-model/src/entity-list/list-view-settings.ts:60](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/list-view-settings.ts#L60)
 
 释放弹层与拖拽监听，取消尚未提交的拖拽。
 

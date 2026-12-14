@@ -4,7 +4,7 @@
 
 历史、撤销重做与分支。装上它，`rx.versionManager` 才存在。
 
-核心 `@aiao/rx` 保留的是**原语**：三张系统表（`AiaoRxBranch` / `AiaoRxChange` / `AiaoRxSync`）、变更编解码、冲突模型、同步资格判定，以及 `getCurrentBranch()`。这些东西并不专属历史子系统——变更日志触发器直接写 `branchId`，`AiaoRxChange.branch` 会生成真实的 `REFERENCES rxdb$rxdb_branch(id)` 外键，整条响应式增量链路都跑在 `rxdb_change` 上。搬进本包的是**消费者**：读历史、撤销重做、建/切/合/删分支。
+核心 `@aiao/rx` 保留的是**原语**：三张系统表（`AiaoRxBranch` / `AiaoRxChange` / `AiaoRxSync`）、变更编解码、冲突模型、同步资格判定，以及 `getCurrentBranch()`。这些东西并不专属历史子系统——变更日志触发器直接写 `branchId`，`AiaoRxChange.branch` 会生成真实的 `REFERENCES rx$rx_branch(id)` 外键，整条响应式增量链路都跑在 `rx_change` 上。搬进本包的是**消费者**：读历史、撤销重做、建/切/合/删分支。
 
 推拉同步的调度**不在这里**，它住在 [`@aiao/rx-plugin-sync`](/api/rx-plugin-sync/README.md)：`rx.syncManager.push()` / `.pull()` / `.sync()`。那个插件 `inject: ['plugin:history']`，反向没有依赖——本包不认识同步包。
 
@@ -75,7 +75,7 @@ await rx.versionManager.mergeBranch('feature-a');
 
 本包**不声明 `inject`**，所以它在 `init()` 里就装完；`@aiao/rx-plugin-sync` 声明了 `inject: ['plugin:history']`，要等本包装好才轮到它，那个槽位得 `await connect()` 之后才在。
 
-插件**不声明 `inject`**：`VersionManager.init()` 只挂监听与订阅，一条适配器读写都不发。声明 `adapter:local` 会把安装推到引导链之后，而分支流必须在第一条 `rxdb_change` 事件到达之前就订阅上。
+插件**不声明 `inject`**：`VersionManager.init()` 只挂监听与订阅，一条适配器读写都不发。声明 `adapter:local` 会把安装推到引导链之后，而分支流必须在第一条 `rx_change` 事件到达之前就订阅上。
 
 `@aiao/rx-plugin-history` —— 历史、撤销重做与分支。
 
@@ -84,7 +84,7 @@ await rx.versionManager.mergeBranch('feature-a');
 核心 `@aiao/rx` 只保留**原语**：三张系统表（AiaoRxBranch / `AiaoRxChange` /
 `AiaoRxSync`）、变更编解码、冲突模型与同步资格判定。原因是这些东西并不属于历史子系统 ——
 变更日志触发器直接写 `branchId`，`AiaoRxChange.branch` 会生成真实的
-`REFERENCES rxdb$rxdb_branch(id)` 外键，整条响应式增量链路都跑在 `rxdb_change` 上。
+`REFERENCES rx$rx_branch(id)` 外键，整条响应式增量链路都跑在 `rx_change` 上。
 
 搬进本包的是**消费者**：读历史、撤销重做、建/切/合/删分支。
 

@@ -1,6 +1,6 @@
 # ShellTheme
 
-Defined in: [packages/rx-admin/src/shell/types.ts:91](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L91)
+Defined in: [rx-admin/src/shell/types.ts:91](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L91)
 
 主题控制。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:91](https://github.com/aiao-io
 readonly darkName: string | undefined;
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L99)
+Defined in: [rx-admin/src/shell/types.ts:99](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L99)
 
 半深色侧栏 / 顶栏使用的深色主题名；可选主题里没有深色主题时为 `undefined`。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:99](https://github.com/aiao-io
 readonly isDark: ReadableStore<boolean>;
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L97)
+Defined in: [rx-admin/src/shell/types.ts:97](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L97)
 
 当前是否深色。
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:97](https://github.com/aiao-io
 readonly options: readonly ThemeOption[];
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L93)
+Defined in: [rx-admin/src/shell/types.ts:93](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L93)
 
 可选主题。
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:93](https://github.com/aiao-io
 readonly resolved: ReadableStore<string>;
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L95)
+Defined in: [rx-admin/src/shell/types.ts:95](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L95)
 
 已解析的具体主题名（`system` 已按系统明暗解析）。
 
@@ -60,7 +60,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:95](https://github.com/aiao-io
 cycle(): void;
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:106](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L106)
+Defined in: [rx-admin/src/shell/types.ts:106](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L106)
 
 在 system → 浅色 → 深色 之间循环。
 
@@ -76,7 +76,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:106](https://github.com/aiao-i
 label(name): string;
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:111](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L111)
+Defined in: [rx-admin/src/shell/types.ts:111](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L111)
 
 主题的显示名。
 
@@ -98,7 +98,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:111](https://github.com/aiao-i
 set(name): void;
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:104](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L104)
+Defined in: [rx-admin/src/shell/types.ts:104](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L104)
 
 选择主题。
 

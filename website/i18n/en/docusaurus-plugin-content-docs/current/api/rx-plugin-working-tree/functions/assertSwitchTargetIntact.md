@@ -4,7 +4,7 @@
 function assertSwitchTargetIntact(executor, targetBranchId): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:138](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L138)
+Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:138](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L138)
 
 校验**目标**分支的提交图可达完好（FR-051、SC-013）。
 

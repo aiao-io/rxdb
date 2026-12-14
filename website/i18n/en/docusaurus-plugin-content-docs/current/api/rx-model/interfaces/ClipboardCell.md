@@ -1,6 +1,6 @@
 # ClipboardCell
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L124)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:124](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L124)
 
 单个单元格的剪贴板快照
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:124](h
 cellType: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:132](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L132)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:132](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L132)
 
 单元格类型
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:132](h
 col: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:126](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L126)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:126](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L126)
 
 列索引
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:126](h
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:128](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L128)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:128](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L128)
 
 字段名
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:128](h
 propertyType?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:134](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L134)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:134](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L134)
 
 属性类型
 
@@ -60,6 +60,6 @@ Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:134](h
 value: unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:130](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L130)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:130](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L130)
 
 单元格值

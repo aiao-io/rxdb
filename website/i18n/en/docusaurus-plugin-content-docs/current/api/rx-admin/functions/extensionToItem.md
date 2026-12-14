@@ -4,7 +4,7 @@
 function extensionToItem(extension): PreferenceItem;
 ```
 
-Defined in: [packages/rx-admin/src/preferences/schema/extension.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/preferences/schema/extension.ts#L59)
+Defined in: [rx-admin/src/preferences/schema/extension.ts:59](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/preferences/schema/extension.ts#L59)
 
 把扩展声明转成偏好项，渲染在「拓展」页签。
 

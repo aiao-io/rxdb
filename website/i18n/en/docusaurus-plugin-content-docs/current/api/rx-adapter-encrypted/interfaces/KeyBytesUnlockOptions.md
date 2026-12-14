@@ -1,6 +1,6 @@
 # KeyBytesUnlockOptions
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/keyring.ts#L75)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:75](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/keyring.ts#L75)
 
 通过恰好 32 字节的原始 AES-GCM-256 密钥解锁。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:75](https://github.com
 idleTimeoutMs?: number;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:60](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/keyring.ts#L60)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:60](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/keyring.ts#L60)
 
 #### Inherited from
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:60](https://github.com
 keyBytes: Uint8Array;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/keyring.ts#L76)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:76](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/keyring.ts#L76)
 
 ---
 
@@ -40,7 +40,7 @@ Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:76](https://github.com
 legacyEnvelopePolicy?: LegacyEnvelopePolicy;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/keyring.ts#L61)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:61](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/keyring.ts#L61)
 
 #### Inherited from
 

@@ -1,6 +1,6 @@
 # BomMapScope
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:925](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L925)
+Defined in: [rx-plugin-bom/src/entities.ts:925](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L925)
 
 EBOM↔MBOM 变换范围（`bom$bom_map_scope`，US-516）：一对根级头
 `(ebom_root_header_id, mbom_root_header_id)`，两侧 org 相同、父件同一物料（修订可不同）；
@@ -84,7 +84,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 ebomRootHeaderId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:927](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L927)
+Defined in: [rx-plugin-bom/src/entities.ts:927](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L927)
 
 ---
 
@@ -111,7 +111,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 mbomRootHeaderId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:928](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L928)
+Defined in: [rx-plugin-bom/src/entities.ts:928](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L928)
 
 ---
 
@@ -121,7 +121,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:928](https://github.com/aiao
 orgId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:926](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L926)
+Defined in: [rx-plugin-bom/src/entities.ts:926](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L926)
 
 ---
 

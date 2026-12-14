@@ -4,7 +4,7 @@
 function watermarkBackground(content): string;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/watermark.ts:57](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/watermark.ts#L57)
+Defined in: [rx-admin/src/widgets/watermark.ts:57](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/watermark.ts#L57)
 
 生成可直接用作 `background-image` 的 CSS `url(...)`。
 

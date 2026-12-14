@@ -1,6 +1,6 @@
 # BomRoutingOperation
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:701](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L701)
+Defined in: [rx-plugin-bom/src/entities.ts:701](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L701)
 
 工序（`bom$routing_operation`，US-524 阶段 A/D）：`(routingId, operationSeq)` 唯一；
 引用完整性指向工作中心；工序损耗与每道工序各自的 `scrap_convention`（D，与 US-511 同一记法）。
@@ -78,7 +78,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 description: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:703](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L703)
+Defined in: [rx-plugin-bom/src/entities.ts:703](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L703)
 
 ---
 
@@ -88,7 +88,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:703](https://github.com/aiao
 fixedTime: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:710](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L710)
+Defined in: [rx-plugin-bom/src/entities.ts:710](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L710)
 
 ---
 
@@ -115,7 +115,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 operationScrap: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:704](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L704)
+Defined in: [rx-plugin-bom/src/entities.ts:704](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L704)
 
 ---
 
@@ -125,7 +125,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:704](https://github.com/aiao
 operationSeq: number;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:702](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L702)
+Defined in: [rx-plugin-bom/src/entities.ts:702](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L702)
 
 ---
 
@@ -175,7 +175,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 routingId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:712](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L712)
+Defined in: [rx-plugin-bom/src/entities.ts:712](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L712)
 
 ---
 
@@ -185,7 +185,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:712](https://github.com/aiao
 runTime: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:709](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L709)
+Defined in: [rx-plugin-bom/src/entities.ts:709](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L709)
 
 ---
 
@@ -221,7 +221,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 scrapConvention: 'additive' | 'yield';
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:705](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L705)
+Defined in: [rx-plugin-bom/src/entities.ts:705](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L705)
 
 ---
 
@@ -231,7 +231,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:705](https://github.com/aiao
 setupTime: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:708](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L708)
+Defined in: [rx-plugin-bom/src/entities.ts:708](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L708)
 
 ---
 
@@ -241,7 +241,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:708](https://github.com/aiao
 timeUom: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:711](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L711)
+Defined in: [rx-plugin-bom/src/entities.ts:711](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L711)
 
 ---
 
@@ -285,7 +285,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 workCenterId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:713](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L713)
+Defined in: [rx-plugin-bom/src/entities.ts:713](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L713)
 
 ---
 

@@ -1,6 +1,6 @@
 # RestHandlersOptions
 
-Defined in: [packages/rx-adapter-http/src/rest.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/rest.ts#L44)
+Defined in: [rx-adapter-http/src/rest.ts:44](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/rest.ts#L44)
 
 [createRestHandlers](/api/rx-adapter-http/functions/createRestHandlers.md) 的配置。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-adapter-http/src/rest.ts:44](https://github.com/aiao-io
 resources?: Record<string, string>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/rest.ts#L55)
+Defined in: [rx-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/rest.ts#L55)
 
 实体名 → 资源路径片段，例如 `{ Recipe: 'recipes' }`。
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-adapter-http/src/rest.ts:55](https://github.com/aiao-io
 templates?: object;
 ```
 
-Defined in: [packages/rx-adapter-http/src/rest.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/rest.ts#L71)
+Defined in: [rx-adapter-http/src/rest.ts:71](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/rest.ts#L71)
 
 逐操作覆盖路径与方法。
 

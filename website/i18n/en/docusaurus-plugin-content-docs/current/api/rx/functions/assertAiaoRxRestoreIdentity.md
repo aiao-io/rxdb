@@ -4,16 +4,16 @@
 function assertAiaoRxRestoreIdentity(rx, migrationNames): void;
 ```
 
-Defined in: [packages/rx/src/backup/backup-target.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup-target.ts#L64)
+Defined in: [rx/src/backup/backup-target.ts:64](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup-target.ts#L64)
 
 恢复之前核对归档里的库绑定的身份（US-040）：库绑定了别的身份就拒绝，一个身份的备份不能恢复进另一个身份的库。
 
 ## Parameters
 
-| Parameter        | Type                                  | Description                                                |
-| ---------------- | ------------------------------------- | ---------------------------------------------------------- |
-| `rx`             | [`AiaoRx`](/api/rx/classes/AiaoRx.md) | 恢复目标的实例                                             |
-| `migrationNames` | readonly `string`[]                   | 恢复出来的库里 `rxdb_migration` 全表的 `name` 列，顺序无关 |
+| Parameter        | Type                                  | Description                                              |
+| ---------------- | ------------------------------------- | -------------------------------------------------------- |
+| `rx`             | [`AiaoRx`](/api/rx/classes/AiaoRx.md) | 恢复目标的实例                                           |
+| `migrationNames` | readonly `string`[]                   | 恢复出来的库里 `rx_migration` 全表的 `name` 列，顺序无关 |
 
 ## Returns
 

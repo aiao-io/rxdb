@@ -4,7 +4,7 @@
 function isRemoteNewer(remoteUpdatedAt, localUpdatedAt, context): boolean;
 ```
 
-Defined in: [packages/rx/src/repository/updated-at.utils.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/updated-at.utils.ts#L47)
+Defined in: [rx/src/repository/updated-at.utils.ts:47](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/updated-at.utils.ts#L47)
 
 判定远端记录是否比本地新。
 

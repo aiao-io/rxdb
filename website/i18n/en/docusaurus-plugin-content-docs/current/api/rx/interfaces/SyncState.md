@@ -1,6 +1,6 @@
 # SyncState
 
-Defined in: [packages/rx/src/sync-state.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L79)
+Defined in: [rx/src/sync-state.ts:79](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-state.ts#L79)
 
 同步状态快照
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/sync-state.ts:79](https://github.com/aiao-io/rxdb/b
 lastConflict: SyncConflict | null;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L95)
+Defined in: [rx/src/sync-state.ts:95](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-state.ts#L95)
 
 上一次冲突判定；不会被后续成功清空，它是历史事实
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx/src/sync-state.ts:95](https://github.com/aiao-io/rxdb/b
 lastError: Error | null;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L93)
+Defined in: [rx/src/sync-state.ts:93](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-state.ts#L93)
 
 上一次回推失败；成功一轮后清空
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx/src/sync-state.ts:93](https://github.com/aiao-io/rxdb/b
 lastRejections: readonly SyncRejection[];
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:103](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L103)
+Defined in: [rx/src/sync-state.ts:103](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-state.ts#L103)
 
 最近一轮有被拒的推送产生的被拒列表
 
@@ -53,7 +53,7 @@ Defined in: [packages/rx/src/sync-state.ts:103](https://github.com/aiao-io/rxdb/
 online: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L81)
+Defined in: [rx/src/sync-state.ts:81](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-state.ts#L81)
 
 远端当前是否可达
 
@@ -65,7 +65,7 @@ Defined in: [packages/rx/src/sync-state.ts:81](https://github.com/aiao-io/rxdb/b
 pendingCount: number;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:89](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L89)
+Defined in: [rx/src/sync-state.ts:89](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-state.ts#L89)
 
 两条推送路径合计仍未推到远端的记录数
 
@@ -82,6 +82,6 @@ QueryCache 出站队列逐行重放，一行一条。
 syncing: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:91](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L91)
+Defined in: [rx/src/sync-state.ts:91](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-state.ts#L91)
 
 是否有一轮回推正在进行

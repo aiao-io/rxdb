@@ -1,6 +1,6 @@
 # StorageConflictError
 
-Defined in: [packages/rx-plugin-storage/src/errors.ts:98](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L98)
+Defined in: [rx-plugin-storage/src/errors.ts:98](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-storage/src/errors.ts#L98)
 
 写操作命中已存在目标且未允许 overwrite 时抛出。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-plugin-storage/src/errors.ts:98](https://github.com/aia
 new StorageConflictError(opfsPath): StorageConflictError;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/errors.ts:103](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L103)
+Defined in: [rx-plugin-storage/src/errors.ts:103](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-storage/src/errors.ts#L103)
 
 创建目标冲突错误。
 
@@ -84,7 +84,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly opfsPath: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/errors.ts:100](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L100)
+Defined in: [rx-plugin-storage/src/errors.ts:100](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-storage/src/errors.ts#L100)
 
 冲突目标的规范化 OPFS 相对路径。
 

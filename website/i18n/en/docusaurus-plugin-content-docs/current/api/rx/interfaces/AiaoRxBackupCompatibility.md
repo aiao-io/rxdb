@@ -1,6 +1,6 @@
 # AiaoRxBackupCompatibility
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:82](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L82)
+Defined in: [rx/src/backup/backup.interface.ts:79](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L79)
 
 目标侧的兼容性期望，由 adapter 按预先提供的目标配置算出。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:82](https://github.com/a
 readonly adapterName: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L83)
+Defined in: [rx/src/backup/backup.interface.ts:80](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L80)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:83](https://github.com/a
 readonly authDomain: string | null;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:94](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L94)
+Defined in: [rx/src/backup/backup.interface.ts:91](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L91)
 
 目标的加密认证域；目标实体没有加密列时为 `null`。
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:94](https://github.com/a
 readonly changeCodecVersion: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:89](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L89)
+Defined in: [rx/src/backup/backup.interface.ts:86](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L86)
 
 ---
 
@@ -44,7 +44,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:89](https://github.com/a
 readonly constraintFingerprint: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:92](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L92)
+Defined in: [rx/src/backup/backup.interface.ts:89](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L89)
 
 目标的实体级存储约束指纹（[getAiaoRxBackupConstraintFingerprint](/api/rx/functions/getAiaoRxBackupConstraintFingerprint.md)）。
 
@@ -56,7 +56,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:92](https://github.com/a
 readonly engine: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L84)
+Defined in: [rx/src/backup/backup.interface.ts:81](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L81)
 
 ---
 
@@ -66,7 +66,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:84](https://github.com/a
 readonly engineCompatibility: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L85)
+Defined in: [rx/src/backup/backup.interface.ts:82](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L82)
 
 ---
 
@@ -76,7 +76,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:85](https://github.com/a
 readonly extensions: readonly string[];
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L87)
+Defined in: [rx/src/backup/backup.interface.ts:84](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L84)
 
 目标能提供的扩展。
 
@@ -88,7 +88,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:87](https://github.com/a
 readonly schemaFingerprint: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L90)
+Defined in: [rx/src/backup/backup.interface.ts:87](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L87)
 
 ---
 
@@ -98,4 +98,4 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:90](https://github.com/a
 readonly systemSchemaVersion: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:88](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L88)
+Defined in: [rx/src/backup/backup.interface.ts:85](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L85)

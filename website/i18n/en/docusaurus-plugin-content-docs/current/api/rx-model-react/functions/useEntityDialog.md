@@ -4,7 +4,7 @@
 function useEntityDialog<TResult, TData>(options?): UseEntityDialogResult<TResult, TData>;
 ```
 
-Defined in: [packages/rx-model-react/src/headless.ts:138](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/headless.ts#L138)
+Defined in: [rx-model-react/src/headless.ts:138](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/headless.ts#L138)
 
 React 对话框生命周期绑定。
 

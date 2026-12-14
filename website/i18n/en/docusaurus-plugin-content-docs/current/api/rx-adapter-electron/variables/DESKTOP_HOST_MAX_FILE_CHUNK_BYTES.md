@@ -4,7 +4,7 @@
 const DESKTOP_HOST_MAX_FILE_CHUNK_BYTES: number;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:33
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:44
 
 单帧文件读写的字节上限。
 

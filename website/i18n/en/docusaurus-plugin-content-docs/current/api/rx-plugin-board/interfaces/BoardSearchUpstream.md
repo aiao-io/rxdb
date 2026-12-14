@@ -1,6 +1,6 @@
 # BoardSearchUpstream
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/search/board-search-source.ts#L41)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/search/board-search-source.ts#L41)
 
 上游全文源：取全部命中所需的单 collection 检索（插件实例或测试替身）。
 
@@ -16,7 +16,7 @@ searchCollection(
 ): SearchHandle;
 ```
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/search/board-search-source.ts#L42)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:42](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/search/board-search-source.ts#L42)
 
 #### Parameters
 

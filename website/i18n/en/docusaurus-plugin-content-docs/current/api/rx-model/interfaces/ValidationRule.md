@@ -1,6 +1,6 @@
 # ValidationRule
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L8)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:8](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L8)
 
 验证规则
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 appliesTo?: PropertyType[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L17)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:17](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L17)
 
 适用的字段类型（可选，undefined 表示适用于所有类型）
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 message: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L22)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:22](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L22)
 
 错误消息
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 messageKey?: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L25)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L25)
 
 内置文案目录键。
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 name: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L12)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:12](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L12)
 
 规则名称
 
@@ -60,7 +60,7 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 validate: context => boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L31)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:31](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L31)
 
 验证函数
 

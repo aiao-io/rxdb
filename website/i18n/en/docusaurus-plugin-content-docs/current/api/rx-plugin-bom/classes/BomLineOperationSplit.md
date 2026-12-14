@@ -1,6 +1,6 @@
 # BomLineOperationSplit
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:741](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L741)
+Defined in: [rx-plugin-bom/src/entities.ts:741](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L741)
 
 投料分摊（`bom$bom_line_operation_split`，US-520）：一个发生项按比例分摊到多道工序；
 分摊对象是工序损耗前的量（G'），各份额之和 = 1（发布转移校验）。
@@ -95,7 +95,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 occurrenceId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:744](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L744)
+Defined in: [rx-plugin-bom/src/entities.ts:744](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L744)
 
 ---
 
@@ -105,7 +105,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:744](https://github.com/aiao
 operationSeq: number;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:742](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L742)
+Defined in: [rx-plugin-bom/src/entities.ts:742](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L742)
 
 ---
 
@@ -115,7 +115,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:742](https://github.com/aiao
 ratio: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:743](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L743)
+Defined in: [rx-plugin-bom/src/entities.ts:743](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L743)
 
 ---
 

@@ -6,7 +6,7 @@
 function omitBy<T, K>(object, predicate): Omit<T, K>;
 ```
 
-Defined in: [packages/utils/src/object/omitBy.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/object/omitBy.ts#L10)
+Defined in: [utils/src/object/omitBy.ts:10](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/object/omitBy.ts#L10)
 
 创建排除满足断言属性后的新对象（键类型谓词重载）
 
@@ -38,7 +38,7 @@ Defined in: [packages/utils/src/object/omitBy.ts:10](https://github.com/aiao-io/
 function omitBy<T>(object, predicate): Partial<T>;
 ```
 
-Defined in: [packages/utils/src/object/omitBy.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/object/omitBy.ts#L25)
+Defined in: [utils/src/object/omitBy.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/object/omitBy.ts#L25)
 
 创建排除满足断言属性后的新对象
 

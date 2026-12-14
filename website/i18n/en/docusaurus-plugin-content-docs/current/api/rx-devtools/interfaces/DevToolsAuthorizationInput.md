@@ -1,6 +1,6 @@
 # DevToolsAuthorizationInput
 
-Defined in: [packages/rx-devtools/src/v2/authorization.ts:105](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/authorization.ts#L105)
+Defined in: [rx-devtools/src/v2/authorization.ts:105](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/authorization.ts#L105)
 
 一次操作授权的输入；三项配置全部来自本地，`domain` / `operation` 来自 wire。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-devtools/src/v2/authorization.ts:105](https://github.co
 readonly capability: DevToolsCapability;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/authorization.ts:107](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/authorization.ts#L107)
+Defined in: [rx-devtools/src/v2/authorization.ts:107](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/authorization.ts#L107)
 
 本地配置的档位。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-devtools/src/v2/authorization.ts:107](https://github.co
 readonly descriptors: readonly DevToolsProviderDescriptor[];
 ```
 
-Defined in: [packages/rx-devtools/src/v2/authorization.ts:111](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/authorization.ts#L111)
+Defined in: [rx-devtools/src/v2/authorization.ts:111](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/authorization.ts#L111)
 
 本 session 存在的 provider 声明。
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-devtools/src/v2/authorization.ts:111](https://github.co
 readonly domain: "database" | "files" | "settings";
 ```
 
-Defined in: [packages/rx-devtools/src/v2/authorization.ts:113](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/authorization.ts#L113)
+Defined in: [rx-devtools/src/v2/authorization.ts:113](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/authorization.ts#L113)
 
 请求的领域。
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-devtools/src/v2/authorization.ts:113](https://github.co
 readonly mutationPolicy: DevToolsMutationPolicy;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/authorization.ts:109](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/authorization.ts#L109)
+Defined in: [rx-devtools/src/v2/authorization.ts:109](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/authorization.ts#L109)
 
 本地配置的写入开关。
 
@@ -60,6 +60,6 @@ Defined in: [packages/rx-devtools/src/v2/authorization.ts:109](https://github.co
 readonly operation: string;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/authorization.ts:115](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/authorization.ts#L115)
+Defined in: [rx-devtools/src/v2/authorization.ts:115](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/authorization.ts#L115)
 
 请求的操作名；wire 上可能是任意字符串。

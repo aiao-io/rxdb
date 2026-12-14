@@ -4,7 +4,7 @@
 function withTriggersDisabled<T>(adapter, tx, body, tableSet?): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L93)
+Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L93)
 
 在触发器停用的窗口内执行一段写入：删触发器 → 跑 `body` → 重建触发器。
 
@@ -45,7 +45,7 @@ AggregateError `body` 与触发器重建**都**失败时抛出：`errors` 为
 ## Remarks
 
 用于「把远端副本抄进本地表」的路径：拉取回填与 QueryCache 的缓存写入都不是本地变更，
-不该进 `rxdb_change`。表上的 `AFTER INSERT/UPDATE/DELETE` 触发器不区分写入来源，
+不该进 `rx_change`。表上的 `AFTER INSERT/UPDATE/DELETE` 触发器不区分写入来源，
 唯一的抑制手段就是在写入期间把它们摘掉。
 
 **三步必须与写入同事务**：拆成两次 `runInTransaction` 会在 C2 嵌套事务下自死锁

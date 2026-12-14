@@ -4,7 +4,7 @@
 function useFindDescendants<T>(EntityType, options): AiaoRxResource<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-plugin-tree-react/src/use-tree.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree-react/src/use-tree.ts#L23)
+Defined in: [rx-plugin-tree-react/src/use-tree.ts:23](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-tree-react/src/use-tree.ts#L23)
 
 查找树实体的全部后代。
 

@@ -1,6 +1,6 @@
 # BomInstanceTraceTarget
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L43)
+Defined in: [rx-plugin-bom/src/instance.ts:43](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L43)
 
 至少一个非空过滤条件；多个条件同时满足才匹配。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-bom/src/instance.ts:43](https://github.com/aiao-
 itemRevisionId?: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L46)
+Defined in: [rx-plugin-bom/src/instance.ts:46](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L46)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-bom/src/instance.ts:46](https://github.com/aiao-
 lotCode?: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L45)
+Defined in: [rx-plugin-bom/src/instance.ts:45](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L45)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-plugin-bom/src/instance.ts:45](https://github.com/aiao-
 serialNumber?: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/instance.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L44)
+Defined in: [rx-plugin-bom/src/instance.ts:44](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/instance.ts#L44)

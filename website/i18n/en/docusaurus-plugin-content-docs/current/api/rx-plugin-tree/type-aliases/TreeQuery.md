@@ -8,7 +8,7 @@ sidebar_label: 'TreeQuery⟨T⟩'
 type TreeQuery<T> = FindDescendantsQuery<T> | FindAncestorsQuery<T> | CountDescendantsQuery<T> | CountAncestorsQuery<T>;
 ```
 
-Defined in: [packages/rx-plugin-tree/src/query/tree-query.interface.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L56)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:56](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L56)
 
 四支树查询任务的联合。
 

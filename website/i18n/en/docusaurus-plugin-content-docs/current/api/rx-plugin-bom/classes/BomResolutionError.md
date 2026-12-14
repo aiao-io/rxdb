@@ -1,6 +1,6 @@
 # BomResolutionError
 
-Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:115](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/resolution.ts#L115)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:115](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/resolution.ts#L115)
 
 解析 API 违约（缺 `as_of_date`、父修订未发布等）。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:115](https://githu
 new BomResolutionError(field, message): BomResolutionError;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:116](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/resolution.ts#L116)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:116](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/resolution.ts#L116)
 
 #### Parameters
 
@@ -55,7 +55,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly field: string | undefined;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:118](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/resolution.ts#L118)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:118](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/resolution.ts#L118)
 
 违约的上下文字段（如 `asOfDate`）。
 

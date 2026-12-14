@@ -1,6 +1,6 @@
 # AdapterEncryptionFacade
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:161](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L161)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:162](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L162)
 
 暴露在 `adapter.encryption` 上的开发者门面，内部转发给 `Keyring`。
 如果数据库中没有实体声明加密列，所有方法都会抛
@@ -14,7 +14,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:161](https://
 readonly isLocked: boolean;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:164](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L164)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:165](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L165)
 
 ---
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:164](https://
 readonly lockChange$: Observable<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:165](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L165)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:166](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L166)
 
 ## Methods
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:165](https://
 lock(): void;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:163](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L163)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:164](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L164)
 
 #### Returns
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:163](https://
 unlock(opts): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:162](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L162)
+Defined in: [rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts:163](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts#L163)
 
 #### Parameters
 

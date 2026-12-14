@@ -4,7 +4,7 @@
 type OpfsFallback = 'memory' | 'throw';
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L55)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:55](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L55)
 
 当 OPFS 后端数据库无法打开时的行为（例如浏览器不支持 `Atomics.wait`、
 缺少 `crossOriginIsolated` 等）。

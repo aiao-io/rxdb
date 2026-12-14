@@ -1,6 +1,6 @@
 # WaSqliteMiniProgramOptions
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:227](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L227)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:227](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L227)
 
 微信小程序版 wa-sqlite adapter 配置（微信便利形状）。
 
@@ -20,7 +20,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:227](
 cacheSizeKb?: number;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:215](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L215)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:215](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L215)
 
 SQLite 页缓存，单位 KB。
 
@@ -36,9 +36,9 @@ SQLite 页缓存，单位 KB。
 databaseRoot?: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:213](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L213)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:213](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L213)
 
-数据库文件目录。默认 `${host.userDataPath}/rxdb-wa-sqlite`（微信为 `wx.env.USER_DATA_PATH`）。
+数据库文件目录。默认 `${host.userDataPath}/rx-wa-sqlite`（微信为 `wx.env.USER_DATA_PATH`）。
 
 #### Inherited from
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:213](
 host?: undefined;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:234](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L234)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:234](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L234)
 
 与 `wechat` 互斥。
 
@@ -64,7 +64,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:234](
 moduleFactory: WaSqliteModuleFactory;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:207](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L207)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:207](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L207)
 
 同步 wa-sqlite 模块工厂，取自 `loadSubframeModuleFactory()`。
 
@@ -80,7 +80,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:207](
 repositories?: Record<string, WaSqliteMiniProgramRepositoryConstructor<RepositoryBase<AnyEntityType>>>;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:217](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L217)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:217](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L217)
 
 覆盖默认仓库实现。
 
@@ -96,7 +96,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:217](
 wasmPath?: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:211](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L211)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:211](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L211)
 
 代码包内 wasm 路径。小程序 WASM 运行时不接受 URL 或 ArrayBuffer。
 
@@ -112,7 +112,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:211](
 wasmRuntime: MiniProgramWasmRuntime;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:209](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L209)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:209](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L209)
 
 小程序 WASM 运行时，微信为全局 `WXWebAssembly`，抖音为 `TTWebAssembly`。
 
@@ -128,7 +128,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:209](
 wechat: MiniProgramWechatApi;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:232](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L232)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:232](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L232)
 
 微信小程序全局 `wx`，是 `host: createWechatMiniProgramHost(wx)` 的便利形状。
 显式注入，避免把平台全局藏进库内部。

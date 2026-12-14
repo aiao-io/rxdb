@@ -1,6 +1,6 @@
 # AiaoRxPluginHistory
 
-Defined in: [packages/rx-plugin-history/src/plugin.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/plugin.ts#L37)
+Defined in: [rx-plugin-history/src/plugin.ts:37](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-history/src/plugin.ts#L37)
 
 历史 / 撤销重做 / 分支插件。
 
@@ -8,7 +8,7 @@ Defined in: [packages/rx-plugin-history/src/plugin.ts:37](https://github.com/aia
 
 **不声明 `inject`**：`VersionManager.init()` 只挂事件监听与订阅，一条适配器读写都不发。
 声明 `adapter:local` 会把安装推到引导链之后，而 `HistoryManager` 的分支流必须在第一条
-`rxdb_change` 事件到达之前就已经订阅上——装晚了，那一批变更不进历史。这也正是搬进插件
+`rx_change` 事件到达之前就已经订阅上——装晚了，那一批变更不进历史。这也正是搬进插件
 之前的时序：核心在构造器里 `new VersionManager()`、在 `init()` 里调 `init()`，
 两者都早于 `schemaManager.init()`。
 
@@ -64,7 +64,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:184
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [packages/rx-plugin-history/src/plugin.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/plugin.ts#L38)
+Defined in: [rx-plugin-history/src/plugin.ts:38](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-history/src/plugin.ts#L38)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -89,7 +89,7 @@ Defined in: [packages/rx-plugin-history/src/plugin.ts:38](https://github.com/aia
 name: Uncapitalize<string> = 'history';
 ```
 
-Defined in: [packages/rx-plugin-history/src/plugin.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/plugin.ts#L39)
+Defined in: [rx-plugin-history/src/plugin.ts:39](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-history/src/plugin.ts#L39)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -119,7 +119,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 install(scope): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/plugin.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/plugin.ts#L41)
+Defined in: [rx-plugin-history/src/plugin.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-history/src/plugin.ts#L41)
 
 安装插件。
 

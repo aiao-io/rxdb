@@ -1,6 +1,6 @@
 # CreateHandler
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:176](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L176)
+Defined in: [rx-adapter-http/src/http.interface.ts:176](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L176)
 
 `create` 的协议 mapping。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:176](https://github.
 parse(body, ctx): unknown;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:188](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L188)
+Defined in: [rx-adapter-http/src/http.interface.ts:188](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L188)
 
 解析响应体为**写入后**的完整实体（远端可能补了 id / updatedAt）。
 
@@ -43,7 +43,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:188](https://github.
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:177](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L177)
+Defined in: [rx-adapter-http/src/http.interface.ts:177](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L177)
 
 #### Parameters
 

@@ -1,6 +1,6 @@
 # TabsResult
 
-Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/tabs/tabs-ops.ts#L24)
+Defined in: [rx-admin/src/tabs/tabs-ops.ts:24](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/tabs/tabs-ops.ts#L24)
 
 页签操作的结果：新状态，以及关闭当前页签后应跳转到的地址。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:24](https://github.com/aiao-
 readonly next?: string | null;
 ```
 
-Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/tabs/tabs-ops.ts#L28)
+Defined in: [rx-admin/src/tabs/tabs-ops.ts:28](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/tabs/tabs-ops.ts#L28)
 
 活动页签被关闭时的下一个地址；`null` 表示无页签可去，由调用方决定（通常回首页）。
 
@@ -24,6 +24,6 @@ Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:28](https://github.com/aiao-
 readonly state: TabsState;
 ```
 
-Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/tabs/tabs-ops.ts#L26)
+Defined in: [rx-admin/src/tabs/tabs-ops.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/tabs/tabs-ops.ts#L26)
 
 新状态。

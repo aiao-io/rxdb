@@ -1,6 +1,6 @@
 # HistoryRevisionInput
 
-Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L41)
+Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/history-loader.ts#L41)
 
 一条历史修订输入。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:41](https://gi
 createdAt?: Date;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L49)
+Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:49](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/history-loader.ts#L49)
 
 固定审计时间戳（US-525 AC#1）；缺省走系统时钟。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:49](https://gi
 defaultPhantom?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L45)
+Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:45](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/history-loader.ts#L45)
 
 ---
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:45](https://gi
 effectiveFrom: Date;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L44)
+Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:44](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/history-loader.ts#L44)
 
 ---
 
@@ -44,7 +44,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:44](https://gi
 id?: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L47)
+Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:47](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/history-loader.ts#L47)
 
 确定性装载的显式 id（US-525 种子）；缺省走 uuid 默认值。
 
@@ -56,7 +56,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:47](https://gi
 itemId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L42)
+Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:42](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/history-loader.ts#L42)
 
 ---
 
@@ -66,7 +66,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:42](https://gi
 revisionNo: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L43)
+Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:43](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/history-loader.ts#L43)
 
 ---
 
@@ -76,4 +76,4 @@ Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:43](https://gi
 updatedAt?: Date;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L50)
+Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:50](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/history-loader.ts#L50)

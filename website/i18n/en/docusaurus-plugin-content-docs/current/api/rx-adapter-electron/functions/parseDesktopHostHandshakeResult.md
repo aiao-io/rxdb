@@ -4,7 +4,7 @@
 function parseDesktopHostHandshakeResult(value): DesktopHostHandshakeResult;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:465
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:478
 
 校验 `handshake` 响应。
 

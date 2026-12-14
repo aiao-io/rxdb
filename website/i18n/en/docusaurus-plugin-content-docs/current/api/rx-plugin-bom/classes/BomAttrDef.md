@@ -1,6 +1,6 @@
 # BomAttrDef
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1120](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1120)
+Defined in: [rx-plugin-bom/src/entities.ts:1120](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1120)
 
 扩展属性声明（`bom$attr_def`，US-519）：`(code, appliesTo)` 唯一（同一 code 可跨作用域，
 AC#6）；写入期按声明校验（枚举/必填/作用域）；过滤查询按 `data_type` 比较。
@@ -49,7 +49,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 appliesTo: 'bom_line_occurrence' | 'bom_header' | 'item';
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1125](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1125)
+Defined in: [rx-plugin-bom/src/entities.ts:1125](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1125)
 
 ---
 
@@ -59,7 +59,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:1125](https://github.com/aia
 code: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1121](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1121)
+Defined in: [rx-plugin-bom/src/entities.ts:1121](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1121)
 
 ---
 
@@ -103,7 +103,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 dataType: 'string' | 'number' | 'boolean' | 'date';
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1122](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1122)
+Defined in: [rx-plugin-bom/src/entities.ts:1122](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1122)
 
 ---
 
@@ -113,7 +113,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:1122](https://github.com/aia
 enumValues: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1124)
+Defined in: [rx-plugin-bom/src/entities.ts:1124](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1124)
 
 ---
 
@@ -160,7 +160,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:97
 required: boolean;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1123](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1123)
+Defined in: [rx-plugin-bom/src/entities.ts:1123](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1123)
 
 ---
 
@@ -216,7 +216,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 unit: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1126](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1126)
+Defined in: [rx-plugin-bom/src/entities.ts:1126](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1126)
 
 ---
 

@@ -1,6 +1,6 @@
 # BoardShellConfirm
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-shell.ts#L37)
+Defined in: [rx-plugin-board/src/board-shell.ts:37](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/board-shell.ts#L37)
 
 待用户确认的外壳操作（应用内确认对话框，不用浏览器原生弹窗）。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-board/src/board-shell.ts:37](https://github.com/
 readonly confirmLabel: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-shell.ts#L43)
+Defined in: [rx-plugin-board/src/board-shell.ts:43](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/board-shell.ts#L43)
 
 确认按钮文字。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-plugin-board/src/board-shell.ts:43](https://github.com/
 readonly message: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-shell.ts#L41)
+Defined in: [rx-plugin-board/src/board-shell.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/board-shell.ts#L41)
 
 确认之后会发生什么（一句话）。
 
@@ -36,6 +36,6 @@ Defined in: [packages/rx-plugin-board/src/board-shell.ts:41](https://github.com/
 readonly title: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-shell.ts#L39)
+Defined in: [rx-plugin-board/src/board-shell.ts:39](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/board-shell.ts#L39)
 
 对话框标题。

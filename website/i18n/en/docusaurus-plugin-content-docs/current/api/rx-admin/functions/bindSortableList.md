@@ -4,7 +4,7 @@
 function bindSortableList(list, options): () => void;
 ```
 
-Defined in: [packages/rx-admin/src/sortable/sortable-list.ts:151](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/sortable/sortable-list.ts#L151)
+Defined in: [rx-admin/src/sortable/sortable-list.ts:151](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/sortable/sortable-list.ts#L151)
 
 给列表绑定拖放排序：页签栏与偏好里的部件列表共用，两处的拖动效果因此一致。
 

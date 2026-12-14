@@ -1,6 +1,6 @@
 # EncryptArgs
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:94](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/keyring.ts#L94)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:94](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/keyring.ts#L94)
 
 单元格加密参数。除明文字节外，其余字段共同组成 v2 AAD 身份，解密时必须完全一致。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:94](https://github.com
 columnName: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:98](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/keyring.ts#L98)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:98](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/keyring.ts#L98)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:98](https://github.com
 entityNamespace: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/keyring.ts#L96)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:96](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/keyring.ts#L96)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:96](https://github.com
 plaintext: Uint8Array;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/keyring.ts#L95)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:95](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/keyring.ts#L95)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:95](https://github.com
 primaryKey: AiaoRxEntityId;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/keyring.ts#L99)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:99](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/keyring.ts#L99)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:99](https://github.com
 tableName: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/keyring.ts#L97)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:97](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/keyring.ts#L97)

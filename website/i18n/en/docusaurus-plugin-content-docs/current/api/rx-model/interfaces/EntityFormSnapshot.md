@@ -1,6 +1,6 @@
 # EntityFormSnapshot
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L28)
+Defined in: [rx-model/src/entity-form/headless.ts:28](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L28)
 
 表单状态快照，消费方可以直接映射到自己的控件。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:28](https://github.co
 readonly data: EntityFormData;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L36)
+Defined in: [rx-model/src/entity-form/headless.ts:36](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L36)
 
 当前表单值。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:36](https://github.co
 readonly dirty: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L44)
+Defined in: [rx-model/src/entity-form/headless.ts:44](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L44)
 
 数据是否相对最近一次输入发生变化。
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:44](https://github.co
 readonly errors: readonly FormFieldValidationError[];
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L40)
+Defined in: [rx-model/src/entity-form/headless.ts:40](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L40)
 
 当前字段错误。
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:40](https://github.co
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L32)
+Defined in: [rx-model/src/entity-form/headless.ts:32](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L32)
 
 完整字段配置。
 
@@ -60,7 +60,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:32](https://github.co
 readonly fieldStates: readonly EntityFormFieldSnapshot[];
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L34)
+Defined in: [rx-model/src/entity-form/headless.ts:34](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L34)
 
 每个字段当前值、错误、只读状态和默认展示文本。
 
@@ -72,7 +72,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:34](https://github.co
 readonly initialData: EntityFormData;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L38)
+Defined in: [rx-model/src/entity-form/headless.ts:38](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L38)
 
 最近一次输入数据，用于取消。
 
@@ -84,7 +84,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:38](https://github.co
 readonly mode: FormMode;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L30)
+Defined in: [rx-model/src/entity-form/headless.ts:30](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L30)
 
 当前模式。
 
@@ -96,7 +96,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:30](https://github.co
 readonly readonly: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L46)
+Defined in: [rx-model/src/entity-form/headless.ts:46](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L46)
 
 view 模式或字段只读时为 true。
 
@@ -108,6 +108,6 @@ view 模式或字段只读时为 true。
 readonly valid: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L42)
+Defined in: [rx-model/src/entity-form/headless.ts:42](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L42)
 
 当前数据是否通过校验。

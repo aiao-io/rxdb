@@ -1,6 +1,6 @@
 # MenuMoveColumnView
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:138](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/drop-resolution.ts#L138)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:138](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/drop-resolution.ts#L138)
 
 菜单式移动的列视图：完整任务序列，不需要几何。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:138](https://github
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/drop-resolution.ts#L139)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/drop-resolution.ts#L139)
 
 ---
 
@@ -26,4 +26,4 @@ Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:139](https://github
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/drop-resolution.ts#L140)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/drop-resolution.ts#L140)

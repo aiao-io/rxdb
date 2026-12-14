@@ -1,6 +1,6 @@
 # ParsedCombo
 
-Defined in: [packages/rx-admin/src/shortcuts/combo.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/combo.ts#L23)
+Defined in: [rx-admin/src/shortcuts/combo.ts:23](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shortcuts/combo.ts#L23)
 
 解析后的组合键。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-admin/src/shortcuts/combo.ts:23](https://github.com/aia
 readonly alt: boolean;
 ```
 
-Defined in: [packages/rx-admin/src/shortcuts/combo.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/combo.ts#L33)
+Defined in: [rx-admin/src/shortcuts/combo.ts:33](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shortcuts/combo.ts#L33)
 
 Alt / Option。
 
@@ -24,7 +24,7 @@ Alt / Option。
 readonly ctrl: boolean;
 ```
 
-Defined in: [packages/rx-admin/src/shortcuts/combo.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/combo.ts#L29)
+Defined in: [rx-admin/src/shortcuts/combo.ts:29](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shortcuts/combo.ts#L29)
 
 显式 Ctrl。
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-admin/src/shortcuts/combo.ts:29](https://github.com/aia
 readonly key: string;
 ```
 
-Defined in: [packages/rx-admin/src/shortcuts/combo.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/combo.ts#L25)
+Defined in: [rx-admin/src/shortcuts/combo.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shortcuts/combo.ts#L25)
 
 主键，小写的 `event.key` 形式。
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-admin/src/shortcuts/combo.ts:25](https://github.com/aia
 readonly meta: boolean;
 ```
 
-Defined in: [packages/rx-admin/src/shortcuts/combo.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/combo.ts#L31)
+Defined in: [rx-admin/src/shortcuts/combo.ts:31](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shortcuts/combo.ts#L31)
 
 显式 Meta。
 
@@ -60,7 +60,7 @@ Defined in: [packages/rx-admin/src/shortcuts/combo.ts:31](https://github.com/aia
 readonly mod: boolean;
 ```
 
-Defined in: [packages/rx-admin/src/shortcuts/combo.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/combo.ts#L27)
+Defined in: [rx-admin/src/shortcuts/combo.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shortcuts/combo.ts#L27)
 
 `Mod`：mac 为 Command，其他平台为 Ctrl。
 
@@ -72,6 +72,6 @@ Defined in: [packages/rx-admin/src/shortcuts/combo.ts:27](https://github.com/aia
 readonly shift: boolean;
 ```
 
-Defined in: [packages/rx-admin/src/shortcuts/combo.ts:35](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/combo.ts#L35)
+Defined in: [rx-admin/src/shortcuts/combo.ts:35](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shortcuts/combo.ts#L35)
 
 Shift。

@@ -1,6 +1,6 @@
 # BomSubstituteGroup
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:560](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L560)
+Defined in: [rx-plugin-bom/src/entities.ts:560](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L560)
 
 替代组（`bom$bom_substitute_group`，US-512 非 ECN 场景）。
 
@@ -50,7 +50,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 allowMix: boolean;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:563](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L563)
+Defined in: [rx-plugin-bom/src/entities.ts:563](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L563)
 
 ---
 
@@ -60,7 +60,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:563](https://github.com/aiao
 code: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:561](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L561)
+Defined in: [rx-plugin-bom/src/entities.ts:561](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L561)
 
 ---
 
@@ -104,7 +104,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 ecnInId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:564](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L564)
+Defined in: [rx-plugin-bom/src/entities.ts:564](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L564)
 
 ---
 
@@ -114,7 +114,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:564](https://github.com/aiao
 headerId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:565](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L565)
+Defined in: [rx-plugin-bom/src/entities.ts:565](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L565)
 
 ---
 
@@ -207,7 +207,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 strategy: 'priority' | 'proportional' | 'manual';
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:562](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L562)
+Defined in: [rx-plugin-bom/src/entities.ts:562](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L562)
 
 ---
 

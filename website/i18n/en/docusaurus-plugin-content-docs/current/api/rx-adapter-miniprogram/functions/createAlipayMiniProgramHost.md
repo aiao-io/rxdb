@@ -4,7 +4,7 @@
 function createAlipayMiniProgramHost(my, options): MiniProgramHost;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:68](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L68)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:68](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L68)
 
 把支付宝全局 `my` 适配成宿主。
 

@@ -1,6 +1,6 @@
 # AiaoRxPluginQueryCache
 
-Defined in: [packages/rx-plugin-querycache/src/plugin.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-querycache/src/plugin.ts#L23)
+Defined in: [rx-plugin-querycache/src/plugin.ts:23](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-querycache/src/plugin.ts#L23)
 
 QueryCache 读引擎插件。
 
@@ -50,7 +50,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:184
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [packages/rx-plugin-querycache/src/plugin.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-querycache/src/plugin.ts#L24)
+Defined in: [rx-plugin-querycache/src/plugin.ts:24](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-querycache/src/plugin.ts#L24)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -75,7 +75,7 @@ Defined in: [packages/rx-plugin-querycache/src/plugin.ts:24](https://github.com/
 name: Uncapitalize<string> = 'queryCache';
 ```
 
-Defined in: [packages/rx-plugin-querycache/src/plugin.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-querycache/src/plugin.ts#L25)
+Defined in: [rx-plugin-querycache/src/plugin.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-querycache/src/plugin.ts#L25)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -105,7 +105,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 install(scope): void;
 ```
 
-Defined in: [packages/rx-plugin-querycache/src/plugin.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-querycache/src/plugin.ts#L27)
+Defined in: [rx-plugin-querycache/src/plugin.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-querycache/src/plugin.ts#L27)
 
 安装插件。
 

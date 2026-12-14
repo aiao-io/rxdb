@@ -1,6 +1,6 @@
 # BomWorkCenter
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:616](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L616)
+Defined in: [rx-plugin-bom/src/entities.ts:616](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L616)
 
 工作中心（`bom$work_center`，US-524）：编码 + 组织，`(code, orgId)` 唯一；
 阶段 B 补成本属性——`overheadRate`（制费，US-514 的 `overhead(n, L)` 输入：按换算到
@@ -45,7 +45,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 code: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:617](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L617)
+Defined in: [rx-plugin-bom/src/entities.ts:617](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L617)
 
 ---
 
@@ -106,7 +106,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 orgId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:618](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L618)
+Defined in: [rx-plugin-bom/src/entities.ts:618](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L618)
 
 ---
 
@@ -116,7 +116,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:618](https://github.com/aiao
 overheadCurrency: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:620](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L620)
+Defined in: [rx-plugin-bom/src/entities.ts:620](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L620)
 
 ---
 
@@ -126,7 +126,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:620](https://github.com/aiao
 overheadRate: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:619](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L619)
+Defined in: [rx-plugin-bom/src/entities.ts:619](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L619)
 
 ---
 

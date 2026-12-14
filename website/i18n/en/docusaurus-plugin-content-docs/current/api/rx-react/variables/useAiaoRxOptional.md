@@ -4,7 +4,7 @@
 const useAiaoRxOptional: UseAiaoRxOptional<AiaoRx> = defaultProvider.useAiaoRxOptional;
 ```
 
-Defined in: [packages/rx-react/src/rx-react.tsx:384](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/rx-react.tsx#L384)
+Defined in: [rx-react/src/rx-react.tsx:384](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-react/src/rx-react.tsx#L384)
 
 读取显式传入的 AiaoRx，或最近的 [AiaoRxProvider](/api/rx-react/variables/AiaoRxProvider.md)，取不到时返回 `undefined`。
 

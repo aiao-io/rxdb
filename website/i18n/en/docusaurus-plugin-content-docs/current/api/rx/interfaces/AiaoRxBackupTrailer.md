@@ -1,6 +1,6 @@
 # AiaoRxBackupTrailer
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:100](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L100)
+Defined in: [rx/src/backup/backup.interface.ts:97](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L97)
 
 归档结束标记里的汇总。
 
@@ -17,7 +17,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:100](https://github.com/
 readonly bytes: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:104](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L104)
+Defined in: [rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L101)
 
 文件数据总字节数。
 
@@ -29,7 +29,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:104](https://github.com/
 readonly entries: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:102](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L102)
+Defined in: [rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L99)
 
 条目数（文件 + 目录）。
 
@@ -41,6 +41,6 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:102](https://github.com/
 readonly sha256: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:106](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L106)
+Defined in: [rx/src/backup/backup.interface.ts:103](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L103)
 
 结束标记之前全部归档字节的 SHA-256。

@@ -1,6 +1,6 @@
 # CheckRule
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/check-constraint.ts#L83)
+Defined in: [rx/src/entity/check-constraint.ts:83](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/check-constraint.ts#L83)
 
 CHECK 单行规则：字段与字面量比较，或字段对字段（`ref`）比较，或空值判定。
 
@@ -16,7 +16,7 @@ CHECK 单行规则：字段与字面量比较，或字段对字段（`ref`）比
 field: string;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/check-constraint.ts#L85)
+Defined in: [rx/src/entity/check-constraint.ts:85](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/check-constraint.ts#L85)
 
 参与比较的字段（属性名，不支持关系路径）。
 
@@ -40,7 +40,7 @@ operator:
   | "notNull";
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/check-constraint.ts#L87)
+Defined in: [rx/src/entity/check-constraint.ts:87](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/check-constraint.ts#L87)
 
 操作符，限 [CHECK\_OPERATORS](/api/rx/variables/CHECK_OPERATORS.md)。
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx/src/entity/check-constraint.ts:87](https://github.com/a
 ref?: string;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:91](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/check-constraint.ts#L91)
+Defined in: [rx/src/entity/check-constraint.ts:91](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/check-constraint.ts#L91)
 
 对字段比较的目标字段（同实体另一列）。
 
@@ -64,6 +64,6 @@ Defined in: [packages/rx/src/entity/check-constraint.ts:91](https://github.com/a
 value?: unknown;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:89](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/check-constraint.ts#L89)
+Defined in: [rx/src/entity/check-constraint.ts:89](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/check-constraint.ts#L89)
 
 比较用的字面量；`in` / `notIn` 收数组，`between` / `notBetween` 收二元组。

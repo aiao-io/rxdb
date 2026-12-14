@@ -4,7 +4,7 @@
 function numberStrip(value, precision?): number;
 ```
 
-Defined in: [packages/utils/src/number/numberStrip.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/number/numberStrip.ts#L21)
+Defined in: [utils/src/number/numberStrip.ts:21](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/number/numberStrip.ts#L21)
 
 去除数字的无用小数位，解决浮点数精度问题
 通过限制有效数字位数来消除JavaScript浮点数运算产生的微小误差

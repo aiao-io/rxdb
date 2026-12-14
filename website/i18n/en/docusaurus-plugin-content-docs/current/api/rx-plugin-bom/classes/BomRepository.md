@@ -4,7 +4,7 @@ sidebar_label: 'BomRepository⟨T⟩'
 
 # BomRepository`<T>`
 
-Defined in: [packages/rx-plugin-bom/src/repository.ts:329](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L329)
+Defined in: [rx-plugin-bom/src/repository.ts:329](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/repository.ts#L329)
 
 执行 BOM 写入校验与领域查询的共享仓储。
 
@@ -26,7 +26,7 @@ Defined in: [packages/rx-plugin-bom/src/repository.ts:329](https://github.com/ai
 new BomRepository<T>(rx, EntityType): BomRepository<T>;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/repository.ts:330](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L330)
+Defined in: [rx-plugin-bom/src/repository.ts:330](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/repository.ts#L330)
 
 #### Parameters
 
@@ -292,7 +292,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:109
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/repository.ts:347](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L347)
+Defined in: [rx-plugin-bom/src/repository.ts:347](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/repository.ts#L347)
 
 创建实体
 
@@ -668,7 +668,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:62
 refreshView(input): void;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/repository.ts:343](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L343)
+Defined in: [rx-plugin-bom/src/repository.ts:343](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/repository.ts#L343)
 
 显式重读当前作用域，已有订阅共享同一轮查询。
 
@@ -690,7 +690,7 @@ Defined in: [packages/rx-plugin-bom/src/repository.ts:343](https://github.com/ai
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/repository.ts:358](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L358)
+Defined in: [rx-plugin-bom/src/repository.ts:358](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/repository.ts#L358)
 
 删除实体
 
@@ -791,7 +791,7 @@ await todos.reorder(todoId, { group: { completed: true } }); // 分组排序：�
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/repository.ts:368](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L368)
+Defined in: [rx-plugin-bom/src/repository.ts:368](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/repository.ts#L368)
 
 更新实体
 
@@ -882,7 +882,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:80
 watchView(input): Observable<BomViewSnapshot>;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/repository.ts:338](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L338)
+Defined in: [rx-plugin-bom/src/repository.ts:338](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/repository.ts#L338)
 
 订阅完整输入对应的派生快照，保守跟踪 BOM 实体依赖。
 
@@ -908,7 +908,7 @@ writeMutations<M>(
 ): Promise<InstanceType<M>[]>;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/repository.ts:382](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L382)
+Defined in: [rx-plugin-bom/src/repository.ts:382](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/repository.ts#L382)
 
 批量写入（saveMany / mutations / 多实体 save()）与单条写入同一口径：写前规范化十进制列与 ext，
 写后、提交前按本批写入后的库状态逐行校验，违约整批回滚。

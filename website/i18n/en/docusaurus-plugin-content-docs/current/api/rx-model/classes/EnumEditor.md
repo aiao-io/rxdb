@@ -1,6 +1,6 @@
 # EnumEditor
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L37)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:37](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L37)
 
 枚举下拉选择编辑器
 
@@ -25,7 +25,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:37](https
 new EnumEditor(presetItems?): EnumEditor;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L63)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:63](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L63)
 
 创建枚举编辑器
 
@@ -51,7 +51,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:63](https
 protected container: HTMLElement | null = null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:102](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L102)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:102](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L102)
 
 #### Inherited from
 
@@ -65,7 +65,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected editCol: number = 0;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:104](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L104)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:104](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L104)
 
 #### Inherited from
 
@@ -79,7 +79,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 readonly editorType: "enum-editor" = 'enum-editor';
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L56)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:56](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L56)
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
@@ -95,7 +95,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 protected editRow: number = 0;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:105](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L105)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:105](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L105)
 
 #### Inherited from
 
@@ -109,7 +109,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected readonly messages: ModelEditorI18n;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:100](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L100)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:100](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L100)
 
 #### Inherited from
 
@@ -127,7 +127,7 @@ protected table:
   | null = null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:103](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L103)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:103](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L103)
 
 #### Inherited from
 
@@ -143,7 +143,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 get protected focusedIndex(): number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:110](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L110)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:110](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L110)
 
 ##### Returns
 
@@ -163,7 +163,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 get protected initialFocusIndex(): number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L42)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:42](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L42)
 
 ##### Returns
 
@@ -183,7 +183,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:42](https
 get protected itemCount(): number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L51)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:51](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L51)
 
 ##### Returns
 
@@ -201,7 +201,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:51](https
 adjustPosition(rect): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:212](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L212)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:212](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L212)
 
 根据新的单元格矩形重新定位浮层面板
 
@@ -227,7 +227,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected buildRows(panel): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:98](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L98)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:98](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L98)
 
 #### Parameters
 
@@ -251,7 +251,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:98](https
 protected close(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:235](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L235)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:235](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L235)
 
 #### Returns
 
@@ -269,7 +269,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 getValue(): string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:86](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L86)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:86](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L86)
 
 返回当前选中的枚举值
 
@@ -289,7 +289,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:86](https
 isEditorElement(target): boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:207](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L207)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:207](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L207)
 
 判断目标元素是否属于浮层面板
 
@@ -315,7 +315,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected onDeleteKey(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L90)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:90](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L90)
 
 #### Returns
 
@@ -333,7 +333,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:90](https
 onEnd(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:192](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L192)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:192](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L192)
 
 关闭浮层：移除面板并注销全局鼠标/键盘监听
 
@@ -353,7 +353,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected onFocusChange(idx, prev): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:160](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L160)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:160](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L160)
 
 #### Parameters
 
@@ -378,7 +378,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:160](http
 protected onRowClick(idx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:153](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L153)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:153](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L153)
 
 #### Parameters
 
@@ -402,7 +402,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:153](http
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/enum-editor.ts#L69)
+Defined in: [rx-model/src/entity-table/editors/enum-editor.ts:69](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/enum-editor.ts#L69)
 
 初始化编辑：解析原始值并加载可选项（预设选项优先，其次列定义 menuList）
 
@@ -428,7 +428,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/enum-editor.ts:69](https
 protected refocusTable(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:240](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L240)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:240](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L240)
 
 #### Returns
 
@@ -446,7 +446,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected rowAt(idx): HTMLElement | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:220](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L220)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:220](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L220)
 
 #### Parameters
 
@@ -470,7 +470,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected setFocused(idx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:224](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L224)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:224](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L224)
 
 #### Parameters
 

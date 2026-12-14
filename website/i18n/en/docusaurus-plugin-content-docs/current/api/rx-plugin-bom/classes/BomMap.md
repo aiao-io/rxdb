@@ -1,6 +1,6 @@
 # BomMap
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:975](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L975)
+Defined in: [rx-plugin-bom/src/entities.ts:975](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L975)
 
 EBOM↔MBOM 行映射（`bom$bom_map`，US-516）：逻辑行 ↔ 逻辑行多对多，六态 `relation`；
 `added` 只能 source 为 NULL、`removed` 只能 target 为 NULL、其余四态两侧必填、不允许双 NULL
@@ -46,7 +46,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 baselineSteps: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:979](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L979)
+Defined in: [rx-plugin-bom/src/entities.ts:979](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L979)
 
 ---
 
@@ -107,7 +107,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 relation: 'added' | 'one_to_one' | 'split' | 'merge' | 'removed' | 'resequenced';
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:976](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L976)
+Defined in: [rx-plugin-bom/src/entities.ts:976](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L976)
 
 ---
 
@@ -183,7 +183,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 scopeId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:980](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L980)
+Defined in: [rx-plugin-bom/src/entities.ts:980](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L980)
 
 ---
 
@@ -193,7 +193,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:980](https://github.com/aiao
 sourceLineId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:981](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L981)
+Defined in: [rx-plugin-bom/src/entities.ts:981](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L981)
 
 ---
 
@@ -203,7 +203,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:981](https://github.com/aiao
 sourceLinePath: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:977](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L977)
+Defined in: [rx-plugin-bom/src/entities.ts:977](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L977)
 
 ---
 
@@ -213,7 +213,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:977](https://github.com/aiao
 targetLineId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:982](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L982)
+Defined in: [rx-plugin-bom/src/entities.ts:982](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L982)
 
 ---
 
@@ -223,7 +223,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:982](https://github.com/aiao
 targetOccurrenceId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:978](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L978)
+Defined in: [rx-plugin-bom/src/entities.ts:978](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L978)
 
 ---
 

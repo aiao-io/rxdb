@@ -1,6 +1,6 @@
 # BomConfigCharValue
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1029](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1029)
+Defined in: [rx-plugin-bom/src/entities.ts:1029](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1029)
 
 配置选项值（`bom$config_char_value`，US-517）：`(charId, value)` 唯一。
 
@@ -43,7 +43,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 charId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1030](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1030)
+Defined in: [rx-plugin-bom/src/entities.ts:1030](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1030)
 
 ---
 
@@ -204,7 +204,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 value: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1031](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1031)
+Defined in: [rx-plugin-bom/src/entities.ts:1031](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1031)
 
 ---
 

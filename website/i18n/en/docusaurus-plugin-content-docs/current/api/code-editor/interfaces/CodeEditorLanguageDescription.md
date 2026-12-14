@@ -1,6 +1,6 @@
 # CodeEditorLanguageDescription
 
-Defined in: [packages/code-editor/src/languages.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/languages.ts#L16)
+Defined in: [code-editor/src/languages.ts:16](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/languages.ts#L16)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [packages/code-editor/src/languages.ts:16](https://github.com/aiao-i
 readonly alias: readonly string[];
 ```
 
-Defined in: [packages/code-editor/src/languages.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/languages.ts#L18)
+Defined in: [code-editor/src/languages.ts:18](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/languages.ts#L18)
 
 ---
 
@@ -20,7 +20,7 @@ Defined in: [packages/code-editor/src/languages.ts:18](https://github.com/aiao-i
 readonly extensions: readonly string[];
 ```
 
-Defined in: [packages/code-editor/src/languages.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/languages.ts#L19)
+Defined in: [code-editor/src/languages.ts:19](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/languages.ts#L19)
 
 ---
 
@@ -30,7 +30,7 @@ Defined in: [packages/code-editor/src/languages.ts:19](https://github.com/aiao-i
 readonly filename: RegExp | undefined;
 ```
 
-Defined in: [packages/code-editor/src/languages.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/languages.ts#L20)
+Defined in: [code-editor/src/languages.ts:20](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/languages.ts#L20)
 
 ---
 
@@ -40,7 +40,7 @@ Defined in: [packages/code-editor/src/languages.ts:20](https://github.com/aiao-i
 readonly name: string;
 ```
 
-Defined in: [packages/code-editor/src/languages.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/languages.ts#L17)
+Defined in: [code-editor/src/languages.ts:17](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/languages.ts#L17)
 
 ---
 
@@ -50,7 +50,7 @@ Defined in: [packages/code-editor/src/languages.ts:17](https://github.com/aiao-i
 readonly support: CodeEditorLanguageSupport | undefined;
 ```
 
-Defined in: [packages/code-editor/src/languages.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/languages.ts#L21)
+Defined in: [code-editor/src/languages.ts:21](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/languages.ts#L21)
 
 ## Methods
 
@@ -60,7 +60,7 @@ Defined in: [packages/code-editor/src/languages.ts:21](https://github.com/aiao-i
 load(): Promise<CodeEditorLanguageSupport>;
 ```
 
-Defined in: [packages/code-editor/src/languages.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/languages.ts#L22)
+Defined in: [code-editor/src/languages.ts:22](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/languages.ts#L22)
 
 #### Returns
 

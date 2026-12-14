@@ -4,7 +4,7 @@
 function readDateFieldParts(value, display): DateFieldParts;
 ```
 
-Defined in: [packages/rx-model/src/entity-date.utils.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-date.utils.ts#L62)
+Defined in: [rx-model/src/entity-date.utils.ts:62](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-date.utils.ts#L62)
 
 把存储的日期值拆成日期控件的两段值。
 

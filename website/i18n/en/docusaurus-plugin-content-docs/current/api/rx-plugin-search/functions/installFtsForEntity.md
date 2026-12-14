@@ -4,7 +4,7 @@
 function installFtsForEntity(plan, executor, migrationStore): Promise<InstallFtsResult>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/fts5-runtime.ts:248](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/core/fts5-runtime.ts#L248)
+Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:253](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/core/fts5-runtime.ts#L253)
 
 执行单个 entity 的 FTS5 安装；幂等。
 

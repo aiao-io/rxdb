@@ -4,4 +4,4 @@
 const SQLITE_WASM_VFS_LIST: ReadonlyArray<Readonly<VFSConfig>>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts#L76)
+Defined in: [rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:76](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts#L76)

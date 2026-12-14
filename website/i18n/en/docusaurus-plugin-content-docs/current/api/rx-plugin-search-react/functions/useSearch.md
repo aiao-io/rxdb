@@ -4,7 +4,7 @@
 function useSearch(source, options?): UseSearchReturn;
 ```
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search-react/src/use-search.ts#L90)
+Defined in: [rx-plugin-search-react/src/use-search.ts:90](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search-react/src/use-search.ts#L90)
 
 将 `SearchHandle` 的响应式输出适配为 React hook。
 

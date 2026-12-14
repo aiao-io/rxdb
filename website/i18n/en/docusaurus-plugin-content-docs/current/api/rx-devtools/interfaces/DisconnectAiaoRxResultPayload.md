@@ -1,6 +1,6 @@
 # DisconnectAiaoRxResultPayload
 
-Defined in: [packages/rx-devtools/src/types.ts:168](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L168)
+Defined in: [rx-devtools/src/types.ts:168](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L168)
 
 断开 AiaoRx 实例的结果载荷。
 
@@ -18,7 +18,7 @@ Defined in: [packages/rx-devtools/src/types.ts:168](https://github.com/aiao-io/r
 error: string | null;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:174](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L174)
+Defined in: [rx-devtools/src/types.ts:174](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L174)
 
 失败原因；成功时为 `null`。
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx-devtools/src/types.ts:174](https://github.com/aiao-io/r
 requestId: string;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:170](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L170)
+Defined in: [rx-devtools/src/types.ts:170](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L170)
 
 回显请求的 `requestId`，用于把结果对回发起方。
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-devtools/src/types.ts:170](https://github.com/aiao-io/r
 status: DisconnectStatus;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:176](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L176)
+Defined in: [rx-devtools/src/types.ts:176](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L176)
 
 断开走到了哪条路径。
 
@@ -54,6 +54,6 @@ Defined in: [packages/rx-devtools/src/types.ts:176](https://github.com/aiao-io/r
 success: boolean;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:172](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L172)
+Defined in: [rx-devtools/src/types.ts:172](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L172)
 
 是否已确定不再持有该实例。

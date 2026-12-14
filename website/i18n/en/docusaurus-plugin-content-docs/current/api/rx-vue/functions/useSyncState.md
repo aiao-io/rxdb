@@ -4,7 +4,7 @@
 function useSyncState(): SyncStateResource;
 ```
 
-Defined in: [packages/rx-vue/src/use-sync-state.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/use-sync-state.ts#L69)
+Defined in: [rx-vue/src/use-sync-state.ts:69](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-vue/src/use-sync-state.ts#L69)
 
 读取当前数据库的同步状态。
 

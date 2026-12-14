@@ -1,6 +1,6 @@
 # TaroRunnerOptions
 
-Defined in: [packages/rx-taro/src/index.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-taro/src/index.ts#L34)
+Defined in: [rx-taro/src/index.ts:34](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-taro/src/index.ts#L34)
 
 **`Experimental`**
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-taro/src/index.ts:34](https://github.com/aiao-io/rxdb/b
 compiler?: string | TaroCompilerOptions;
 ```
 
-Defined in: [packages/rx-taro/src/index.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-taro/src/index.ts#L37)
+Defined in: [rx-taro/src/index.ts:37](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-taro/src/index.ts#L37)
 
 **`Experimental`**
 

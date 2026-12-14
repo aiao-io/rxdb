@@ -1,6 +1,6 @@
 # BomConfigSyntaxError
 
-Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-condition.ts#L40)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:40](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/config-condition.ts#L40)
 
 选择条件语法错误（US-517 AC#5）：不合最小语法，点名行 / 列与原因。
 
@@ -24,7 +24,7 @@ new BomConfigSyntaxError(
 ): BomConfigSyntaxError;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-condition.ts#L41)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/config-condition.ts#L41)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-condition.ts#L47)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:47](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/config-condition.ts#L47)
 
 语法错误说明。
 
@@ -80,7 +80,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:47](https://
 readonly expression: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-condition.ts#L43)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:43](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/config-condition.ts#L43)
 
 出错的表达式原文。
 
@@ -120,7 +120,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly offset: number;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-condition.ts#L45)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:45](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/config-condition.ts#L45)
 
 出错位置（字符偏移，按 UTF-16 码元计）。
 
@@ -146,7 +146,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-condition.ts#L26)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/config-condition.ts#L26)
 
 违约点（如「条件 颜色=红」）。
 

@@ -1,6 +1,6 @@
 # AiaoRxMigrationStaticTypes
 
-Defined in: [packages/rx/src/system/types.ts:560](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/types.ts#L560)
+Defined in: [rx/src/system/types.ts:560](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/types.ts#L560)
 
 静态类型
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/system/types.ts:560](https://github.com/aiao-io/rxd
 countOptions: CountOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:600](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/types.ts#L600)
+Defined in: [rx/src/system/types.ts:600](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/types.ts#L600)
 
 查询选项
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx/src/system/types.ts:600](https://github.com/aiao-io/rxd
 findAllOptions: FindAllOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:588](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/types.ts#L588)
+Defined in: [rx/src/system/types.ts:588](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/types.ts#L588)
 
 查询选项
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx/src/system/types.ts:588](https://github.com/aiao-io/rxd
 findByCursorOptions: FindByCursorOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:592](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/types.ts#L592)
+Defined in: [rx/src/system/types.ts:592](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/types.ts#L592)
 
 查询选项
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx/src/system/types.ts:592](https://github.com/aiao-io/rxd
 findOneOptions: FindOneOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:584](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/types.ts#L584)
+Defined in: [rx/src/system/types.ts:584](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/types.ts#L584)
 
 查询选项
 
@@ -64,7 +64,7 @@ findOneOrFailOptions: FindOneOrFailOptions<
 >;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:572](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/types.ts#L572)
+Defined in: [rx/src/system/types.ts:572](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/types.ts#L572)
 
 查询选项
 
@@ -76,7 +76,7 @@ Defined in: [packages/rx/src/system/types.ts:572](https://github.com/aiao-io/rxd
 findOptions: FindOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:580](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/types.ts#L580)
+Defined in: [rx/src/system/types.ts:580](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/types.ts#L580)
 
 查询选项
 
@@ -88,7 +88,7 @@ Defined in: [packages/rx/src/system/types.ts:580](https://github.com/aiao-io/rxd
 getOptions: number;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:568](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/types.ts#L568)
+Defined in: [rx/src/system/types.ts:568](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/types.ts#L568)
 
 查询选项
 
@@ -100,6 +100,6 @@ Defined in: [packages/rx/src/system/types.ts:568](https://github.com/aiao-io/rxd
 idType: number;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:564](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/types.ts#L564)
+Defined in: [rx/src/system/types.ts:564](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/types.ts#L564)
 
 id 类型

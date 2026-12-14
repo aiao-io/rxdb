@@ -4,7 +4,7 @@
 function normalizeCreateEntity(metadata, entity): EntityData;
 ```
 
-Defined in: [packages/rx/src/entity/entity.utils.ts:361](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity.utils.ts#L361)
+Defined in: [rx/src/entity/entity.utils.ts:361](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/entity.utils.ts#L361)
 
 规范化创建数据（过滤未赋值字段）。
 

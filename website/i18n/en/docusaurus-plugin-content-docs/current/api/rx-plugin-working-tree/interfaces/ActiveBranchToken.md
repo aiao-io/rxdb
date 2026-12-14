@@ -1,6 +1,6 @@
 # ActiveBranchToken
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:267](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L267)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:267](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L267)
 
 调用方在**读取 / 实例化实体时**捕获的 active 分支身份（FR-020）
 
@@ -18,7 +18,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:267
 readonly activationRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:272](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L272)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:272](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L272)
 
 捕获时的 activation revision；每次切换分支 +1
 
@@ -30,6 +30,6 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:272
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:269](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L269)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:269](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L269)
 
 捕获时的 active 分支 ID

@@ -87,7 +87,7 @@ import { app, ipcMain, type WebContents } from 'electron';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const root = join(app.getPath('userData'), 'rxdb-data');
+const root = join(app.getPath('userData'), 'rx-data');
 
 // sessionId → 该会话归属的窗口。open 应答里带 sessionId，变更事件按它回送。
 const targets = new Map<string, WebContents>();
@@ -128,7 +128,7 @@ app.on('before-quit', () => host.closeAll());
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 
 // 必须与适配器的 DESKTOP_HOST_TRANSPORT_KEY 逐字相同。
-contextBridge.exposeInMainWorld('__aiaoRxdbDesktopHost__', {
+contextBridge.exposeInMainWorld('__aiaoRxDesktopHost__', {
   request: (payload: unknown) => ipcRenderer.invoke('desktop-sqlite:request', payload),
   subscribe: (listener: (message: unknown) => void) => {
     // 只转消息本体：IpcRendererEvent 带着 sender，交给 renderer 等于把通道能力一并送出。
@@ -211,7 +211,9 @@ SQLite 那支是**兜底分支**（「不是 handshake/open/version/close/mute �
 
 在 Electron 的 `userData` 下选子目录名时，**避开 `databases`**：那是 Chromium 自己的 WebSQL 目录，它的存储层启动时会把目录里没有登记过的文件全部删掉——你的库文件正是「没登记过的」。
 
-实测（打包产物，macOS，同一个 `--user-data-dir` 连开两次）：第一次启动写入的数据在第二次启动时被整体清空，全程**没有任何报错**，应用照常显示已连接、照常写入，只是上一次的数据没了。同一层级另建的 `rxdb-data/` 毫发无损。
+> 目录名由宿主应用自己决定，本包不读也不迁移它。0.0.28 的示例用的是 `rxdb-data`：已经照它上线的应用要么保留原目录名，要么在**打开任何库之前**把它同级改名成新名——新名不存在时 `rename`，两者都在且旧目录非空时拒绝启动、交人工，不择一。demo 的做法见 `apps/dev-rx-electron/src-electron/desktop-legacy-directories.ts`（与 Tauri 宿主 `aiao-rx-tauri` 的 `upgrade_legacy_directories` 同一规则）。只改示例里的字符串而不迁移，旧库会整个「看不见」，且不报任何错。
+
+实测（打包产物，macOS，同一个 `--user-data-dir` 连开两次）：第一次启动写入的数据在第二次启动时被整体清空，全程**没有任何报错**，应用照常显示已连接、照常写入，只是上一次的数据没了。同一层级另建的 `rx-data/` 毫发无损。
 
 ## 错误码
 

@@ -4,7 +4,7 @@
 const MAX_SWITCH_ACTION_ATTEMPTS: 5 = 5;
 ```
 
-Defined in: [packages/rx-plugin-history/src/switch-actions-freshness.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/switch-actions-freshness.ts#L29)
+Defined in: [rx-plugin-history/src/switch-actions-freshness.ts:29](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-history/src/switch-actions-freshness.ts#L29)
 
 一次切换最多按事务里算出的新增量重来几次。
 

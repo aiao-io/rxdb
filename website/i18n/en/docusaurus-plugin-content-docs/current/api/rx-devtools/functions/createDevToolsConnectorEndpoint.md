@@ -4,7 +4,7 @@
 function createDevToolsConnectorEndpoint(ports): DevToolsConnectorEndpoint;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/endpoint.ts:840](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/endpoint.ts#L840)
+Defined in: [rx-devtools/src/v2/endpoint.ts:840](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/endpoint.ts#L840)
 
 创建 connector 侧 v2 端点。
 

@@ -1,6 +1,6 @@
 # RenameOptions
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:86](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/storage.helpers.ts#L86)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:86](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-storage/src/storage.helpers.ts#L86)
 
 文件或目录重命名选项。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:86](https://githu
 overwrite?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:92](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/storage.helpers.ts#L92)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:92](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-storage/src/storage.helpers.ts#L92)
 
 是否完整替换同名目标。
 

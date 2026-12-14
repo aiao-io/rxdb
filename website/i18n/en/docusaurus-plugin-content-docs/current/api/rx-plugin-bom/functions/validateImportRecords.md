@@ -4,7 +4,7 @@
 function validateImportRecords(records, existing): ImportValidationResult;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:506](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L506)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:506](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/import-contract.ts#L506)
 
 校验一批导入记录（重复 / 依赖缺失 / 环三类预检），返回**全部**失败行的诊断。
 

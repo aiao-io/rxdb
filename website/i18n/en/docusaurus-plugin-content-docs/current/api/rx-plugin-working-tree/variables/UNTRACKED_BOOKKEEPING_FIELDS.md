@@ -4,7 +4,7 @@
 const UNTRACKED_BOOKKEEPING_FIELDS: readonly string[] = ENTITY_BOOKKEEPING_FIELDS;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L49)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:49](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L49)
 
 第二类 untracked：实体行上的簿记字段，**全域**豁免
 
@@ -14,7 +14,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.t
 而不是按表登记的。回填它们是对实体行的 UPDATE，但不构成业务净变化。
 
 **为什么没有「同步水位」那一项**：spec.md 的三元组写作「`remoteId`、同步水位、审计时间」，
-但本仓库里同步水位存在 `rxdb_sync`（系统表，按目标类别就已经不进版本化域），**业务实体行上
+但本仓库里同步水位存在 `rx_sync`（系统表，按目标类别就已经不进版本化域），**业务实体行上
 没有任何水位列**。给一个不存在的列名（`syncedAt` 之类）占位不是保守而是开洞：它今天豁免不了
 任何东西，却在有人把这个名字用作业务字段的那一天让该字段静默退出版本控制。真出现按行水位时，
 在这里补一项并补一条用例即可——那时它才有可豁免的对象。

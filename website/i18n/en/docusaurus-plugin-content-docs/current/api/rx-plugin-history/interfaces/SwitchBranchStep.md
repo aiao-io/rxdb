@@ -1,6 +1,6 @@
 # SwitchBranchStep
 
-Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:7](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/find-switch-branch-step.ts#L7)
+Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:7](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-history/src/find-switch-branch-step.ts#L7)
 
 **`Internal`**
 
@@ -14,7 +14,7 @@ Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:7](https:
 branch: AiaoRxBranch;
 ```
 
-Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/find-switch-branch-step.ts#L11)
+Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:11](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-history/src/find-switch-branch-step.ts#L11)
 
 分支对象
 
@@ -26,7 +26,7 @@ Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:11](https
 fromChangeId: number;
 ```
 
-Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/find-switch-branch-step.ts#L15)
+Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:15](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-history/src/find-switch-branch-step.ts#L15)
 
 开始变更 ID
 
@@ -38,6 +38,6 @@ Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:15](https
 toChangeId: number;
 ```
 
-Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/find-switch-branch-step.ts#L20)
+Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:20](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-history/src/find-switch-branch-step.ts#L20)
 
 目标变更 ID

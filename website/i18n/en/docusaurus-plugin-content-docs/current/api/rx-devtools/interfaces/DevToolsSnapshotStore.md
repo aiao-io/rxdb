@@ -1,6 +1,6 @@
 # DevToolsSnapshotStore
 
-Defined in: [packages/rx-devtools/src/provider/snapshot.ts:88](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/snapshot.ts#L88)
+Defined in: [rx-devtools/src/provider/snapshot.ts:88](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/provider/snapshot.ts#L88)
 
 一个 session 的快照仓库；**同时最多持有一份**活跃快照。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-devtools/src/provider/snapshot.ts:88](https://github.co
 readonly active: boolean;
 ```
 
-Defined in: [packages/rx-devtools/src/provider/snapshot.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/snapshot.ts#L90)
+Defined in: [rx-devtools/src/provider/snapshot.ts:90](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/provider/snapshot.ts#L90)
 
 当前是否持有一份可分页的快照。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-devtools/src/provider/snapshot.ts:90](https://github.co
 cancel(): void;
 ```
 
-Defined in: [packages/rx-devtools/src/provider/snapshot.ts:116](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/snapshot.ts#L116)
+Defined in: [rx-devtools/src/provider/snapshot.ts:116](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/provider/snapshot.ts#L116)
 
 中止在途物化并释放活跃快照。幂等。
 
@@ -40,7 +40,7 @@ Defined in: [packages/rx-devtools/src/provider/snapshot.ts:116](https://github.c
 dispose(): void;
 ```
 
-Defined in: [packages/rx-devtools/src/provider/snapshot.ts:119](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/snapshot.ts#L119)
+Defined in: [rx-devtools/src/provider/snapshot.ts:119](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/provider/snapshot.ts#L119)
 
 拆除仓库：中止在途物化、释放快照，此后 [open](#open) 恒返回 `snapshot_expired`。
 
@@ -56,7 +56,7 @@ Defined in: [packages/rx-devtools/src/provider/snapshot.ts:119](https://github.c
 open(pageSize?): Promise<DevToolsSnapshotResult>;
 ```
 
-Defined in: [packages/rx-devtools/src/provider/snapshot.ts:102](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/snapshot.ts#L102)
+Defined in: [rx-devtools/src/provider/snapshot.ts:102](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/provider/snapshot.ts#L102)
 
 物化一份新快照并返回它的第一页。
 
@@ -85,7 +85,7 @@ Defined in: [packages/rx-devtools/src/provider/snapshot.ts:102](https://github.c
 page(cursor): DevToolsSnapshotResult;
 ```
 
-Defined in: [packages/rx-devtools/src/provider/snapshot.ts:110](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/snapshot.ts#L110)
+Defined in: [rx-devtools/src/provider/snapshot.ts:110](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/provider/snapshot.ts#L110)
 
 读取活跃快照的后续页。
 
@@ -109,7 +109,7 @@ Defined in: [packages/rx-devtools/src/provider/snapshot.ts:110](https://github.c
 release(): void;
 ```
 
-Defined in: [packages/rx-devtools/src/provider/snapshot.ts:113](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/snapshot.ts#L113)
+Defined in: [rx-devtools/src/provider/snapshot.ts:113](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/provider/snapshot.ts#L113)
 
 释放活跃快照与它的 idle 计时器。幂等。
 

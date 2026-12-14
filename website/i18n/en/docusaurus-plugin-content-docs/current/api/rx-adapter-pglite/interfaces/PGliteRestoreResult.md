@@ -1,6 +1,6 @@
 # PGliteRestoreResult
 
-Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L79)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:79](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L79)
 
 PGlite 恢复结果。
 
@@ -16,7 +16,7 @@ PGlite 恢复结果。
 readonly bytes: number;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:96
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:94
 
 文件数据总字节数。
 
@@ -32,7 +32,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:96
 readonly database?: PGliteRestoredDatabase;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L84)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:84](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L84)
 
 内存目标恢复出来的数据库，交给 [PGliteClientOptions.restoredDatabase](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md#restoreddatabase) 领取；
 IndexedDB 目标的数据已在存储里，此项为空。
@@ -45,7 +45,7 @@ IndexedDB 目标的数据已在存储里，此项为空。
 readonly entries: number;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:94
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:92
 
 条目数（文件 + 目录）。
 
@@ -61,7 +61,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:94
 readonly manifest: AiaoRxBackupManifest;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:115
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:113
 
 #### Inherited from
 
@@ -75,7 +75,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:115
 readonly scope: AiaoRxBackupScope;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:116
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:114
 
 #### Inherited from
 
@@ -89,7 +89,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:116
 readonly sha256: string;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:98
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:96
 
 结束标记之前全部归档字节的 SHA-256。
 

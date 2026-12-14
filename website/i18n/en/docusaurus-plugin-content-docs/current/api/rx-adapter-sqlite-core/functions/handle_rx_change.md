@@ -4,7 +4,7 @@
 function handle_rx_change<T>(adapter, event): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/handle\_rx\_change.ts:262](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/handle_rx_change.ts#L262)
+Defined in: [rx-adapter-sqlite-core/src/handle\_rx\_change.ts:260](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/handle_rx_change.ts#L260)
 
 处理 SQLite 变更事件，将 update_hook 触发的行变更转换为 AiaoRx 实体事件。
 

@@ -1,6 +1,6 @@
 # BoardFilterText
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/filter/board-filter.ts#L25)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/filter/board-filter.ts#L25)
 
 关键词条件。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:25](https://git
 readonly negated: boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/filter/board-filter.ts#L27)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/filter/board-filter.ts#L27)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:27](https://git
 readonly value: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/filter/board-filter.ts#L26)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/filter/board-filter.ts#L26)

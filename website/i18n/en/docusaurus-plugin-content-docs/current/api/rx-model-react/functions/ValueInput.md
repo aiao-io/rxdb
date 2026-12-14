@@ -4,7 +4,7 @@
 function ValueInput(__namedParameters): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:175](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L175)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:175](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L175)
 
 值输入组件：按字段类型 + 操作符推导输入形态。
 

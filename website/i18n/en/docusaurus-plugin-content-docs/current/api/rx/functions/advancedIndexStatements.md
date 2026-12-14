@@ -4,7 +4,7 @@
 function advancedIndexStatements(metadata, dialect, tableRef, resolveIndexName?): string[];
 ```
 
-Defined in: [packages/rx/src/entity/storage-ddl.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/storage-ddl.ts#L22)
+Defined in: [rx/src/entity/storage-ddl.ts:22](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/entity/storage-ddl.ts#L22)
 
 生成当前方言生效的高级索引 DDL。
 

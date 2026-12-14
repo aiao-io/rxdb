@@ -1,6 +1,6 @@
 # AiaoRxBranchRemovalContext
 
-Defined in: [packages/rx/src/rx-plugin-system.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-plugin-system.ts#L93)
+Defined in: [rx/src/rx-plugin-system.ts:93](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-plugin-system.ts#L93)
 
 移除一条分支时，贡献方清自己那几行所需的上下文
 
@@ -13,7 +13,7 @@ Defined in: [packages/rx/src/rx-plugin-system.ts:93](https://github.com/aiao-io/
 `executor.removeMany()`；多带一个用不上的入参，等于邀请贡献方在清理路径上造新行。
 
 调用时点排在**分支行自己被删之前**：`remove_branch` 的「查子分支 → 查 change → 删」是一段
-有顺序的校验，贡献方抢在前面把 `rxdb_branch` 删掉的话，那段校验读到的就是一条不存在的分支。
+有顺序的校验，贡献方抢在前面把 `rx_branch` 删掉的话，那段校验读到的就是一条不存在的分支。
 
 ## Properties
 
@@ -23,7 +23,7 @@ Defined in: [packages/rx/src/rx-plugin-system.ts:93](https://github.com/aiao-io/
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx/src/rx-plugin-system.ts:98](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-plugin-system.ts#L98)
+Defined in: [rx/src/rx-plugin-system.ts:98](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-plugin-system.ts#L98)
 
 即将被删、此刻仍在库里的分支 id
 
@@ -35,6 +35,6 @@ Defined in: [packages/rx/src/rx-plugin-system.ts:98](https://github.com/aiao-io/
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rx/src/rx-plugin-system.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-plugin-system.ts#L95)
+Defined in: [rx/src/rx-plugin-system.ts:95](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-plugin-system.ts#L95)
 
 正在删这条分支的事务执行器

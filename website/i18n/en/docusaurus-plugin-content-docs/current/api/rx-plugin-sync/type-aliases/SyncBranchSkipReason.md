@@ -14,7 +14,7 @@ type SyncBranchSkipReason =
     };
 ```
 
-Defined in: [packages/rx-plugin-sync/src/sync-branches.ts:67](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/sync-branches.ts#L67)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:67](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/sync-branches.ts#L67)
 
 一条远端分支本轮被跳过的具体原因。
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-sync/src/sync-branches.ts:67](https://github.com
 
 三种成因互斥——处理顺序保证每条被跳过的分支只会落进其中一种：
 
-- `invalid-id`：分支自己的 id 落不进本地 `rxdb_branch.id`（见 isUsableBranchId）。
+- `invalid-id`：分支自己的 id 落不进本地 `rx_branch.id`（见 isUsableBranchId）。
 - `unresolved-from-change-id`：分叉点变更还没拉到本地，`fromChangeId` 翻译不出本地 id。
 - `ancestor-skipped`：分支自身没有问题，但它的**直接父**本轮已经被跳过（不管父是因为
   哪一种成因被跳的）。`ancestorId` 记的是那个直接父的 id，不是链路最顶端的根因——

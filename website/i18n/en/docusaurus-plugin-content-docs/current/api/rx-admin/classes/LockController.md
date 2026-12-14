@@ -1,6 +1,6 @@
 # LockController
 
-Defined in: [packages/rx-admin/src/widgets/lock.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/lock.ts#L72)
+Defined in: [rx-admin/src/widgets/lock.ts:72](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/lock.ts#L72)
 
 锁屏：遮住界面，密码解锁。
 
@@ -17,7 +17,7 @@ Defined in: [packages/rx-admin/src/widgets/lock.ts:72](https://github.com/aiao-i
 new LockController(options): LockController;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/lock.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/lock.ts#L87)
+Defined in: [rx-admin/src/widgets/lock.ts:87](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/lock.ts#L87)
 
 创建控制器并读取已保存的锁定状态。
 
@@ -41,7 +41,7 @@ Defined in: [packages/rx-admin/src/widgets/lock.ts:87](https://github.com/aiao-i
 get locked(): ReadableStore<boolean>;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/lock.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/lock.ts#L79)
+Defined in: [rx-admin/src/widgets/lock.ts:79](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/lock.ts#L79)
 
 是否处于锁定状态。
 
@@ -57,7 +57,7 @@ Defined in: [packages/rx-admin/src/widgets/lock.ts:79](https://github.com/aiao-i
 destroy(): void;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/lock.ts:146](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/lock.ts#L146)
+Defined in: [rx-admin/src/widgets/lock.ts:146](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/lock.ts#L146)
 
 停止跨标签监听。
 
@@ -73,7 +73,7 @@ Defined in: [packages/rx-admin/src/widgets/lock.ts:146](https://github.com/aiao-
 hasPassword(): boolean;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/lock.ts:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/lock.ts#L96)
+Defined in: [rx-admin/src/widgets/lock.ts:96](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/lock.ts#L96)
 
 是否已设置锁屏密码；未设置时锁屏界面要求先设置。
 
@@ -89,7 +89,7 @@ Defined in: [packages/rx-admin/src/widgets/lock.ts:96](https://github.com/aiao-i
 lock(): void;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/lock.ts:101](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/lock.ts#L101)
+Defined in: [rx-admin/src/widgets/lock.ts:101](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/lock.ts#L101)
 
 锁定界面。
 
@@ -105,7 +105,7 @@ Defined in: [packages/rx-admin/src/widgets/lock.ts:101](https://github.com/aiao-
 resetPassword(): void;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/lock.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/lock.ts#L140)
+Defined in: [rx-admin/src/widgets/lock.ts:140](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/lock.ts#L140)
 
 忘记密码：清除密码并解锁。数据不受影响。
 
@@ -121,7 +121,7 @@ Defined in: [packages/rx-admin/src/widgets/lock.ts:140](https://github.com/aiao-
 setPassword(password): Promise<void>;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/lock.ts:111](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/lock.ts#L111)
+Defined in: [rx-admin/src/widgets/lock.ts:111](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/lock.ts#L111)
 
 设置（或更换）锁屏密码并解锁。
 
@@ -147,7 +147,7 @@ Defined in: [packages/rx-admin/src/widgets/lock.ts:111](https://github.com/aiao-
 unlock(): void;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/lock.ts:134](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/lock.ts#L134)
+Defined in: [rx-admin/src/widgets/lock.ts:134](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/lock.ts#L134)
 
 直接解锁（不校验）。
 
@@ -163,7 +163,7 @@ Defined in: [packages/rx-admin/src/widgets/lock.ts:134](https://github.com/aiao-
 unlockWith(password): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/lock.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/lock.ts#L124)
+Defined in: [rx-admin/src/widgets/lock.ts:124](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/lock.ts#L124)
 
 校验密码并解锁。
 

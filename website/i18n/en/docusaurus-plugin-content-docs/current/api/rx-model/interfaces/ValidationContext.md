@@ -1,6 +1,6 @@
 # ValidationContext
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L37)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:37](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L37)
 
 验证上下文
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 enum?: unknown[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L61)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:61](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L61)
 
 枚举值
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 fieldType: PropertyType;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L41)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L41)
 
 字段类型
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 operator: OperatorName;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L46)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:46](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L46)
 
 操作符
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 pattern?: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L66)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:66](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L66)
 
 正则验证
 
@@ -60,7 +60,7 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 required?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L56)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:56](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L56)
 
 是否必填
 
@@ -72,6 +72,6 @@ Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:
 value: unknown;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L51)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:51](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/validation.interface.ts#L51)
 
 当前值

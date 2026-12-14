@@ -4,7 +4,7 @@
 function formatDate(timestamp?, locale?): string;
 ```
 
-Defined in: [packages/utils/src/file/index.ts:107](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/file/index.ts#L107)
+Defined in: [utils/src/file/index.ts:107](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/file/index.ts#L107)
 
 把时间戳格式化成用户界面日期。
 

@@ -1,6 +1,6 @@
 # ExplosionStepValue
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L85)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:85](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L85)
 
 七步公式的一个中间量：值 + 单位。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:85](https://github
 uom: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L87)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:87](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L87)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:87](https://github
 value: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:86](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L86)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:86](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L86)

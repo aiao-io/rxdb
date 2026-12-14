@@ -4,7 +4,7 @@
 function useBomView(db, input): BomViewBinding;
 ```
 
-Defined in: [packages/rx-plugin-bom-angular/src/use-bom-view.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom-angular/src/use-bom-view.ts#L40)
+Defined in: [rx-plugin-bom-angular/src/use-bom-view.ts:40](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom-angular/src/use-bom-view.ts#L40)
 
 在 Angular 注入上下文绑定显式数据库上的共享 BOM 控制器，随宿主销毁释放。
 

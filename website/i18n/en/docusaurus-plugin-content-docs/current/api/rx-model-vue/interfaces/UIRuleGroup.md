@@ -1,6 +1,6 @@
 # UIRuleGroup
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L13)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:13](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L13)
 
 UI 规则组（宽松类型）
 
@@ -12,7 +12,7 @@ UI 规则组（宽松类型）
 combinator: 'and' | 'or';
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L15)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:15](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L15)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop
 id: string;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L14)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:14](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L14)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop
 rules: (UIRule | UIRuleGroup)[];
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L16)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:16](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L16)

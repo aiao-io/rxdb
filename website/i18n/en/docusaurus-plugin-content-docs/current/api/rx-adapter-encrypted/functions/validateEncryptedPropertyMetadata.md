@@ -4,7 +4,7 @@
 function validateEncryptedPropertyMetadata(entity): void;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/metadata-validation.ts:232](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/metadata-validation.ts#L232)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:232](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/metadata-validation.ts#L232)
 
 校验加密属性不能参与主键、外键、索引、唯一、排序、计算列或 FTS。
 

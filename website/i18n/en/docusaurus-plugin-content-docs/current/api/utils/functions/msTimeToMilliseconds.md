@@ -4,7 +4,7 @@
 function msTimeToMilliseconds(value): number;
 ```
 
-Defined in: [packages/utils/src/date/msTimeToMilliseconds.ts:112](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/date/msTimeToMilliseconds.ts#L112)
+Defined in: [utils/src/date/msTimeToMilliseconds.ts:112](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/date/msTimeToMilliseconds.ts#L112)
 
 ms 时间转换为毫秒
 

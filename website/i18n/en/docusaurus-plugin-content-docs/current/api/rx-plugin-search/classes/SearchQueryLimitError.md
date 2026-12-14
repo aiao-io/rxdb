@@ -1,6 +1,6 @@
 # SearchQueryLimitError
 
-Defined in: [packages/rx-plugin-search/src/types.ts:179](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L179)
+Defined in: [rx-plugin-search/src/types.ts:179](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L179)
 
 运行时执行错误（SQL 失败 / 存储不可用）；可通过 [SearchHandle.retry](/api/rx-plugin-search/interfaces/SearchHandle.md#retry) 恢复。
 
@@ -20,7 +20,7 @@ new SearchQueryLimitError(
 ): SearchQueryLimitError;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:180](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L180)
+Defined in: [rx-plugin-search/src/types.ts:180](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L180)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:180](https://github.com/aiao
 readonly actual: number;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:183](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L183)
+Defined in: [rx-plugin-search/src/types.ts:183](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L183)
 
 ---
 
@@ -56,7 +56,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:183](https://github.com/aiao
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:168](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L168)
+Defined in: [rx-plugin-search/src/types.ts:168](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L168)
 
 触发错误的原始异常
 
@@ -72,7 +72,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:168](https://github.com/aiao
 readonly kind: SearchQueryLimitKind;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:181](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L181)
+Defined in: [rx-plugin-search/src/types.ts:181](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L181)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:181](https://github.com/aiao
 readonly max: number;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:182](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L182)
+Defined in: [rx-plugin-search/src/types.ts:182](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L182)
 
 ---
 

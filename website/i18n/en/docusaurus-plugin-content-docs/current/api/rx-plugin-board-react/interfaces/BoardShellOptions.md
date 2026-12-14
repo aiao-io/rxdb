@@ -1,6 +1,6 @@
 # BoardShellOptions
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:70
+Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:63
 
 [BoardShellController](/api/rx-plugin-board/classes/BoardShellController.md) 的宿主配置。
 
@@ -12,7 +12,7 @@ Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:70
 readonly adapterName: string;
 ```
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:78
+Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:71
 
 本地适配器名（`rx.adapter(name, …)` 注册的那个）。
 
@@ -24,7 +24,7 @@ Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:78
 readonly createAiaoRx: (dbName) => AiaoRx;
 ```
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:76
+Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:69
 
 按库名建一个**尚未连接**的看板实例：实体、插件与名为 [BoardShellOptions.adapterName](#adaptername) 的本地适配器由宿主装好，
 库名由外壳分配。适配器须支持备份 / 恢复（[BoardBackupAdapter](/api/rx-plugin-board/interfaces/BoardBackupAdapter.md)）；首轮支持组合是 sqlite-wasm 主线程
@@ -48,7 +48,7 @@ Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:76
 readonly onAiaoRxActivated?: (rx) => void;
 ```
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:82
+Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:75
 
 活动看板切换完成后的宿主回调；备份与清理使用的临时实例不会触发。
 
@@ -70,7 +70,7 @@ Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:82
 readonly runtime?: BoardShellRuntime;
 ```
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:84
+Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:77
 
 浏览器能力（默认 [browserBoardShellRuntime](/api/rx-plugin-board/functions/browserBoardShellRuntime.md)）。
 
@@ -82,7 +82,7 @@ Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:84
 readonly seed?: (rx) => Promise<void>;
 ```
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:80
+Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:73
 
 演示数据装载函数（如 `seedReleaseBoardDataset`）；不传则不提供演示数据入口。
 

@@ -4,7 +4,7 @@
 type GraphEdgePropertyValue = string | number | boolean | Date;
 ```
 
-Defined in: [packages/rx-plugin-graph/src/graph-repository.interface.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/graph-repository.interface.ts#L15)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:15](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/graph-repository.interface.ts#L15)
 
 边属性值类型
 

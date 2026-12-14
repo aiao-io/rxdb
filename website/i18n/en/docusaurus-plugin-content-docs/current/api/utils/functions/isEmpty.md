@@ -4,7 +4,7 @@
 function isEmpty(value): boolean;
 ```
 
-Defined in: [packages/utils/src/types/isEmpty.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/types/isEmpty.ts#L12)
+Defined in: [utils/src/types/isEmpty.ts:12](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/types/isEmpty.ts#L12)
 
 按工具库契约判断值是否为空
 

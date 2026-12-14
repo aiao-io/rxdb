@@ -4,7 +4,7 @@
 const boardEnMessages: object;
 ```
 
-Defined in: [packages/rx-plugin-board/src/i18n/messages.ts:264](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/i18n/messages.ts#L264)
+Defined in: [rx-plugin-board/src/i18n/messages.ts:264](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/i18n/messages.ts#L264)
 
 看板英文目录；`satisfies` 保证与中文目录键集合完全一致。
 值不使用 ASCII 单引号（ICU 引号字符），避免与消息格式控制符冲突。
@@ -260,7 +260,7 @@ Defined in: [packages/rx-plugin-board/src/i18n/messages.ts:264](https://github.c
 #### shell.startup.restoreDesc \{#shellstartuprestoredesc\}
 
 ```ts
-"shell.startup.restoreDesc": string = 'Choose a .rxdb backup file, restore it into a new database and open it';
+"shell.startup.restoreDesc": string = 'Choose a .rx backup file, restore it into a new database and open it';
 ```
 
 #### shell.startup.restoreTitle \{#shellstartuprestoretitle\}

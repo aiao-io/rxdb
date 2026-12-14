@@ -4,7 +4,7 @@
 function update_sql<T>(metadata, tableSet, entityOrEntities, patch, context?): Promise<GenerateSqlResult>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/entity/update\_sql.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/entity/update_sql.ts#L14)
+Defined in: [rx-adapter-sqlite-core/src/entity/update\_sql.ts:14](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/entity/update_sql.ts#L14)
 
 ## Type Parameters
 

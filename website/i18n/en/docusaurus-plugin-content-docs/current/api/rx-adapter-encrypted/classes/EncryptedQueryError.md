@@ -1,6 +1,6 @@
 # EncryptedQueryError
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:156](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/errors.ts#L156)
+Defined in: [rx-adapter-encrypted/src/errors.ts:156](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/errors.ts#L156)
 
 查询引用了加密列。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:156](https://github.com
 new EncryptedQueryError(init): EncryptedQueryError;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:158](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/errors.ts#L158)
+Defined in: [rx-adapter-encrypted/src/errors.ts:158](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/errors.ts#L158)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:158](https://github.com
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/errors.ts#L63)
+Defined in: [rx-adapter-encrypted/src/errors.ts:63](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/errors.ts#L63)
 
 #### Inherited from
 
@@ -54,7 +54,7 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:63](https://github.com/
 readonly code: QueryCode;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:157](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/errors.ts#L157)
+Defined in: [rx-adapter-encrypted/src/errors.ts:157](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/errors.ts#L157)
 
 #### Overrides
 
@@ -68,7 +68,7 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:157](https://github.com
 readonly entity?: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:60](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/errors.ts#L60)
+Defined in: [rx-adapter-encrypted/src/errors.ts:60](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/errors.ts#L60)
 
 #### Inherited from
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:60](https://github.com/
 readonly hint?: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/errors.ts#L62)
+Defined in: [rx-adapter-encrypted/src/errors.ts:62](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/errors.ts#L62)
 
 #### Inherited from
 
@@ -124,7 +124,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly property?: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/errors.ts#L61)
+Defined in: [rx-adapter-encrypted/src/errors.ts:61](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-encrypted/src/errors.ts#L61)
 
 #### Inherited from
 

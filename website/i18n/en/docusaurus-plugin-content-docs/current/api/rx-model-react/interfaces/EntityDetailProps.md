@@ -1,6 +1,6 @@
 # EntityDetailProps
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:116](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L116)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:116](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L116)
 
 [EntityDetail](/api/rx-model-react/functions/EntityDetail.md) 的 props（对话框数据 + 路由输入 + 事件回调）。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:116](ht
 creationChain?: string[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:112](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L112)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:112](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L112)
 
 创建链路中的实体类型（namespace:name），用于阻断循环创建
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:112](ht
 delegateSave?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:110](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L110)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:110](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L110)
 
 委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:110](ht
 editChain?: string[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:102](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L102)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:102](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L102)
 
 已打开详情对话框的记录 id 栈（含当前记录），关系 tab 列表据此阻断无限套娃
 
@@ -64,7 +64,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:102](ht
 entityId?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L100)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L100)
 
 编辑模式：按 id 从 Repository 加载实体实例；缺省时表单数据为纯透传
 
@@ -80,7 +80,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:100](ht
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:108](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L108)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:108](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L108)
 
 预填充的外键数据（不可编辑），用于级联新增场景
 
@@ -96,7 +96,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:108](ht
 formData?: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L97)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:97](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L97)
 
 #### Inherited from
 
@@ -110,7 +110,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:97](htt
 formFields?: FormFieldConfig[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L96)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:96](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L96)
 
 #### Inherited from
 
@@ -124,7 +124,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:96](htt
 formMode?: FormMode;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L98)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L98)
 
 #### Inherited from
 
@@ -138,7 +138,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:98](htt
 metadata?: Readonly<EntityMetadataType>;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L95)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:95](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L95)
 
 #### Inherited from
 
@@ -152,7 +152,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:95](htt
 name?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:120](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L120)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:120](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L120)
 
 实体名（路由输入通道）。
 
@@ -164,7 +164,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:120](ht
 namespace?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:118](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L118)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:118](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L118)
 
 实体命名空间（路由输入通道；与 metadata 二选一）。
 
@@ -176,7 +176,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:118](ht
 onDirtyChange?: (dirty) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L140)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:140](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L140)
 
 是否有未保存输入，状态变化时触发。
 
@@ -205,7 +205,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:140](ht
 onFieldChanged?: (event) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:128](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L128)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:128](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L128)
 
 字段变更。
 
@@ -227,7 +227,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:128](ht
 onFormCancelled?: () => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:126](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L126)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:126](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L126)
 
 表单取消。
 
@@ -243,7 +243,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:126](ht
 onFormCreated?: (id) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L124)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:124](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L124)
 
 新记录实际保存成功后，返回记录 ID。
 
@@ -265,7 +265,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:124](ht
 onFormSubmitted?: (data) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:122](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L122)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:122](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L122)
 
 表单提交。
 
@@ -287,7 +287,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:122](ht
 onValidationErrors?: (result) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:130](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L130)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:130](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L130)
 
 校验失败。
 
@@ -309,7 +309,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:130](ht
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:104](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L104)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:104](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L104)
 
 关系字段下拉的候选来源；候选变化时传入新的 provider 才会重算（见 `EntityForm` 同名 prop）
 
@@ -325,7 +325,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:104](ht
 relationFieldAction?: (context) => ReactNode;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:106](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L106)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:106](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L106)
 
 渲染可编辑关联字段的扩展操作。
 

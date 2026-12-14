@@ -1,6 +1,6 @@
 # BomCycleError
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:111](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L111)
+Defined in: [rx-plugin-bom/src/types.ts:111](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L111)
 
 环违约（US-509）：写入期被存储层判环拒绝。
 
@@ -23,7 +23,7 @@ Defined in: [packages/rx-plugin-bom/src/types.ts:111](https://github.com/aiao-io
 new BomCycleError(path, unionOnly?): BomCycleError;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:120](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L120)
+Defined in: [rx-plugin-bom/src/types.ts:120](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L120)
 
 #### Parameters
 
@@ -62,7 +62,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "BOM_CYCLE" = 'BOM_CYCLE';
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:113](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L113)
+Defined in: [rx-plugin-bom/src/types.ts:113](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L113)
 
 三框架原样透传的稳定错误码。
 
@@ -102,7 +102,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly path: string[];
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:122](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L122)
+Defined in: [rx-plugin-bom/src/types.ts:122](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L122)
 
 环路径（物料 id 序列）。
 
@@ -128,7 +128,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly unionOnly: boolean = false;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L124)
+Defined in: [rx-plugin-bom/src/types.ts:124](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L124)
 
 是否只是并集环（路径上无边同时生效）。
 
@@ -166,7 +166,7 @@ not capture any frames.
 get payload(): object;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:116](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L116)
+Defined in: [rx-plugin-bom/src/types.ts:116](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L116)
 
 与消息同源的结构化错误信息。
 

@@ -1,6 +1,6 @@
 # BomTruncationError
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:176](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L176)
+Defined in: [rx-plugin-bom/src/types.ts:176](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L176)
 
 展开 / 反查结果被截断（US-510 AC#11）：截断结果不是完整结果，
 数量 / 成本 / 导出等消费方必须拒绝，不得把部分结果当完整结构。
@@ -17,7 +17,7 @@ Defined in: [packages/rx-plugin-bom/src/types.ts:176](https://github.com/aiao-io
 new BomTruncationError(reason): BomTruncationError;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:177](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L177)
+Defined in: [rx-plugin-bom/src/types.ts:177](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L177)
 
 #### Parameters
 
@@ -83,7 +83,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: TruncationReason;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:179](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L179)
+Defined in: [rx-plugin-bom/src/types.ts:179](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L179)
 
 触顶的预算项。
 

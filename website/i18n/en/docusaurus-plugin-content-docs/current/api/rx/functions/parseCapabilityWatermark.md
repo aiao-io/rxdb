@@ -4,15 +4,15 @@
 function parseCapabilityWatermark(name): AiaoRxCapabilityClaim | undefined;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L90)
+Defined in: [rx/src/system/capability-watermark.ts:90](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L90)
 
 从迁移行名里读回能力认领
 
 ## Parameters
 
-| Parameter | Type     | Description                    |
-| --------- | -------- | ------------------------------ |
-| `name`    | `string` | `rxdb_migration."name"` 的一行 |
+| Parameter | Type     | Description                  |
+| --------- | -------- | ---------------------------- |
+| `name`    | `string` | `rx_migration."name"` 的一行 |
 
 ## Returns
 

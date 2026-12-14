@@ -74,7 +74,7 @@ await rx.connect('wa-sqlite');
 - **中断**：持久化目标先提交一张「恢复进行中」标记表，再在一个事务里写入结构与数据。页面在恢复中途被关后，
   连接与再次恢复都会报 `restore_incomplete`，调用 `adapter.cleanupIncompleteRestore()` 清理后即可重新恢复；
   清理失败时报 `cleanup_pending`。内存目标没有残留，恢复出来的库由下一次 `connect()` 接管。
-- **独占**：持久化目标由 Web Lock `rxdb-sqlite-storage:<storageKey>` 保护；同一目标上并发的恢复只有一个能赢（`target_busy`），
+- **独占**：持久化目标由 Web Lock `rx-sqlite-storage:<storageKey>` 保护；同一目标上并发的恢复只有一个能赢（`target_busy`），
   恢复期间的连接尝试报 `restore_in_progress`。桌面的库文件还可能被别的窗口、别的进程打开，Web Lock 挡不住它们：
   恢复与清理先让自己那条连接拿到 SQLite 的文件级独占锁（`locking_mode = EXCLUSIVE`），库文件开在别处时报 `target_busy`
   （`details.field` 为 `storage`）。
@@ -208,6 +208,7 @@ await rx.connect('wa-sqlite');
 | [deserializeFromEnvelope](/api/rx-adapter-sqlite-core/variables/deserializeFromEnvelope.md)                          | 按持久化时的属性类型把已认证明文字节还原为业务值。                                                                                                                                                                                                    |
 | [envelopePlaintextPatches](/api/rx-adapter-sqlite-core/variables/envelopePlaintextPatches.md)                        | 遍历明文补丁的顶层键；对于 `entity.encryptedPropertyMap` 中存在的键， 将值替换为 `keyring.encrypt` 生成的信封字符串。未加密的键直接复制。                                                                                                             |
 | [FTS\_BIGRAM\_SQL\_FUNCTION](/api/rx-adapter-sqlite-core/variables/FTS_BIGRAM_SQL_FUNCTION.md)                       | 注册到 SQLite 的索引侧变换函数名，trigger 与 backfill 共用。                                                                                                                                                                                          |
+| [FTS\_BIGRAM\_SQL\_FUNCTION\_NAMES](/api/rx-adapter-sqlite-core/variables/FTS_BIGRAM_SQL_FUNCTION_NAMES.md)          | 客户端要以同一份实现注册的全部函数名：现名，以及改名之前的旧名。                                                                                                                                                                                      |
 | [MAIN\_RULE\_SCOPE](/api/rx-adapter-sqlite-core/variables/MAIN_RULE_SCOPE.md)                                        | 顶层查询（`FROM <table> _`）的规则作用域                                                                                                                                                                                                              |
 | [MAIN\_TABLE\_ALIAS](/api/rx-adapter-sqlite-core/variables/MAIN_TABLE_ALIAS.md)                                      | 表别名相关的**叶子**工具模块                                                                                                                                                                                                                          |
 | [MAX\_BATCH\_WAIT\_MS](/api/rx-adapter-sqlite-core/variables/MAX_BATCH_WAIT_MS.md)                                   | 批处理事件强制 flush 的硬上限（毫秒）。                                                                                                                                                                                                               |

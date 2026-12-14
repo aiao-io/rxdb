@@ -1,6 +1,6 @@
 # WorktreeSnapshotImport
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/worktree-snapshot.interface.ts#L42)
+Defined in: [rx/src/worktree-snapshot.interface.ts:42](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/worktree-snapshot.interface.ts#L42)
 
 一次快照导入：复制的表，与叠在复制出来的行上的增量。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/worktree-snapshot.interface.ts:42](https://github.c
 readonly actions: SwitchVersionActions;
 ```
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/worktree-snapshot.interface.ts#L51)
+Defined in: [rx/src/worktree-snapshot.interface.ts:51](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/worktree-snapshot.interface.ts#L51)
 
 从主库当前 active 分支走到目标点的增量。
 
@@ -28,6 +28,6 @@ Defined in: [packages/rx/src/worktree-snapshot.interface.ts:51](https://github.c
 readonly tables: readonly WorktreeSnapshotTable[];
 ```
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/worktree-snapshot.interface.ts#L44)
+Defined in: [rx/src/worktree-snapshot.interface.ts:44](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/worktree-snapshot.interface.ts#L44)
 
 要复制的表

@@ -1,6 +1,6 @@
 # EventMessage
 
-Defined in: [packages/rx-devtools/src/types.ts:136](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L136)
+Defined in: [rx-devtools/src/types.ts:136](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L136)
 
 事件消息。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-devtools/src/types.ts:136](https://github.com/aiao-io/r
 direction: 'page-to-devtools';
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:138](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L138)
+Defined in: [rx-devtools/src/types.ts:138](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L138)
 
 #### Overrides
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx-devtools/src/types.ts:138](https://github.com/aiao-io/r
 payload: SerializedEvent;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L93)
+Defined in: [rx-devtools/src/types.ts:93](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L93)
 
 #### Inherited from
 
@@ -44,7 +44,7 @@ Defined in: [packages/rx-devtools/src/types.ts:93](https://github.com/aiao-io/rx
 sequence: number;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L95)
+Defined in: [rx-devtools/src/types.ts:95](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L95)
 
 #### Inherited from
 
@@ -58,7 +58,7 @@ Defined in: [packages/rx-devtools/src/types.ts:95](https://github.com/aiao-io/rx
 source: '@aiao/rx-devtools';
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L90)
+Defined in: [rx-devtools/src/types.ts:90](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L90)
 
 #### Inherited from
 
@@ -72,7 +72,7 @@ Defined in: [packages/rx-devtools/src/types.ts:90](https://github.com/aiao-io/rx
 tabId?: number;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L96)
+Defined in: [rx-devtools/src/types.ts:96](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L96)
 
 #### Inherited from
 
@@ -86,7 +86,7 @@ Defined in: [packages/rx-devtools/src/types.ts:96](https://github.com/aiao-io/rx
 timestamp: number;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:94](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L94)
+Defined in: [rx-devtools/src/types.ts:94](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L94)
 
 #### Inherited from
 
@@ -100,7 +100,7 @@ Defined in: [packages/rx-devtools/src/types.ts:94](https://github.com/aiao-io/rx
 type: 'EVENT';
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:137](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L137)
+Defined in: [rx-devtools/src/types.ts:137](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L137)
 
 #### Overrides
 

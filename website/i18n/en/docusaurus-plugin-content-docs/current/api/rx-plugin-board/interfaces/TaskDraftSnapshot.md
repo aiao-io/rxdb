@@ -1,6 +1,6 @@
 # TaskDraftSnapshot
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/detail-service.ts#L26)
+Defined in: [rx-plugin-board/src/detail-service.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/detail-service.ts#L26)
 
 详情打开时的快照：保存时对照复核。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-board/src/detail-service.ts:26](https://github.c
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/detail-service.ts#L30)
+Defined in: [rx-plugin-board/src/detail-service.ts:30](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/detail-service.ts#L30)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-board/src/detail-service.ts:30](https://github.c
 readonly description: string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/detail-service.ts#L28)
+Defined in: [rx-plugin-board/src/detail-service.ts:28](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/detail-service.ts#L28)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-board/src/detail-service.ts:28](https://github.c
 readonly dueDate: string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/detail-service.ts#L29)
+Defined in: [rx-plugin-board/src/detail-service.ts:29](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/detail-service.ts#L29)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-plugin-board/src/detail-service.ts:29](https://github.c
 readonly labelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/detail-service.ts#L31)
+Defined in: [rx-plugin-board/src/detail-service.ts:31](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/detail-service.ts#L31)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx-plugin-board/src/detail-service.ts:31](https://github.c
 readonly title: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/detail-service.ts#L27)
+Defined in: [rx-plugin-board/src/detail-service.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/detail-service.ts#L27)

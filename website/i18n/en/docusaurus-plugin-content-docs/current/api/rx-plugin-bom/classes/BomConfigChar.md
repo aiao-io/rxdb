@@ -1,6 +1,6 @@
 # BomConfigChar
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1001](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1001)
+Defined in: [rx-plugin-bom/src/entities.ts:1001](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1001)
 
 配置特征（`bom$config_char`，US-517）：`(orgId, code)` 唯一；`required` 特征未赋值时
 配置不完整（AC#3）。
@@ -44,7 +44,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 code: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1003](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1003)
+Defined in: [rx-plugin-bom/src/entities.ts:1003](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1003)
 
 ---
 
@@ -105,7 +105,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 orgId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1002](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1002)
+Defined in: [rx-plugin-bom/src/entities.ts:1002](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1002)
 
 ---
 
@@ -135,7 +135,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:97
 required: boolean;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1004](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1004)
+Defined in: [rx-plugin-bom/src/entities.ts:1004](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1004)
 
 ---
 

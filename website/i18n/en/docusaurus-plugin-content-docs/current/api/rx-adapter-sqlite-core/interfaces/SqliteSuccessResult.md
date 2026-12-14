@@ -1,6 +1,6 @@
 # SqliteSuccessResult
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L17)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:17](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L17)
 
 带耗时信息的 SQLite 查询结果
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:17](ht
 elapsed: number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L21)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:21](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L21)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:21](ht
 results: SqliteData[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L22)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:22](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L22)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:22](ht
 rowsAffected: number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L20)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:20](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L20)
 
 ---
 
@@ -42,6 +42,6 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:20](ht
 sql: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L19)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:19](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L19)
 
 已执行的 SQL

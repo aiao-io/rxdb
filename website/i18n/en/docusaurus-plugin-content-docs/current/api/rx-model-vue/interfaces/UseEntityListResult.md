@@ -4,7 +4,7 @@ sidebar_label: 'UseEntityListResult⟨T⟩'
 
 # UseEntityListResult`<T>`
 
-Defined in: [packages/rx-model-vue/src/headless.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-vue/src/headless.ts#L69)
+Defined in: [rx-model-vue/src/headless.ts:69](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-vue/src/headless.ts#L69)
 
 UseEntityListResult 的控制器与响应式快照。
 
@@ -22,7 +22,7 @@ UseEntityListResult 的控制器与响应式快照。
 readonly controller: EntityListController<T>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-vue/src/headless.ts#L70)
+Defined in: [rx-model-vue/src/headless.ts:70](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-vue/src/headless.ts#L70)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-model-vue/src/headless.ts:70](https://github.com/aiao-i
 readonly snapshot: ShallowRef<EntityListSnapshot<T>>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-vue/src/headless.ts#L71)
+Defined in: [rx-model-vue/src/headless.ts:71](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model-vue/src/headless.ts#L71)

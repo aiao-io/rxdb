@@ -1,6 +1,6 @@
 # SearchBackend
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/backend/search-backend.ts#L54)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:54](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/backend/search-backend.ts#L54)
 
 一种全文搜索后端的完整实现。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:54](https:/
 readonly capabilities: SearchBackendCapabilities;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/backend/search-backend.ts#L58)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:58](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/backend/search-backend.ts#L58)
 
 后端声明的能力
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:58](https:/
 readonly id: SearchBackendId;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/backend/search-backend.ts#L56)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:56](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/backend/search-backend.ts#L56)
 
 后端标识
 
@@ -36,12 +36,12 @@ Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:56](https:/
 assertCapabilities(executor, adapter): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/backend/search-backend.ts#L90)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:90](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/backend/search-backend.ts#L90)
 
 对着**活连接**实测后端所需的存储能力，缺失即抛。
 
 这是两层守卫的第二层：第一层（注册表）只能判断 adapter 属于哪个引擎家族，
-判断不了这个具体构建有没有编进 FTS5、有没有注册 `rxdb_fts_bigram` 这类自定义函数。
+判断不了这个具体构建有没有编进 FTS5、有没有注册 `rx_fts_bigram` 这类自定义函数。
 
 #### Parameters
 
@@ -70,7 +70,7 @@ bindPlan(
 ): Promise<FtsInstallPlan>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:116](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/backend/search-backend.ts#L116)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:116](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/backend/search-backend.ts#L116)
 
 把计划绑到一套业务表上（US-314 B2.5）：物理位置按适配器的表名解析器换成那套表的。
 
@@ -100,7 +100,7 @@ Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:116](https:
 compile(query): CompiledQuery | null;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/backend/search-backend.ts#L69)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:69](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/backend/search-backend.ts#L69)
 
 把用户输入编译为该后端的匹配表达式。
 
@@ -127,7 +127,7 @@ Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:69](https:/
 createEngine(executor): SearchEngine;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/backend/search-backend.ts#L135)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:135](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/backend/search-backend.ts#L135)
 
 绑定查询执行器，产出与后端无关的 [SearchEngine](/api/rx-plugin-search/interfaces/SearchEngine.md)。
 
@@ -153,7 +153,7 @@ install(
 ): Promise<InstallFtsResult>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/backend/search-backend.ts#L99)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:99](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/backend/search-backend.ts#L99)
 
 安装单个实体的全文索引；幂等，且中断后可判定（US-703 AC#4 / AC#7）。
 
@@ -177,7 +177,7 @@ Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:99](https:/
 installForTableSet(plan, executor): Promise<InstallFtsResult>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:128](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/backend/search-backend.ts#L128)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:128](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/backend/search-backend.ts#L128)
 
 给一套可写检出位的影子表装全文索引并回填（US-314 B2.5）；幂等，不写迁移记录。
 
@@ -205,9 +205,9 @@ Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:128](https:
 installMigrationPrefix(tableName): string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:78](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/backend/search-backend.ts#L78)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:78](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/backend/search-backend.ts#L78)
 
-该后端在 `rxdb_migration` 表中使用的 install 记录前缀。
+该后端在 `rx_migration` 表中使用的 install 记录前缀。
 
 两套后端各占一个命名空间，避免同名记录被互相误读为「已安装」。
 

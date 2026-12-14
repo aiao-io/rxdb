@@ -1,6 +1,6 @@
 # UnclaimedAiaoRxCapabilityError
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L55)
+Defined in: [rx/src/system/capability-watermark.ts:55](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L55)
 
 库里有能力行、本进程却没有任何插件认领它。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx/src/system/capability-watermark.ts:55](https://github.c
 new UnclaimedAiaoRxCapabilityError(claims): UnclaimedAiaoRxCapabilityError;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L58)
+Defined in: [rx/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L58)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly claims: readonly AiaoRxCapabilityClaim[];
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L58)
+Defined in: [rx/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L58)
 
 ---
 
@@ -78,7 +78,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "UnclaimedAiaoRxCapabilityError" = 'UnclaimedAiaoRxCapabilityError';
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L56)
+Defined in: [rx/src/system/capability-watermark.ts:56](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L56)
 
 #### Overrides
 

@@ -1,6 +1,6 @@
 # ValidationService
 
-Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:101](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L101)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:101](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/services/validation.service.ts#L101)
 
 校验服务
 负责验证 QueryBuilder 规则和值
@@ -13,7 +13,7 @@ Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:
 new ValidationService(options?): ValidationService;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:107](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L107)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:107](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/services/validation.service.ts#L107)
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:
 getRules(): ValidationRule[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:274](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L274)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:274](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/services/validation.service.ts#L274)
 
 获取所有校验规则
 
@@ -49,7 +49,7 @@ Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:
 registerRule(rule): void;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:260](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L260)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:260](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/services/validation.service.ts#L260)
 
 注册自定义校验规则
 
@@ -71,7 +71,7 @@ Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:
 unregisterRule(name): boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:267](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L267)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:267](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/services/validation.service.ts#L267)
 
 移除校验规则
 
@@ -93,7 +93,7 @@ Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:
 validateGroup(group, fields): ValidationResult;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:224](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L224)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:224](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/services/validation.service.ts#L224)
 
 校验整个规则组
 
@@ -116,7 +116,7 @@ Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:
 validateRule(rule, field): ValidationResult;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L124)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:124](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/services/validation.service.ts#L124)
 
 校验单条规则
 

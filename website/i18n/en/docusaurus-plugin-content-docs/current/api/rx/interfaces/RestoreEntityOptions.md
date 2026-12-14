@@ -1,12 +1,12 @@
 # RestoreEntityOptions
 
-Defined in: [packages/rx/src/rx-adapter.ts:406](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L406)
+Defined in: [rx/src/rx-adapter.ts:406](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L406)
 
 恢复被删除实体的参数
 
 ## Remarks
 
-只对**删除**成立：`changeId` 必须指向 `rxdb_change` 里一条 DELETE 变更，
+只对**删除**成立：`changeId` 必须指向 `rx_change` 里一条 DELETE 变更，
 恢复靠重放它的 `inversePatch` 把行重新插回去，因此日志被裁剪过、
 或 id 指向的是 CREATE / UPDATE 时都恢复不了。要回到某次修改之前的形态请走 undo/redo。
 
@@ -21,6 +21,6 @@ Defined in: [packages/rx/src/rx-adapter.ts:406](https://github.com/aiao-io/rxdb/
 changeId: string;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:408](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L408)
+Defined in: [rx/src/rx-adapter.ts:408](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L408)
 
-DELETE 类型的 `rxdb_change` 记录 id；实现按 `Number()` 解析，所以只能是十进制整数字符串
+DELETE 类型的 `rx_change` 记录 id；实现按 `Number()` 解析，所以只能是十进制整数字符串

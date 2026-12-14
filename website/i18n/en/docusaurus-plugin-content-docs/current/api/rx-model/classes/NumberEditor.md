@@ -1,6 +1,6 @@
 # NumberEditor
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/number-editor.ts#L40)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:40](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/number-editor.ts#L40)
 
 数字输入编辑器
 
@@ -21,7 +21,7 @@ Enter / Tab 提交；Escape 恢复原值；点击外部提交。
 new NumberEditor(isInteger?, options?): NumberEditor;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/number-editor.ts#L52)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:52](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/number-editor.ts#L52)
 
 创建数字编辑器
 
@@ -44,7 +44,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:52](htt
 readonly editorType: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/number-editor.ts#L44)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:44](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/number-editor.ts#L44)
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
@@ -56,7 +56,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 adjustPosition(rect): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:82](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/number-editor.ts#L82)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:82](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/number-editor.ts#L82)
 
 按新的单元格矩形重新定位编辑器
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:82](htt
 getValue(): number | bigint | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:67](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/number-editor.ts#L67)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:67](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/number-editor.ts#L67)
 
 返回当前数值（bigint 模式下为 bigint），空值为 null
 
@@ -102,7 +102,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:67](htt
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:77](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/number-editor.ts#L77)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:77](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/number-editor.ts#L77)
 
 判断目标元素是否属于本编辑器
 
@@ -128,7 +128,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:77](htt
 onEnd(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/number-editor.ts#L72)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:72](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/number-editor.ts#L72)
 
 结束编辑：移除浮层并解绑全局点击事件
 
@@ -148,7 +148,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:72](htt
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/number-editor.ts#L62)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:62](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/number-editor.ts#L62)
 
 打开编辑器
 

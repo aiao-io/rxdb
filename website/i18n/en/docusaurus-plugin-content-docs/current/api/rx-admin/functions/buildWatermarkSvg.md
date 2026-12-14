@@ -4,7 +4,7 @@
 function buildWatermarkSvg(content, options?): string;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/watermark.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/watermark.ts#L41)
+Defined in: [rx-admin/src/widgets/watermark.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/watermark.ts#L41)
 
 生成一个平铺单元的 SVG（内嵌旋转文本）。纯函数，不触碰 DOM；文本经 XML 转义。
 

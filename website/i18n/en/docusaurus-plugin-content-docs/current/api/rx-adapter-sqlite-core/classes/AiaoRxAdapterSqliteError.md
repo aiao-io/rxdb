@@ -1,6 +1,6 @@
 # AiaoRxAdapterSqliteError
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:313](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L313)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:313](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L313)
 
 AiaoRx SQLite 适配器错误类
 
@@ -20,7 +20,7 @@ AiaoRx SQLite 适配器错误类
 new AiaoRxAdapterSqliteError(message, options?): AiaoRxAdapterSqliteError;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:317](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L317)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:320](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L320)
 
 #### Parameters
 
@@ -56,12 +56,16 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 ### code? \{#code\}
 
 ```ts
-readonly code?: "adapter_disconnected" | "lock_timeout";
+readonly code?:
+  | "adapter_disconnected"
+  | "lock_timeout"
+  | "legacy_system_names_conflict";
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:315](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L315)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:318](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L318)
 
-适配器已断开，或独立连接尚未取得写锁便超过等待上限。
+适配器已断开，或独立连接尚未取得写锁便超过等待上限；
+`legacy_system_names_conflict`：库里同时有改名前后的两套系统表且都有内容，升级不替人挑一套。
 
 ---
 

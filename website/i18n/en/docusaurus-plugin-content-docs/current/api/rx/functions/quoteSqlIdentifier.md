@@ -4,7 +4,7 @@
 function quoteSqlIdentifier(identifier): string;
 ```
 
-Defined in: [packages/rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/sql-literal.ts#L43)
+Defined in: [rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/sql-literal.ts#L43)
 
 把标识符（表名、列名）包成双引号形式。
 

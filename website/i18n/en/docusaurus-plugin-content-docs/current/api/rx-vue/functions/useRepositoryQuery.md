@@ -4,7 +4,7 @@
 function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): AiaoRxResource<RT>;
 ```
 
-Defined in: [packages/rx-vue/src/hooks.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/hooks.ts#L124)
+Defined in: [rx-vue/src/hooks.ts:124](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-vue/src/hooks.ts#L124)
 
 AiaoRx 仓库查询的核心钩子实现，管理响应式订阅和状态更新。
 

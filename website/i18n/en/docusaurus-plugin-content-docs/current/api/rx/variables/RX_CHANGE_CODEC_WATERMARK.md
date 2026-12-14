@@ -1,10 +1,10 @@
 # RX_CHANGE_CODEC_WATERMARK
 
 ```ts
-const RX_CHANGE_CODEC_WATERMARK: '__rxdb_change_codec__:1';
+const RX_CHANGE_CODEC_WATERMARK: '__rx_change_codec__:1';
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:105](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L105)
+Defined in: [rx/src/system/migration.ts:110](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L110)
 
 当前变更编解码水位行的完整名字
 

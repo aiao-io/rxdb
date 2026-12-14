@@ -1,18 +1,18 @@
 # ReplayMarkerPayloads
 
-Defined in: [packages/rx-plugin-replay/src/markers.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/markers.ts#L27)
+Defined in: [rx-plugin-replay/src/markers.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-replay/src/markers.ts#L27)
 
 各标记 tag 对应的 payload 形状。
 
 ## Properties
 
-### rxdb-replay:commit \{#rxdb-replaycommit\}
+### rx-replay:commit \{#rx-replaycommit\}
 
 ```ts
-readonly "rxdb-replay:commit": object;
+readonly "rx-replay:commit": object;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/markers.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/markers.ts#L28)
+Defined in: [rx-plugin-replay/src/markers.ts:28](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-replay/src/markers.ts#L28)
 
 #### branchId
 
@@ -28,13 +28,13 @@ readonly commitId: string;
 
 ---
 
-### rxdb-replay:gap \{#rxdb-replaygap\}
+### rx-replay:gap \{#rx-replaygap\}
 
 ```ts
-readonly "rxdb-replay:gap": object;
+readonly "rx-replay:gap": object;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/markers.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/markers.ts#L30)
+Defined in: [rx-plugin-replay/src/markers.ts:30](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-replay/src/markers.ts#L30)
 
 #### reason
 
@@ -44,13 +44,13 @@ readonly reason: "stash_unavailable";
 
 ---
 
-### rxdb-replay:truncated \{#rxdb-replaytruncated\}
+### rx-replay:truncated \{#rx-replaytruncated\}
 
 ```ts
-readonly "rxdb-replay:truncated": object;
+readonly "rx-replay:truncated": object;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/markers.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/markers.ts#L29)
+Defined in: [rx-plugin-replay/src/markers.ts:29](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-replay/src/markers.ts#L29)
 
 #### code
 

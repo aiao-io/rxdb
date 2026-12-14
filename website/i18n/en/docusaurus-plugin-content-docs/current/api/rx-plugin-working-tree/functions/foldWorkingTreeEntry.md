@@ -4,7 +4,7 @@
 function foldWorkingTreeEntry(existing, write): FoldOutcome;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:236](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L236)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:236](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L236)
 
 把一次捕获折进已有的工作树单元
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:236
 ## Remarks
 
 **纯函数**：不改 `existing`、不改 `write`，同样输入折两次结果相同。调用方拿到 `entry` 直接落盘，
-拿到 `entryCountDelta` 累加进 `rxdb_working_tree_state.entryCount`——**必须在同一事务内**，
+拿到 `entryCountDelta` 累加进 `rx_working_tree_state.entryCount`——**必须在同一事务内**，
 否则崩溃后冗余列与行数就此分家。
 
 四条规则：

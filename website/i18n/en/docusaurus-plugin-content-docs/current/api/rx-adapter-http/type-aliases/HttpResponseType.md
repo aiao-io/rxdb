@@ -4,7 +4,7 @@
 type HttpResponseType = 'basic' | 'cors' | 'default' | 'error' | 'opaque' | 'opaqueredirect';
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:270](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L270)
+Defined in: [rx-adapter-http/src/http.interface.ts:270](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L270)
 
 `Response.type` 的取值集合。
 

@@ -4,7 +4,7 @@
 function isBoardFilterEmpty(filter): boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:198](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/filter/board-filter.ts#L198)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:198](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/filter/board-filter.ts#L198)
 
 筛选是否没有任何条件。
 

@@ -1,6 +1,6 @@
 # AiaoRxPluginGraph
 
-Defined in: [packages/rx-plugin-graph/src/plugin.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/plugin.ts#L16)
+Defined in: [rx-plugin-graph/src/plugin.ts:16](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/plugin.ts#L16)
 
 AiaoRx 插件接口
 
@@ -70,7 +70,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:184
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [packages/rx-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/plugin.ts#L17)
+Defined in: [rx-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/plugin.ts#L17)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -95,7 +95,7 @@ Defined in: [packages/rx-plugin-graph/src/plugin.ts:17](https://github.com/aiao-
 name: Uncapitalize<string> = 'graph';
 ```
 
-Defined in: [packages/rx-plugin-graph/src/plugin.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/plugin.ts#L18)
+Defined in: [rx-plugin-graph/src/plugin.ts:18](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/plugin.ts#L18)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -125,7 +125,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 install(scope): void;
 ```
 
-Defined in: [packages/rx-plugin-graph/src/plugin.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/plugin.ts#L20)
+Defined in: [rx-plugin-graph/src/plugin.ts:20](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-graph/src/plugin.ts#L20)
 
 安装插件。
 

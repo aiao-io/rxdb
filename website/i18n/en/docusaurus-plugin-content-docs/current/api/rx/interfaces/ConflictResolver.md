@@ -1,6 +1,6 @@
 # ConflictResolver
 
-Defined in: [packages/rx/src/sync-contract/conflict.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/conflict.ts#L72)
+Defined in: [rx/src/sync-contract/conflict.ts:72](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/conflict.ts#L72)
 
 冲突解决器接口
 
@@ -31,7 +31,7 @@ class MyResolver implements ConflictResolver {
 resolve(conflict): Promise<ConflictResolution>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/conflict.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/conflict.ts#L79)
+Defined in: [rx/src/sync-contract/conflict.ts:79](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/conflict.ts#L79)
 
 解决单个冲突
 
@@ -55,7 +55,7 @@ Defined in: [packages/rx/src/sync-contract/conflict.ts:79](https://github.com/ai
 resolveAll ? conflicts : Promise<ConflictResolution[]>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/conflict.ts:89](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/conflict.ts#L89)
+Defined in: [rx/src/sync-contract/conflict.ts:89](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/conflict.ts#L89)
 
 批量解决冲突（可选优化）
 

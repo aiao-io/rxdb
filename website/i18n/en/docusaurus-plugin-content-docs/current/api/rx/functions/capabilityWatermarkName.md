@@ -4,7 +4,7 @@
 function capabilityWatermarkName(claim): string;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L72)
+Defined in: [rx/src/system/capability-watermark.ts:72](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L72)
 
 把一次能力认领编码成迁移行名
 
@@ -18,4 +18,4 @@ Defined in: [packages/rx/src/system/capability-watermark.ts:72](https://github.c
 
 `string`
 
-`rxdb_migration."name"` 的行名
+`rx_migration."name"` 的行名

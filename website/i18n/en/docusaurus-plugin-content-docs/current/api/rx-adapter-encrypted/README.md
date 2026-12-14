@@ -131,7 +131,7 @@ Refer to the TSDoc on each export for its security and lifecycle contract.
 | FR-003 | AES-GCM-256 with a unique 96-bit IV; length-prefixed AAD binds the database, entity namespace, table, column, typed ID and `kid`                                          |
 | FR-004 | `unlock()` accepts exactly one of `passphrase` / `keyBytes` / `key` / `keyProvider`                                                                                       |
 | FR-005 | All encrypted columns are emitted as `TEXT` regardless of logical type                                                                                                    |
-| FR-006 | Zero plaintext in DB files, `rxdb_change` patches, query cache, history snapshots                                                                                         |
+| FR-006 | Zero plaintext in DB files, `rx_change` patches, query cache, history snapshots                                                                                           |
 | US-804 | Encrypted bigint is signed 64-bit decimal; binary copies the current Uint8Array view and restores an independent Uint8Array                                               |
 | FR-007 | Filter / order / group / projection over encrypted columns throws `EncryptedQueryError`; FTS registration throws `EncryptedConfigurationError('encrypted_fts_forbidden')` |
 | FR-008 | Locked-state reads throw `EncryptedLockedError`; idle auto-lock after `5 min` (configurable, `0` disables)                                                                |
@@ -201,7 +201,7 @@ MIT
 | [EncryptedErrorInit](/api/rx-adapter-encrypted/interfaces/EncryptedErrorInit.md)             | 所有加密错误共享的结构化上下文。字段均可安全用于错误分诊。                           |
 | [KeyBytesUnlockOptions](/api/rx-adapter-encrypted/interfaces/KeyBytesUnlockOptions.md)       | 通过恰好 32 字节的原始 AES-GCM-256 密钥解锁。                                        |
 | [KeyProviderUnlockOptions](/api/rx-adapter-encrypted/interfaces/KeyProviderUnlockOptions.md) | 通过异步 provider 获取 `CryptoKey` 或 32 字节原始密钥。provider 失败会被结构化包装。 |
-| [KeyringRow](/api/rx-adapter-encrypted/interfaces/KeyringRow.md)                             | 持久化在 `rxdb_db_keyring` 表中的那一行。                                            |
+| [KeyringRow](/api/rx-adapter-encrypted/interfaces/KeyringRow.md)                             | 持久化在 `rx_db_keyring` 表中的那一行。                                              |
 | [KeyringStorageBinding](/api/rx-adapter-encrypted/interfaces/KeyringStorageBinding.md)       | 由各 adapter（sqlite-core、pglite …）实现，用于读写 keyring 单例行。                 |
 | [PassphraseUnlockOptions](/api/rx-adapter-encrypted/interfaces/PassphraseUnlockOptions.md)   | 通过 PBKDF2 passphrase 派生并校验持久化 keyring 的解锁参数。                         |
 | [PatchWalkArgs](/api/rx-adapter-encrypted/interfaces/PatchWalkArgs.md)                       | undo/redo change patch 加解密所需的实体身份、主键和 keyring。                        |

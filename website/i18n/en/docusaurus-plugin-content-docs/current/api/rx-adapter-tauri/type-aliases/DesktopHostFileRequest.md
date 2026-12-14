@@ -14,6 +14,6 @@ type DesktopHostFileRequest =
   | DesktopHostFileLockReleaseRequest;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:316
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:329
 
 renderer 可以发给文件 host 的全部请求。

@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderConfig⟨T⟩'
 
 # QueryBuilderConfig`<T>`
 
-Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:6](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/config.interface.ts#L6)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:6](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/config.interface.ts#L6)
 
 查询构建器配置
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:6](h
 customOperators?: OperatorDefinition[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/config.interface.ts#L25)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/config.interface.ts#L25)
 
 自定义操作符
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:25](
 initialQuery?: QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/config.interface.ts#L15)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:15](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/config.interface.ts#L15)
 
 初始查询
 
@@ -46,7 +46,7 @@ Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:15](
 maxNestingLevel?: number;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/config.interface.ts#L20)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:20](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/config.interface.ts#L20)
 
 最大嵌套层级（默认 5）
 
@@ -58,7 +58,7 @@ Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:20](
 readonly?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/config.interface.ts#L30)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:30](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/config.interface.ts#L30)
 
 是否只读模式
 
@@ -70,6 +70,6 @@ Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:30](
 schema?: SchemaInfo;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/config.interface.ts#L10)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:10](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/config.interface.ts#L10)
 
 Schema 信息

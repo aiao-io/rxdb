@@ -4,7 +4,7 @@
 function flushQueryCacheOutbox(rx, namespace, entity, options?): Promise<QueryCacheOutboxResult>;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:239](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/query-cache-outbox.ts#L239)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:239](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/query-cache-outbox.ts#L239)
 
 把某个 QueryCache 仓库积压的离线改动重放回远端。
 

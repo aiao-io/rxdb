@@ -1,6 +1,6 @@
 # BomWriteProtocolError
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L32)
+Defined in: [rx-plugin-bom/src/types.ts:32](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L32)
 
 已发布头的写入协议违约（US-507 AC#10 / #13 / #14）。
 
@@ -21,7 +21,7 @@ Defined in: [packages/rx-plugin-bom/src/types.ts:32](https://github.com/aiao-io/
 new BomWriteProtocolError(subject, detail): BomWriteProtocolError;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L33)
+Defined in: [rx-plugin-bom/src/types.ts:33](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L33)
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L36)
+Defined in: [rx-plugin-bom/src/types.ts:36](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L36)
 
 ---
 
@@ -112,7 +112,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/types.ts:35](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L35)
+Defined in: [rx-plugin-bom/src/types.ts:35](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/types.ts#L35)
 
 违约点：列名或成员表名。
 

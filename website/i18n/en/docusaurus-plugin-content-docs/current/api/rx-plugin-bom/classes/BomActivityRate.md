@@ -1,6 +1,6 @@
 # BomActivityRate
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:885](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L885)
+Defined in: [rx-plugin-bom/src/entities.ts:885](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L885)
 
 作业费率（`bom$activity_rate`，US-524 阶段 B）：按 `(work_center, activity_type, valid_from)`
 取值，带币种与计费单位 `rate_uom`；同一作业类型的生效段以 valid_from 区分，
@@ -45,7 +45,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 activityTypeId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:891](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L891)
+Defined in: [rx-plugin-bom/src/entities.ts:891](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L891)
 
 ---
 
@@ -89,7 +89,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 currency: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:888](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L888)
+Defined in: [rx-plugin-bom/src/entities.ts:888](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L888)
 
 ---
 
@@ -116,7 +116,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 rate: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:887](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L887)
+Defined in: [rx-plugin-bom/src/entities.ts:887](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L887)
 
 ---
 
@@ -126,7 +126,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:887](https://github.com/aiao
 rateUom: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:889](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L889)
+Defined in: [rx-plugin-bom/src/entities.ts:889](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L889)
 
 ---
 
@@ -236,7 +236,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 validFrom: Date;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:886](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L886)
+Defined in: [rx-plugin-bom/src/entities.ts:886](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L886)
 
 ---
 
@@ -246,7 +246,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:886](https://github.com/aiao
 workCenterId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:890](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L890)
+Defined in: [rx-plugin-bom/src/entities.ts:890](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L890)
 
 ---
 

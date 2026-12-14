@@ -4,7 +4,7 @@
 function provideAiaoRx(source): EnvironmentProviders;
 ```
 
-Defined in: [packages/rx-angular/src/rx.provider.ts:128](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/rx.provider.ts#L128)
+Defined in: [rx-angular/src/rx.provider.ts:128](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-angular/src/rx.provider.ts#L128)
 
 配置 Angular 注入器使用的 AiaoRx 实例。
 

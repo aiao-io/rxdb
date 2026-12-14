@@ -1,6 +1,6 @@
 # UIRule
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L10)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:10](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/query-builder-state.ts#L10)
 
 UI 规则（宽松类型，用于查询构建器组件内部）
 
@@ -17,7 +17,7 @@ UI 规则（宽松类型，用于查询构建器组件内部）
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L19)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:19](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/query-builder-state.ts#L19)
 
 字段名
 
@@ -29,7 +29,7 @@ Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:1
 id: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L14)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:14](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/query-builder-state.ts#L14)
 
 规则唯一标识符
 
@@ -41,7 +41,7 @@ Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:1
 operator: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L24)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:24](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/query-builder-state.ts#L24)
 
 操作符
 
@@ -53,7 +53,7 @@ Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:2
 value?: unknown;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L29)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:29](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/query-builder-state.ts#L29)
 
 规则值（可选）
 
@@ -65,6 +65,6 @@ Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:2
 where?: QueryBuilderRuleGroup<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L33)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:33](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/query-builder/models/query-builder-state.ts#L33)
 
 EXISTS/NOT EXISTS 操作符的子查询条件

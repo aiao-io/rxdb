@@ -4,6 +4,6 @@
 const RX_BACKUP_SCOPE: AiaoRxBackupScope;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/backup/backup.interface.ts#L31)
+Defined in: [rx/src/backup/backup.interface.ts:28](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/backup/backup.interface.ts#L28)
 
 冻结的备份范围常量。

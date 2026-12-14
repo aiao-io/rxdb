@@ -4,7 +4,7 @@
 function generate_table_set_trigger_sql(adapter, tableSet, branchId, transactionId?): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L285)
+Defined in: [rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L285)
 
 只重建一套表的变更触发器：表集与分支都由调用方给，不碰分支表。
 
@@ -26,7 +26,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](http
 ## Remarks
 
 每个记日志事务首尾、切分支、`withTriggersDisabled` 之后、系统迁移、建表集都走这一个入口（US-314 B1.3）。
-「改激活态」与它拆开：只有真正的切分支才写 `rxdb_branch`（`version/switch_branch.ts`）。
+「改激活态」与它拆开：只有真正的切分支才写 `rx_branch`（`version/switch_branch.ts`）。
 
 不吞异常：任一实体的触发器生成失败都要让调用方那次写整体回滚，否则那张表会在没有触发器的状态下
 继续接受写入，静默丢掉历史、撤销重做与同步。

@@ -4,7 +4,7 @@ sidebar_label: 'EntityListSnapshot⟨T⟩'
 
 # EntityListSnapshot`<T>`
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L8)
+Defined in: [rx-model/src/entity-list/headless.ts:8](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L8)
 
 当前查询、分页、选择、记录及能力约束的列表快照。
 
@@ -26,7 +26,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:8](https://github.com
 readonly capabilities?: EntityCapabilities;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L21)
+Defined in: [rx-model/src/entity-list/headless.ts:21](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L21)
 
 ---
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:21](https://github.co
 readonly error: unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L20)
+Defined in: [rx-model/src/entity-list/headless.ts:20](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L20)
 
 ---
 
@@ -46,7 +46,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:20](https://github.co
 readonly hasNext: boolean | undefined;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L17)
+Defined in: [rx-model/src/entity-list/headless.ts:17](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L17)
 
 是否还有下一页；数据源未提供总数时为空。
 
@@ -58,7 +58,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:17](https://github.co
 readonly loading: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L19)
+Defined in: [rx-model/src/entity-list/headless.ts:19](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L19)
 
 ---
 
@@ -68,7 +68,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:19](https://github.co
 readonly page: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L11)
+Defined in: [rx-model/src/entity-list/headless.ts:11](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L11)
 
 ---
 
@@ -78,7 +78,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:11](https://github.co
 readonly pageSize: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L12)
+Defined in: [rx-model/src/entity-list/headless.ts:12](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L12)
 
 ---
 
@@ -88,7 +88,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:12](https://github.co
 readonly query: unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L9)
+Defined in: [rx-model/src/entity-list/headless.ts:9](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L9)
 
 ---
 
@@ -98,7 +98,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:9](https://github.com
 readonly records: readonly T[];
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L13)
+Defined in: [rx-model/src/entity-list/headless.ts:13](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L13)
 
 ---
 
@@ -108,7 +108,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:13](https://github.co
 readonly selectedIds: readonly string[];
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L18)
+Defined in: [rx-model/src/entity-list/headless.ts:18](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L18)
 
 ---
 
@@ -118,7 +118,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:18](https://github.co
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L10)
+Defined in: [rx-model/src/entity-list/headless.ts:10](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L10)
 
 ---
 
@@ -128,6 +128,6 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:10](https://github.co
 readonly total: number | undefined;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L15)
+Defined in: [rx-model/src/entity-list/headless.ts:15](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L15)
 
 已知总数；数据源未提供时为空。

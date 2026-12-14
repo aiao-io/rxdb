@@ -1,6 +1,6 @@
 # DateEditor
 
-Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/date-editor.ts#L26)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/date-editor.ts#L26)
 
 日期 / 时间单元格编辑器
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:26](https
 new DateEditor(display?): DateEditor;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/date-editor.ts#L50)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:50](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/date-editor.ts#L50)
 
 创建日期编辑器
 
@@ -46,7 +46,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:50](https
 readonly editorType: "date-editor" = 'date-editor';
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/date-editor.ts#L38)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:38](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/date-editor.ts#L38)
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
@@ -60,7 +60,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 get display(): DateFieldDisplay;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/date-editor.ts#L41)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/date-editor.ts#L41)
 
 列的显示方式：纯日期、纯时间或日期时间
 
@@ -76,7 +76,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:41](https
 getValue(): Date | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:134](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/date-editor.ts#L134)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:134](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/date-editor.ts#L134)
 
 返回当前选择的日期值
 
@@ -96,7 +96,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:134](http
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:145](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/date-editor.ts#L145)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:145](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/date-editor.ts#L145)
 
 判断目标元素是否属于编辑器浮层（日历弹层渲染在浮层里）
 
@@ -122,7 +122,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:145](http
 onEnd(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:139](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/date-editor.ts#L139)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:139](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/date-editor.ts#L139)
 
 结束编辑：清理浮层面板与事件监听
 
@@ -142,7 +142,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:139](http
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/date-editor.ts#L55)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:55](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-table/editors/date-editor.ts#L55)
 
 打开编辑器：构建浮层面板并按原值初始化控件
 

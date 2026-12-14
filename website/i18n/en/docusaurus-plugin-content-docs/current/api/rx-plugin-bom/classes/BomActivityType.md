@@ -1,6 +1,6 @@
 # BomActivityType
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:846](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L846)
+Defined in: [rx-plugin-bom/src/entities.ts:846](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L846)
 
 作业类型（`bom$activity_type`，US-524 阶段 B）：工作中心内的作业种类，
 `(workCenterId, code)` 唯一；费率按 `(work_center, activity_type, valid_from)` 取值。
@@ -44,7 +44,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 code: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:847](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L847)
+Defined in: [rx-plugin-bom/src/entities.ts:847](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L847)
 
 ---
 
@@ -205,7 +205,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 workCenterId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:848](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L848)
+Defined in: [rx-plugin-bom/src/entities.ts:848](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L848)
 
 ---
 

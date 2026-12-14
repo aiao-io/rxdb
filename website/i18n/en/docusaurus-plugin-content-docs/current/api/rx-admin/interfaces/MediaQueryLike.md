@@ -1,6 +1,6 @@
 # MediaQueryLike
 
-Defined in: [packages/rx-admin/src/media.ts:4](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/media.ts#L4)
+Defined in: [rx-admin/src/media.ts:4](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/media.ts#L4)
 
 `MediaQueryList` 的最小契约。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-admin/src/media.ts:4](https://github.com/aiao-io/rxdb/b
 readonly matches: boolean;
 ```
 
-Defined in: [packages/rx-admin/src/media.ts:6](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/media.ts#L6)
+Defined in: [rx-admin/src/media.ts:6](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/media.ts#L6)
 
 当前是否匹配。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-admin/src/media.ts:6](https://github.com/aiao-io/rxdb/b
 addEventListener(type, listener): void;
 ```
 
-Defined in: [packages/rx-admin/src/media.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/media.ts#L8)
+Defined in: [rx-admin/src/media.ts:8](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/media.ts#L8)
 
 监听匹配状态变化。
 
@@ -47,7 +47,7 @@ Defined in: [packages/rx-admin/src/media.ts:8](https://github.com/aiao-io/rxdb/b
 removeEventListener(type, listener): void;
 ```
 
-Defined in: [packages/rx-admin/src/media.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/media.ts#L10)
+Defined in: [rx-admin/src/media.ts:10](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/media.ts#L10)
 
 移除监听。
 

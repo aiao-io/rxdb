@@ -1,6 +1,6 @@
 # BoardFilterTerm
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/filter/board-filter.ts#L31)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:31](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/filter/board-filter.ts#L31)
 
 字段条件：同一令牌内多值 OR。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:31](https://git
 readonly field: BoardFilterField;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/filter/board-filter.ts#L32)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:32](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/filter/board-filter.ts#L32)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:32](https://git
 readonly negated: boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/filter/board-filter.ts#L34)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:34](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/filter/board-filter.ts#L34)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:34](https://git
 readonly values: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/filter/board-filter.ts#L33)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:33](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/filter/board-filter.ts#L33)

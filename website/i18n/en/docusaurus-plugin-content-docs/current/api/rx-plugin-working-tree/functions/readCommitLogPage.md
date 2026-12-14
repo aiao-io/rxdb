@@ -4,7 +4,7 @@
 function readCommitLogPage(executor, branchId, options?): Promise<CommitLogPage>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L135)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:135](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L135)
 
 读一个分支的提交历史，翻译成公开面的一页。
 

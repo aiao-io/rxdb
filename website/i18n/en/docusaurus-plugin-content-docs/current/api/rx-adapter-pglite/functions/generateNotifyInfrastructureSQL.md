@@ -4,7 +4,7 @@
 function generateNotifyInfrastructureSQL(watchTables?): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table/notify\_function\_sql.ts:125](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/table/notify_function_sql.ts#L125)
+Defined in: [rx-adapter-pglite/src/table/notify\_function\_sql.ts:125](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/table/notify_function_sql.ts#L125)
 
 生成完整的 NOTIFY 基础设施 SQL
 
@@ -15,9 +15,9 @@ Defined in: [packages/rx-adapter-pglite/src/table/notify\_function\_sql.ts:125](
 
 ## Parameters
 
-| Parameter      | Type       | Description                                              |
-| -------------- | ---------- | -------------------------------------------------------- |
-| `watchTables?` | `string`[] | 需要监控的表名数组（不含 schema 前缀，如 'rxdb_change'） |
+| Parameter      | Type       | Description                                            |
+| -------------- | ---------- | ------------------------------------------------------ |
+| `watchTables?` | `string`[] | 需要监控的表名数组（不含 schema 前缀，如 'rx_change'） |
 
 ## Returns
 

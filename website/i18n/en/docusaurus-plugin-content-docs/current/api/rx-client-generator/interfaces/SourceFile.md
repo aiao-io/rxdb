@@ -1,6 +1,6 @@
 # SourceFile
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:251](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L251)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:251](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L251)
 
 生成器使用的轻量源文件接口。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:251](http
 addClass(structure): ClassDeclaration;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:252](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L252)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:252](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L252)
 
 #### Parameters
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:252](http
 addEnum(structure): EnumDeclarationStructure;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:256](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L256)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:256](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L256)
 
 #### Parameters
 
@@ -56,7 +56,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:256](http
 addExportDeclaration(structure): void;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:258](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L258)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:258](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L258)
 
 #### Parameters
 
@@ -76,7 +76,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:258](http
 addImportDeclaration(structure): void;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:257](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L257)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:257](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L257)
 
 #### Parameters
 
@@ -96,7 +96,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:257](http
 addInterface(structure): AddedInterface;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:253](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L253)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:253](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L253)
 
 #### Parameters
 
@@ -116,7 +116,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:253](http
 addModule(structure): AddedModule;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:254](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L254)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:254](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L254)
 
 #### Parameters
 
@@ -136,7 +136,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:254](http
 addTypeAlias(structure): TypeAliasDeclarationStructure;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:255](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L255)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:255](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L255)
 
 #### Parameters
 
@@ -156,7 +156,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:255](http
 addVariableStatement(structure): void;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:259](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L259)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:259](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L259)
 
 #### Parameters
 
@@ -176,7 +176,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:259](http
 getClasses(): ClassDeclaration[];
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:260](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L260)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:260](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L260)
 
 #### Returns
 
@@ -190,7 +190,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:260](http
 getFilePath(): string;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:261](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L261)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:261](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L261)
 
 #### Returns
 
@@ -204,7 +204,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:261](http
 getText(): string;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:262](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L262)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:262](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L262)
 
 #### Returns
 
@@ -218,7 +218,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:262](http
 save(): Promise<void>;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:268](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L268)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:268](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L268)
 
 异步兼容入口。
 
@@ -238,7 +238,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:268](http
 saveSync(): void;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:273](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L273)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:273](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L273)
 
 同步兼容入口。
 
@@ -258,7 +258,7 @@ Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:273](http
 setContent(content): void;
 ```
 
-Defined in: [packages/rx-client-generator/src/core/ts-morph-browser.ts:263](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/ts-morph-browser.ts#L263)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:263](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-client-generator/src/core/ts-morph-browser.ts#L263)
 
 #### Parameters
 

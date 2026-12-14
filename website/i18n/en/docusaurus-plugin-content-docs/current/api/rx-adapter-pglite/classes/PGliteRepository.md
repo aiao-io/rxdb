@@ -4,7 +4,7 @@ sidebar_label: 'PGliteRepository⟨T⟩'
 
 # PGliteRepository`<T>`
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L21)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:21](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L21)
 
 数据仓库管理接口
 
@@ -41,7 +41,7 @@ Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:21](h
 new PGliteRepository<T>(adapter, EntityType): PGliteRepository<T>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L18)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:18](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L18)
 
 #### Parameters
 
@@ -66,7 +66,7 @@ Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:1
 protected adapter: AiaoRxAdapterPGlite;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L19)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:19](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L19)
 
 #### Inherited from
 
@@ -94,7 +94,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 readonly metadata: EntityMetadata;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L16)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:16](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L16)
 
 #### Inherited from
 
@@ -175,7 +175,7 @@ protected addQueryCache(
 ): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L48)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:48](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L48)
 
 把结果行合进身份映射。
 
@@ -203,7 +203,7 @@ Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:4
 count(options): Promise<number>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L52)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:52](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L52)
 
 查询实体数量
 
@@ -231,7 +231,7 @@ Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:52](h
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L58)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:58](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L58)
 
 创建实体
 
@@ -293,7 +293,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L40)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:40](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L40)
 
 查询多个实体
 
@@ -326,7 +326,7 @@ Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:40](h
 findAll(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L46)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:46](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L46)
 
 #### Parameters
 
@@ -346,7 +346,7 @@ Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:46](h
 findByRowIds(rowIds): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L33)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:33](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts#L33)
 
 通过行 ID 列表查询实体
 用于 handle_rx_change 中根据 NOTIFY 事件的 rowIds 查询实体
@@ -375,7 +375,7 @@ Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:3
 findOne(options): Promise<InstanceType<T> | undefined>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L34)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:34](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L34)
 
 #### Parameters
 
@@ -395,7 +395,7 @@ Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:34](h
 get(id): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L22)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:22](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L22)
 
 #### Parameters
 
@@ -479,7 +479,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L99)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:99](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L99)
 
 删除实体
 
@@ -507,7 +507,7 @@ Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:99](h
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/repository/PGliteRepository.ts:78](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L78)
+Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:78](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/repository/PGliteRepository.ts#L78)
 
 更新实体
 

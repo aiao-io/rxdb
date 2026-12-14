@@ -4,4 +4,4 @@
 const HTML: LanguageDescription;
 ```
 
-Defined in: [packages/code-editor/src/languages.ts:152](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/languages.ts#L152)
+Defined in: [code-editor/src/languages.ts:152](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/languages.ts#L152)

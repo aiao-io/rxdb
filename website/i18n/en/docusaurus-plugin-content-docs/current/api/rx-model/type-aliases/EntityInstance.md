@@ -4,7 +4,7 @@
 type EntityInstance = object;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/types.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/types.ts#L12)
+Defined in: [rx-model/src/entity-list/types.ts:12](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/types.ts#L12)
 
 AiaoRx 实体实例（用于 CRUD 操作）。
 
@@ -19,9 +19,9 @@ AiaoRx 实体实例（用于 CRUD 操作）。
 
 ## Properties
 
-| Property                      | Modifier   | Type     | Defined in                                                                                                                                                                    |
-| ----------------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="property-id"></a> `id` | `readonly` | `string` | [packages/rx-model/src/entity-list/types.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/types.ts#L14) |
+| Property                      | Modifier   | Type     | Defined in                                    |
+| ----------------------------- | ---------- | -------- | --------------------------------------------- |
+| <a id="property-id"></a> `id` | `readonly` | `string` | packages/rx-model/src/entity-list/types.ts:14 |
 
 ## Methods
 
@@ -31,7 +31,7 @@ AiaoRx 实体实例（用于 CRUD 操作）。
 remove(): Promise<void>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/types.ts#L16)
+Defined in: [rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/types.ts#L16)
 
 #### Returns
 
@@ -45,7 +45,7 @@ Defined in: [packages/rx-model/src/entity-list/types.ts:16](https://github.com/a
 save(): Promise<void>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/types.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/types.ts#L15)
+Defined in: [rx-model/src/entity-list/types.ts:15](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/types.ts#L15)
 
 #### Returns
 

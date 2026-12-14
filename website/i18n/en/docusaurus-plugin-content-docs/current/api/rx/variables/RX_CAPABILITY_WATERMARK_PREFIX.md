@@ -1,10 +1,10 @@
 # RX_CAPABILITY_WATERMARK_PREFIX
 
 ```ts
-const RX_CAPABILITY_WATERMARK_PREFIX: '__rxdb_capability__:';
+const RX_CAPABILITY_WATERMARK_PREFIX: '__rx_capability__:';
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L28)
+Defined in: [rx/src/system/capability-watermark.ts:28](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L28)
 
 能力认领水位行的名字前缀
 

@@ -1,6 +1,6 @@
 # BomRouting
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:655](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L655)
+Defined in: [rx-plugin-bom/src/entities.ts:655](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L655)
 
 工艺路线（`bom$routing`，US-524 阶段 A）：唯一键与 BOM 头逐列对齐
 `(parentRevisionId, bomType, orgId, alternativeNo)`；`validFrom` / `disabledAt` 路线级生效。
@@ -44,7 +44,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 alternativeNo: number;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:658](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L658)
+Defined in: [rx-plugin-bom/src/entities.ts:658](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L658)
 
 ---
 
@@ -54,7 +54,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:658](https://github.com/aiao
 bomType: 'ebom' | 'mbom' | 'sales';
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:656](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L656)
+Defined in: [rx-plugin-bom/src/entities.ts:656](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L656)
 
 ---
 
@@ -98,7 +98,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 disabledAt: Date | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:660](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L660)
+Defined in: [rx-plugin-bom/src/entities.ts:660](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L660)
 
 ---
 
@@ -125,7 +125,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 orgId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:657](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L657)
+Defined in: [rx-plugin-bom/src/entities.ts:657](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L657)
 
 ---
 
@@ -135,7 +135,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:657](https://github.com/aiao
 parentRevisionId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:661](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L661)
+Defined in: [rx-plugin-bom/src/entities.ts:661](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L661)
 
 ---
 
@@ -245,7 +245,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 validFrom: Date;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:659](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L659)
+Defined in: [rx-plugin-bom/src/entities.ts:659](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L659)
 
 ---
 

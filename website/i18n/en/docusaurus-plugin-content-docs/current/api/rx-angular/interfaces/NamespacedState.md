@@ -1,6 +1,6 @@
 # NamespacedState
 
-Defined in: [packages/rx-angular/src/use-state.ts:237](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/use-state.ts#L237)
+Defined in: [rx-angular/src/use-state.ts:237](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-angular/src/use-state.ts#L237)
 
 某个 `namespace + name` 的状态入口。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-angular/src/use-state.ts:237](https://github.com/aiao-i
 readonly persistError: Signal<Error | undefined>;
 ```
 
-Defined in: [packages/rx-angular/src/use-state.ts:253](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/use-state.ts#L253)
+Defined in: [rx-angular/src/use-state.ts:253](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-angular/src/use-state.ts#L253)
 
 最近一次持久化失败；写盘成功后自动清空。
 
@@ -29,7 +29,7 @@ Defined in: [packages/rx-angular/src/use-state.ts:253](https://github.com/aiao-i
 readonly signal: <T>(initialValue, options?) => WritableSignal<T>;
 ```
 
-Defined in: [packages/rx-angular/src/use-state.ts:245](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/use-state.ts#L245)
+Defined in: [rx-angular/src/use-state.ts:245](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-angular/src/use-state.ts#L245)
 
 取得该键的 signal；同键始终返回同一个。
 

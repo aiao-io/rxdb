@@ -1,13 +1,13 @@
 # AiaoRxExclusionViolationError
 
-Defined in: [packages/rx/src/AiaoRxError.ts:413](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/AiaoRxError.ts#L413)
+Defined in: [rx/src/AiaoRxError.ts:413](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/AiaoRxError.ts#L413)
 
 一次写入与已有行违反了实体元数据声明的区间排他约束（US-030 阶段 C）。
 
 ## Remarks
 
 两个后端归一为**同一个错误类**：PG 识别 SQLSTATE `23P01`（`EXCLUDE USING gist`），
-SQLite 识别排他触发器的 `rxdb:exclusion_violation:<约束名>:` 消息；直连 SQL 的写入
+SQLite 识别排他触发器的 `rx:exclusion_violation:<约束名>:` 消息；直连 SQL 的写入
 拿不到本类，只拿到原生消息。
 
 `ranges` 逐维给出**双方**区间：本次写入行（`incoming`）与已有冲突行（`existing`），端点取自
@@ -45,7 +45,7 @@ new AiaoRxExclusionViolationError(
 ): AiaoRxExclusionViolationError;
 ```
 
-Defined in: [packages/rx/src/AiaoRxError.ts:416](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/AiaoRxError.ts#L416)
+Defined in: [rx/src/AiaoRxError.ts:416](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/AiaoRxError.ts#L416)
 
 #### Parameters
 
@@ -72,7 +72,7 @@ Defined in: [packages/rx/src/AiaoRxError.ts:416](https://github.com/aiao-io/rxdb
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rx/src/AiaoRxError.ts:424](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/AiaoRxError.ts#L424)
+Defined in: [rx/src/AiaoRxError.ts:424](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/AiaoRxError.ts#L424)
 
 适配器抛出的原始违约错误（仓库 `cause` 惯例，见 [AiaoRxPartialSyncError](/api/rx/classes/AiaoRxPartialSyncError.md)）
 
@@ -88,7 +88,7 @@ Defined in: [packages/rx/src/AiaoRxError.ts:424](https://github.com/aiao-io/rxdb
 readonly code: "RX_EXCLUSION_VIOLATION";
 ```
 
-Defined in: [packages/rx/src/AiaoRxError.ts:414](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/AiaoRxError.ts#L414)
+Defined in: [rx/src/AiaoRxError.ts:414](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/AiaoRxError.ts#L414)
 
 ---
 
@@ -98,7 +98,7 @@ Defined in: [packages/rx/src/AiaoRxError.ts:414](https://github.com/aiao-io/rxdb
 readonly constraint: string;
 ```
 
-Defined in: [packages/rx/src/AiaoRxError.ts:420](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/AiaoRxError.ts#L420)
+Defined in: [rx/src/AiaoRxError.ts:420](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/AiaoRxError.ts#L420)
 
 约束名（`ex_` 起头的确定性名）
 
@@ -110,7 +110,7 @@ Defined in: [packages/rx/src/AiaoRxError.ts:420](https://github.com/aiao-io/rxdb
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/AiaoRxError.ts:418](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/AiaoRxError.ts#L418)
+Defined in: [rx/src/AiaoRxError.ts:418](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/AiaoRxError.ts#L418)
 
 违反约束的实体名（元数据里的 `name`）
 
@@ -150,7 +150,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly ranges: readonly ExclusionRangeConflict[];
 ```
 
-Defined in: [packages/rx/src/AiaoRxError.ts:422](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/AiaoRxError.ts#L422)
+Defined in: [rx/src/AiaoRxError.ts:422](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/AiaoRxError.ts#L422)
 
 逐维的双方区间；后端没有回报冲突键时为空
 

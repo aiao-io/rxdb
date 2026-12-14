@@ -1,6 +1,6 @@
 # AiaoRxCapabilityClaim
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L31)
+Defined in: [rx/src/system/capability-watermark.ts:31](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L31)
 
 一次能力认领：谁（`packageSpecifier`）在这个库上启用了哪个能力（`capability`）的哪一版。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/system/capability-watermark.ts:31](https://github.c
 readonly capability: string;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L33)
+Defined in: [rx/src/system/capability-watermark.ts:33](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L33)
 
 能力名，与贡献它的插件的 `IAiaoRxPlugin.name` 同值
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx/src/system/capability-watermark.ts:33](https://github.c
 readonly packageSpecifier: string;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L39)
+Defined in: [rx/src/system/capability-watermark.ts:39](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L39)
 
 包说明符，如 `@aiao/rx-plugin-working-tree`；未认领时原样报给用户
 
@@ -36,6 +36,6 @@ Defined in: [packages/rx/src/system/capability-watermark.ts:39](https://github.c
 readonly version: number;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L36)
+Defined in: [rx/src/system/capability-watermark.ts:36](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/capability-watermark.ts#L36)
 
 能力版本，正整数；比对由认领方自己负责（核心只管「有没有人认领」）

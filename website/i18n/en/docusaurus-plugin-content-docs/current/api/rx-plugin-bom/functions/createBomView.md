@@ -4,7 +4,7 @@
 function createBomView(db, input): BomViewHandle;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/view-state.ts:267](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-state.ts#L267)
+Defined in: [rx-plugin-bom/src/view-state.ts:267](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/view-state.ts#L267)
 
 创建显式数据库下的 BOM 交互视图；最后订阅释放时停止查询，destroy 终止整个 handle。
 

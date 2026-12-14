@@ -4,7 +4,7 @@
 function ecnImpact(adapter, ecnId): Promise<EcnImpactResult>;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/ecn-api.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/ecn-api.ts#L12)
+Defined in: [rx-plugin-bom/src/resolve/ecn-api.ts:12](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/ecn-api.ts#L12)
 
 按需读取ECN影响范围，沿用既有解析与错误合同。
 

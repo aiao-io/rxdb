@@ -1,10 +1,10 @@
 # TAURI_DESKTOP_REQUEST_COMMAND
 
 ```ts
-const TAURI_DESKTOP_REQUEST_COMMAND: 'rxdb_desktop_request' = 'rxdb_desktop_request';
+const TAURI_DESKTOP_REQUEST_COMMAND: 'rx_desktop_request' = 'rx_desktop_request';
 ```
 
-Defined in: [packages/rx-adapter-tauri/src/tauri-host-transport.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L26)
+Defined in: [rx-adapter-tauri/src/tauri-host-transport.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L26)
 
 Rust 侧 `#[tauri::command]` 的名字。
 

@@ -1,6 +1,6 @@
 # CheckRepositoryUpdatesResult
 
-Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/check-repository-updates.ts#L38)
+Defined in: [rx-plugin-sync/src/check-repository-updates.ts:38](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/check-repository-updates.ts#L38)
 
 仓库更新检查结果。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:38](https:/
 hasUpdates: boolean;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/check-repository-updates.ts#L62)
+Defined in: [rx-plugin-sync/src/check-repository-updates.ts:62](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/check-repository-updates.ts#L62)
 
 是否有更新
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:62](https:/
 localLastPullRemoteChangeId: number | null;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/check-repository-updates.ts#L52)
+Defined in: [rx-plugin-sync/src/check-repository-updates.ts:52](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/check-repository-updates.ts#L52)
 
 本地最后拉取的远程 changeId
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:52](https:/
 pendingCount: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:57](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/check-repository-updates.ts#L57)
+Defined in: [rx-plugin-sync/src/check-repository-updates.ts:57](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/check-repository-updates.ts#L57)
 
 待拉取的变更数量
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:57](https:/
 remoteLatestChangeId: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/check-repository-updates.ts#L47)
+Defined in: [rx-plugin-sync/src/check-repository-updates.ts:47](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/check-repository-updates.ts#L47)
 
 远程最新的 changeId
 
@@ -60,6 +60,6 @@ Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:47](https:/
 repository: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/check-repository-updates.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/check-repository-updates.ts#L42)
+Defined in: [rx-plugin-sync/src/check-repository-updates.ts:42](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-sync/src/check-repository-updates.ts#L42)
 
 Repository 标识

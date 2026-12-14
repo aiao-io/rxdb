@@ -7,9 +7,9 @@ type CommitChangeSetRow = Pick<
 >;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:123](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L123)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:123](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L123)
 
-一行 `rxdb_commit_change_set` 中参与还原的那九列。
+一行 `rx_commit_change_set` 中参与还原的那九列。
 
 ## Remarks
 

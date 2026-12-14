@@ -1,6 +1,6 @@
 # AiaoRxAdapterLocalBase
 
-Defined in: [packages/rx/src/rx-adapter.ts:427](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L427)
+Defined in: [rx/src/rx-adapter.ts:427](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L427)
 
 数据库适配器基类（本地）
 
@@ -25,7 +25,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:427](https://github.com/aiao-io/rxdb/
 new AiaoRxAdapterLocalBase(rx): AiaoRxAdapterLocalBase;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L383)
+Defined in: [rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L383)
 
 #### Parameters
 
@@ -49,7 +49,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rxdb/
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:381](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L381)
+Defined in: [rx/src/rx-adapter.ts:381](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L381)
 
 #### Inherited from
 
@@ -63,7 +63,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:381](https://github.com/aiao-io/rxdb/
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<AiaoRxAdapterLocalBase, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:380](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L380)
+Defined in: [rx/src/rx-adapter.ts:380](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L380)
 
 #### Inherited from
 
@@ -77,7 +77,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:380](https://github.com/aiao-io/rxdb/
 readonly rx: AiaoRx;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L383)
+Defined in: [rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L383)
 
 #### Inherited from
 
@@ -93,7 +93,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rxdb/
 get tableSet(): WorktreeTableSet;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:483](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L483)
+Defined in: [rx/src/rx-adapter.ts:483](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L483)
 
 本实例挂的那一套业务表（US-314 库内影子表）
 
@@ -119,7 +119,7 @@ get workingTreeCaptureHook():
   | undefined;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:445](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L445)
+Defined in: [rx/src/rx-adapter.ts:445](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L445)
 
 **`Internal`**
 
@@ -140,7 +140,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:445](https://github.com/aiao-io/rxdb/
 get workingTreeRawWriteContext(): RawWriteContext;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:471](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L471)
+Defined in: [rx/src/rx-adapter.ts:471](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L471)
 
 **`Internal`**
 
@@ -176,7 +176,7 @@ raw 语句上都被调用，而它不含 per-call 状态。两个字段只在那
 adoptWorktreeEncryption?(source): void;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:780](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L780)
+Defined in: [rx/src/rx-adapter.ts:801](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L801)
 
 沿用主库适配器的密钥环（只读检出位，US-313）。
 
@@ -203,7 +203,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:780](https://github.com/aiao-io/rxdb/
 bootstrapTransaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:679](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L679)
+Defined in: [rx/src/rx-adapter.ts:700](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L700)
 
 **`Internal`**
 
@@ -248,7 +248,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:679](https://github.com/aiao-io/rxdb/
 canDropStorage?(): boolean;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:814](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L814)
+Defined in: [rx/src/rx-adapter.ts:835](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L835)
 
 按当前配置，[dropStorage](#dropstorage) 删不删得掉这个库（只读检出位建快照库之前问一次，US-313）。
 
@@ -271,7 +271,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:814](https://github.com/aiao-io/rxdb/
 checkEntityConstraints ? EntityTypes : Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:737](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L737)
+Defined in: [rx/src/rx-adapter.ts:758](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L758)
 
 只读漂移检查：实体元数据声明的存储约束与库里的实际约束不一致时抛
 [AiaoRxConstraintDriftError](/api/rx/classes/AiaoRxConstraintDriftError.md)，列出缺失与多余的约束名（US-030 AC#10）。
@@ -304,7 +304,7 @@ US-030 AC#6 报不支持，不做静默降级。
 completeBootstrap(): void;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:715](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L715)
+Defined in: [rx/src/rx-adapter.ts:736](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L736)
 
 **`Internal`**
 
@@ -329,7 +329,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:715](https://github.com/aiao-io/rxdb/
 abstract createTables(EntityTypes, entities?): Promise<boolean>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:719](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L719)
+Defined in: [rx/src/rx-adapter.ts:740](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L740)
 
 #### Parameters
 
@@ -350,7 +350,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:719](https://github.com/aiao-io/rxdb/
 createWorktreeTableSet ? (executor, tableSet, seed) : Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:828](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L828)
+Defined in: [rx/src/rx-adapter.ts:849](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L849)
 
 在调用方的事务里建一套可写检出位的表并播种（US-314 B1.5）。
 
@@ -380,7 +380,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:828](https://github.com/aiao-io/rxdb/
 abstract deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:931](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L931)
+Defined in: [rx/src/rx-adapter.ts:952](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L952)
 
 按 ID 列表批量删除（QueryCache 专用）
 
@@ -413,7 +413,7 @@ adapter.deleteByIds('Product', ['p1', 'p2']).subscribe();
 dropStorage?(): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:803](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L803)
+Defined in: [rx/src/rx-adapter.ts:824](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L824)
 
 永久删除本适配器这个库的持久存储（只读检出位回收快照库，US-313）。
 
@@ -438,7 +438,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:803](https://github.com/aiao-io/rxdb/
 dropWorktreeTableSet ? (executor, tableSet) : Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:843](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L843)
+Defined in: [rx/src/rx-adapter.ts:864](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L864)
 
 在调用方的事务里删掉一套可写检出位的表（US-314 B1.5）。
 
@@ -465,7 +465,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:843](https://github.com/aiao-io/rxdb/
 abstract getAiaoRxChangeSequence(): Promise<number>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:860](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L860)
+Defined in: [rx/src/rx-adapter.ts:881](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L881)
 
 #### Returns
 
@@ -479,7 +479,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:860](https://github.com/aiao-io/rxdb/
 abstract getMetadataByIds(entityName, ids): Observable<Map<string, string>>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:899](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L899)
+Defined in: [rx/src/rx-adapter.ts:920](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L920)
 
 获取指定 ID 列表的元数据（QueryCache 专用）
 
@@ -514,7 +514,7 @@ adapter.getMetadataByIds('Product', ['p1', 'p2']).subscribe(map => {
 abstract getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:385](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L385)
+Defined in: [rx/src/rx-adapter.ts:385](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L385)
 
 #### Type Parameters
 
@@ -545,7 +545,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:385](https://github.com/aiao-io/rxdb/
 importWorktreeSnapshot ? snapshot : Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:769](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L769)
+Defined in: [rx/src/rx-adapter.ts:790](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L790)
 
 把主库读出的行与增量写进本适配器的库（只读检出位建快照，US-313）。
 
@@ -572,7 +572,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:769](https://github.com/aiao-io/rxdb/
 isEncryptedAtRest ? value : boolean;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:538](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L538)
+Defined in: [rx/src/rx-adapter.ts:538](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L538)
 
 判定一个落库值是否已处于「加密后的 at-rest 形态」（FR-038）。
 
@@ -610,7 +610,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:538](https://github.com/aiao-io/rxdb/
 abstract isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:589](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L589)
+Defined in: [rx/src/rx-adapter.ts:610](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L610)
 
 #### Parameters
 
@@ -630,7 +630,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:589](https://github.com/aiao-io/rxdb/
 listWorktreeTableSetSuffixes ? executor : Promise<readonly string[]>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:856](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L856)
+Defined in: [rx/src/rx-adapter.ts:877](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L877)
 
 按库里的目录列出现存的可写检出位表集（US-314 B2.6）。
 
@@ -664,7 +664,7 @@ abstract mergeChanges(
 ): Promise<number | void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:876](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L876)
+Defined in: [rx/src/rx-adapter.ts:897](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L897)
 
 应用压缩后的变更到本地实体表
 
@@ -696,7 +696,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:876](https://github.com/aiao-io/rxdb/
 migrateSystemSchema(): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:585](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L585)
+Defined in: [rx/src/rx-adapter.ts:585](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L585)
 
 在应用迁移或仓储运行前升级 AiaoRx 拥有的表。
 不需要持久化系统 schema 状态的 adapter 保持默认的 no-op 实现。
@@ -713,7 +713,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:585](https://github.com/aiao-io/rxdb/
 physicalTableNames(metadata): readonly string[];
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:577](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L577)
+Defined in: [rx/src/rx-adapter.ts:577](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L577)
 
 一张实体表在本适配器发出的 SQL 里可能被写成的全部名字。
 
@@ -756,7 +756,7 @@ raw 写门禁认不出某张受版本控制的表，于是**静默放行**一条
 readWorktreeSnapshotPage ? (executor, EntityType, after, limit) : Promise<WorktreeSnapshotPage>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:753](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L753)
+Defined in: [rx/src/rx-adapter.ts:774](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L774)
 
 读一页实体表的存储形态（只读检出位建快照，US-313）。
 
@@ -789,7 +789,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:753](https://github.com/aiao-io/rxdb/
 reconcileEntityIndexes ? EntityTypes : Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:722](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L722)
+Defined in: [rx/src/rx-adapter.ts:743](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L743)
 
 在用户迁移和缺表补建后幂等收敛实体索引。
 
@@ -811,7 +811,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:722](https://github.com/aiao-io/rxdb/
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:387](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L387)
+Defined in: [rx/src/rx-adapter.ts:387](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L387)
 
 #### Type Parameters
 
@@ -842,7 +842,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:387](https://github.com/aiao-io/rxdb/
 runInTransaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:700](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L700)
+Defined in: [rx/src/rx-adapter.ts:721](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L721)
 
 新开一个事务，**或者**复用调用方已经在的那个。
 
@@ -884,7 +884,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:700](https://github.com/aiao-io/rxdb/
 sealWorktreeReadOnly?(): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:792](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L792)
+Defined in: [rx/src/rx-adapter.ts:813](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L813)
 
 把本适配器的库封成只读（只读检出位，US-313）：此后的写语句在引擎层被拒。
 
@@ -908,7 +908,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:792](https://github.com/aiao-io/rxdb/
 protected settleRepositoryTransaction(executor, committed): void;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:934](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L934)
+Defined in: [rx/src/rx-adapter.ts:955](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L955)
 
 提交或回滚公开仓库的实体状态，必须在交还事务队列之前调用。
 
@@ -931,7 +931,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:934](https://github.com/aiao-io/rxdb/
 setWorkingTreeCaptureHook(hook): void;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:504](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L504)
+Defined in: [rx/src/rx-adapter.ts:504](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L504)
 
 **`Internal`**
 
@@ -966,7 +966,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:504](https://github.com/aiao-io/rxdb/
 abstract switchBranch(options): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:858](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L858)
+Defined in: [rx/src/rx-adapter.ts:879](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L879)
 
 #### Parameters
 
@@ -988,7 +988,7 @@ Defined in: [packages/rx/src/rx-adapter.ts:858](https://github.com/aiao-io/rxdb/
 abstract transaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:623](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L623)
+Defined in: [rx/src/rx-adapter.ts:644](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L644)
 
 通过执行器在同一事务内读写。
 
@@ -1043,7 +1043,7 @@ await adapter.transaction(async () => {
 abstract transaction(fun, transactionLog?): Promise<unknown>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:656](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L656)
+Defined in: [rx/src/rx-adapter.ts:677](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L677)
 
 通过执行器在同一事务内读写。
 
@@ -1094,7 +1094,7 @@ await adapter.transaction(async () => {
 protected transactionalRepository<T, R>(EntityType, repository): R;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:939](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L939)
+Defined in: [rx/src/rx-adapter.ts:960](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L960)
 
 将公开仓库的整次操作放进事务，执行器创建仓库时不调用本方法。
 
@@ -1118,13 +1118,45 @@ Defined in: [packages/rx/src/rx-adapter.ts:939](https://github.com/aiao-io/rxdb/
 
 ---
 
+### upgradeLegacySystemNames() \{#upgradelegacysystemnames\}
+
+```ts
+upgradeLegacySystemNames(): Promise<void>;
+```
+
+Defined in: [rx/src/rx-adapter.ts:606](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L606)
+
+把 `@aiao/rxdb` 时代（0.0.28 及更早）留下的旧名系统对象就地升级成现名。
+
+#### Returns
+
+`Promise`&lt;`void`&gt;
+
+#### Remarks
+
+系统表、物理名、索引、触发器、密钥环表、恢复标记与迁移表里的行名，都在从旧品牌名改成现名的那次改名里换了名字。
+`connect()` 在**读迁移表之前**调用本方法：先问「新名的迁移表存在吗」得到「不存在」，就会走建新库的分支，
+旧库里的数据于是看不见。所以它必须排在 `isTableExisted(AiaoRxMigration)` 之前。
+
+约定：
+
+- **按目录探测、不看版本号**：旧名在、新名不在才升级；新旧名都不在或只有新名则空操作（幂等）；
+  新旧名都在且都非空抛错，不择一。
+- **原子**：改名、重建触发器与迁移表行名改写在同一个事务里，要么全做要么一行不动；
+  系统 schema 水位由随后的 [AiaoRxAdapterLocalBase.migrateSystemSchema](#migratesystemschema) 写。
+- 升级后给 0.0.28 的客户端留一张旧名的迁移表（只含水位行），让它按版本号拒绝打开，而不是把库当成新库。
+
+默认实现是 no-op：不持久化系统表的适配器不需要它。
+
+---
+
 ### upsertMany() \{#upsertmany\}
 
 ```ts
 abstract upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:915](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L915)
+Defined in: [rx/src/rx-adapter.ts:936](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L936)
 
 批量 upsert 数据（QueryCache 专用）
 
@@ -1163,7 +1195,7 @@ adapter.upsertMany('Product', [product1, product2]).subscribe();
 worktreeTableSetMounted(): void;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:549](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L549)
+Defined in: [rx/src/rx-adapter.ts:549](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L549)
 
 **`Internal`**
 

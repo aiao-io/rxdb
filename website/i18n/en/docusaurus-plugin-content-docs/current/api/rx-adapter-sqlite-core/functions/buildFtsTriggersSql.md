@@ -4,7 +4,7 @@
 function buildFtsTriggersSql(table, fields, options?): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts#L69)
+Defined in: [rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts:69](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts#L69)
 
 生成 FTS5 同步 trigger 三件套（`_ai` / `_ad` / `_au`）。
 

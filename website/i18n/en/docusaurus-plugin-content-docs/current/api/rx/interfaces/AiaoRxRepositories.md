@@ -1,6 +1,6 @@
 # AiaoRxRepositories
 
-Defined in: [packages/rx/src/rx-adapter.ts:1279](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L1279)
+Defined in: [rx/src/rx-adapter.ts:1300](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L1300)
 
 已注册门面仓储的类型注册表
 
@@ -36,4 +36,4 @@ declare module '@aiao/rx' {
 Repository: typeof Repository;
 ```
 
-Defined in: [packages/rx/src/rx-adapter.ts:1280](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L1280)
+Defined in: [rx/src/rx-adapter.ts:1301](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L1301)

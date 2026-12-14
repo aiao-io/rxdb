@@ -1,6 +1,6 @@
 # SyncBeginEvent
 
-Defined in: [packages/rx/src/rx-events.ts:490](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L490)
+Defined in: [rx/src/rx-events.ts:490](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L490)
 
 同步开始事件
 
@@ -14,7 +14,7 @@ Defined in: [packages/rx/src/rx-events.ts:490](https://github.com/aiao-io/rxdb/b
 new SyncBeginEvent(direction): SyncBeginEvent;
 ```
 
-Defined in: [packages/rx/src/rx-events.ts:493](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L493)
+Defined in: [rx/src/rx-events.ts:493](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L493)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx/src/rx-events.ts:493](https://github.com/aiao-io/rxdb/b
 readonly direction: SyncDirection;
 ```
 
-Defined in: [packages/rx/src/rx-events.ts:495](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L495)
+Defined in: [rx/src/rx-events.ts:495](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L495)
 
 同步方向
 
@@ -46,4 +46,4 @@ Defined in: [packages/rx/src/rx-events.ts:495](https://github.com/aiao-io/rxdb/b
 readonly type: "SYNC_BEGIN" = SYNC_BEGIN_EVENT;
 ```
 
-Defined in: [packages/rx/src/rx-events.ts:491](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L491)
+Defined in: [rx/src/rx-events.ts:491](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-events.ts#L491)

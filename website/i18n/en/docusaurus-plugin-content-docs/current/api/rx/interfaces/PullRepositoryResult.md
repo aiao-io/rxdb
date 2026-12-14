@@ -1,6 +1,6 @@
 # PullRepositoryResult
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:497](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L497)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:497](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L497)
 
 拉取仓库结果
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:497](http
 applied: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:531](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L531)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:531](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L531)
 
 成功应用到本地的变更数量（压缩后）
 
@@ -28,7 +28,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:531](http
 compacted: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:526](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L526)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:526](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L526)
 
 被压缩/丢弃的变更数量
 
@@ -40,7 +40,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:526](http
 conflictsDeferred: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:546](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L546)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:546](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L546)
 
 延后手动处理的冲突数量
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:546](http
 conflictsResolved: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:541](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L541)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:541](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L541)
 
 自动解决的冲突数量
 
@@ -64,7 +64,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:541](http
 error?: Error;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:511](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L511)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:511](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L511)
 
 仓库同步失败时的错误信息
 
@@ -76,7 +76,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:511](http
 failures: SyncFailure[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:561](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L561)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:561](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L561)
 
 本次调用中所有同步失败的仓库（含目标仓自身），按执行顺序排列
 
@@ -94,7 +94,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:561](http
 hasMore: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:536](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L536)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:536](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L536)
 
 是否还有更多变更需要拉取
 
@@ -106,7 +106,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:536](http
 historyInvalidated: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
 
 是否有远端变更改写了本地实体数据
 
@@ -124,7 +124,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https
 persistedProgress: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
 
 是否已有写入落库（水位线推进 / `remoteId` 回填 / 变更应用，任意一项）
 
@@ -142,7 +142,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https
 pulled: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:521](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L521)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:521](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L521)
 
 从远程拉取的变更数量（压缩前）
 
@@ -154,7 +154,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:521](http
 relatedResults?: PullRepositoryResult[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:551](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L551)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:551](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L551)
 
 关联仓库的结果（includeRelated=true 时）
 
@@ -166,7 +166,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:551](http
 repository: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:501](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L501)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:501](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L501)
 
 仓库标识符
 
@@ -178,7 +178,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:501](http
 skipped?: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:516](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L516)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:516](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L516)
 
 仓库被跳过的原因
 
@@ -190,6 +190,6 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:516](http
 success?: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:506](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L506)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:506](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L506)
 
 仓库同步是否成功

@@ -4,7 +4,7 @@
 function createDevToolsAiaoRxDatabaseProvider(ports): DevToolsAiaoRxDatabaseProvider;
 ```
 
-Defined in: [packages/rx-devtools/src/rx/database-provider.ts:164](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/rx/database-provider.ts#L164)
+Defined in: [rx-devtools/src/rx/database-provider.ts:164](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/rx/database-provider.ts#L164)
 
 建一个 AiaoRx `database` provider。
 

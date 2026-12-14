@@ -1,6 +1,6 @@
 # DouyinMiniProgramHostOptions
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/douyin.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/hosts/douyin.ts#L27)
+Defined in: [rx-adapter-miniprogram/src/hosts/douyin.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/hosts/douyin.ts#L27)
 
 [createDouyinMiniProgramHost](/api/rx-adapter-miniprogram/functions/createDouyinMiniProgramHost.md) 的可选参数。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/hosts/douyin.ts:27](https://git
 readonly runtimeGlobal?: typeof globalThis;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/douyin.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/hosts/douyin.ts#L34)
+Defined in: [rx-adapter-miniprogram/src/hosts/douyin.ts:34](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/hosts/douyin.ts#L34)
 
 真实全局对象，见 [MiniProgramHost.runtimeGlobal](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md#runtimeglobal)。
 

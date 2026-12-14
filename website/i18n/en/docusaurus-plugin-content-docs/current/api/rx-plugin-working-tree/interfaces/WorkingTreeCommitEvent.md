@@ -1,6 +1,6 @@
 # WorkingTreeCommitEvent
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L14)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:14](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L14)
 
 一次**确实写入了新 commit** 的提交，在事务提交之后由门面的 `commits$` 发出。
 
@@ -19,7 +19,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commi
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L18)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:18](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L18)
 
 这笔提交落在哪条分支上
 
@@ -31,6 +31,6 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commi
 readonly commitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L16)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:16](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L16)
 
 新 commit 的 id

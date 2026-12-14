@@ -1,6 +1,6 @@
 # CodeEditorAccessibilityState
 
-Defined in: [packages/code-editor/src/accessibility.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/accessibility.ts#L25)
+Defined in: [code-editor/src/accessibility.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/accessibility.ts#L25)
 
 计算内部 textbox 无障碍属性的输入。
 
@@ -15,7 +15,7 @@ React / Vue 的 `undefined`），在这里统一按「空即未设置」处理�
 readonly describedBy?: string;
 ```
 
-Defined in: [packages/code-editor/src/accessibility.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/accessibility.ts#L27)
+Defined in: [code-editor/src/accessibility.ts:27](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/accessibility.ts#L27)
 
 描述性文本元素的 id，映射到 `aria-describedby`。
 
@@ -27,7 +27,7 @@ Defined in: [packages/code-editor/src/accessibility.ts:27](https://github.com/ai
 readonly disabled?: boolean;
 ```
 
-Defined in: [packages/code-editor/src/accessibility.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/accessibility.ts#L29)
+Defined in: [code-editor/src/accessibility.ts:29](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/accessibility.ts#L29)
 
 编辑器当前是否处于**有效禁用**状态（`disabled` 与表单禁用汇合后的结果）。
 
@@ -39,7 +39,7 @@ Defined in: [packages/code-editor/src/accessibility.ts:29](https://github.com/ai
 readonly label?: string;
 ```
 
-Defined in: [packages/code-editor/src/accessibility.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/accessibility.ts#L31)
+Defined in: [code-editor/src/accessibility.ts:31](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/accessibility.ts#L31)
 
 可访问名称，映射到 `aria-label`。
 
@@ -51,6 +51,6 @@ Defined in: [packages/code-editor/src/accessibility.ts:31](https://github.com/ai
 readonly labelledBy?: string;
 ```
 
-Defined in: [packages/code-editor/src/accessibility.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/accessibility.ts#L33)
+Defined in: [code-editor/src/accessibility.ts:33](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/code-editor/src/accessibility.ts#L33)
 
 承担标签的元素 id，映射到 `aria-labelledby`。

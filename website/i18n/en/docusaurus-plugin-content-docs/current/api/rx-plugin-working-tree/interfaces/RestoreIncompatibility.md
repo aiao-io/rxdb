@@ -1,6 +1,6 @@
 # RestoreIncompatibility
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:122](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L122)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:122](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L122)
 
 首个不兼容节点的稳定描述（FR-050）。
 
@@ -20,7 +20,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.t
 readonly commitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L124)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:124](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L124)
 
 重放顺序上**第一个**不兼容的 commit id
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.t
 readonly direction: "reverse";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L127)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:127](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L127)
 
 这一步的重放方向，见 [RestoreReplayDirection](/api/rx-plugin-working-tree/type-aliases/RestoreReplayDirection.md)
 
@@ -44,7 +44,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.t
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:133](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L133)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:133](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L133)
 
 该 ChangeSet 的目标实体名
 
@@ -56,7 +56,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.t
 readonly manifest: RestoreVersionManifest;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:136](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L136)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:136](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L136)
 
 版本 manifest，见 [RestoreVersionManifest](/api/rx-plugin-working-tree/interfaces/RestoreVersionManifest.md)
 
@@ -68,6 +68,6 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.t
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:130](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L130)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:130](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L130)
 
 该 ChangeSet 的目标实体命名空间

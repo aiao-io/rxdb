@@ -1,6 +1,6 @@
 # BoardKeyboardColumn
 
-Defined in: [packages/rx-plugin-board/src/keyboard.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/keyboard.ts#L25)
+Defined in: [rx-plugin-board/src/keyboard.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/keyboard.ts#L25)
 
 键盘移动的列：完整任务序列 + 可见序列（筛选隐藏的卡片只在完整序列里）。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-plugin-board/src/keyboard.ts:25](https://github.com/aia
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/drop-resolution.ts#L139)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/drop-resolution.ts#L139)
 
 #### Inherited from
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:139](https://github
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/drop-resolution.ts#L140)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/drop-resolution.ts#L140)
 
 #### Inherited from
 
@@ -44,4 +44,4 @@ Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:140](https://github
 readonly visibleIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/keyboard.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/keyboard.ts#L26)
+Defined in: [rx-plugin-board/src/keyboard.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board/src/keyboard.ts#L26)

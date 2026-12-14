@@ -4,7 +4,7 @@ sidebar_label: 'EntityListLoadResult⟨T⟩'
 
 # EntityListLoadResult`<T>`
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L47)
+Defined in: [rx-model/src/entity-list/headless.ts:47](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L47)
 
 列表查询结果。
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:47](https://github.co
 readonly records: readonly T[];
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L48)
+Defined in: [rx-model/src/entity-list/headless.ts:48](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L48)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:48](https://github.co
 readonly total?: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/headless.ts#L49)
+Defined in: [rx-model/src/entity-list/headless.ts:49](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/headless.ts#L49)

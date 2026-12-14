@@ -1,6 +1,6 @@
 # BomLine
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:293](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L293)
+Defined in: [rx-plugin-bom/src/entities.ts:293](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L293)
 
 逻辑行（`bom$bom_line`）：「这条设计行是谁」。
 
@@ -82,7 +82,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 ecnInId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:295](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L295)
+Defined in: [rx-plugin-bom/src/entities.ts:295](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L295)
 
 ---
 
@@ -92,7 +92,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:295](https://github.com/aiao
 headerId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:296](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L296)
+Defined in: [rx-plugin-bom/src/entities.ts:296](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L296)
 
 ---
 
@@ -119,7 +119,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 lineNo: number;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:294](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L294)
+Defined in: [rx-plugin-bom/src/entities.ts:294](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L294)
 
 ---
 

@@ -1,6 +1,6 @@
 # WorkingTreeCommitLimit
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts#L32)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-batches.ts:32](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts#L32)
 
 单个提交的上限
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts:
 readonly maxBytes?: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts#L42)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-batches.ts:42](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts#L42)
 
 每个提交变更单元的估算字节数上限（UTF-8 编码的 JSON）；可选
 
@@ -28,6 +28,6 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts:
 readonly maxEntries: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts#L34)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-batches.ts:34](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/commit-batches.ts#L34)
 
 每个提交最多多少条变更单元；正整数

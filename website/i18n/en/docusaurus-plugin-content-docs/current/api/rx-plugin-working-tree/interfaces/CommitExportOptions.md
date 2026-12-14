@@ -1,6 +1,6 @@
 # CommitExportOptions
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-exchange.ts:91](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-exchange.ts#L91)
+Defined in: [rx-plugin-working-tree/src/commit/commit-exchange.ts:91](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/commit/commit-exchange.ts#L91)
 
 一次 `exportCommits()` 的入参。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-working-tree/src/commit/commit-exchange.ts:91](h
 readonly afterCommitId?: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-exchange.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-exchange.ts#L99)
+Defined in: [rx-plugin-working-tree/src/commit/commit-exchange.ts:99](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/commit/commit-exchange.ts#L99)
 
 只要这个提交**之后**的那一段：HEAD 可达、它自己不可达的提交（git 的 `after..HEAD`）
 

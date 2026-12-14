@@ -4,7 +4,7 @@
 function isPreviewableType(filename): boolean;
 ```
 
-Defined in: [packages/utils/src/file/index.ts:57](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/file/index.ts#L57)
+Defined in: [utils/src/file/index.ts:57](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/file/index.ts#L57)
 
 判断文件是否属于可预览类型（图片 / 音频 / 视频 / 代码 / 文本）。
 

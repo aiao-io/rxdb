@@ -1,6 +1,6 @@
 # FullscreenController
 
-Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/fullscreen.ts#L46)
+Defined in: [rx-admin/src/widgets/fullscreen.ts:46](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/fullscreen.ts#L46)
 
 浏览器全屏控制，状态随 `fullscreenchange` 同步（Esc 退出也能感知）。
 
@@ -18,7 +18,7 @@ Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:46](https://github.com/
 new FullscreenController(document): FullscreenController;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/fullscreen.ts#L66)
+Defined in: [rx-admin/src/widgets/fullscreen.ts:66](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/fullscreen.ts#L66)
 
 创建控制器。
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:66](https://github.com/
 get isFullscreen(): ReadableStore<boolean>;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/fullscreen.ts#L53)
+Defined in: [rx-admin/src/widgets/fullscreen.ts:53](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/fullscreen.ts#L53)
 
 是否处于全屏。
 
@@ -60,7 +60,7 @@ Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:53](https://github.com/
 get unsupported(): ReadableStore<boolean>;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/fullscreen.ts#L58)
+Defined in: [rx-admin/src/widgets/fullscreen.ts:58](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/fullscreen.ts#L58)
 
 环境当前是否无法使用全屏：能力缺失，或最近一次切换被拒绝 / 无响应。
 
@@ -76,7 +76,7 @@ Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:58](https://github.com/
 destroy(): void;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/fullscreen.ts#L90)
+Defined in: [rx-admin/src/widgets/fullscreen.ts:90](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/fullscreen.ts#L90)
 
 停止监听。
 
@@ -92,7 +92,7 @@ Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:90](https://github.com/
 toggle(): Promise<void>;
 ```
 
-Defined in: [packages/rx-admin/src/widgets/fullscreen.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/widgets/fullscreen.ts#L75)
+Defined in: [rx-admin/src/widgets/fullscreen.ts:75](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/widgets/fullscreen.ts#L75)
 
 进入或退出全屏。
 

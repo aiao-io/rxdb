@@ -1,6 +1,6 @@
 # WaSqliteVfsFactory
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L19)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:19](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L19)
 
 上游 example VFS 模块暴露的最小工厂结构。
 
@@ -16,7 +16,7 @@ create(
 ): SQLiteVFS | Promise<SQLiteVFS>;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L20)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:20](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L20)
 
 #### Parameters
 

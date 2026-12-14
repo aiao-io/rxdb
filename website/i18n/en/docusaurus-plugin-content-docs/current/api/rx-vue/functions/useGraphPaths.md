@@ -4,7 +4,7 @@
 function useGraphPaths<T>(EntityType, options): AiaoRxResource<GraphQueryResult<GraphPath<T>>>;
 ```
 
-Defined in: [packages/rx-vue/src/hooks.ts:439](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/hooks.ts#L439)
+Defined in: [rx-vue/src/hooks.ts:439](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-vue/src/hooks.ts#L439)
 
 查找图中两个实体之间的路径
 

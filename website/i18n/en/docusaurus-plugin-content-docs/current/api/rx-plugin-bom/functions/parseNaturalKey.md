@@ -4,7 +4,7 @@
 function parseNaturalKey(key): object;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:222](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L222)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:222](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/import-contract.ts#L222)
 
 把自然键文本解析回层与标识列段（[naturalKeyFor](/api/rx-plugin-bom/functions/naturalKeyFor.md) 的逆操作；
 判环时从库内键集还原物料边用）。

@@ -4,7 +4,7 @@
 function captureChanges(executor, host, options): Promise<number>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:565](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L565)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:565](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L565)
 
 把一批变更日志捕获成工作树单元（**整批共享一个 `unitId`**）
 

@@ -1,6 +1,6 @@
 # ShellCommand
 
-Defined in: [packages/rx-admin/src/shell/types.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L79)
+Defined in: [rx-admin/src/shell/types.ts:79](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L79)
 
 注册到命令面板的命令。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:79](https://github.com/aiao-io
 readonly id: string;
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L81)
+Defined in: [rx-admin/src/shell/types.ts:81](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L81)
 
 唯一标识。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:81](https://github.com/aiao-io
 readonly keywords?: readonly string[];
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L85)
+Defined in: [rx-admin/src/shell/types.ts:85](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L85)
 
 额外检索词。
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:85](https://github.com/aiao-io
 readonly label: string;
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L83)
+Defined in: [rx-admin/src/shell/types.ts:83](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L83)
 
 显示文本。
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-admin/src/shell/types.ts:83](https://github.com/aiao-io
 readonly run: () => void | Promise<void>;
 ```
 
-Defined in: [packages/rx-admin/src/shell/types.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L87)
+Defined in: [rx-admin/src/shell/types.ts:87](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-admin/src/shell/types.ts#L87)
 
 执行。
 

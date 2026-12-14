@@ -1,6 +1,6 @@
 # MergeBranchResult
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:677](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L677)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:677](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L677)
 
 分支合并结果
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:677](http
 merged: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:681](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L681)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:681](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L681)
 
 合并的变更数量（应用到目标分支的实体操作数）
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:681](http
 sourceDeleted: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:691](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L691)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:691](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L691)
 
 源分支是否已删除
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:691](http
 sourceDeleteError?: Error;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:701](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L701)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:701](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L701)
 
 删除源分支失败的原因（仅当 `deleteSource: true` 且删除失败时存在）
 
@@ -54,6 +54,6 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:701](http
 strategy: MergeStrategy;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:686](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L686)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:686](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L686)
 
 使用的合并策略

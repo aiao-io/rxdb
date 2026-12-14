@@ -1,11 +1,11 @@
 # SearchBackendCapabilityError
 
-Defined in: [packages/rx-plugin-search/src/types.ts:224](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L224)
+Defined in: [rx-plugin-search/src/types.ts:224](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L224)
 
 adapter 名解析出的后端正确，但**活连接**缺少该后端必需的存储能力。
 
 这是两层守卫的第二层。名字只能告诉我们「这是个 SQLite 家族的 adapter」，
-告诉不了我们「这个 SQLite 构建有没有编进 FTS5」「有没有注册 `rxdb_fts_bigram`」。
+告诉不了我们「这个 SQLite 构建有没有编进 FTS5」「有没有注册 `rx_fts_bigram`」。
 缺失时在装载期抛出，而不是等到第一次查询在一条 SQL 上报出与真因相距甚远的错误。
 
 ## Extends
@@ -25,7 +25,7 @@ new SearchBackendCapabilityError(
 ): SearchBackendCapabilityError;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:225](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L225)
+Defined in: [rx-plugin-search/src/types.ts:225](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L225)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:225](https://github.com/aiao
 readonly adapter: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:227](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L227)
+Defined in: [rx-plugin-search/src/types.ts:227](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L227)
 
 实际探测到的 adapter 名
 
@@ -64,7 +64,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:227](https://github.com/aiao
 readonly backend: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:229](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L229)
+Defined in: [rx-plugin-search/src/types.ts:229](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L229)
 
 解析到的后端标识（`fts5` / `pg-tsvector`）
 
@@ -76,7 +76,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:229](https://github.com/aiao
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:233](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L233)
+Defined in: [rx-plugin-search/src/types.ts:233](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L233)
 
 探针失败时的原始异常
 
@@ -120,7 +120,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:231](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L231)
+Defined in: [rx-plugin-search/src/types.ts:231](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L231)
 
 缺失了什么能力
 

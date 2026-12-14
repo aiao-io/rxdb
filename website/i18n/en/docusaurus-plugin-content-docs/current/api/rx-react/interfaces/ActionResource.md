@@ -4,7 +4,7 @@ sidebar_label: 'ActionResource⟨Options, RT⟩'
 
 # ActionResource`<Options, RT>`
 
-Defined in: [packages/rx-react/src/use-action.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/use-action.ts#L11)
+Defined in: [rx-react/src/use-action.ts:11](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-react/src/use-action.ts#L11)
 
 [useAction](/api/rx-react/functions/useAction.md) 的返回值。
 
@@ -23,7 +23,7 @@ Defined in: [packages/rx-react/src/use-action.ts:11](https://github.com/aiao-io/
 readonly execute: (options) => Promise<RT>;
 ```
 
-Defined in: [packages/rx-react/src/use-action.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/use-action.ts#L23)
+Defined in: [rx-react/src/use-action.ts:23](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-react/src/use-action.ts#L23)
 
 触发一次调用。
 
@@ -52,6 +52,6 @@ Defined in: [packages/rx-react/src/use-action.ts:23](https://github.com/aiao-io/
 readonly isPending: boolean;
 ```
 
-Defined in: [packages/rx-react/src/use-action.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/use-action.ts#L13)
+Defined in: [rx-react/src/use-action.ts:13](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-react/src/use-action.ts#L13)
 
 是否还有在途调用；并发时按**计数**判断，最后一个 settle 后才回到 `false`。

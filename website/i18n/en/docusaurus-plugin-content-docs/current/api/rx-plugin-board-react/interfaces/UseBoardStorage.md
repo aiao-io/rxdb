@@ -1,6 +1,6 @@
 # UseBoardStorage
 
-Defined in: [packages/rx-plugin-board-react/src/use-board.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board-react/src/use-board.ts#L61)
+Defined in: [rx-plugin-board-react/src/use-board.ts:61](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board-react/src/use-board.ts#L61)
 
 本地记录存储：记住上次打开的板（默认 localStorage，测试注入内存表）。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-board-react/src/use-board.ts:61](https://github.
 get(key): string | null;
 ```
 
-Defined in: [packages/rx-plugin-board-react/src/use-board.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board-react/src/use-board.ts#L62)
+Defined in: [rx-plugin-board-react/src/use-board.ts:62](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board-react/src/use-board.ts#L62)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-board-react/src/use-board.ts:62](https://github.
 set(key, value): void;
 ```
 
-Defined in: [packages/rx-plugin-board-react/src/use-board.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board-react/src/use-board.ts#L63)
+Defined in: [rx-plugin-board-react/src/use-board.ts:63](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-board-react/src/use-board.ts#L63)
 
 #### Parameters
 

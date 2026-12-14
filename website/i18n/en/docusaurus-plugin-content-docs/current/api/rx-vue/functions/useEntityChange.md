@@ -4,7 +4,7 @@
 function useEntityChange<T>(entity, options?): EntityChangeResource<T>;
 ```
 
-Defined in: [packages/rx-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/use-entity-change.ts#L101)
+Defined in: [rx-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-vue/src/use-entity-change.ts#L101)
 
 把实体的 patch 流桥接到 Vue 响应式系统，让原地修改能实时反映到视图。
 

@@ -1,6 +1,6 @@
 # BomItem
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L43)
+Defined in: [rx-plugin-bom/src/entities.ts:43](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L43)
 
 物料主数据（`bom$item`）。
 
@@ -77,7 +77,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 creditPrice: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L54)
+Defined in: [rx-plugin-bom/src/entities.ts:54](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L54)
 
 ---
 
@@ -87,7 +87,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:54](https://github.com/aiao-
 description: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L46)
+Defined in: [rx-plugin-bom/src/entities.ts:46](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L46)
 
 ---
 
@@ -97,7 +97,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:46](https://github.com/aiao-
 ext: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L45)
+Defined in: [rx-plugin-bom/src/entities.ts:45](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L45)
 
 ---
 
@@ -124,7 +124,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 itemNo: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L44)
+Defined in: [rx-plugin-bom/src/entities.ts:44](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L44)
 
 ---
 
@@ -134,7 +134,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:44](https://github.com/aiao-
 priceCurrency: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L53)
+Defined in: [rx-plugin-bom/src/entities.ts:53](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L53)
 
 ---
 
@@ -144,7 +144,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:53](https://github.com/aiao-
 priceUom: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L52)
+Defined in: [rx-plugin-bom/src/entities.ts:52](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L52)
 
 ---
 
@@ -220,7 +220,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 serialized: boolean;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L47)
+Defined in: [rx-plugin-bom/src/entities.ts:47](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L47)
 
 ---
 
@@ -230,7 +230,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:47](https://github.com/aiao-
 stockUom: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L48)
+Defined in: [rx-plugin-bom/src/entities.ts:48](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L48)
 
 ---
 
@@ -240,7 +240,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:48](https://github.com/aiao-
 unitPrice: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L51)
+Defined in: [rx-plugin-bom/src/entities.ts:51](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L51)
 
 ---
 
@@ -250,7 +250,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:51](https://github.com/aiao-
 uomConversion: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L50)
+Defined in: [rx-plugin-bom/src/entities.ts:50](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L50)
 
 ---
 
@@ -260,7 +260,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:50](https://github.com/aiao-
 uomDecimals: number;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L49)
+Defined in: [rx-plugin-bom/src/entities.ts:49](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L49)
 
 ---
 

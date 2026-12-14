@@ -4,7 +4,7 @@ sidebar_label: 'ErrorResult⟨ErrorDataType⟩'
 
 # ErrorResult`<ErrorDataType>`
 
-Defined in: [packages/utils/src/type-definition/result-types.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/type-definition/result-types.ts#L9)
+Defined in: [utils/src/type-definition/result-types.ts:9](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/type-definition/result-types.ts#L9)
 
 错误结果。
 
@@ -22,4 +22,4 @@ Defined in: [packages/utils/src/type-definition/result-types.ts:9](https://githu
 error: ErrorDataType;
 ```
 
-Defined in: [packages/utils/src/type-definition/result-types.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/type-definition/result-types.ts#L10)
+Defined in: [utils/src/type-definition/result-types.ts:10](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/type-definition/result-types.ts#L10)

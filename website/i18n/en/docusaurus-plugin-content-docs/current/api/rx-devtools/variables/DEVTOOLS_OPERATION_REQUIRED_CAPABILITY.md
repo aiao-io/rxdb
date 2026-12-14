@@ -4,7 +4,7 @@
 const DEVTOOLS_OPERATION_REQUIRED_CAPABILITY: object;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/authorization.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/authorization.ts#L70)
+Defined in: [rx-devtools/src/v2/authorization.ts:70](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/authorization.ts#L70)
 
 每个操作所需的最低档位。
 

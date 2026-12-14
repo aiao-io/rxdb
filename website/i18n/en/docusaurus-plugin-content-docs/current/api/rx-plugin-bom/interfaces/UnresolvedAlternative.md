@@ -1,6 +1,6 @@
 # UnresolvedAlternative
 
-Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:80](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/resolution.ts#L80)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:80](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/resolution.ts#L80)
 
 备选选择不唯一时的候选（调用方裁决，不擅自挑）。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:80](https://github
 candidates: object[];
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/resolution.ts#L85)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:85](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/resolution.ts#L85)
 
 #### alternativeNo
 
@@ -64,7 +64,7 @@ unitTo?: number | null;
 lineId?: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/resolution.ts#L84)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:84](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/resolution.ts#L84)
 
 ---
 
@@ -74,7 +74,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:84](https://github
 parentItemId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/resolution.ts#L81)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:81](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/resolution.ts#L81)
 
 ---
 
@@ -84,7 +84,7 @@ Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:81](https://github
 parentRevisionId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:82](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/resolution.ts#L82)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:82](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/resolution.ts#L82)
 
 ---
 
@@ -94,4 +94,4 @@ Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:82](https://github
 reason?: "unit" | "lot";
 ```
 
-Defined in: [packages/rx-plugin-bom/src/resolve/resolution.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/resolution.ts#L83)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:83](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/resolve/resolution.ts#L83)

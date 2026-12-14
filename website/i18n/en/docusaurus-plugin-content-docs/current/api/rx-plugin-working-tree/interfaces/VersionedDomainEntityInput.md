@@ -1,6 +1,6 @@
 # VersionedDomainEntityInput
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L72)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:72](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L72)
 
 构造版本化域所需的单个实体登记
 
@@ -19,7 +19,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.t
 readonly derivedIndexColumns?: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:118](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L118)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:118](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L118)
 
 插件在**这张业务表上**静态声明的派生索引列（第三类 untracked）
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.t
 readonly entityName: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L74)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:74](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L74)
 
 实体名（`@Entity({ name })`），大小写敏感
 
@@ -48,14 +48,14 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.t
 readonly log?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:109](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L109)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:109](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L109)
 
 该实体写不写变更日志（`@Entity({ log })`）；`false` 即第四类 untracked
 
 #### Remarks
 
 缺省按 `true`，与核心实体元数据的默认值一致：判据是**显式声明**的 `log: false`，不是「没写 log」。
-关掉变更日志的实体不产生 `rxdb_change`，捕获、分支投影、历史与同步推送都建在它上面，一个也看不见这张表。
+关掉变更日志的实体不产生 `rx_change`，捕获、分支投影、历史与同步推送都建在它上面，一个也看不见这张表。
 
 ---
 
@@ -65,7 +65,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.t
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L83)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:83](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L83)
 
 该实体的命名空间（`@Entity({ namespace })`）
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.t
 readonly physicalTableNames: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L97)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:97](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L97)
 
 这张表在**本后端**发出的 SQL 里可能被写成的全部名字
 
@@ -104,6 +104,6 @@ schema，`"public"."post"` 在 raw 判定的限定剥离一步里已经回到逻
 readonly syncType: SyncType;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:100](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L100)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:100](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L100)
 
 该实体的同步策略；[SyncType.QueryCache](/api/rx/enumerations/SyncType.md#querycache) 即第一类 untracked

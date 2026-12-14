@@ -4,7 +4,7 @@
 function commitRowMove(move, hooks): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:142](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/manual-order-list.ts#L142)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:142](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-list/manual-order-list.ts#L142)
 
 协调一次行拖放的落库
 

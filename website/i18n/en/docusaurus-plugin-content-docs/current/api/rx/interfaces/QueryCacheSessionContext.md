@@ -4,7 +4,7 @@ sidebar_label: 'QueryCacheSessionContext⟨T⟩'
 
 # QueryCacheSessionContext`<T>`
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:91](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L91)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:91](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache-engine.interface.ts#L91)
 
 建会话需要的一切，全部由核心备好后注入。
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:91](http
 entityName: string;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L95)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:95](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache-engine.interface.ts#L95)
 
 元数据里的实体名（打包压缩后 `EntityType.name` 不可靠）
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:95](http
 EntityType: T;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L93)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:93](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache-engine.interface.ts#L93)
 
 实体类
 
@@ -46,7 +46,7 @@ Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:93](http
 localCacheFirst: boolean;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L97)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:97](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache-engine.interface.ts#L97)
 
 `sync.local.localCacheFirst`，由调用点在联合类型已收窄处取出
 
@@ -58,14 +58,14 @@ Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:97](http
 pendingWriteIds: QueryCachePendingWriteIds;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:114](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L114)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:114](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache-engine.interface.ts#L114)
 
 查询出站队列此刻占着哪些 id。
 
 #### Remarks
 
 生产实现是 `@aiao/rx-plugin-sync` 的 `pendingQueryCacheWriteIds`，它经 `localAdapter$`
-读本地适配器上的 `rxdb_change` / `rxdb_sync` 系统表（自 US-025 阶段 C 起不再经
+读本地适配器上的 `rx_change` / `rx_sync` 系统表（自 US-025 阶段 C 起不再经
 `versionManager`，阶段 D 起随出站队列一起出核心）。**由核心注入**而不是让插件自己去问，
 是 B5 的全部内容：读路径插件对写回出站的实现保持零依赖 —— 两个插件谁都不认识谁，
 只在 `Repository` 这一行相遇。
@@ -78,7 +78,7 @@ Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:114](htt
 reachability: ReachabilityMonitor;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:101](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L101)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:101](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache-engine.interface.ts#L101)
 
 远端可达性监视器
 
@@ -90,7 +90,7 @@ Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:101](htt
 syncStaleTime: number | undefined;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L99)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:99](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache-engine.interface.ts#L99)
 
 `sync.local.syncStaleTime`；`undefined` 表示用实现侧的缺省窗口
 
@@ -102,6 +102,6 @@ Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:99](http
 syncState: SyncStateHub;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:103](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L103)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:103](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/repository/query-cache-engine.interface.ts#L103)
 
 同步状态面板

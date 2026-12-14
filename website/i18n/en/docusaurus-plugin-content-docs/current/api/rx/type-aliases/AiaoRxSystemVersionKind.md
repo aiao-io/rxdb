@@ -4,7 +4,7 @@
 type AiaoRxSystemVersionKind = 'system schema' | 'change codec';
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L135)
+Defined in: [rx/src/system/migration.ts:140](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/system/migration.ts#L140)
 
 版本不匹配时报给用户的「哪个号」——**核心自己的**两个。
 

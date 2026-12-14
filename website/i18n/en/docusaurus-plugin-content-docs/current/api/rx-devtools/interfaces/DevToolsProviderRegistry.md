@@ -1,6 +1,6 @@
 # DevToolsProviderRegistry
 
-Defined in: [packages/rx-devtools/src/v2/endpoint.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/endpoint.ts#L59)
+Defined in: [rx-devtools/src/v2/endpoint.ts:59](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/endpoint.ts#L59)
 
 端点访问 provider 的全部接缝。
 
@@ -22,7 +22,7 @@ conformance suite 才能对两者跑同一份断言。
 readonly descriptors: readonly DevToolsProviderDescriptor[];
 ```
 
-Defined in: [packages/rx-devtools/src/v2/endpoint.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/endpoint.ts#L61)
+Defined in: [rx-devtools/src/v2/endpoint.ts:61](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/endpoint.ts#L61)
 
 本 session 存在的 provider 声明；顺序即 wire 上的顺序。
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-devtools/src/v2/endpoint.ts:61](https://github.com/aiao
 createChunkSink(name): DevToolsChunkSink;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/endpoint.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/endpoint.ts#L71)
+Defined in: [rx-devtools/src/v2/endpoint.ts:71](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/endpoint.ts#L71)
 
 为一次传输开一个分块落盘接收器；只有合法 COMPLETE 会 commit。
 
@@ -56,7 +56,7 @@ Defined in: [packages/rx-devtools/src/v2/endpoint.ts:71](https://github.com/aiao
 createChunkSource(requestId): DevToolsChunkSource | undefined;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/endpoint.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/endpoint.ts#L87)
+Defined in: [rx-devtools/src/v2/endpoint.ts:87](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/endpoint.ts#L87)
 
 为一次已成功的 `files.download` 开一个字节来源。
 
@@ -90,7 +90,7 @@ Defined in: [packages/rx-devtools/src/v2/endpoint.ts:87](https://github.com/aiao
 provider(domain): DevToolsProvider;
 ```
 
-Defined in: [packages/rx-devtools/src/v2/endpoint.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/endpoint.ts#L69)
+Defined in: [rx-devtools/src/v2/endpoint.ts:69](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/v2/endpoint.ts#L69)
 
 取某个领域的 provider。
 

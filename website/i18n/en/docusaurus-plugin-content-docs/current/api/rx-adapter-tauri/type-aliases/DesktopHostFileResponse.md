@@ -67,6 +67,6 @@ type DesktopHostFileResponse =
     };
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:338
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:351
 
 host 对一次文件请求的应答，失败同样走正常返回值。

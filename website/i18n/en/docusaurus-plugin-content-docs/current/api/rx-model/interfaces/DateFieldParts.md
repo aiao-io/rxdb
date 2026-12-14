@@ -1,6 +1,6 @@
 # DateFieldParts
 
-Defined in: [packages/rx-model/src/entity-date.utils.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-date.utils.ts#L30)
+Defined in: [rx-model/src/entity-date.utils.ts:30](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-date.utils.ts#L30)
 
 日期控件的两段值。
 
@@ -17,7 +17,7 @@ Defined in: [packages/rx-model/src/entity-date.utils.ts:30](https://github.com/a
 date: string | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-date.utils.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-date.utils.ts#L32)
+Defined in: [rx-model/src/entity-date.utils.ts:32](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-date.utils.ts#L32)
 
 ISO 日历日 `YYYY-MM-DD`；没有时为 `null`。
 
@@ -29,6 +29,6 @@ ISO 日历日 `YYYY-MM-DD`；没有时为 `null`。
 time: string | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-date.utils.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-date.utils.ts#L34)
+Defined in: [rx-model/src/entity-date.utils.ts:34](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-date.utils.ts#L34)
 
 本地时刻 `HH:mm`；没有时为 `null`。

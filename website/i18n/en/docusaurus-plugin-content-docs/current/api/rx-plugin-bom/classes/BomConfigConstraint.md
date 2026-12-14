@@ -1,6 +1,6 @@
 # BomConfigConstraint
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1089](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1089)
+Defined in: [rx-plugin-bom/src/entities.ts:1089](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1089)
 
 依赖约束（`bom$config_constraint`，US-517）：`exclude` 互斥 / `require` 蕴含；
 两侧各是一条选择条件；`(orgId, code)` 唯一；求值冲突点名约束与两侧条件（AC#2）。
@@ -45,7 +45,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 code: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1091](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1091)
+Defined in: [rx-plugin-bom/src/entities.ts:1091](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1091)
 
 ---
 
@@ -106,7 +106,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 kind: 'exclude' | 'require';
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1092](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1092)
+Defined in: [rx-plugin-bom/src/entities.ts:1092](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1092)
 
 ---
 
@@ -116,7 +116,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:1092](https://github.com/aia
 leftConditionId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1093](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1093)
+Defined in: [rx-plugin-bom/src/entities.ts:1093](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1093)
 
 ---
 
@@ -126,7 +126,7 @@ Defined in: [packages/rx-plugin-bom/src/entities.ts:1093](https://github.com/aia
 orgId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1090](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1090)
+Defined in: [rx-plugin-bom/src/entities.ts:1090](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1090)
 
 ---
 
@@ -176,7 +176,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 rightConditionId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/entities.ts:1094](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L1094)
+Defined in: [rx-plugin-bom/src/entities.ts:1094](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/entities.ts#L1094)
 
 ---
 

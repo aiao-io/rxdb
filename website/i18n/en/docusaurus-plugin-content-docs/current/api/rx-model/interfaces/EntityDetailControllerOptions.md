@@ -1,6 +1,6 @@
 # EntityDetailControllerOptions
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-detail/headless.ts#L23)
+Defined in: [rx-model/src/entity-detail/headless.ts:23](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-detail/headless.ts#L23)
 
 详情表单输入及初始 Tab 与打开状态。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-model/src/entity-detail/headless.ts:23](https://github.
 readonly activeTab?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-detail/headless.ts#L25)
+Defined in: [rx-model/src/entity-detail/headless.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-detail/headless.ts#L25)
 
 ---
 
@@ -26,7 +26,7 @@ Defined in: [packages/rx-model/src/entity-detail/headless.ts:25](https://github.
 readonly data?: EntityFormData;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L84)
+Defined in: [rx-model/src/entity-form/headless.ts:84](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L84)
 
 #### Inherited from
 
@@ -40,7 +40,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:84](https://github.co
 readonly entity?: Record<string, unknown>;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L85)
+Defined in: [rx-model/src/entity-form/headless.ts:85](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L85)
 
 #### Inherited from
 
@@ -54,7 +54,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:85](https://github.co
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L83)
+Defined in: [rx-model/src/entity-form/headless.ts:83](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L83)
 
 #### Inherited from
 
@@ -68,7 +68,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:83](https://github.co
 readonly i18n?: ModelI18n;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L87)
+Defined in: [rx-model/src/entity-form/headless.ts:87](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L87)
 
 #### Inherited from
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:87](https://github.co
 readonly mode?: FormMode;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:86](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L86)
+Defined in: [rx-model/src/entity-form/headless.ts:86](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L86)
 
 #### Inherited from
 
@@ -96,7 +96,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:86](https://github.co
 readonly open?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-detail/headless.ts#L26)
+Defined in: [rx-model/src/entity-detail/headless.ts:26](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-detail/headless.ts#L26)
 
 ---
 
@@ -106,7 +106,7 @@ Defined in: [packages/rx-model/src/entity-detail/headless.ts:26](https://github.
 readonly relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:88](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-form/headless.ts#L88)
+Defined in: [rx-model/src/entity-form/headless.ts:88](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-form/headless.ts#L88)
 
 #### Inherited from
 
@@ -120,4 +120,4 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:88](https://github.co
 readonly tabs?: readonly DetailTab[];
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-detail/headless.ts#L24)
+Defined in: [rx-model/src/entity-detail/headless.ts:24](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-model/src/entity-detail/headless.ts#L24)

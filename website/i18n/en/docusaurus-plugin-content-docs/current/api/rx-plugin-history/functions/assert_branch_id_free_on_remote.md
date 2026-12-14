@@ -4,7 +4,7 @@
 function assert_branch_id_free_on_remote(version, branchId): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/create-branch.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/create-branch.ts#L90)
+Defined in: [rx-plugin-history/src/create-branch.ts:90](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-history/src/create-branch.ts#L90)
 
 **`Internal`**
 

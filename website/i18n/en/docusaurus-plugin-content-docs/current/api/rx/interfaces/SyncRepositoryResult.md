@@ -1,6 +1,6 @@
 # SyncRepositoryResult
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:637](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L637)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:637](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L637)
 
 同步仓库结果
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:637](http
 historyInvalidated: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
 
 是否有远端变更改写了本地实体数据
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https
 persistedProgress: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
 
 是否已有写入落库（水位线推进 / `remoteId` 回填 / 变更应用，任意一项）
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https
 pullResult: PullRepositoryResult;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:641](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L641)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:641](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L641)
 
 拉取结果
 
@@ -64,6 +64,6 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:641](http
 pushResult: PushRepositoryResult;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:646](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L646)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:646](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/sync-contract/VersionManager.interface.ts#L646)
 
 推送结果

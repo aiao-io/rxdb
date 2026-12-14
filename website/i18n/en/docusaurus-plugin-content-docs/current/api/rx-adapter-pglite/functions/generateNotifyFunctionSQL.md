@@ -4,7 +4,7 @@
 function generateNotifyFunctionSQL(): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table/notify\_function\_sql.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/table/notify_function_sql.ts#L23)
+Defined in: [rx-adapter-pglite/src/table/notify\_function\_sql.ts:23](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/table/notify_function_sql.ts#L23)
 
 生成 NOTIFY 触发器函数 SQL
 
@@ -23,6 +23,6 @@ SQL 语句，创建 notify_change() 函数
 
 ## Remarks
 
-函数体按字面量 `id` 取行号，只适用于主键列就叫 `id` 的表。适配器只把它挂在 `rxdb_change` / `rxdb_branch` /
-`rxdb_migration` 三张系统表上（`PGliteClient` 也只监听这三个频道）；业务表的变更由变更触发器写进 `rxdb_change`，
+函数体按字面量 `id` 取行号，只适用于主键列就叫 `id` 的表。适配器只把它挂在 `rx_change` / `rx_branch` /
+`rx_migration` 三张系统表上（`PGliteClient` 也只监听这三个频道）；业务表的变更由变更触发器写进 `rx_change`，
 主键列经 `columnName` 改了名的业务表不会走到这里。

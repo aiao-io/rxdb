@@ -1,6 +1,6 @@
 # HttpChangeFeedOpenReport
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:376](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L376)
+Defined in: [rx-adapter-http/src/http.interface.ts:376](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L376)
 
 **`Experimental`**
 
@@ -25,7 +25,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:376](https://github.
 url: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:378](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L378)
+Defined in: [rx-adapter-http/src/http.interface.ts:378](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-http/src/http.interface.ts#L378)
 
 **`Experimental`**
 

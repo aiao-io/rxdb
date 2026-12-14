@@ -4,7 +4,7 @@
 function emptyFunction(): void;
 ```
 
-Defined in: [packages/utils/src/function/emptyFunction.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/function/emptyFunction.ts#L20)
+Defined in: [utils/src/function/emptyFunction.ts:20](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/utils/src/function/emptyFunction.ts#L20)
 
 空函数，不执行任何操作
 常用作默认回调函数或占位符函数

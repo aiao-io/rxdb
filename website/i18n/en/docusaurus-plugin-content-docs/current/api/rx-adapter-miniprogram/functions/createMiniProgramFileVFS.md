@@ -4,7 +4,7 @@
 function createMiniProgramFileVFS(module, options): MiniProgramFileVFS;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:611](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L611)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:650](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L650)
 
 创建单连接、回滚日志模式的小程序同步文件 VFS。
 

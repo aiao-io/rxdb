@@ -4,7 +4,7 @@
 function isOpfsPathInsideDirectory(opfsPath, directoryPath?): boolean;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/paths.ts:149](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/paths.ts#L149)
+Defined in: [rx-plugin-storage/src/paths.ts:149](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-storage/src/paths.ts#L149)
 
 判断文件是否位于指定目录或其任意子目录中。
 

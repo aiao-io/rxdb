@@ -4,7 +4,7 @@
 function parseReplayMarker(event): ReplayMarker | null;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/markers.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/markers.ts#L65)
+Defined in: [rx-plugin-replay/src/markers.ts:65](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-replay/src/markers.ts#L65)
 
 把一条 rrweb 事件解析成本插件的标记。
 

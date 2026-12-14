@@ -1,6 +1,6 @@
 # DevToolsEntityFieldOption
 
-Defined in: [packages/rx-devtools/src/types.ts:257](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L257)
+Defined in: [rx-devtools/src/types.ts:257](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L257)
 
 枚举值的安全展示选项。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-devtools/src/types.ts:257](https://github.com/aiao-io/r
 color?: string;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:259](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L259)
+Defined in: [rx-devtools/src/types.ts:259](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L259)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-devtools/src/types.ts:259](https://github.com/aiao-io/r
 disabled?: boolean;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:260](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L260)
+Defined in: [rx-devtools/src/types.ts:260](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L260)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-devtools/src/types.ts:260](https://github.com/aiao-io/r
 label?: string;
 ```
 
-Defined in: [packages/rx-devtools/src/types.ts:258](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L258)
+Defined in: [rx-devtools/src/types.ts:258](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-devtools/src/types.ts#L258)

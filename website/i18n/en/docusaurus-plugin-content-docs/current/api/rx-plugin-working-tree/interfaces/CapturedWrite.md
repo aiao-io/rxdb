@@ -1,6 +1,6 @@
 # CapturedWrite
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L33)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:33](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L33)
 
 一次被捕获的写
 
@@ -17,7 +17,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:33]
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L38)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:38](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L38)
 
 实体名
 
@@ -29,7 +29,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:38]
 readonly entityId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L41)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:41](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L41)
 
 实体主键
 
@@ -41,7 +41,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:41]
 readonly fingerprint: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L53)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:53](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L53)
 
 写入后的实体指纹
 
@@ -53,7 +53,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:53]
 readonly inversePatch: WorkingTreePatch;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L50)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:50](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L50)
 
 逆向 patch；`insert` 为 `null`
 
@@ -65,7 +65,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:50]
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:35](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L35)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:35](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L35)
 
 实体所属命名空间
 
@@ -77,7 +77,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:35]
 readonly operation: WorkingTreeEntryOperation;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L44)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:44](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L44)
 
 这一次写是什么操作
 
@@ -89,7 +89,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:44]
 readonly origin: WriteEntryOrigin;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L56)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:56](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L56)
 
 这一次写的来源
 
@@ -101,7 +101,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:56]
 readonly patch: WorkingTreePatch;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L47)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:47](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L47)
 
 正向 patch；`delete` 为 `null`
 
@@ -113,7 +113,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:47]
 readonly sourceChangeId: number | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L65)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:65](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L65)
 
 触发这次捕获的 `AiaoRxChange`；**仅诊断**，不得作为重放数据来源
 
@@ -125,7 +125,7 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:65]
 readonly transactionId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L62)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:62](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L62)
 
 所属事务；无显式事务时为 `null`
 
@@ -137,6 +137,6 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:62]
 readonly unitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L59)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:59](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L59)
 
 所属原子单元；完整事务的全部实体共享同一个

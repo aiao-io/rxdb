@@ -1,6 +1,6 @@
 # ExplosionSteps
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:91](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L91)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:91](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L91)
 
 一条需求行的七步中间值（US-525 算式面板的展示输入；面板只展示、不重算）。
 
@@ -12,7 +12,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:91](https://github
 assemblyScrapped: ExplosionStepValue;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L95)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:95](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L95)
 
 第 2 步 P'：装配损耗后。
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:95](https://github
 componentScrapped: ExplosionStepValue;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L99)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:99](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L99)
 
 第 4 步 G'：组件损耗后（含固定损耗）。
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:99](https://github
 converted: ExplosionStepValue;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:103](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L103)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:103](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L103)
 
 第 6 步 D：换算到子件库存单位。
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:103](https://githu
 gross: ExplosionStepValue;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L97)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:97](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L97)
 
 第 3 步 G：组件毛需求（行 UoM；定量 / 公式 / 阶梯命中行）。
 
@@ -60,7 +60,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:97](https://github
 operationScrapped: ExplosionStepValue | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:101](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L101)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:101](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L101)
 
 第 5 步 G″：工序损耗（从投料工序含至末工序逐道累乘；无工序行为 null）。
 
@@ -72,7 +72,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:101](https://githu
 phantom: object;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:105](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L105)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:105](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L105)
 
 本行自身的 phantom 判定（COALESCE(phantom_override, default_phantom)）。
 
@@ -102,6 +102,6 @@ value: boolean;
 planned: ExplosionStepValue;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L93)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:93](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/explosion.ts#L93)
 
 第 1 步 P：父计划量（头基准单位，已由上层归一）。

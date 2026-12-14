@@ -73,7 +73,7 @@ const events = await db.replay.readEvents(sessionId);
 
 ## commit 标记与恢复
 
-被录的库装了 `@aiao/rx-plugin-working-tree` 时，录制中的每次提交都会写一条 `commit` 标记（rrweb Custom 事件，`tag` 为 `rxdb-replay:commit`）。标记来自工作树门面的 `commits$`。
+被录的库装了 `@aiao/rx-plugin-working-tree` 时，录制中的每次提交都会写一条 `commit` 标记（rrweb Custom 事件，`tag` 为 `rx-replay:commit`）。标记来自工作树门面的 `commits$`。
 
 `restoreToCommit(commitId)` 每次调用时都现取工作树凭据，再调 `workingTree.restore()`。语义与它相同：业务表变成那次提交的数据，与 HEAD 的差异记作未提交改动，之后 `commit()` 留下、`discard()` 退回 HEAD。0.0.28 及更早只写工作树条目、业务表不动，升级说明见[迁移指南](https://rx.aiao.io/docs/migration/working-tree-discard-restore)。被拒绝时用 `replayRestoreHint(reason)` 取提示文案，可能的 `reason`：
 
@@ -149,10 +149,10 @@ pnpm nx e2e dev-rx-angular-e2e -- replay.spec
 
 Angular e2e 默认不打开录制，e2e 失败时留下的现场里**没有** rrweb 录像：
 
-| 产物                                    | 何时产生                                               | 怎么看                                                            |
-| --------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
-| Playwright trace（`trace.zip`）         | 用例失败时保留，通过的用例不留                         | `npx playwright show-trace <trace.zip>`，或在 HTML 报告里点 Trace |
-| 数据归档（附件 `rxdb-failure-archive`） | 用例失败时自动导出；`failure-archive.spec.ts` 主动导出 | demo 的 `/failure-archive` 页导入                                 |
+| 产物                                  | 何时产生                                               | 怎么看                                                            |
+| ------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| Playwright trace（`trace.zip`）       | 用例失败时保留，通过的用例不留                         | `npx playwright show-trace <trace.zip>`，或在 HTML 报告里点 Trace |
+| 数据归档（附件 `rx-failure-archive`） | 用例失败时自动导出；`failure-archive.spec.ts` 主动导出 | demo 的 `/failure-archive` 页导入                                 |
 
 两者都在 `apps/dev-rx-angular-e2e/test-output/playwright/` 下：trace 在 `output/<用例>/`，附件在 `report/data/*.bin`（以 `RXDBBAK` 开头）。用
 `npx playwright show-report apps/dev-rx-angular-e2e/test-output/playwright/report` 打开报告，能看出每个附件属于哪个用例。每次跑 e2e 都会覆盖这个目录。
@@ -168,11 +168,11 @@ Angular e2e 默认不打开录制，e2e 失败时留下的现场里**没有** rr
 | 目标被占用 | 导入库还在别的标签页开着时再导入 | `target_busy`，同样提供「打开该库」              |
 
 - 归档恢复到**原库名**：在生成归档的同一个浏览器 profile 里导入会直接 `target_not_empty`，手动测请用无痕窗口或另一个 profile。
-- 导入后应用一直打开导入库（localStorage 键 `rxdb-demo-imported-db-name`），点提示条上的「回到默认库」恢复。
+- 导入后应用一直打开导入库（localStorage 键 `rx-demo-imported-db-name`），点提示条上的「回到默认库」恢复。
 - 在导入库上同样可以打开 `/replay` 的录制开关，录下自己复现的过程；commit 标记照常和工作树联动。
 
 想看一个完整的失败现场，临时让某条 Angular e2e 用例失败（例如断言一个不存在的 test id），跑完后同一个用例下会同时有
-trace、`rxdb-failure-archive` 与 `rxdb-failure-summary`：先看 trace 了解「做了什么」，再导入归档查看「数据当时的状态」。
+trace、`rx-failure-archive` 与 `rx-failure-summary`：先看 trace 了解「做了什么」，再导入归档查看「数据当时的状态」。
 
 ## 文档
 

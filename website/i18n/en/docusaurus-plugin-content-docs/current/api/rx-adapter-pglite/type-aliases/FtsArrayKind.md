@@ -4,7 +4,7 @@
 type FtsArrayKind = 'text[]' | 'jsonb';
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/fts/types.ts#L18)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:18](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-adapter-pglite/src/fts/types.ts#L18)
 
 数组列的**物理**存储形态。
 

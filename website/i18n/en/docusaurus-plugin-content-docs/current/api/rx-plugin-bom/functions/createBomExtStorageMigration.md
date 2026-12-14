@@ -4,7 +4,7 @@
 function createBomExtStorageMigration(name, dialect, declarations): MigrationType;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/ext-storage.ts:219](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/ext-storage.ts#L219)
+Defined in: [rx-plugin-bom/src/ext-storage.ts:219](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/ext-storage.ts#L219)
 
 先审计原始 JSON 与待补热键的类型，再在既有用户迁移事务内补齐缺失的存储声明。
 

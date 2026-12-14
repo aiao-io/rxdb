@@ -1,6 +1,6 @@
 # SearchUnsupportedAdapterError
 
-Defined in: [packages/rx-plugin-search/src/types.ts:198](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L198)
+Defined in: [rx-plugin-search/src/types.ts:198](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L198)
 
 当前数据库的 adapter 无法映射到任何一种搜索后端；在 `createRxDatabase` 阶段 fail-fast，
 插件不挂载 `.search`，不返回降级 Handle。
@@ -20,7 +20,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:198](https://github.com/aiao
 new SearchUnsupportedAdapterError(adapter, reason?): SearchUnsupportedAdapterError;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:199](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L199)
+Defined in: [rx-plugin-search/src/types.ts:199](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L199)
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:199](https://github.com/aiao
 readonly adapter: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:201](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L201)
+Defined in: [rx-plugin-search/src/types.ts:201](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L201)
 
 实际探测到的 adapter 名
 
@@ -99,7 +99,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: string = 'no search backend is registered for this adapter';
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:209](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/types.ts#L209)
+Defined in: [rx-plugin-search/src/types.ts:209](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-search/src/types.ts#L209)
 
 可判别的拒绝原因。
 

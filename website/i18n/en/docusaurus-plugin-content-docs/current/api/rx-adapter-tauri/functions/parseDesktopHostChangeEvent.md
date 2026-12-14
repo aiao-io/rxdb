@@ -4,7 +4,7 @@
 function parseDesktopHostChangeEvent(value): SqliteChangeEvent;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:436
+Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:449
 
 校验 host 推送过来的变更事件。
 

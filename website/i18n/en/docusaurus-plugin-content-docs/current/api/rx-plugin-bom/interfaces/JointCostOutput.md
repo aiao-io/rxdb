@@ -1,6 +1,6 @@
 # JointCostOutput
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L15)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:15](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L15)
 
 分配后的批成本与单位成本，金额保持规范十进制串。
 
@@ -16,7 +16,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:15](https://githu
 batchCost: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L16)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:16](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L16)
 
 ---
 
@@ -26,7 +26,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:16](https://githu
 itemId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:4](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L4)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:4](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L4)
 
 #### Inherited from
 
@@ -40,7 +40,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:4](https://github
 kind: 'primary' | 'coproduct';
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:3](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L3)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:3](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L3)
 
 #### Inherited from
 
@@ -54,7 +54,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:3](https://github
 lineId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:6](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L6)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:6](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L6)
 
 #### Inherited from
 
@@ -68,7 +68,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:6](https://github
 lineNo: number | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L8)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:8](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L8)
 
 #### Inherited from
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:8](https://github
 occurrenceId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:7](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L7)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:7](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L7)
 
 #### Inherited from
 
@@ -96,7 +96,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:7](https://github
 qty: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L9)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:9](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L9)
 
 #### Inherited from
 
@@ -110,7 +110,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:9](https://github
 revisionId: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:5](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L5)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:5](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L5)
 
 #### Inherited from
 
@@ -124,7 +124,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:5](https://github
 share: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L11)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:11](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L11)
 
 #### Inherited from
 
@@ -138,7 +138,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:11](https://githu
 unitCost: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L17)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:17](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L17)
 
 ---
 
@@ -148,7 +148,7 @@ Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:17](https://githu
 uom: string;
 ```
 
-Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L10)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:10](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L10)
 
 #### Inherited from
 

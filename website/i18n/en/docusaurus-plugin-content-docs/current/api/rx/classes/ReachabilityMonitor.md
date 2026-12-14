@@ -1,6 +1,6 @@
 # ReachabilityMonitor
 
-Defined in: [packages/rx/src/network/reachability.ts:118](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L118)
+Defined in: [rx/src/network/reachability.ts:118](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/network/reachability.ts#L118)
 
 远端可达性监视器
 
@@ -48,7 +48,7 @@ monitor.wakeup$.pipe(exhaustMap(() => flushPendingWrites())).subscribe();
 new ReachabilityMonitor(options?): ReachabilityMonitor;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:152](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L152)
+Defined in: [rx/src/network/reachability.ts:152](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/network/reachability.ts#L152)
 
 #### Parameters
 
@@ -68,7 +68,7 @@ Defined in: [packages/rx/src/network/reachability.ts:152](https://github.com/aia
 readonly online$: Observable<boolean>;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L135)
+Defined in: [rx/src/network/reachability.ts:135](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/network/reachability.ts#L135)
 
 当前可达性判断的变化流（已去重，订阅即得当前值）
 
@@ -80,7 +80,7 @@ Defined in: [packages/rx/src/network/reachability.ts:135](https://github.com/aia
 readonly wakeup$: Observable<void>;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:145](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L145)
+Defined in: [rx/src/network/reachability.ts:145](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/network/reachability.ts#L145)
 
 「现在可以再试一次同步」的节拍
 
@@ -100,7 +100,7 @@ Defined in: [packages/rx/src/network/reachability.ts:145](https://github.com/aia
 get online(): boolean;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:148](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L148)
+Defined in: [rx/src/network/reachability.ts:148](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/network/reachability.ts#L148)
 
 当前是否判为可达
 
@@ -116,7 +116,7 @@ Defined in: [packages/rx/src/network/reachability.ts:148](https://github.com/aia
 destroy(): void;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:231](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L231)
+Defined in: [rx/src/network/reachability.ts:231](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/network/reachability.ts#L231)
 
 停止监视：摘掉事件监听、取消待发的节拍
 
@@ -136,7 +136,7 @@ Defined in: [packages/rx/src/network/reachability.ts:231](https://github.com/aia
 report(error): void;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:214](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L214)
+Defined in: [rx/src/network/reachability.ts:214](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/network/reachability.ts#L214)
 
 上报一次远端调用的结果
 
@@ -163,7 +163,7 @@ Defined in: [packages/rx/src/network/reachability.ts:214](https://github.com/aia
 watch(): () => void;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:187](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L187)
+Defined in: [rx/src/network/reachability.ts:187](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/network/reachability.ts#L187)
 
 开始收宿主的 `online` / `offline` 事件
 
