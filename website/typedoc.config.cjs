@@ -71,6 +71,7 @@ module.exports = {
     '../packages/code-editor-react',
     '../packages/code-editor-vue',
     // 工具与开发者工具
+    '../packages/orbit',
     '../packages/rx-client-generator',
     '../packages/rx-devtools',
     '../packages/rx-taro',
