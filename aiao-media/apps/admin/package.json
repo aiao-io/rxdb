@@ -37,6 +37,6 @@
     "@tailwindcss/postcss": "^4.3.4",
     "daisyui": "^5.7.50",
     "tailwindcss": "^4.3.4",
-    "vitest": "^4.0.8"
+    "vitest": "^5.1.2"
   }
 }

@@ -67,7 +67,7 @@
     "@aiao/rxdb-adapter-wa-sqlite": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
     "pg": "8.23.1",
-    "vitest": "4.1.12"
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
     "@aiao/rxdb": "workspace:^"
