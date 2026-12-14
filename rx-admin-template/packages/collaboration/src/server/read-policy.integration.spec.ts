@@ -126,10 +126,7 @@ async function readSurface(who: Identity | 'anon', workspace = own, pool = db.po
   return surface;
 }
 const grantsOf = (who: Identity) =>
-  as(
-    who,
-    async client => (await client.query<{ scope: string }>('SELECT scope FROM public.rx_caller_grants()')).rows
-  );
+  as(who, async client => (await client.query<{ scope: string }>('SELECT scope FROM public.rx_caller_grants()')).rows);
 const membershipOf = async (who: Identity) =>
   (
     await db.pool.query(

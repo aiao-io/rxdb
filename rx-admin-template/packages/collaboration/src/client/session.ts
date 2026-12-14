@@ -1,9 +1,5 @@
 import type { AiaoRxIdentity } from '@aiao/rx';
-import {
-  SupabaseSession,
-  SupabaseSessionError,
-  type SupabaseSessionSnapshot
-} from '@aiao/rx-adapter-supabase/session';
+import { SupabaseSession, SupabaseSessionError, type SupabaseSessionSnapshot } from '@aiao/rx-adapter-supabase/session';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Subscription } from 'rxjs';
 import { CollaborationError, demand, type Identity } from '../model.js';

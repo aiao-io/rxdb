@@ -813,10 +813,7 @@ describe('写不进与对外看不到（AC#11、AC#12 的数据库层）', () =>
         expect([['rejected'], 'error'], `${String(who)} ${kind}: ${JSON.stringify(pushed)}`).toContainEqual(verdict);
       }
       const batches = [
-        [
-          "SELECT public.rx_batch_upsert('published_catalog_items', 'public', $1::jsonb) AS r",
-          [JSON.stringify([row])]
-        ],
+        ["SELECT public.rx_batch_upsert('published_catalog_items', 'public', $1::jsonb) AS r", [JSON.stringify([row])]],
         [
           "SELECT public.rx_batch_update('published_catalog_items', 'public', $1::jsonb) AS r",
           [JSON.stringify([{ id: target, price: 0 }])]

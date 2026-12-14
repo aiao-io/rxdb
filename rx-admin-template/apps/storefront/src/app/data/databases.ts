@@ -1,11 +1,11 @@
 import {
-  cloneEntityClasses,
   AiaoRx,
+  cloneEntityClasses,
   RX_ANONYMOUS_SUBJECT,
   SyncType,
+  type AiaoRxIdentity,
   type EntitySyncOverride,
-  type EntityType,
-  type AiaoRxIdentity
+  type EntityType
 } from '@aiao/rx';
 import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { AiaoRxAdapterSupabase } from '@aiao/rx-adapter-supabase';

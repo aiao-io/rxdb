@@ -318,9 +318,7 @@ describe('购物车（ADMIN-US-285）', () => {
         .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5')
     ]);
     const probe = async (who: Identity, ids: string[]) =>
-      rows(
-        await as(who, "SELECT public.rx_existing_ids('storefront_cart_items', 'public', $1::text[]) AS ids", [ids])
-      );
+      rows(await as(who, "SELECT public.rx_existing_ids('storefront_cart_items', 'public', $1::text[]) AS ids", [ids]));
     // 对照：A 的购物车里有甲，探针看得到它真实的行标识，所以下面的「不存在」不是探针看不见这张表
     const real = cartRowId(await keyOf(alice), products.lamp);
     for (const who of [reader, bob]) {
@@ -663,8 +661,7 @@ describe('下单与我的订单（ADMIN-US-286）', () => {
       registration: (
         await db.pool.query(`SELECT t::text FROM public.rx_sync_entity t WHERE entity IN ${entities} ORDER BY 1`)
       ).rows,
-      logs: (await db.pool.query(`SELECT t::text FROM public.rx_change t WHERE entity IN ${entities} ORDER BY id`))
-        .rows
+      logs: (await db.pool.query(`SELECT t::text FROM public.rx_change t WHERE entity IN ${entities} ORDER BY id`)).rows
     });
     const steady = await snapshot();
     await rerunProductMigrations(db.pool);
@@ -732,9 +729,7 @@ describe('安全评审的回归', () => {
       rows: [copy]
     } = await db.pool.query('SELECT "createdBy", "updatedBy" FROM public.storefront_my_orders WHERE id = $1', [id]);
     expect(copy).toEqual({ createdBy: alice.id, updatedBy: alice.id });
-    const history = await as(alice, "SELECT * FROM public.rx_entity_history('public', 'MyOrder', $1, NULL, 100)", [
-      id
-    ]);
+    const history = await as(alice, "SELECT * FROM public.rx_entity_history('public', 'MyOrder', $1, NULL, 100)", [id]);
     expect(JSON.stringify(history)).not.toContain(editor.id);
   });
 

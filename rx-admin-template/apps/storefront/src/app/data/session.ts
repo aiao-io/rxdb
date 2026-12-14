@@ -1,8 +1,4 @@
-import {
-  SupabaseSession,
-  SupabaseSessionError,
-  type SupabaseSessionOptions
-} from '@aiao/rx-adapter-supabase/session';
+import { SupabaseSession, SupabaseSessionError, type SupabaseSessionOptions } from '@aiao/rx-adapter-supabase/session';
 import type { PublicConfig } from './public-config';
 
 /**

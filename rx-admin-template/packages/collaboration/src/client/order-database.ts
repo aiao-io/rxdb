@@ -10,6 +10,7 @@
  * Supabase 客户端（D-10 第 2 条：一个页面只有一个认证客户端），由本模块在连接前登记；工厂只装 history 与 sync 两个插件、登记本地适配器。
  */
 import {
+  AiaoRxIdentityMismatchError,
   cloneEntityClasses,
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_REMOVE_EVENT,
@@ -19,14 +20,13 @@ import {
   getEntityPermission,
   getEntityPermissionRule,
   isNetworkError,
-  AiaoRxIdentityMismatchError,
   SyncType,
-  type EntityPermissionOptions,
-  type EntitySyncOverride,
-  type EntityType,
   type AiaoRx,
   type AiaoRxIdentity,
-  type AiaoRxOptions
+  type AiaoRxOptions,
+  type EntityPermissionOptions,
+  type EntitySyncOverride,
+  type EntityType
 } from '@aiao/rx';
 import { AiaoRxAdapterSupabase, SupabaseDataError } from '@aiao/rx-adapter-supabase';
 import type { VersionManager } from '@aiao/rx-plugin-history';

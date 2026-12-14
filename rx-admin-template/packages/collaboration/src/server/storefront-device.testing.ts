@@ -1,9 +1,9 @@
 import {
+  AiaoRx,
   cloneEntityClasses,
   Entity,
   EntityBase,
   PropertyType,
-  AiaoRx,
   SyncType,
   type EntitySyncOverride,
   type EntityType

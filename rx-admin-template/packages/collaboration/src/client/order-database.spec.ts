@@ -1,10 +1,10 @@
 import {
+  AiaoRx,
   getEntityAccessScope,
   getEntityMetadata,
   getEntityPermission,
   getEntityPermissionRule,
   PermissionDeniedError,
-  AiaoRx,
   SyncType,
   type AiaoRxIdentity
 } from '@aiao/rx';

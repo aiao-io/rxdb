@@ -680,10 +680,9 @@ describe('重跑产品迁移（AC#14、AC#15）', () => {
           rows(await as(shopper, 'SELECT scope, permissions FROM public.rx_caller_grants()', [], watcher)),
           where
         ).toEqual([own]);
-        expect(
-          rows(await as(shopper, 'SELECT public.rx_caller_buckets() AS b', [], watcher))[0]['b'],
-          where
-        ).toContain(own.scope);
+        expect(rows(await as(shopper, 'SELECT public.rx_caller_buckets() AS b', [], watcher))[0]['b'], where).toContain(
+          own.scope
+        );
         quantity += 1;
         const written = await push(
           shopper,

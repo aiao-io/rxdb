@@ -90,16 +90,12 @@ async function catalog(owner) {
   return snapshot;
 }
 /** 平台的同步登记表、日志表与远端身份表（ADMIN-US-281 AC#8）：重跑不能改写已有日志的内容与时间戳。 */
-const platformDataTables = [
-  'rx_sync_entity',
-  'rx_change',
-  'rx_change_history',
-  'rx_branch',
-  'rx_backend'
-].map(name => ({
-  schema: 'public',
-  name
-}));
+const platformDataTables = ['rx_sync_entity', 'rx_change', 'rx_change_history', 'rx_branch', 'rx_backend'].map(
+  name => ({
+    schema: 'public',
+    name
+  })
+);
 /** 产品各表与平台登记表、日志表的行数与内容摘要（按整行文本排序后取 md5，含时间戳），用来证明第二次安装不改数据。 */
 async function dataDigest(owner) {
   const tables = [

@@ -116,9 +116,7 @@ async function dataDigest(pool: pg.Pool, includeLogTimes: boolean) {
     );
     digest[name] = rows[0].md5;
   }
-  if (
-    await pool.query("SELECT to_regclass('public.rx_change') IS NOT NULL AS present").then(r => r.rows[0].present)
-  ) {
+  if (await pool.query("SELECT to_regclass('public.rx_change') IS NOT NULL AS present").then(r => r.rows[0].present)) {
     const columns = includeLogTimes ? 't::text' : `(to_jsonb(t) - 'updatedAt')::text`;
     const { rows } = await pool.query<{ md5: string }>(
       `SELECT count(*) || ':' || coalesce(md5(string_agg(${columns}, ',' ORDER BY t.id)), '') AS md5 FROM public.rx_change t`
@@ -611,8 +609,7 @@ describe('重跑（AC#8）、只做了平台升级的一半（AC#5）与核对�
     ).toBeDefined();
     expect(
       deviations.find(
-        line =>
-          line.startsWith('function rx_claim_branch(') && line.endsWith('gained execute for admin_collaboration')
+        line => line.startsWith('function rx_claim_branch(') && line.endsWith('gained execute for admin_collaboration')
       )
     ).toBeDefined();
     await main.pool.query('REVOKE EXECUTE ON FUNCTION public.rx_insert_changes(jsonb) FROM anon');
@@ -648,9 +645,7 @@ describe('误跑系统表脚本之后按手册恢复（AC#6）', () => {
     await rerunProductMigrations(main.pool);
     expect(await verify()).toEqual([]);
     for (const who of ['anon', outsider] as const) {
-      expect((await attempt(who, 'SELECT id FROM public.rx_change WHERE bucket = $1', [scope])).rows ?? []).toEqual(
-        []
-      );
+      expect((await attempt(who, 'SELECT id FROM public.rx_change WHERE bucket = $1', [scope])).rows ?? []).toEqual([]);
       const tamper = await attempt(who, 'UPDATE public.rx_backend SET id = gen_random_uuid() RETURNING id');
       expect(tamper.rows ?? []).toEqual([]);
     }
