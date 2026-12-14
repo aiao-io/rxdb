@@ -44,13 +44,15 @@
 | Angular | `@aiao/rx-plugin-replay-angular`       | `@angular/core ^22.3.3`                                                                                                                   | —        |
 | React   | `@aiao/rx-plugin-replay-react`         | `react ^19.3.0`                                                                                                                           | —        |
 | Vue     | `@aiao/rx-plugin-replay-vue`           | `vue ^3.5.43`                                                                                                                             | —        |
-| 多框架  | `@aiao/orbit`                          | `@angular/core ^22.3.3`、`react ^19.3.1`、`vue ^3.5.47`（三者均可选，按使用的适配择一）                                                   | —        |
+| 全部    | `@aiao/orbit`                          | `@angular/core ^22.3.3`、`react ^19.3.1`、`vue ^3.5.47`                                                                                   | —        |
 | Angular | `@aiao/rx-plugin-tree-angular`         | `@angular/core ^22.3.3`                                                                                                                   | `^7.8.2` |
 | React   | `@aiao/rx-plugin-tree-react`           | `react ^19.3.0`                                                                                                                           | `^7.8.2` |
 | Vue     | `@aiao/rx-plugin-tree-vue`             | `vue ^3.5.43`                                                                                                                             | `^7.8.2` |
 | Angular | `@aiao/code-editor-angular`            | `@angular/common ^22.3.3`、`@angular/core ^22.3.3`、`@angular/forms ^22.3.3`、`@angular/platform-browser ^22.3.3`                         | —        |
 | React   | `@aiao/code-editor-react`              | `react ^19.3.0`、`react-dom ^19.3.0`                                                                                                      | —        |
 | Vue     | `@aiao/code-editor-vue`                | `vue ^3.5.43`                                                                                                                             | —        |
+
+`@aiao/orbit` 是应用隔离运行内核，不依赖 RxJS；它的三个框架 peer 都是可选的，只需按实际使用的子路径（`./angular`、`./react`、`./vue`）安装对应框架。
 
 Angular 绑定的 `@angular/*` peer 统一为 `^22.3.3`：下限是工作区构建与测试所用的版本，接受 22.x 内之后的补丁与次版本，写法与 React / Vue 绑定的 caret 区间一致。工作区通过 overrides 固定使用 Angular `22.3.3`，发布消费验证（`scripts/audit/release-consumers.mjs`）也按这个版本安装；低于下限或跨到 23 的版本不在声明范围内。
 
