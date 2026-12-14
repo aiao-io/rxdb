@@ -60,6 +60,18 @@
 
 五条记录均已关联 Draft PR #275。
 
+## 修复与异议
+
+2026-12-14 按 fix / dispute 流程逐条处理，依据与验证写在各记录的事件里。
+
+| 记录                                                                                                                                             | 状态     | 处理                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| [RV-01a27116803f7977bc96eec5e89957b5](aiao-model-design-web/RV-01a27116803f7977bc96eec5e89957b5-ai-output-marked-applied-after-write-failure.md) | Disputed | 失败会显示原因，不重试是有意为之；按修复方向重开时补写会回放过期操作、重复建实体，建议 Dismissed                      |
+| [RV-01a2711b6e2d733296e4a1800a6f081f](aiao-model-design-web/RV-01a2711b6e2d733296e4a1800a6f081f-ai-branch-cross-model-write.md)                  | Fixed    | AI 分支绑定所属模型：别的模型的 AI 不发送、不写入；预览期间不切走、不新建模型；刷新后回到分支所属的模型               |
+| [RV-01a2708816dd7fd0888a775fbe7e397c](aiao-media-api/RV-01a2708816dd7fd0888a775fbe7e397c-media-input-retention.md)                               | Fixed    | 发布文档补建 inputs bucket 与 1 天生命周期规则，新增文档与 `wrangler.json` 绑定的一致性测试；线上 bucket 仍需执行命令 |
+| [RV-01a270b2634d7805b747d67e7a5229cf](aiao-media-api/RV-01a270b2634d7805b747d67e7a5229cf-minimax-path-trailing-slash.md)                         | Fixed    | 服务端解析目录、管理端保存都去掉路径末尾 `/`，原生协议选择与 500 秒检查恢复                                           |
+| [RV-01a271b496bd72f29dceb657fae8760b](rxdb-adapter-pglite/RV-01a271b496bd72f29dceb657fae8760b-pglite-unique-violation-normalization.md)          | Fixed    | PGlite 仓储按唯一属性的索引名（含 63 字节截断）归一为 `RxDBUniqueViolationError`                                      |
+
 ## 分项目和包进度
 
 表中 `已覆盖 / 必审` 是冻结快照下的单元数量。`完成` 只在该项目没有剩余必审单元时为 `是`。
@@ -237,5 +249,5 @@ pnpm nx run bom-workspace:build --output-style=static
 - 评审基于冻结快照 `f291a9f5978706ad18a54c3488e35c8df93b8057`。GitHub fetch 曾出现 HTTP/2 framing error，后续继续使用该快照，避免把远端变动混入当前结论。
 - PGMQ 当前是默认关闭的 PoC，没有接入生产 `local-first-worker.ts`，本轮没有把它登记为生产缺陷。
 - 范围外线索：`packages/rxdb-plugin-working-tree/src/working-tree/raw-write-judgment.ts` 中的 `words.includes('set_config')` 在基线与冻结快照之间没有变化，未作为本轮问题登记。
-- 本分支没有修改业务代码，只新增评审记录、覆盖登记和评审报告。
+- 四条 Fixed 记录的修复改了业务代码，改过的文件下一轮增量评审会重审；修复不登记覆盖，上表的覆盖数字没有因此变化。
 - Draft PR 保持草稿状态，评审覆盖与问题记录会继续追加。
