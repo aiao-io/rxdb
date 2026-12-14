@@ -229,6 +229,24 @@ test('复制名按大小写不敏感判重，保留扩展名', () => {
   assert.equal(uniqueCopyName(['.gitignore'], '.gitignore'), '.gitignore 2');
 });
 
+test('别的客户端先拉增量把变化扫进快照，去抖到期仍通知订阅者', async t => {
+  const root = await tree(t);
+  /* 兜底轮询保证负载下 FSEvents 迟到或合并时计时仍会触发；旧实现在轮询触发后重扫无变化，同样不会通知。 */
+  const index = await open(t, root, { debounceMs: 200, pollMs: 400 });
+  const first = await index.changes(undefined);
+  const changed = Promise.withResolvers();
+  const stop = index.subscribe(cursor => changed.resolve(cursor));
+  t.after(stop);
+  await writeFile(join(root, 'docs/seen-first.txt'), 'pulled');
+  const pulled = await index.changes(first.cursor);
+  assert.deepEqual(paths(pulled), ['docs/seen-first.txt']);
+  const cursor = await Promise.race([
+    changed.promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('no change event')), 5000))
+  ]);
+  assert.equal(cursor, pulled.cursor);
+});
+
 test('监听到文件变化后推进游标并通知订阅者', async t => {
   const root = await tree(t);
   const index = await open(t, root, { debounceMs: 30, pollMs: 400 });

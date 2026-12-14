@@ -118,10 +118,11 @@ node aiao-desktop/gateway/operator-cli.mjs
 
 [ADESK-US-219](../requirements/stories/application/ADESK-US-219-remote-files.md) 的网关侧（[D-35](../requirements/decisions.md#d-35远程文件管理的协议与授权边界)）。在目标机器设置 `AIAO_FILES_ROOTS` 为一个或多个逗号分隔的绝对目录；未设置时回退 `AIAO_CODING_WORKTREE`，再回退 `AIAO_OVERLAY_WORKTREE`，都没有就不开放。只开放远程文件时可以省略模型凭据，配对用网关显示的一次性配对码。启用后 `ready` 帧带 `files: true`。
 
-- 索引：`files_index { requestId, since?, limit? }` 返回 `{ cursor, reset, more, truncated, roots, upserts, removals }`。不带游标或游标来自别的网关进程时 `reset: true`，桌面应先清掉这个网关的旧索引。目录变化后网关推送 `files_changed { cursor }`；监听漏掉的变化按 10 秒一次的快照比对补上。
+- 索引：`files_index { requestId, since?, limit? }` 返回 `{ cursor, reset, more, truncated, roots, upserts, removals }`。不带游标或游标来自别的网关进程时 `reset: true`，桌面应先清掉这个网关的旧索引。目录变化后网关推送 `files_changed { cursor }`；监听漏掉的变化按 10 秒一次的快照比对补上。推送以游标是否前进为准：某个客户端先拉增量、变化已记进快照时，其余已连接的客户端仍会收到推送。
 - 读：`files_stat { root, path }` 返回大小、修改时间、版本与 SHA-256；`files_read { root, path, version, offset, length }` 单次不超过 64 KiB，按版本校验。读族不经确认。
 - 写：`files_copy { root, path, version, destination }` 先推送 `files_confirm`，桌面回 `files_decision { id, allow }`，60 秒没有回答视为拒绝；允许后推送 `files_progress`，完成时回 `files_copied { path }`，重名按 Finder 规则追加序号，绝不覆盖。`files_cancel { requestId }` 取消挂起的确认或进行中的复制。
 - 拒绝：`.git`、`.ssh`、凭据与密钥文件等受保护或敏感的名字不出现在索引里；符号链接、硬链接与特殊文件标为不可操作；越界、链接或过期版本一律返回 `files_error { error: refused | missing | conflict }`，裁决在网关进行，不依赖界面。
+- 桌面侧：内置应用「远程文件」（`apps/web/src/app/apps/remote-files/`）。索引、传输任务与经手内容存在独立的本地库 `<桌面库名>-remote-files-v1`，不进 Finder 投影与桌面备份。`pnpm nx run aiao-desktop:gateway-files-browser-test` 对正式桌面构建跑 Chromium 回归：登记只授 Files 的目标、键盘浏览、预览占位、复制到「下载」并经 Finder 取回核对字节、同内容免传、确认卡拒绝与允许、增量更新、刷新后恢复与中断任务重试，以及冻结索引下的 conflict / refused / missing 原因、无授权目录与 zh-CN 文案；含一次 axe 扫描。
 
 ### 局域网延迟测量
 

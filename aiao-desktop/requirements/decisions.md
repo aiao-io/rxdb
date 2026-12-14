@@ -366,13 +366,13 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 
 ## D-35：远程文件管理的协议与授权边界
 
-状态：已接受，尚未实现（[ADESK-US-219](stories/application/ADESK-US-219-remote-files.md)）。2026-12-14 用户就[远程文件管理设计](plans/2026-12-09-remote-file-management.md)的 Q1～Q8 拍板，Q8 选了与 [ADESK-US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md) 回显一致的做法，其余为设计稿推荐项：
+状态：已接受；阶段 A（本机档）已实现并通过验收，阶段 B 未开始（[ADESK-US-219](stories/application/ADESK-US-219-remote-files.md)）。2026-12-14 用户就[远程文件管理设计](plans/2026-12-09-remote-file-management.md)的 Q1～Q8 拍板，Q8 选了与 [ADESK-US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md) 回显一致的做法，其余为设计稿推荐项：
 
 - 承载与形态：新建故事 ADESK-US-219，独立内置应用「远程文件」；[ADESK-US-210](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md) 只补 `files` 能力声明与登记勾选；Finder 侧栏卷留作候选。
 - 索引同步：网关维护索引快照与单调游标，桌面按游标增量拉取写进本地 RxDB，不在网关内运行 RxDB、不用 RxDB 复制协议；RxDB 网关同步仍随平台 US-712 阶段 B 另立。文件内容按需读取，不随索引同步。
 - 授权目录：`AIAO_FILES_ROOTS` 显式授权，未设置时回退编码工作树、再回退回显工作树；都没有则不开 `files` 能力。越界、敏感名与链接由网关裁决，用户确认不放行越界。
 - 确认：浏览、预览与复制到本地不经确认；远程写操作（新建、重命名、移动、删除、覆盖、上传、远程内复制）全部经网关确认卡，超时视为拒绝。
 - 删除：直接删除，确认卡强调不可逆；不建网关回收站。
-- 落点：远程 → 本地默认落进 Downloads，可改选任意 Finder 目录，走现有导入路径。
+- 落点：远程 → 本地默认落进 Downloads，可改选任意 Finder 目录，走现有导入路径。实现补充：改选目录用桌面保存面板，用户在面板里确认覆盖同名文件时才覆盖（与 TextEdit 另存一致），其余重名一律按 Finder 规则改名。
 - 去重：按 SHA-256 只查授权目录里的文件与本窗口经手过的内容，不建网关侧内容池，不做本地全盘扫描。
 - 本地数据：远程文件索引、去重与任务集合存本地 RxDB，不进 Finder 投影与桌面备份；用户显式复制到本地的文件是普通 Finder 文件。

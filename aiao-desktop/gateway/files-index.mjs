@@ -100,6 +100,7 @@ export async function filesIndex(
   let watchers = [];
   let timer;
   let poll;
+  let announced = 0;
   const keyOf = (root, path) => `${root}\u0000${path}`;
   const rootOf = id => roots.find(root => root.id === id);
 
@@ -340,10 +341,16 @@ export async function filesIndex(
     }
   }
 
+  /**
+   * 去抖后重扫，游标比上次通知时前进了就告诉订阅者。不以「这次重扫有没有变化」为准：某个客户端先拉增量
+   * （`changes` 会先重扫）时变化已经记进快照，其余客户端仍要收到通知。
+   */
   function schedule() {
     clearTimeout(timer);
     timer = setTimeout(async () => {
-      if (!(await refresh().catch(() => false))) return;
+      await refresh().catch(() => false);
+      if (revision === announced) return;
+      announced = revision;
       for (const listener of listeners) listener(cursorOf(revision));
     }, debounceMs);
     timer.unref?.();
@@ -383,6 +390,7 @@ export async function filesIndex(
   }
 
   await refresh();
+  announced = revision;
   return {
     changes,
     refresh,
