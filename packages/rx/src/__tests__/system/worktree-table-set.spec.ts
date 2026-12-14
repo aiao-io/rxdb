@@ -79,7 +79,7 @@ describe('WorktreeTableSet', () => {
     }
   );
 
-  // 持有键（US-314 B1.3）：检出位持有分支时写进 `rxdb_branch.activeKey` 的值。由表集推出，分支表这一行
+  // 持有键（US-314 B1.3）：检出位持有分支时写进 `rx_branch.activeKey` 的值。由表集推出，分支表这一行
   // 就同时说清「谁持有」与「是哪一套表」：系统迁移跑在插件装好之前，不靠插件的登记表也能找回每一套表该挂哪条分支。
   it('后缀的形状：wt_ 加 1～12 位小写字母或数字（适配器从目录里认表集用它）', () => {
     expect(WorktreeTableSet.isSuffix('wt_a1')).toBe(true);

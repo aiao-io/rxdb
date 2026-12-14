@@ -15,7 +15,7 @@ import { firstArrayHole, isPlainRecord } from '../entity/json-safe.js';
  * 授权快照的来源
  *
  * - `'app'`：应用经 `rx.grants.set()` 设入（没有远端的应用、单测、演示）
- * - `'remote'`：远端适配器报告（如 Supabase 的 `rxdb_caller_grants()`）
+ * - `'remote'`：远端适配器报告（如 Supabase 的 `rx_caller_grants()`）
  */
 export type AiaoRxGrantSource = 'app' | 'remote';
 
@@ -26,7 +26,7 @@ export const RX_GRANT_SOURCES: readonly AiaoRxGrantSource[] = ['app', 'remote'];
  * 调用者在一个作用域上的权限
  *
  * @remarks
- * 形状与 Supabase 参考实现 `rxdb_caller_grants()` 的返回行一致：`TABLE(scope text, permissions text[])`。
+ * 形状与 Supabase 参考实现 `rx_caller_grants()` 的返回行一致：`TABLE(scope text, permissions text[])`。
  */
 export interface AiaoRxGrant {
   /** 作用域键，如 `tenant:<tenantId>`、`user:<userId>` */

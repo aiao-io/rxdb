@@ -8,9 +8,9 @@ import { test } from 'node:test';
 import { assertDisconnected, readOfflineWorkspace, runOfflinePhase } from './offline-acceptance.mjs';
 
 const marker = 'Aiao Desktop native offline persistence probe.';
-const dataPath = 'rxdb-data/aiao-desktop.sqlite';
+const dataPath = 'rx-data/aiao-desktop.sqlite';
 const registryPath = 'workspace-state.sqlite';
-const bodiesPath = 'rxdb-files/aiao-desktop-files';
+const bodiesPath = 'rx-files/aiao-desktop-files';
 
 function fixture(
   t,
@@ -25,7 +25,7 @@ function fixture(
 ) {
   const root = mkdtempSync(join(tmpdir(), 'adesk-offline-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  mkdirSync(join(root, 'rxdb-data'));
+  mkdirSync(join(root, 'rx-data'));
   mkdirSync(join(root, bodiesPath), { recursive: true });
   writeFileSync(join(root, bodiesPath, 'probe.txt'), body);
   const registry = new DatabaseSync(join(root, registryPath));

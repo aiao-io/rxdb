@@ -5,6 +5,17 @@ const MAGIC = new TextEncoder().encode('AIAO-DESKTOP-BACKUP/1\n');
 const PREFIX_BYTES = MAGIC.length + 4;
 const DIGEST_BYTES = 32;
 const MIME = 'application/vnd.aiao.desktop-backup';
+/** 库条目名：归档里第一个条目，装的是 AiaoRX 的库归档。 */
+const DATABASE_ENTRY = 'database.rx';
+/**
+ * 改名前（AiaoRX 0.0.28 及更早）写下的库条目名。
+ *
+ * 只用于读：用户手里已导出的旧备份里库条目叫这个名字，恢复必须照样认得；新归档只写 {@link DATABASE_ENTRY}。
+ * 条目里装的库归档本身是新旧通吃的（核心的备份清单读两种格式），这里只差一个名字。
+ * 可删除条件：产品决定不再支持恢复改名前导出的备份时。
+ */
+const LEGACY_DATABASE_ENTRY = 'database.rxdb';
+const DATABASE_ENTRIES: readonly string[] = [DATABASE_ENTRY, LEGACY_DATABASE_ENTRY];
 
 export type DesktopBackupErrorCode = 'invalid_archive' | 'incompatible_version' | 'too_large';
 
@@ -122,7 +133,7 @@ function manifestOf(value: unknown): DesktopBackupManifest {
     return invalid('The backup creation time or source is invalid.');
   if (!Array.isArray(manifest['entries']) || !manifest['entries'].length) return invalid('The backup has no database.');
   const entries = manifest['entries'].map(entryOf);
-  if (entries[0].path.length !== 1 || entries[0].path[0] !== 'database.rxdb' || !entries[0].size)
+  if (entries[0].path.length !== 1 || !DATABASE_ENTRIES.includes(entries[0].path[0]) || !entries[0].size)
     return invalid('The backup has no database.');
   if (entries.slice(1).some(entry => entry.path[0] !== 'files' || entry.path.length < 2))
     return invalid('The backup contains an invalid file location.');
@@ -140,7 +151,7 @@ function manifestOf(value: unknown): DesktopBackupManifest {
 /** 同一快照的数据库归档与文件体，封装为带校验的产品备份；不包含远程应用与运行时缓存。 */
 export async function encodeDesktopBackup(input: DesktopBackupInput): Promise<Blob> {
   const sources = [
-    { path: ['database.rxdb'], blob: input.database },
+    { path: [DATABASE_ENTRY], blob: input.database },
     ...input.files.map(file => ({ path: ['files', ...file.path], blob: file.blob }))
   ];
   const proposed = {

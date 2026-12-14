@@ -138,7 +138,7 @@ describe('resolveDevToolsProviders（US-905 AC#2 fake 档装配分叉）', () =>
     expect(resolved).toHaveProperty('providerRegistry');
     if ('providerRegistry' in resolved) {
       expect(resolved.providerRegistry.descriptors.map(({ domain, kind }) => [domain, kind])).toEqual([
-        ['database', 'rxdb'],
+        ['database', 'rx'],
         ['files', 'native-files'],
         ['settings', 'sqlite']
       ]);

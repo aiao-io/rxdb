@@ -38,7 +38,7 @@ tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
    [`AiaoRxAdapterSqlite.sharedClientLockName()`](../../../packages/rx-adapter-sqlite-wasm/src/AiaoRxAdapterSqlite.ts)
 
    ```ts
-   return this.#transport.sharedWorker ? `rxdb-sqlite-shared-client:${ADAPTER_NAME}:${this.#dbName}` : undefined;
+   return this.#transport.sharedWorker ? `rx-sqlite-shared-client:${ADAPTER_NAME}:${this.#dbName}` : undefined;
    ```
 
    返回 `undefined` 时 sqlite-core 的 `#withSharedClientLock()` 直接跑任务，不拿锁。

@@ -23,9 +23,9 @@ export type WorkingTreeMaterializationStageStatus = 'pending' | 'staged' | 'abor
  *   判不了就整体丢弃重来——**不允许**把半份 payload 当成完整快照物化。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'WorkingTreeMaterializationStage',
-  tableName: 'rxdb_working_tree_materialization_stage',
+  tableName: 'rx_working_tree_materialization_stage',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [

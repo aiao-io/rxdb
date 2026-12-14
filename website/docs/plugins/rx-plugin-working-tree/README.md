@@ -8,7 +8,7 @@
 
 | 能力                       | 说明                                                                                                                                                 |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 写捕获                     | 用户编辑落进工作树而不是直接改主数据；库自己的簿记写入（`rxdb_change` 等）不被捕获                                                                   |
+| 写捕获                     | 用户编辑落进工作树而不是直接改主数据；库自己的簿记写入（`rx_change` 等）不被捕获                                                                   |
 | `status()`                 | 当前分支的未提交摘要：条目数、三个捕获位（revision）、来源分布                                                                                       |
 | `diff()`                   | 逐条未提交改动；`entity` / `transaction` 两种粒度，支持分页游标                                                                                      |
 | `commit()`                 | 把工作树里的**全部**未提交单元提交成一次快照；CAS 落败走返回值而非异常                                                                               |
@@ -31,7 +31,7 @@
 
 `db.workingTree.enable()` 一次，整个库从此按工作树语义运行——所有实体、所有分支。没有「只让 `Article` 走工作树」，也没有「只在 `feature` 分支上启用」。
 
-启用会在 `rxdb_migration` 里留下一行能力水位，**没装本插件的客户端从此拒绝连接这个库**（见下文「未认领能力守卫」）。因此这不是一个可以「先打开试试」的开关：库一旦启用，所有访问它的客户端都必须装上 `@aiao/rx-plugin-working-tree`，包括别人的、旧版本的、你控制不到的那些。v1 **没有 `disable()`**。
+启用会在 `rx_migration` 里留下一行能力水位，**没装本插件的客户端从此拒绝连接这个库**（见下文「未认领能力守卫」）。因此这不是一个可以「先打开试试」的开关：库一旦启用，所有访问它的客户端都必须装上 `@aiao/rx-plugin-working-tree`，包括别人的、旧版本的、你控制不到的那些。v1 **没有 `disable()`**。
 
 ### 2. 工作树 ≠ 草稿缓存，两者不是同一层，也不互相替代
 
@@ -87,7 +87,7 @@
 
 已经写进历史的提交，v1 **不提供任何改写入口**。没有 `amend`，没有 `rebase`，没有 `squash`，没有「修改提交信息」。
 
-- CAS 落败丢掉的提交、被删分支留下的节点，行都还在库里，只是没有任何 ref 指向它们——「历史 ≠ `rxdb_commit` 全表」；
+- CAS 落败丢掉的提交、被删分支留下的节点，行都还在库里，只是没有任何 ref 指向它们——「历史 ≠ `rx_commit` 全表」；
 - 提交图损坏时守卫把分支置为 `corrupted_read_only` 并留下诊断，**不动 HEAD、不删记录**（FR-022）：自动回退到较早提交能让界面继续转，代价是用户的数据在他不知情时被换掉；
 - v1 也**不提供 auto-baseline**（同步后自动把远端变化并入 HEAD）——那会造出「谁在什么时刻替用户提交了什么」的隐式历史。
 
@@ -339,7 +339,7 @@ const page = await db.workingTree.listCommits({
 
 有合并提交时，顺序按「从 HEAD 逐层回溯的发现序（第一父在前），再修成拓扑序」：一个提交只在它全部可达子提交都列出之后才列出，所以任何祖先都不会排到它的子前面；没有合并的历史上这与时间倒序逐个相同。见过合并之后 `limit` 要先走完整条可达图再截断，线性历史照旧在收够 `limit` 条时提前停。
 
-> 历史 ≠ `rxdb_commit` 全表：CAS 丢掉的提交与被删分支留下的节点，行都还在，但没有任何 ref 指向它们。
+> 历史 ≠ `rx_commit` 全表：CAS 丢掉的提交与被删分支留下的节点，行都还在，但没有任何 ref 指向它们。
 
 ### `commits$`
 
@@ -506,7 +506,7 @@ if (result.ok) {
 
 能力未启用、提交图损坏、分支 id 不可用或本地 / 远端已有同名分支，**抛错**，与 `createBranch()` 同文案。
 
-分叉点在提交时与提交同一事务记下（`rxdb_commit_fork_point`）：新分支挂在提交所在的分支上，在那一刻它停下的变更处分叉，数据由变更日志沿谱系折叠出来。两点与切分支今天的行为一致，要心里有数：
+分叉点在提交时与提交同一事务记下（`rx_commit_fork_point`）：新分支挂在提交所在的分支上，在那一刻它停下的变更处分叉，数据由变更日志沿谱系折叠出来。两点与切分支今天的行为一致，要心里有数：
 
 - **不进变更日志的写会被带上**：提交之后的拉取、过期清理关着触发器写业务表，切换不会撤掉它们，新分支也就带着它们。
 - **建完之后再在父分支上撤销分叉点之前的变更**，新分支的数据跟着变，与任何一条子分支一样。
@@ -851,7 +851,7 @@ PGlite 与 SQLite 系（wa-sqlite、sqlite-wasm、sqlite、sqliteai、Electron�
 
 ## 未认领能力守卫
 
-`enable()` 过的库会在 `rxdb_migration` 里留下一行能力水位（`__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`）。**没装本包的客户端再打开这个库时，核心拒绝连接**并把该装的包名原样报出来：
+`enable()` 过的库会在 `rx_migration` 里留下一行能力水位（`__rx_capability__:workingTree:1:@aiao/rx-plugin-working-tree`）。**没装本包的客户端再打开这个库时，核心拒绝连接**并把该装的包名原样报出来：
 
 ```
 这个数据库启用了当前进程未认领的 AiaoRX 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
@@ -866,8 +866,8 @@ PGlite 与 SQLite 系（wa-sqlite、sqlite-wasm、sqlite、sqliteai、Electron�
 
 `CommitCapabilityState`、`WorkingTreeActivationState`、`Commit`、`CommitChangeSet`、`CommitBranchRef`、
 `WorkingTreeState`、`WorkingTreeEntry`、`WorkingTreeRestoreSession`、`WorkingTreeMaterializationStage`、
-`WorkingTreeMaterializationPage`、`Worktree`（只读检出位登记表，`rxdb_worktree`）、`CommitForkPoint`
-（提交的分叉点，`rxdb_commit_fork_point`）。都不记变更日志。
+`WorkingTreeMaterializationPage`、`Worktree`（只读检出位登记表，`rx_worktree`）、`CommitForkPoint`
+（提交的分叉点，`rx_commit_fork_point`）。都不记变更日志。
 
 它们经 `registerSystemEntities()` 进入核心的系统表身份集，因此 `isSystemEntity()` 认得它们——`@aiao/rx-adapter-http` 等跨包消费者不会把它们当接入方数据推上远端。
 

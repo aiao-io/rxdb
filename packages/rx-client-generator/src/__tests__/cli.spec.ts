@@ -222,16 +222,16 @@ describe('rx-client-generator cli', () => {
   // pathToFileURL(realpathSync(argv[1])) 则保留 argv 的大写盘符 file:///D:/...。
   // 字符串全等会让 CLI 以 0 退出、不生成任何文件（windows-latest smoke 即此）。
   it('recognizes the CLI entry when import.meta.url only differs by drive-letter case', () => {
-    const lower = 'file:///d:/a/rx/rxdb/packages/rx-client-generator/dist/cli.js';
-    const upper = 'file:///D:/a/rx/rxdb/packages/rx-client-generator/dist/cli.js';
-    const other = 'file:///D:/a/rx/rxdb/packages/rx-client-generator/dist/other.js';
+    const lower = 'file:///d:/a/rx/rx/packages/rx-client-generator/dist/cli.js';
+    const upper = 'file:///D:/a/rx/rx/packages/rx-client-generator/dist/cli.js';
+    const other = 'file:///D:/a/rx/rx/packages/rx-client-generator/dist/other.js';
 
     expect(sameCliFileUrl(lower, upper)).toBe(true);
     expect(sameCliFileUrl(upper, lower)).toBe(true);
     expect(sameCliFileUrl(lower, other)).toBe(false);
-    expect(sameCliFileUrl('file:///D%3A/a/rx/rxdb/packages/rx-client-generator/dist/cli.js', lower)).toBe(true);
-    expect(sameCliFileUrl('file://localhost/D:/a/rx/rxdb/packages/rx-client-generator/dist/cli.js', upper)).toBe(true);
-    expect(sameCliFileUrl('file:///d:/a/rx/rxdb/packages/rx-client-generator/dist/cli.js', upper)).toBe(true);
+    expect(sameCliFileUrl('file:///D%3A/a/rx/rx/packages/rx-client-generator/dist/cli.js', lower)).toBe(true);
+    expect(sameCliFileUrl('file://localhost/D:/a/rx/rx/packages/rx-client-generator/dist/cli.js', upper)).toBe(true);
+    expect(sameCliFileUrl('file:///d:/a/rx/rx/packages/rx-client-generator/dist/cli.js', upper)).toBe(true);
   });
 
   // Windows CI 上 `node D:\...\dist\cli.js` 的 import.meta.url 与

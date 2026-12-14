@@ -1,4 +1,4 @@
-import type { AiaoRx } from '@aiao/rx';
+import type { AiaoRx, Plugin } from '@aiao/rx';
 import type { AiaoRxAdapterSqliteBase } from './AiaoRxAdapterSqliteBase.js';
 import type { SqliteRestoreStage } from './backup/sqlite-backup.interface.js';
 import type { DesktopHostTransport } from './desktop/desktop-sqlite-client.js';
@@ -326,6 +326,21 @@ export interface BackupMemoryTools {
 /** 备份共享套件的签名：接收一个后端契约，跑完该后端的备份 / 恢复断言。 */
 export type BackupSuite = (harness: SqliteBackupHarness) => void;
 
+/** {@link legacyUpgradeSuite} 的选项。 */
+export interface LegacyUpgradeSuiteOptions {
+  /**
+   * 贡献系统实体的插件（同步插件、工作树插件……），用来把旧名清单与现名实体元数据逐张核对。
+   *
+   * @remarks
+   * 只 `use()` 到一个不连接的实例上读它们贡献的系统实体，不装进被测的库。sqlite-core 拿不到插件包，
+   * 自己跑的时候只核对核心实体；能装插件的后端把它们给全，两份清单就必须完全相等。
+   */
+  readonly systemPlugins?: readonly Plugin[];
+}
+
+/** 旧名升级共享套件的签名：与备份套件共用后端契约（持久化位置、同库名的另一个位置、释放）。 */
+export type LegacyUpgradeSuite = (harness: SqliteBackupHarness, options?: LegacyUpgradeSuiteOptions) => void;
+
 type SuiteExportName =
   | 'adapterConstructionSuite'
   | 'bigintBinaryClientSuite'
@@ -507,3 +522,15 @@ export const backupRoundtripSuite = getBackupSuite(
   './__tests__/shared-backup-roundtrip.suite.ts',
   'backupRoundtripSuite'
 );
+
+const legacyUpgradeModules = import.meta.glob<{ legacyUpgradeSuite: LegacyUpgradeSuite }>(
+  './__tests__/shared-legacy-upgrade.suite.ts',
+  { eager: true }
+);
+
+/**
+ * `rx` 改名的旧名升级端到端：用「降级成旧库」夹具造出改名之前形状的库与归档，断言新代码连接时把它就地升级成现名
+ * （表、索引、触发器、迁移表行名、密钥环、墓碑），升级中途失败整段回滚，旧归档仍能恢复。
+ */
+export const legacyUpgradeSuite: LegacyUpgradeSuite =
+  legacyUpgradeModules['./__tests__/shared-legacy-upgrade.suite.ts'].legacyUpgradeSuite;

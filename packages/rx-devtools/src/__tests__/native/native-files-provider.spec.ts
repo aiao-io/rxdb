@@ -369,7 +369,7 @@ describe('native files provider — upload', () => {
 
     expect(settlement).toEqual({ outcome: 'settled', reason: 'cancelled' });
     // 清理必须排在在途写入之后。抢在前面的话 `discard()` 扫到的是个 undefined 句柄、
-    // 静默返回，随后那次 write 把临时文件创建出来——磁盘上多一份没人认领的 .rxdb-tmp。
+    // 静默返回，随后那次 write 把临时文件创建出来——磁盘上多一份没人认领的 .rx-tmp。
     expect(filesystem.pendingTemporaries()).toBe(0);
     expect(filesystem.contentOf(['db', 'in.bin'])).toBeUndefined();
   });

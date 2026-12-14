@@ -24,7 +24,7 @@
 2. **递归项子查询引用不了兄弟 CTE**（两后端同病）：PG 报 `missing FROM-clause entry for table "s"`、SQLite 报 `no such column: s.x`——作用域三元组（bomType / orgId / parentItem）一律内联成标量子查询。
 3. **判环递归项要「到达父物料即停止延伸」**：UNION ALL 不去重，成环边插入时路径沿环重复枚举（a→b→c→a→…），多重边下指数爆炸（探针 9.4s 挂起）——`WHERE reach.depth < 128 AND reach.item_id <> <parent>`，路径终止于父正是错误消息要的环路径。
 4. **PG 递归项不能带 LIMIT**（SQLite 的 LIMIT 只限每迭代层宽）——US-510 的预算结算放 TS 侧按 BFS 逐层做，AC#10 的百万路径结构才能提前停（恰好返回 10,000 条）。
-5. **`LocalRxDBAdapter` 跨包不可结构兼容**：交叉类型带私有成员，wa-sqlite 适配器不继承 `RxDBAdapterLocalBase`（TS 报 `repository_map` 不兼容）——插件自声明 `BomLocalAdapter`（`name` / `transaction` / `rawQuery` 三成员）最小适配器面。
+5. **`LocalAiaoRxAdapter` 跨包不可结构兼容**：交叉类型带私有成员，wa-sqlite 适配器不继承 `AiaoRxAdapterLocalBase`（TS 报 `repository_map` 不兼容）——插件自声明 `BomLocalAdapter`（`name` / `transaction` / `rawQuery` 三成员）最小适配器面。
 6. **SQLite 同表多触发器按创建倒序触发**：十进制格式触发器先于判环创建，自环 fixture 上判环错误先浮出——fixture 改独立子件（自环本就是 US-509 落地后的非法结构）。
 7. **判环落地后旧 fixture 变非法**：US-507 时代的 schema 测试用同一物料当父子，US-509 保守政策拒绝自环——测试 fixture 改成独立子件，AC#11 的「修订必须属于子件」也因此不再被自环误拒而虚化。
 8. **测试装配**：itemNo 带唯一索引，同 describe 共享一个库——每次建图加随机前缀；PG 的 uuid 列要求直连 SQL 的假 id 也是合法 uuid（否则类型转换先于触发器报错）。

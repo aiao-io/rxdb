@@ -51,7 +51,7 @@ const nameOf = (subject: string): string => identityWatermarkName(getAiaoRxIdent
  *
  * @remarks
  * 同一个实例在多次 `connect()` 之间共用 {@link MemoryLocalAdapter.names}，就是「同一个物理库」。
- * 其余仓库一律空：本文件只关心 `rxdb_migration`。
+ * 其余仓库一律空：本文件只关心 `rx_migration`。
  */
 class MemoryLocalAdapter implements IAiaoRxAdapter {
   readonly name = 'identity-binding-memory';
@@ -155,7 +155,7 @@ class MemoryLocalAdapter implements IAiaoRxAdapter {
           const name = (entity as unknown as AiaoRxMigration).name;
           this.beforeCreate?.(name);
           if (this.names.includes(name)) {
-            throw Object.assign(new Error(`UNIQUE constraint failed: rxdb_migration.name (${name})`), {
+            throw Object.assign(new Error(`UNIQUE constraint failed: rx_migration.name (${name})`), {
               code: '23505'
             });
           }

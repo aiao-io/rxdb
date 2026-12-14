@@ -6,7 +6,7 @@
  * 是因为前者必须能在**没有数据库**的情况下被测（它只是属性改写），而后者的每条分支都要读写真表。
  *
  * **三个挂载点的捕获数据来自两个不同的源。** 挂载点 1（`transaction`）捕获的是**变更日志增量**：
- * 事务体内发生了什么，只有 `rxdb_change` 知道；把水位线读在 `fun` 之前、增量读在 `fun` 之后，
+ * 事务体内发生了什么，只有 `rx_change` 知道；把水位线读在 `fun` 之前、增量读在 `fun` 之后，
  * 中间发生的一切都在同一个事务里，不会读到别人的行。挂载点 2 / 3（`mergeChanges` /
  * `switchBranch`）反过来**不能**用增量：它们带 `disableTriggers` 形参，为真时压根不写变更日志，
  * 而 FR-046 要求此时**仍然**产生 `origin='remote_sync'` 的单元。所以这两个挂载点直接从
@@ -97,14 +97,14 @@ export interface WorkingTreeCaptureRuntimeOptions {
    */
   readonly systemEntityNames: ReadonlySet<string>;
 
-  /** 系统实体的身份集合（`namespace:name`，形如 `rxdb:AiaoRxBranch`）；命名空间已知时用它 */
+  /** 系统实体的身份集合（`namespace:name`，形如 `rx:AiaoRxBranch`）；命名空间已知时用它 */
   readonly systemEntityIdentities: ReadonlySet<string>;
 
   /** 单元 id 生成器；仅测试需要注入确定值 */
   readonly newUnitId?: () => string;
 }
 
-/** `rxdb_change` 的一行里捕获真正需要的那几列。 */
+/** `rx_change` 的一行里捕获真正需要的那几列。 */
 type ChangeRow = Pick<
   AiaoRxChange,
   'id' | 'type' | 'transactionId' | 'namespace' | 'entity' | 'entityId' | 'patch' | 'inversePatch' | 'branchId'
@@ -136,7 +136,7 @@ const executorHostOf = (executor: TransactionExecutor): WorkingTreeWriteHost => 
   return host;
 };
 
-/** `rxdb_change` 当前的最大 id；空表时为 0，于是「大于水位线」对第一条也成立。 */
+/** `rx_change` 当前的最大 id；空表时为 0，于是「大于水位线」对第一条也成立。 */
 const readChangeWatermark = async (executor: TransactionExecutor): Promise<number> => {
   const rows = await executor.getRepository(AiaoRxChange).find({
     where: { combinator: 'and', rules: [] },
@@ -497,10 +497,10 @@ export class WorkingTreeCaptureRuntime implements WorkingTreeCaptureHook {
    * @remarks
    * **先问域，域不认得才问系统表清单。** 域里只有业务实体（{@link createWorkingTreeCaptureRuntime}
    * 建域时已把系统表摘出去），所以「域认得这个名字」本身就是「它不是系统表」的证明。反过来
-   * 先判系统表就是评审 #5 那个洞：接入方把实体取名 `Commit`（epic-006 恰好有一张 `rxdb:Commit`）
+   * 先判系统表就是评审 #5 那个洞：接入方把实体取名 `Commit`（epic-006 恰好有一张 `rx:Commit`）
    * 之后，那张业务表的写会被整批判成 `system` 而静默绕过捕获——改动不进提交，且没有报错形态。
    *
-   * 系统表清单的两种投影按手上有没有命名空间选：有就比身份（`rxdb:AiaoRxBranch`），没有才比裸名。
+   * 系统表清单的两种投影按手上有没有命名空间选：有就比身份（`rx:AiaoRxBranch`），没有才比裸名。
    * 两者是同一份登记簿算出来的（{@link getSystemEntityNames} / {@link getSystemEntityIdentities}），
    * 不是两份清单。不再按 `namespace === 'rx'` 一刀切：命名空间是接入方可以自己取的，
    * 恰好叫 `rx` 的业务实体没有理由整批退出版本控制。

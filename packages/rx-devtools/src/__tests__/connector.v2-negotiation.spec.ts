@@ -392,7 +392,7 @@ describe('DevToolsConnector v2 negotiation', () => {
     function initWithRegistry(): ReturnType<typeof createFakeProviders> {
       const registry = createFakeProviders({
         runtime: 'tauri',
-        kinds: { database: 'rxdb', files: 'opfs', settings: 'sqlite' }
+        kinds: { database: 'rx', files: 'opfs', settings: 'sqlite' }
       });
       connector = new DevToolsConnector({
         capabilities: 'readonly',
@@ -456,7 +456,7 @@ describe('DevToolsConnector v2 negotiation', () => {
       class ClassBasedRegistry implements DevToolsProviderRegistry {
         private readonly inner = createFakeProviders({
           runtime: 'tauri',
-          kinds: { database: 'rxdb', files: 'opfs', settings: 'sqlite' }
+          kinds: { database: 'rx', files: 'opfs', settings: 'sqlite' }
         });
 
         get descriptors(): readonly DevToolsProviderDescriptor[] {

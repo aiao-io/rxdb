@@ -23,9 +23,9 @@ import { AiaoRxChangeOrderByField, AiaoRxChangeRuleGroup, AiaoRxChangeStaticType
  * 主要用于数据变更追踪、审计日志和可能的数据回滚操作
  */
 @Entity({
-  namespace: 'rxdb',
-  name: 'RxDBChange',
-  tableName: 'rxdb_change',
+  namespace: 'rx',
+  name: 'AiaoRxChange',
+  tableName: 'rx_change',
   log: false, // 此实体本身不记录变更日志，避免递归记录
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [
@@ -132,7 +132,7 @@ import { AiaoRxChangeOrderByField, AiaoRxChangeRuleGroup, AiaoRxChangeStaticType
       name: 'branch',
       displayName: '分支',
       kind: RelationKind.MANY_TO_ONE,
-      mappedEntity: 'RxDBBranch',
+      mappedEntity: 'AiaoRxBranch',
       mappedProperty: 'changes'
     }
   ]
@@ -198,7 +198,7 @@ export class AiaoRxChange implements IAiaoRxChange {
   transactionId?: UUID | null;
 
   /**
-   * 本地变更 ID（仅远程 rxdb_change 表使用）
+   * 本地变更 ID（仅远程 rx_change 表使用）
    *
    * 当本地 push 变更到远程时，记录本地的 changeId。
    * pull 时通过 clientId 识别自己 push 的变更（不依赖 localId，

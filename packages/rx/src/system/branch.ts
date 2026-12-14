@@ -54,9 +54,9 @@ import { AiaoRxBranchOrderByField, AiaoRxBranchRuleGroup, AiaoRxBranchStaticType
  * 的「epic-006 评审顺延的架构项」。
  */
 @Entity({
-  namespace: 'rxdb',
-  name: 'RxDBBranch',
-  tableName: 'rxdb_branch',
+  namespace: 'rx',
+  name: 'AiaoRxBranch',
+  tableName: 'rx_branch',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [
@@ -111,25 +111,25 @@ import { AiaoRxBranchOrderByField, AiaoRxBranchRuleGroup, AiaoRxBranchStaticType
     {
       name: 'changes',
       kind: RelationKind.ONE_TO_MANY,
-      mappedEntity: 'RxDBChange',
+      mappedEntity: 'AiaoRxChange',
       mappedProperty: 'branch'
     },
     {
       name: 'syncs',
       kind: RelationKind.ONE_TO_MANY,
-      mappedEntity: 'RxDBSync',
+      mappedEntity: 'AiaoRxSync',
       mappedProperty: 'branch'
     },
     {
       name: 'children',
       kind: RelationKind.ONE_TO_MANY,
-      mappedEntity: 'RxDBBranch',
+      mappedEntity: 'AiaoRxBranch',
       mappedProperty: 'parent'
     },
     {
       name: 'parent',
       kind: RelationKind.MANY_TO_ONE,
-      mappedEntity: 'RxDBBranch',
+      mappedEntity: 'AiaoRxBranch',
       mappedProperty: 'children',
       nullable: true
     }

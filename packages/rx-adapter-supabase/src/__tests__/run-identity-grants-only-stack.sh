@@ -18,7 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd -P)"
 DOCKER_DIR="$REPO_ROOT/docker"
 SPEC='src/__tests__/identity-grants-only-stack.spec.ts'
-EXPECTED_FUNCTIONS='rxdb_caller_grants,rxdb_caller_scopes'
+EXPECTED_FUNCTIONS='rx_caller_grants,rx_caller_scopes'
 
 # 每次运行一个新标识：compose 项目、容器名与状态文件都由它派生
 export SUPABASE_CI_ID="us238-grants-only-$$"
@@ -51,11 +51,11 @@ echo "🔎 核对：public 里的 AiaoRx 对象只有两个授权函数"
 functions="$(psql_as postgres -tA -c "
   SELECT COALESCE(pg_catalog.string_agg(proname, ',' ORDER BY proname), '')
   FROM pg_catalog.pg_proc
-  WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'rxdb\_%'")"
+  WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'rx\_%'")"
 relations="$(psql_as postgres -tA -c "
   SELECT COALESCE(pg_catalog.string_agg(relname, ',' ORDER BY relname), '')
   FROM pg_catalog.pg_class
-  WHERE relnamespace = 'public'::regnamespace AND relname LIKE 'rxdb\_%'")"
+  WHERE relnamespace = 'public'::regnamespace AND relname LIKE 'rx\_%'")"
 if [ "$functions" != "$EXPECTED_FUNCTIONS" ] || [ -n "$relations" ]; then
   echo "🔴 一次性栈上不止最小安装集：functions=[$functions] relations=[$relations]" >&2
   exit 1
@@ -66,10 +66,10 @@ url="$("$DOCKER_DIR/supabase-ci-url.sh")"
 anon_key="$(grep 'SUPABASE_ANON_KEY:' "$DOCKER_DIR/docker-compose.ci.yml" | head -1 | sed 's/.*SUPABASE_ANON_KEY:[[:space:]]*//')"
 rest_wait_seconds="${SUPABASE_REST_WAIT_SECONDS:-120}"
 rest_deadline=$((SECONDS + rest_wait_seconds))
-until [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/rest/v1/rpc/rxdb_caller_grants" \
+until [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/rest/v1/rpc/rx_caller_grants" \
   -H "apikey: $anon_key" -H "Authorization: Bearer $anon_key" -H 'Content-Type: application/json' -d '{}')" = '200' ]; do
   if [ "$SECONDS" -ge "$rest_deadline" ]; then
-    echo "🔴 PostgREST 在 ${rest_wait_seconds} 秒内没有认出 rxdb_caller_grants()" >&2
+    echo "🔴 PostgREST 在 ${rest_wait_seconds} 秒内没有认出 rx_caller_grants()" >&2
     exit 1
   fi
   psql_as postgres -c "NOTIFY pgrst, 'reload schema'" > /dev/null

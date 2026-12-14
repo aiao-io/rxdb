@@ -19,7 +19,7 @@ pnpm nx serve aiao-bom
 
 `BomInstanceNode` 一行记录一次安装：实际 `itemRevisionId`、`serialNumber` / `lotCode`、父实例、来源、`installedAt` / `removedAt`。根来源可空，子节点来源必填；序列化实际物料必须有序列号。同序列号的安装区间全局互斥，恰好相邻接受；换父/重装先截止旧行再新增，固定事实不可改写。
 
-`rxdb.bom.expandInstance(rootId, options?)` 返回事实节点、层级、路径与 `truncated`；`whereUsedInstance(target, options?)` 按序列号、批次或实际修订精确匹配，组合条件为 AND，返回命中、顶层根与完整祖先路径。没有时点读取历史，有时点按 `[installedAt, removedAt)` 筛选整条路径，不读系统时钟。默认深度 64、节点预算 10000，触顶显式截断。
+`rx.bom.expandInstance(rootId, options?)` 返回事实节点、层级、路径与 `truncated`；`whereUsedInstance(target, options?)` 按序列号、批次或实际修订精确匹配，组合条件为 AND，返回命中、顶层根与完整祖先路径。没有时点读取历史，有时点按 `[installedAt, removedAt)` 筛选整条路径，不读系统时钟。默认深度 64、节点预算 10000，触顶显式截断。
 
 实例只读自身事实与实际修订，不重新解析来源。来源删除保护覆盖草稿直接删除、ECN 撤回/取消，并统计已拆卸历史；发生项仓储删除使用同一事务，拒绝后全部子表与状态不变。实际数量/单位、稳定实物 ID、维修工单和可复用三框架绑定仍按各自范围排期。
 
@@ -74,7 +74,7 @@ Chromium 首屏 first-paint 44ms / FCP 148ms；测量使用本地静态资源与
 ```bash
 pnpm nx affected -t lint typecheck test test-memory test-browser build audit-lazy-backend e2e --base=main --exclude=rx-plugin-bom,rx-adapter-electron --output-style=static --skipRemoteCache --parallel=2 --nxBail
 
-pnpm nx run-many -t lint typecheck test test-browser build audit-lazy-backend e2e --projects=rx-model-vue,dev-rx-vue,dev-rx-vue-e2e,dev-rx-http-e2e,dev-rx-supabase-e2e,rxdb-devtools-extension-e2e,rx-adapter-supabase --parallel=1 --nxBail --output-style=static --skipRemoteCache
+pnpm nx run-many -t lint typecheck test test-browser build audit-lazy-backend e2e --projects=rx-model-vue,dev-rx-vue,dev-rx-vue-e2e,dev-rx-http-e2e,dev-rx-supabase-e2e,rx-devtools-extension-e2e,rx-adapter-supabase --parallel=1 --nxBail --output-style=static --skipRemoteCache
 
 pnpm nx run-many -t lint typecheck build --projects=rx-adapter-electron --parallel=1 --output-style=static
 pnpm nx test rx-adapter-electron --fileParallelism=false --output-style=stream

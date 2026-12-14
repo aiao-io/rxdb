@@ -269,7 +269,7 @@ describe('search-engine — createSearchEngine', () => {
           rank: 1000004,
           prefix_penalty: 2,
           matched_field: 'body',
-          snippet: 'We discuss sqlite in depth, including rxdb pitfalls.'
+          snippet: 'We discuss sqlite in depth, including rx pitfalls.'
         }
       ];
     });

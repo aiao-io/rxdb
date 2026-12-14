@@ -59,7 +59,7 @@ interface KeyringRow {
 }
 
 const readKeyring = async (adapter: AiaoRxAdapterElectronPGlite): Promise<KeyringRow[]> =>
-  (await adapter.query<KeyringRow>('SELECT kdf, salt, kid, verifier FROM rxdb_db_keyring')).rows;
+  (await adapter.query<KeyringRow>('SELECT kdf, salt, kid, verifier FROM rx_db_keyring')).rows;
 
 /** 加密列在库里的原始值：不经 keyring，读到的是密文信封。 */
 const readCiphertexts = async (adapter: AiaoRxAdapterElectronPGlite): Promise<string[]> =>

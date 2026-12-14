@@ -1,22 +1,22 @@
-# Quickstart: Supabase-first 后台与 RxDB 同步架构
+# Quickstart: Supabase-first 后台与 AiaoRX 同步架构
 
 ## 当前状态
 
-本特性已完成代码实现和本地真实 Supabase 验证：Admin Auth/普通 Supabase 业务路径、特权 Edge Function、后台 RxDB 同步装配、`rxdb-model-angular` 配置入口、领域级配置提交投影、原子 apply/回滚 RPC 和 PGMQ 隔离 PoC 均已接入。普通 JWT、workspace/RLS、Pull/Push、Realtime 恢复、revision 冲突、tombstone、PGMQ 入队授权和运维演练已在 2026-11-15 通过；配置实体与提交投影接入 RxDB 同步、后台提交工作流与 Playwright 验收已在 2026-11-16 通过，任务清单 68 项全部完成。双区域和生产切换仍待验收，PGMQ 未通过生产评审前继续使用 Durable Object。
+本特性已完成代码实现和本地真实 Supabase 验证：Admin Auth/普通 Supabase 业务路径、特权 Edge Function、后台 AiaoRX 同步装配、`rx-model-angular` 配置入口、领域级配置提交投影、原子 apply/回滚 RPC 和 PGMQ 隔离 PoC 均已接入。普通 JWT、workspace/RLS、Pull/Push、Realtime 恢复、revision 冲突、tombstone、PGMQ 入队授权和运维演练已在 2026-11-15 通过；配置实体与提交投影接入 AiaoRX 同步、后台提交工作流与 Playwright 验收已在 2026-11-16 通过，任务清单 68 项全部完成。双区域和生产切换仍待验收，PGMQ 未通过生产评审前继续使用 Durable Object。
 
 ## 2026-11-15 已验证证据
 
 - Admin 普通业务表和 RPC 通过 Supabase PostgREST 直连；Auth Admin API、封禁/解禁和 service role 操作只通过 `admin-api` Edge Function。
-- 后台 RxDB 使用普通 JWT，不把 service role 当作同步身份；本地 PGlite 与 Supabase remote adapter、history、sync、working-tree、固定 workspace filter 和 backend identity 校验已接入。
+- 后台 AiaoRX 使用普通 JWT，不把 service role 当作同步身份；本地 PGlite 与 Supabase remote adapter、history、sync、working-tree、固定 workspace filter 和 backend identity 校验已接入。
 - 真实本地 Supabase 集成已验证 Pull/Push、重复批次、Realtime 多节点、Realtime 断线后的 REST 恢复、revision 冲突和删除 tombstone。
 - PGMQ 已验证真实事务入队、匿名/普通身份拒绝、service role 指标读取、失败回滚、consumer 重启/积压/清理/死信演练；生产任务链路仍由 Durable Object 承担。
 - 配置 projection、fingerprint、补偿扫描和 apply/rollback RPC 已验证。
 
 ## 2026-11-16 已验证证据
 
-- 配置实体经 RxDB 原生同步按工作区双向同步（迁移 023，`public` 命名空间），提交投影换到 RxDB 形状的新表并按查询缓存读取；投影写入走 PostgREST，客户端只能写 prepared、在变更到齐后标记 synced。RxDB 内部系统实体由领域层拒绝进入同步。
-- 后台节点 `openBackendConfigRxdb` 与 Admin 使用同一份同步计划；Admin 每个账号一个本地库，先显示本机内容再同步，提供提交入口、提交详情、应用与带确认的安全回滚。
-- 真实 RxDB 工作树集成覆盖捕获、提交、补偿、配置分支与合并预览冲突；真实本地 Supabase 集成与真实浏览器 e2e 覆盖断网编辑、刷新恢复、同步、应用、冲突与 WCAG 2.1 AA。
+- 配置实体经 AiaoRX 原生同步按工作区双向同步（迁移 023，`public` 命名空间），提交投影换到 AiaoRX 形状的新表并按查询缓存读取；投影写入走 PostgREST，客户端只能写 prepared、在变更到齐后标记 synced。AiaoRX 内部系统实体由领域层拒绝进入同步。
+- 后台节点 `openBackendConfigRx` 与 Admin 使用同一份同步计划；Admin 每个账号一个本地库，先显示本机内容再同步，提供提交入口、提交详情、应用与带确认的安全回滚。
+- 真实 AiaoRX 工作树集成覆盖捕获、提交、补偿、配置分支与合并预览冲突；真实本地 Supabase 集成与真实浏览器 e2e 覆盖断网编辑、刷新恢复、同步、应用、冲突与 WCAG 2.1 AA。
 
 ## 2026-12-06 配置发布补验
 
@@ -46,9 +46,9 @@ pnpm nx run aiao-media:requirements-check
 5. 使用匿名、普通用户和已撤权管理员分别验证 401/403。
 6. 构建 Admin 并搜索 bundle，确认没有 secret/service role。
 
-## 验证后台 RxDB 同步
+## 验证后台 AiaoRX 同步
 
-1. 启动后台 Node RxDB 实例。
+1. 启动后台 Node AiaoRX 实例。
 2. 连接本地 adapter 和 Supabase remote adapter。
 3. 通过普通 JWT 执行 RLS 自检和 Realtime 订阅。
 4. 在 Admin 修改测试实体并触发同步。
@@ -64,7 +64,7 @@ pnpm nx run aiao-media:requirements-check
 4. 模拟 projection 写入后进程退出。
 5. 重启并运行补偿扫描。
 6. 调用 `apply_media_config_commit`，确认配置、审计和 commit 状态原子更新。
-7. 对已应用或已发布提交调用 `rollback_media_config_commit`，确认 revision/CAS、审计和幂等；当前回滚是 RPC 级逆向操作，不生成新的 RxDB commit projection。
+7. 对已应用或已发布提交调用 `rollback_media_config_commit`，确认 revision/CAS、审计和幂等；当前回滚是 RPC 级逆向操作，不生成新的 AiaoRX commit projection。
 
 ## 验证 PGMQ PoC
 
@@ -85,7 +85,7 @@ env -u PNPM_HOME pnpm nx run aiao-media:requirements-check
 env -u PNPM_HOME pnpm nx run aiao-media-api:lint --output-style=static
 env -u PNPM_HOME pnpm nx run aiao-media-api:typecheck --output-style=static
 env -u PNPM_HOME pnpm nx run aiao-media-api:test --output-style=static
-env -u PNPM_HOME AIAO_MEDIA_RUN_LOCAL_SUPABASE=1 pnpm nx run aiao-media:backend-rxdb-local-test --output-style=static
+env -u PNPM_HOME AIAO_MEDIA_RUN_LOCAL_SUPABASE=1 pnpm nx run aiao-media:backend-rx-local-test --output-style=static
 env -u PNPM_HOME pnpm nx run aiao-media:production-bundle-test --output-style=static
 env -u PNPM_HOME pnpm exec playwright test -c aiao-media/apps/web-e2e/local-product.config.ts --reporter=line -g 后台
 env -u PNPM_HOME pnpm nx run aiao-media-admin:lint --output-style=static

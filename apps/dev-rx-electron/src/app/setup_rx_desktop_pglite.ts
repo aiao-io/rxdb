@@ -17,7 +17,7 @@ import { DesktopLaunch } from './desktop-launch.entity';
  * PGlite 数据目录名。
  *
  * @remarks
- * 物理位置是 `userData/rxdb-pglite/<此值>/`：外层由主进程的 `DESKTOP_PGLITE_DIRECTORY`
+ * 物理位置是 `userData/rx-pglite/<此值>/`：外层由主进程的 `DESKTOP_PGLITE_DIRECTORY`
  * 决定，内层就是这个值。显式写出而不吃默认值 —— e2e 要按这个路径去磁盘上核对数据目录，
  * 默认值一旦变动，那边只会看到「目录不见了」。
  *

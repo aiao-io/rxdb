@@ -62,23 +62,23 @@ export interface SelfCheckOutcome {
   readonly backup?: BackupProbeResult | null;
 }
 
-/** Rust 侧命令名，由 `#[tauri::command] rxdb_selfcheck_report` 的函数名决定。 */
-const SELFCHECK_COMMAND = 'rxdb_selfcheck_report';
+/** Rust 侧命令名，由 `#[tauri::command] rx_selfcheck_report` 的函数名决定。 */
+const SELFCHECK_COMMAND = 'rx_selfcheck_report';
 
-/** Rust 侧命令名，由 `#[tauri::command] rxdb_selfcheck_probe_base_url` 的函数名决定。 */
-const PROBE_BASE_URL_COMMAND = 'rxdb_selfcheck_probe_base_url';
+/** Rust 侧命令名，由 `#[tauri::command] rx_selfcheck_probe_base_url` 的函数名决定。 */
+const PROBE_BASE_URL_COMMAND = 'rx_selfcheck_probe_base_url';
 
-/** Rust 侧命令名，由 `#[tauri::command] rxdb_selfcheck_devtools_probe` 的函数名决定。 */
-const DEVTOOLS_PROBE_COMMAND = 'rxdb_selfcheck_devtools_probe';
+/** Rust 侧命令名，由 `#[tauri::command] rx_selfcheck_devtools_probe` 的函数名决定。 */
+const DEVTOOLS_PROBE_COMMAND = 'rx_selfcheck_devtools_probe';
 
-/** Rust 侧命令名，由 `#[tauri::command] rxdb_selfcheck_backup_probe` 的函数名决定。 */
-const BACKUP_PROBE_COMMAND = 'rxdb_selfcheck_backup_probe';
+/** Rust 侧命令名，由 `#[tauri::command] rx_selfcheck_backup_probe` 的函数名决定。 */
+const BACKUP_PROBE_COMMAND = 'rx_selfcheck_backup_probe';
 
-/** Rust 侧命令名，由 `#[tauri::command] rxdb_selfcheck_backup_archive_read` 的函数名决定。 */
-const BACKUP_ARCHIVE_READ_COMMAND = 'rxdb_selfcheck_backup_archive_read';
+/** Rust 侧命令名，由 `#[tauri::command] rx_selfcheck_backup_archive_read` 的函数名决定。 */
+const BACKUP_ARCHIVE_READ_COMMAND = 'rx_selfcheck_backup_archive_read';
 
-/** Rust 侧命令名，由 `#[tauri::command] rxdb_selfcheck_backup_archive_append` 的函数名决定。 */
-const BACKUP_ARCHIVE_APPEND_COMMAND = 'rxdb_selfcheck_backup_archive_append';
+/** Rust 侧命令名，由 `#[tauri::command] rx_selfcheck_backup_archive_append` 的函数名决定。 */
+const BACKUP_ARCHIVE_APPEND_COMMAND = 'rx_selfcheck_backup_archive_append';
 
 /**
  * 上报自检结论。**永不 reject。**
@@ -144,8 +144,8 @@ export const readDevToolsProbeEnabled = async (runtime: unknown): Promise<boolea
   return await invoke<boolean>(DEVTOOLS_PROBE_COMMAND);
 };
 
-/** Rust 侧命令名，由 `#[tauri::command] rxdb_devtools_recycle_window` 的函数名决定。 */
-const RECYCLE_DEVTOOLS_WINDOW_COMMAND = 'rxdb_devtools_recycle_window';
+/** Rust 侧命令名，由 `#[tauri::command] rx_devtools_recycle_window` 的函数名决定。 */
+const RECYCLE_DEVTOOLS_WINDOW_COMMAND = 'rx_devtools_recycle_window';
 
 /**
  * 请主进程以**同一个 label** 把调试窗口关掉再建一次（US-905 阶段 1 AC#4）。
@@ -162,8 +162,8 @@ export const recycleDevToolsWindow = async (runtime: unknown): Promise<void> => 
   await invoke(RECYCLE_DEVTOOLS_WINDOW_COMMAND);
 };
 
-/** Rust 侧命令名，由 `#[tauri::command] rxdb_devtools_probe_impostor` 的函数名决定。 */
-const PROBE_IMPOSTOR_COMMAND = 'rxdb_devtools_probe_impostor';
+/** Rust 侧命令名，由 `#[tauri::command] rx_devtools_probe_impostor` 的函数名决定。 */
+const PROBE_IMPOSTOR_COMMAND = 'rx_devtools_probe_impostor';
 
 /**
  * 开一扇 label 不在白名单里的真窗口去敲中继，回报它被拒了几次（US-905 阶段 1 AC#3）。

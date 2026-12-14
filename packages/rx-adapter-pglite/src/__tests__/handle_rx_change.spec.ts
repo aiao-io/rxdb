@@ -39,12 +39,12 @@ describe('handle_rx_change - T011: 核心逻辑测试', () => {
       schemaManager: {
         getEntityType: vi.fn((name: string) => {
           if (name === 'Todo') return Todo;
-          if (name === 'RxDBChange') return AiaoRxChange;
+          if (name === 'AiaoRxChange') return AiaoRxChange;
           return null;
         }),
         getEntityTypeByTableName: vi.fn((tableName: string) => {
           if (tableName === 'Todo' || tableName === 'todo' || tableName === 'todos') return Todo;
-          if (tableName === 'RxDBChange' || tableName === 'rxdb_change') return AiaoRxChange;
+          if (tableName === 'AiaoRxChange' || tableName === 'rx_change') return AiaoRxChange;
           return null;
         }),
         getEntityMetadata: vi.fn((name: string, namespace?: string) => {
@@ -56,11 +56,11 @@ describe('handle_rx_change - T011: 核心逻辑测试', () => {
               propertyMap: new Map()
             };
           }
-          if (name === 'RxDBChange') {
+          if (name === 'AiaoRxChange') {
             return {
               namespace: 'public',
-              name: 'RxDBChange',
-              tableName: 'rxdb_change',
+              name: 'AiaoRxChange',
+              tableName: 'rx_change',
               propertyMap: new Map()
             };
           }
@@ -75,11 +75,11 @@ describe('handle_rx_change - T011: 核心逻辑测试', () => {
               propertyMap: new Map()
             };
           }
-          if (tableName === 'RxDBChange' || tableName === 'rxdb_change') {
+          if (tableName === 'AiaoRxChange' || tableName === 'rx_change') {
             return {
               namespace: namespace || 'public',
-              name: 'RxDBChange',
-              tableName: 'rxdb_change',
+              name: 'AiaoRxChange',
+              tableName: 'rx_change',
               propertyMap: new Map()
             };
           }
@@ -303,7 +303,7 @@ describe('handle_rx_change - T012: 事件转换测试', () => {
   });
 });
 
-describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
+describe('handle_rx_change - T013: AiaoRxChange 表特殊处理', () => {
   let adapter: AiaoRxAdapterPGlite;
   let rx: AiaoRx;
   let dispatchEventSpy: ReturnType<typeof vi.fn>;
@@ -313,17 +313,17 @@ describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
     rx = {
       schemaManager: {
         getEntityType: vi.fn((name: string) => {
-          if (name === 'RxDBChange') return AiaoRxChange;
+          if (name === 'AiaoRxChange') return AiaoRxChange;
           return null;
         }),
         getEntityTypeByTableName: vi.fn((tableName: string) => {
-          if (tableName === 'RxDBChange' || tableName === 'rxdb_change') return AiaoRxChange;
+          if (tableName === 'AiaoRxChange' || tableName === 'rx_change') return AiaoRxChange;
           return null;
         }),
         getEntityMetadata: vi.fn().mockReturnValue({
           namespace: 'public',
-          name: 'RxDBChange',
-          tableName: 'rxdb_change',
+          name: 'AiaoRxChange',
+          tableName: 'rx_change',
           propertyMap: new Map([
             ['type', {}],
             ['namespace', {}],
@@ -335,8 +335,8 @@ describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
         }),
         getEntityMetadataByTableName: vi.fn().mockReturnValue({
           namespace: 'public',
-          name: 'RxDBChange',
-          tableName: 'rxdb_change',
+          name: 'AiaoRxChange',
+          tableName: 'rx_change',
           propertyMap: new Map([
             ['type', {}],
             ['namespace', {}],
@@ -357,7 +357,7 @@ describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
     vi.clearAllMocks();
   });
 
-  it('T013.1: RxDBChange INSERT 应该触发两次事件', async () => {
+  it('T013.1: AiaoRxChange INSERT 应该触发两次事件', async () => {
     const now = new Date();
     const mockChanges = [
       {
@@ -375,7 +375,7 @@ describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
     const event: PGliteChangeEvent = {
       type: PGliteChangeType.INSERT,
       dbName: 'test',
-      tableName: 'public$RxDBChange',
+      tableName: 'public$AiaoRxChange',
       rowIds: [1],
       recordAt: now
     };
@@ -396,7 +396,7 @@ describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
     expect(dispatchEventSpy.mock.calls[1][0]).toBeInstanceOf(EntityLocalCreatedEvent);
   });
 
-  it('T013.2: RxDBChange UPDATE 应该触发对应的 EntityLocalUpdatedEvent', async () => {
+  it('T013.2: AiaoRxChange UPDATE 应该触发对应的 EntityLocalUpdatedEvent', async () => {
     const now = new Date();
     const mockChanges = [
       {
@@ -414,7 +414,7 @@ describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
     const event: PGliteChangeEvent = {
       type: PGliteChangeType.INSERT,
       dbName: 'test',
-      tableName: 'public$RxDBChange',
+      tableName: 'public$AiaoRxChange',
       rowIds: [2],
       recordAt: now
     };
@@ -453,7 +453,7 @@ describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
     await handle_rx_change(adapter, {
       type: PGliteChangeType.UPDATE,
       dbName: 'test',
-      tableName: 'rxdb$rxdb_change',
+      tableName: 'rx$rx_change',
       rowIds: [7],
       recordAt: new Date('2026-10-28T00:00:00Z')
     });
@@ -462,15 +462,15 @@ describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
     expect(event).toBeInstanceOf(EntityLocalUpdatedEvent);
     expect(event.entities).toEqual([
       expect.objectContaining({
-        namespace: 'rxdb',
-        entity: 'RxDBChange',
+        namespace: 'rx',
+        entity: 'AiaoRxChange',
         id: 7,
         patch: expect.objectContaining({ revertChangeId: 99 })
       })
     ]);
   });
 
-  it('T013.3: RxDBChange DELETE 应该触发 EntityLocalRemovedEvent', async () => {
+  it('T013.3: AiaoRxChange DELETE 应该触发 EntityLocalRemovedEvent', async () => {
     const now = new Date();
     const mockChanges = [
       {
@@ -488,7 +488,7 @@ describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
     const event: PGliteChangeEvent = {
       type: PGliteChangeType.INSERT,
       dbName: 'test',
-      tableName: 'public$RxDBChange',
+      tableName: 'public$AiaoRxChange',
       rowIds: [3],
       recordAt: now
     };
@@ -510,7 +510,7 @@ describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
     const event: PGliteChangeEvent = {
       type: PGliteChangeType.INSERT,
       dbName: 'test',
-      tableName: 'public$RxDBChange',
+      tableName: 'public$AiaoRxChange',
       rowIds: [1, '1'],
       recordAt: now
     };
@@ -702,7 +702,7 @@ describe('handle residual uncovered paths', () => {
     const rx = {
       schemaManager: {
         getEntityTypeByTableName: vi.fn((name: string, ns?: string) => {
-          if (name === 'rxdb_change' && ns === 'rxdb') return AiaoRxChange;
+          if (name === 'rx_change' && ns === 'rx') return AiaoRxChange;
           return null;
         }),
         getEntityMetadataByTableName: vi.fn(),
@@ -724,7 +724,7 @@ describe('handle residual uncovered paths', () => {
 
     // 不带 $ 的系统表使用 rx 命名空间。
     rx.schemaManager.getEntityTypeByTableName = vi.fn((name: string, ns?: string) => {
-      if (name === 'rxdb_change' && ns === 'rxdb') return AiaoRxChange;
+      if (name === 'rx_change' && ns === 'rx') return AiaoRxChange;
       return null;
     }) as never;
     rx.schemaManager.getEntityMetadataByTableName = vi.fn().mockReturnValue(null);
@@ -732,7 +732,7 @@ describe('handle residual uncovered paths', () => {
     await handle_rx_change(adapter, {
       type: PGliteChangeType.INSERT,
       dbName: 't',
-      tableName: 'rxdb_change',
+      tableName: 'rx_change',
       rowIds: ['1'],
       recordAt: new Date()
     });
@@ -743,9 +743,9 @@ describe('handle residual uncovered paths', () => {
   it('covers emitChangeEvent warnings and entity id fallbacks', async () => {
     const dispatchEvent = vi.fn();
     const changeMeta = {
-      namespace: 'rxdb',
-      name: 'RxDBChange',
-      tableName: 'rxdb_change'
+      namespace: 'rx',
+      name: 'AiaoRxChange',
+      tableName: 'rx_change'
     };
     const todoMeta = {
       namespace: 'public',
@@ -756,12 +756,12 @@ describe('handle residual uncovered paths', () => {
     const rx = {
       schemaManager: {
         getEntityTypeByTableName: vi.fn((table: string) => {
-          if (table === 'rxdb_change') return AiaoRxChange;
+          if (table === 'rx_change') return AiaoRxChange;
           if (table === 'todos') return Todo;
           return null;
         }),
         getEntityMetadataByTableName: vi.fn((table: string) => {
-          if (table === 'rxdb_change') return changeMeta;
+          if (table === 'rx_change') return changeMeta;
           if (table === 'todos') return todoMeta;
           return null;
         }),
@@ -867,12 +867,12 @@ describe('handle residual uncovered paths', () => {
     await handle_rx_change(adapter, {
       type: PGliteChangeType.INSERT,
       dbName: 't',
-      tableName: 'rxdb$rxdb_change',
+      tableName: 'rx$rx_change',
       rowIds: [1, 2, 3, 4, 5, 6],
       recordAt: new Date()
     });
 
-    // rxdb_change 表事件上的 UPDATE。
+    // rx_change 表事件上的 UPDATE。
     adapter.getRepository = vi.fn().mockReturnValue({
       findByRowIds: vi.fn().mockResolvedValue([
         {
@@ -890,7 +890,7 @@ describe('handle residual uncovered paths', () => {
     await handle_rx_change(adapter, {
       type: PGliteChangeType.UPDATE,
       dbName: 't',
-      tableName: 'rxdb_change',
+      tableName: 'rx_change',
       rowIds: [10],
       recordAt: new Date()
     });
@@ -905,9 +905,9 @@ describe('handle_rx_change - US-222：关掉变更日志的表', () => {
   it('DELETE 事件不回查、不派发：删除由删行路径直接派；NOTIFY 带的是 id，同 id 补回的行回查得到，派出去就是过期的删除', async () => {
     const dispatchEvent = vi.fn();
     const branchMeta = {
-      namespace: 'rxdb',
-      name: 'RxDBBranch',
-      tableName: 'rxdb_branch',
+      namespace: 'rx',
+      name: 'AiaoRxBranch',
+      tableName: 'rx_branch',
       log: false,
       propertyMap: new Map()
     };
@@ -925,7 +925,7 @@ describe('handle_rx_change - US-222：关掉变更日志的表', () => {
     await handle_rx_change(adapter, {
       type: PGliteChangeType.DELETE,
       dbName: 't',
-      tableName: 'rxdb$rxdb_branch',
+      tableName: 'rx$rx_branch',
       rowIds: ['main'],
       recordAt: new Date()
     });

@@ -114,13 +114,13 @@ export class AiaoRx {
   #remote_adapter_sub = new BehaviorSubject<string>('');
   #config!: AiaoRxConfig;
 
-  #rxdb_initialized = false;
+  #rx_initialized = false;
 
   /**
-   * 停机窗口标记：{@link AiaoRx.#shutdown} 一进来就置位，与 `#rxdb_initialized` 一起复位。
+   * 停机窗口标记：{@link AiaoRx.#shutdown} 一进来就置位，与 `#rx_initialized` 一起复位。
    *
    * @remarks
-   * `#rxdb_initialized` 在整个异步拆卸期间都还是 `true`——它标的是「本纪元已初始化」，
+   * `#rx_initialized` 在整个异步拆卸期间都还是 `true`——它标的是「本纪元已初始化」，
    * 复位必须等拆完。于是拆卸的这段时间里两个判断重合不了：已初始化 ≠ 可以往里装东西。
    * 少了这个标记，窗口内的 `use()` 会把插件装进正在释放的纪元（随后被总闸一起释放），
    * 或者更糟——`#ensure_connection_scope()` 在 {@link AiaoRx.#release_connection_scope}
@@ -288,7 +288,7 @@ export class AiaoRx {
    * 事件系统初始化状态标记
    *
    * @remarks
-   * 与 {@link AiaoRx.#rxdb_initialized} 不同，这个标记**不随断连复位**：
+   * 与 {@link AiaoRx.#rx_initialized} 不同，这个标记**不随断连复位**：
    * 事务监听器只读写实例自身的事务游标，与连接无关，装一次即可覆盖实例整个生命周期。
    * 若跟着 `init()` 重复注册，监听器集合会随重连次数无限增长（它们是匿名箭头函数，
    * 每次都是新实例，`Set` 去重不掉）。
@@ -582,7 +582,7 @@ export class AiaoRx {
    * 停机窗口内仍为 `true`，拆完复位为 `false`；`init()` 抛错回滚后同样为 `false`。
    */
   get initialized(): boolean {
-    return this.#rxdb_initialized;
+    return this.#rx_initialized;
   }
 
   /**
@@ -784,7 +784,7 @@ export class AiaoRx {
    * 调用方修好问题后重新 `init()` 能真正重跑剩余步骤，而不是被半套状态挡住。
    */
   init() {
-    // 拆卸窗口内不能重新初始化：此刻 #rxdb_initialized 仍为 true，早退会让调用方拿到一个
+    // 拆卸窗口内不能重新初始化：此刻 #rx_initialized 仍为 true，早退会让调用方拿到一个
     // 「已初始化」的承诺，而 #shutdown() 随后会把插件、网关、versionManager 逐个销毁，
     // 留下一个空壳。抛错让调用方等拆卸结束后重来。
     if (this.#shutting_down) {
@@ -796,7 +796,7 @@ export class AiaoRx {
     if (this.#destroyed) {
       throw new Error('[AiaoRX] init() rejected: instance is destroyed');
     }
-    if (this.#rxdb_initialized) return;
+    if (this.#rx_initialized) return;
     // `sync` 在 AiaoRxOptions 上是必填，且 `rx.private.ts` 的 isLocalAdapter 直接
     // 解引用 `options.sync.local`。从前这里写 `|| {}`，同一个字段两套契约：JS 调用方
     // 或反序列化出来的旧配置漏了 sync 时，这里静默当成空对象放行，随后要么在
@@ -808,7 +808,7 @@ export class AiaoRx {
     if (!this.#config.sync) {
       throw new Error('[AiaoRX] init() 失败：配置缺少库级 sync，无法确定 local / remote 适配器');
     }
-    this.#rxdb_initialized = true;
+    this.#rx_initialized = true;
     if (!this.#context.clientId) {
       this.#context.clientId = uuid();
     }
@@ -834,7 +834,7 @@ export class AiaoRx {
       // 任一步骤抛错，本实例并未真正初始化完成——复位标记，让调用方修复问题
       // （如补齐 repository 配置）后重新 init()/connect() 时能真正重跑剩余步骤，
       // 而不是被这里提前置 true 的标记挡住，之后每次都静默空跑。
-      this.#rxdb_initialized = false;
+      this.#rx_initialized = false;
       // 插件已经装了半套（#install_plugin 在 try 之外），这批登记必须跟着一起回滚，
       // 否则重新 init() 会把第二份登记叠在第一份上。init() 是同步 API 不能 await，
       // 但字段置空发生在同步段内，重跑一定拿到全新作用域。
@@ -885,7 +885,7 @@ export class AiaoRx {
     scope.acquire(() => {
       this.#repository_config_map.set(repositoryName, config);
       return () => this.#unregister_repository(repositoryName, config);
-    }, `rxdb:repository:${repositoryName}`);
+    }, `rx:repository:${repositoryName}`);
     return this;
   }
 
@@ -919,7 +919,7 @@ export class AiaoRx {
     scope.acquire(() => {
       this.#query_cache_engine = factory;
       return () => this.#unregister_query_cache_engine(factory);
-    }, 'rxdb:query-cache-engine');
+    }, 'rx:query-cache-engine');
     return this;
   }
 
@@ -950,7 +950,7 @@ export class AiaoRx {
     scope.acquire(() => {
       this.#query_cache_outbox = provider;
       return () => this.#unregister_query_cache_outbox(provider);
-    }, 'rxdb:query-cache-outbox');
+    }, 'rx:query-cache-outbox');
     return this;
   }
 
@@ -984,7 +984,7 @@ export class AiaoRx {
     scope.acquire(() => {
       this.#assign_branch_materialization_source(source);
       return () => this.#unregister_branch_materialization_source(source);
-    }, 'rxdb:branch-materialization-source');
+    }, 'rx:branch-materialization-source');
     return this;
   }
 
@@ -1249,6 +1249,10 @@ export class AiaoRx {
       if (isLocalAdapter(adapterName, this.#config)) {
         // 在 local 分支入口一次性判定，判定过了后面全部直调 —— 见 assertLocalAdapterCapabilities。
         const localAdapter = assertLocalAdapterCapabilities(adapterName, adapter);
+        // `@aiao/rxdb` 时代的旧名系统对象先就地升级成现名：排在读迁移表**之前**，否则下一行用现名问旧库
+        // 得到「不存在」，会走建新库的分支，旧库里的数据于是看不见。新库与已升级的库上它是空操作。
+        await localAdapter.upgradeLegacySystemNames?.();
+        this.#assert_connect_alive(adapterName, epoch);
         // 初始化
         const existed = await adapter.isTableExisted(AiaoRxMigration);
         const contributions = [...this.#system_contributions.values()];
@@ -1282,7 +1286,7 @@ export class AiaoRx {
             // 已存在表结构，执行升级流程。
             //
             // 系统表与系统迁移一律排在 migrateSystemSchema() **之前**：水位线一旦写下
-            // `__rxdb_system_schema__:N`，后面任何一步失败都会把库留在「标成 N、内容却没到位」
+            // `__rx_system_schema__:N`，后面任何一步失败都会把库留在「标成 N、内容却没到位」
             // 的状态——旧客户端被 UnsupportedAiaoRxSystemVersionError 拒之门外，新能力也没拿到。
             // 反过来则是可重试的：水位线停在旧值，下次启动重跑整段（data-model.md §8「全有或全无」）。
             await runMigrations(systemMigrations, localAdapter, this.entityManager);
@@ -2008,7 +2012,7 @@ export class AiaoRx {
    * 仅在所有适配器都已断开时调用。
    *
    * @remarks
-   * 复位是拆卸的一半：只销毁不复位，`init()` 会因 `#rxdb_initialized` 仍为 `true` 而静默早退，
+   * 复位是拆卸的一半：只销毁不复位，`init()` 会因 `#rx_initialized` 仍为 `true` 而静默早退，
    * 重连拿到的是一个插件已销毁、网关已 dispose 的空壳。三处状态必须一起复位 ——
    * 初始化标志、网关引用、事务游标（断连时可能正卡在一个永远等不到 COMMIT 的事务里，
    * 不复位则重连后每个实体事件都会被塞进 `#need_dispatch_events` 永不派发）。
@@ -2060,7 +2064,7 @@ export class AiaoRx {
     // 提前抹掉安装记录，那个 connect() 醒来时会发现无事可等——一次本该带着安装错误失败的
     // connect() 于是静默地成功返回。
     this.#reset_plugin_scheduling();
-    this.#rxdb_initialized = false;
+    this.#rx_initialized = false;
     this.#shutting_down = false;
     this.#clear_adapter_connected();
     this.#connected_sub.next(false);
@@ -2093,7 +2097,7 @@ export class AiaoRx {
         // 只在自己还挂在字段上时才清：重连已写进新实例时，清空会把新纪元的网关抹掉。
         if (this.#gateway === instance) this.#gateway = undefined;
       };
-    }, 'rxdb:gateway');
+    }, 'rx:gateway');
 
     scope.acquire(() => {
       this.#gateway?.init(
@@ -2102,7 +2106,7 @@ export class AiaoRx {
         (type, listener) => this.removeEventListener(type as keyof AiaoRxEventMap, listener)
       );
       return undefined;
-    }, 'rxdb:gateway:init');
+    }, 'rx:gateway:init');
   }
 
   /**
@@ -2159,7 +2163,7 @@ export class AiaoRx {
 
   /** 连接纪元作用域的唯一创建点：`init()` 与 `init()` 之后的 `use()` 都经由这里。 */
   #ensure_connection_scope(): LifecycleScope {
-    this.#connection.scope ??= new LifecycleScope(`rxdb:${this.#config.dbName}`);
+    this.#connection.scope ??= new LifecycleScope(`rx:${this.#config.dbName}`);
     return this.#connection.scope;
   }
 
@@ -2269,7 +2273,7 @@ export class AiaoRx {
     const host = this;
     return {
       get rxInitialized() {
-        return host.#rxdb_initialized;
+        return host.#rx_initialized;
       },
       get shuttingDown() {
         return host.#shutting_down;
@@ -2330,7 +2334,7 @@ export class AiaoRx {
    * 贡献的实体再也进不了 `config.entities`——静默跳过留下的是一个「装了插件、表却没建」的库，
    * 而它与「没装插件」在类型上完全一样，第一次用到时才炸，且错误指向的是取数那一行。
    *
-   * 判据用 `#rxdb_initialized` 而不是「连上没有」：`init()` 是 `connect()` 的第一步，
+   * 判据用 `#rx_initialized` 而不是「连上没有」：`init()` 是 `connect()` 的第一步，
    * 挡在这里同时挡住了 `connect()` 之后，而且挡得更早、错误信息更接近成因。
    *
    * 能力名撞车同样抛错：两个插件都认领 `workingTree` 时，谁的表被建出来取决于 `use()` 的
@@ -2339,7 +2343,7 @@ export class AiaoRx {
   #register_system_contribution(plugin: IAiaoRxPlugin): void {
     const contribution = plugin.system;
     if (!contribution) return;
-    if (this.#rxdb_initialized) {
+    if (this.#rx_initialized) {
       throw new Error(
         `[AiaoRX] 插件 "${plugin.name}" 贡献了系统能力，必须在 connect() 之前 use()：` +
           '系统表随建表一次建出，此刻已经来不及了'
@@ -2368,7 +2372,7 @@ export class AiaoRx {
   }
 
   /**
-   * 引导期只读状态：未认领能力守卫与引导指纹共用同一趟事务读 `rxdb_migration` 全表。
+   * 引导期只读状态：未认领能力守卫与引导指纹共用同一趟事务读 `rx_migration` 全表。
    *
    * @param adapter - 本地适配器
    * @returns 已认领的能力名与已存的引导指纹
@@ -2454,7 +2458,7 @@ export class AiaoRx {
   }
 
   /**
-   * 把身份绑定写进既有库的 `rxdb_migration`。
+   * 把身份绑定写进既有库的 `rx_migration`。
    *
    * @param adapter - 本地适配器
    * @param identityKey - 本客户端声明的身份键
@@ -2486,7 +2490,7 @@ export class AiaoRx {
   }
 
   /**
-   * 把引导指纹写进 `rxdb_migration`。
+   * 把引导指纹写进 `rx_migration`。
    *
    * @param adapter - 本地适配器
    * @param fingerprint - {@link AiaoRx.#bootstrapFingerprint} 的结果

@@ -43,7 +43,7 @@ use self::protocol::{
 ///
 /// 只在 Rust 侧存在，协议里没有对应常量，因为它防的是 Rust 独有的成本：一个等待中的
 /// `file.lockAcquire` 在 TS 宿主那里只是一个挂起的 promise，在这里却是一整条 tokio
-/// 阻塞线程——`rxdb_desktop_request` 一请求一 `spawn_blocking`，等待者停在
+/// 阻塞线程——`rx_desktop_request` 一请求一 `spawn_blocking`，等待者停在
 /// [`FileHost::ready`] 上直到被授予，线程一直算它头上。
 ///
 /// [`MAX_QUEUED_LOCKS_PER_NAME`] 拦不住这件事：会话数没有上限，锁名由 renderer 自己起，
@@ -118,7 +118,14 @@ impl FileState {
 ///
 /// 它属于线协议的可观测面：未提交的写入**会被列目录看见**，所以「盘上多出来的这个名字
 /// 是什么」必须有一个两端共同的答案。
-const TEMPORARY_SUFFIX: &str = ".rxdb-tmp";
+const TEMPORARY_SUFFIX: &str = ".rx-tmp";
+
+/// 改名前（0.0.28 及更早）的宿主写下的临时产物后缀，对齐 TS 侧 `desktop-host-protocol.ts` 的同名常量。
+///
+/// 只用于**识别**：上一代宿主崩溃留下的临时文件带着它，随目录升级搬进存储根，启动清扫必须同样认得，
+/// 否则它们在用户的备份域里永远是孤儿。新写入只用 [`TEMPORARY_SUFFIX`]。
+/// 可删除条件：确认不再有用户从 0.0.28 及更早版本直接升级（与 `paths.rs` 的旧目录名同一时机）。
+const LEGACY_TEMPORARY_SUFFIX: &str = ".rxdb-tmp";
 
 /// 文件宿主：一个存储根 + 一张会话表 + 一张锁表。
 ///
@@ -252,7 +259,7 @@ fn canonicalize_partial(path: &Path) -> io::Result<PathBuf> {
 /// 协议层已经逐段挡过 `..` / 绝对路径 / 盘符，这里是**最后一道**，两层判定：
 ///
 /// 1. **词法**：拼接与规范化之后才知道路径最终落在哪里。[`Path::starts_with`] 按**路径分量**
-///    比较，因此 `rxdb-files-evil` 这类同前缀兄弟目录不会被误判为在根内。
+///    比较，因此 `rx-files-evil` 这类同前缀兄弟目录不会被误判为在根内。
 /// 2. **规范形式**：[`normalize`] 不碰文件系统，看不见符号链接那一跳——根内一个指向根外的
 ///    链接，字面量上完全合法，读写却全落在根之外。因此把根与目标各自 [`canonicalize_partial`]
 ///    一遍再比一次前缀。根自己也要规范化：macOS 的 `/var`、`/tmp` 本身就是链接，
@@ -331,18 +338,22 @@ fn to_epoch_millis(time: SystemTime) -> f64 {
 
 /// 判断一个**物理**文件名是不是宿主未提交写入留下的临时产物。
 ///
-/// 与 TS 侧 `isDesktopHostTemporaryName` 的正则逐字段等价：前导点 + 小写 UUID v4 +
-/// [`TEMPORARY_SUFFIX`]。手写而不引 `regex`：要钉的就是判据本身，多绕一个依赖去表达它，
-/// 反而让两侧更难逐字对照；`recognizes_exactly_the_temporary_names_the_protocol_defines`
+/// 与 TS 侧 `isDesktopHostTemporaryName` 的判据逐字段等价：前导点 + 小写 UUID v4 +
+/// [`TEMPORARY_SUFFIX`] 或 [`LEGACY_TEMPORARY_SUFFIX`]。手写而不引 `regex`：要钉的就是判据本身，
+/// 多绕一个依赖去表达它，反而让两侧更难逐字对照；`recognizes_exactly_the_temporary_names_the_protocol_defines`
 /// 照抄了 TS 用例的取值表。
 ///
-/// 判据**不是**「以该后缀结尾」。用户完全可以有一个自己叫 `report.rxdb-tmp` 的文件，
+/// 判据**不是**「以该后缀结尾」。用户完全可以有一个自己叫 `report.rx-tmp` 的文件，
 /// 而这个判据的下游是 [`sweep_temporary_files`] 里的 `remove_file`——宽一格就是删别人的数据。
+/// 旧后缀走同一套形状判据，只是多认一个后缀，不因为是旧的就放宽。
 fn is_temporary_name(name: &str) -> bool {
     let Some(rest) = name.strip_prefix('.') else {
         return false;
     };
-    let Some(uuid) = rest.strip_suffix(TEMPORARY_SUFFIX) else {
+    let Some(uuid) = [TEMPORARY_SUFFIX, LEGACY_TEMPORARY_SUFFIX]
+        .iter()
+        .find_map(|suffix| rest.strip_suffix(suffix))
+    else {
         return false;
     };
     let groups: Vec<&str> = uuid.split('-').collect();
@@ -380,7 +391,7 @@ fn sweep_temporary_files(root: &Path) {
             Ok(entries) => entries,
             Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
             Err(error) => {
-                eprintln!("[rxdb-desktop] cannot sweep {}: {error}", directory.display());
+                eprintln!("[rx-desktop] cannot sweep {}: {error}", directory.display());
                 continue;
             }
         };
@@ -392,7 +403,7 @@ fn sweep_temporary_files(root: &Path) {
                 pending.push(entry.path());
             } else if kind.is_file() && is_temporary_name(&entry.file_name().to_string_lossy()) {
                 if let Err(error) = fs::remove_file(entry.path()) {
-                    eprintln!("[rxdb-desktop] cannot remove the stale temporary {}: {error}", entry.path().display());
+                    eprintln!("[rx-desktop] cannot remove the stale temporary {}: {error}", entry.path().display());
                 }
             }
         }
@@ -881,7 +892,7 @@ mod tests {
 
     impl Harness {
         fn new() -> Self {
-            Self::at(std::env::temp_dir().join(format!("rxdb-files-{}", uuid::Uuid::new_v4())))
+            Self::at(std::env::temp_dir().join(format!("rx-files-{}", uuid::Uuid::new_v4())))
         }
 
         /// 用一个指定的根构造，供启动清扫的用例预先在盘上布置上一轮的残留。
@@ -928,7 +939,7 @@ mod tests {
             reader
                 .filter_map(Result::ok)
                 .map(|entry| entry.file_name().to_string_lossy().into_owned())
-                .filter(|name| name.ends_with(".rxdb-tmp"))
+                .filter(|name| name.ends_with(".rx-tmp"))
                 .collect()
         }
 
@@ -1005,15 +1016,15 @@ mod tests {
     /// 回收点放在构造宿主的那一刻：此刻还没有任何会话，根下符合临时形状的文件必然是遗留。
     #[test]
     fn sweeps_temporaries_left_behind_by_a_previous_run() {
-        let root = std::env::temp_dir().join(format!("rxdb-files-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-files-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(root.join("notes/drafts")).expect("the temp root is ours to create");
         let stale = [
-            root.join(".2f1c8a3e-4b5d-4e6f-8a9b-0c1d2e3f4a5b.rxdb-tmp"),
-            root.join("notes/.7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c2b.rxdb-tmp"),
-            root.join("notes/drafts/.11112222-3333-4444-5555-666677778888.rxdb-tmp"),
+            root.join(".2f1c8a3e-4b5d-4e6f-8a9b-0c1d2e3f4a5b.rx-tmp"),
+            root.join("notes/.7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c2b.rx-tmp"),
+            root.join("notes/drafts/.11112222-3333-4444-5555-666677778888.rx-tmp"),
         ];
         // 用户自己的文件，名字里也带这个后缀：清扫的判据必须窄到不碰它。
-        let keep = [root.join("notes/report.rxdb-tmp"), root.join("notes/drafts/a.txt")];
+        let keep = [root.join("notes/report.rx-tmp"), root.join("notes/drafts/a.txt")];
         for path in stale.iter().chain(keep.iter()) {
             fs::write(path, b"content").expect("the temp root is ours to write");
         }
@@ -1027,6 +1038,55 @@ mod tests {
             assert!(path.is_file(), "{} was not the sweep's to remove", path.display());
         }
         assert!(harness.temporary_files().is_empty());
+    }
+
+    /// 改名前（0.0.28）的宿主写的是旧后缀。它崩溃留下的临时产物随目录升级一起搬进来，
+    /// 清扫必须同样认得，否则它们在备份域里永远是孤儿；判据照旧是完整形状，用户自己的同后缀文件不碰。
+    /// 夹具里的旧后缀是刻意保留的旧版本形态。
+    #[test]
+    fn sweeps_temporaries_left_behind_by_the_previous_generation() {
+        let root = std::env::temp_dir().join(format!("rx-files-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(root.join("notes")).expect("the temp root is ours to create");
+        let stale = [
+            root.join(format!(".2f1c8a3e-4b5d-4e6f-8a9b-0c1d2e3f4a5b{LEGACY_TEMPORARY_SUFFIX}")),
+            root.join(format!("notes/.7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c2b{LEGACY_TEMPORARY_SUFFIX}")),
+        ];
+        let keep = [
+            root.join(format!("notes/report{LEGACY_TEMPORARY_SUFFIX}")),
+            root.join(format!("notes/.draft{LEGACY_TEMPORARY_SUFFIX}")),
+        ];
+        for path in stale.iter().chain(keep.iter()) {
+            fs::write(path, b"content").expect("the temp root is ours to write");
+        }
+
+        let _harness = Harness::at(root);
+
+        for path in &stale {
+            assert!(!path.exists(), "{} survived the sweep", path.display());
+        }
+        for path in &keep {
+            assert!(path.is_file(), "{} was not the sweep's to remove", path.display());
+        }
+    }
+
+    /// 旧后缀与现后缀同一套形状判据：取值与 TS 侧 `desktop-host-legacy-names.spec.ts` 的表逐例对齐。
+    #[test]
+    fn recognizes_the_legacy_temporary_suffix_with_the_same_shape() {
+        // 旧后缀是上一代宿主已经写在用户磁盘上的值，钉死它：改了就认不出那些遗留物
+        assert_eq!(LEGACY_TEMPORARY_SUFFIX, ".rxdb-tmp");
+        let legacy = LEGACY_TEMPORARY_SUFFIX;
+        let write_id = "3f2504e0-4f89-41d3-9a0c-0305e82c3301";
+        assert!(is_temporary_name(&format!(".{write_id}{legacy}")));
+        for name in [
+            format!("report{legacy}"),
+            format!("{write_id}{legacy}"),
+            format!(".{write_id}{legacy}.bak"),
+            format!(".{}{legacy}", write_id.to_uppercase()),
+            legacy.to_string(),
+            format!(".{write_id}{legacy}{TEMPORARY_SUFFIX}"),
+        ] {
+            assert!(!is_temporary_name(&name), "should not be temporary: {name}");
+        }
     }
 
     /// 根还不存在时构造宿主：清扫是一次垃圾回收，缺目录不是错误。
@@ -1048,18 +1108,18 @@ mod tests {
     fn recognizes_exactly_the_temporary_names_the_protocol_defines() {
         let write_id = "3f2504e0-4f89-41d3-9a0c-0305e82c3301";
         for name in [
-            format!(".{write_id}.rxdb-tmp"),
-            ".9f8e7d6c-5b4a-4392-8180-7f6e5d4c3b2a.rxdb-tmp".to_string(),
+            format!(".{write_id}.rx-tmp"),
+            ".9f8e7d6c-5b4a-4392-8180-7f6e5d4c3b2a.rx-tmp".to_string(),
         ] {
             assert!(is_temporary_name(&name), "should be temporary: {name}");
         }
         for name in [
-            "report.rxdb-tmp".to_string(),
-            ".draft.rxdb-tmp".to_string(),
-            format!("{write_id}.rxdb-tmp"),
-            format!(".{write_id}.rxdb-tmp.bak"),
-            format!(".{}.rxdb-tmp", write_id.to_uppercase()),
-            ".rxdb-tmp".to_string(),
+            "report.rx-tmp".to_string(),
+            ".draft.rx-tmp".to_string(),
+            format!("{write_id}.rx-tmp"),
+            format!(".{write_id}.rx-tmp.bak"),
+            format!(".{}.rx-tmp", write_id.to_uppercase()),
+            ".rx-tmp".to_string(),
             String::new(),
         ] {
             assert!(!is_temporary_name(&name), "should not be temporary: {name}");
@@ -1080,7 +1140,7 @@ mod tests {
         let begin = harness.call(json!({ "kind": "file.writeBegin", "path": "pending.txt" }));
         assert_eq!(begin["kind"], "file.writeBegin", "writeBegin failed: {begin}");
 
-        // 枚举根下**全部**条目，而不是复用 `temporary_files()`：后者按 `.rxdb-tmp` 结尾筛，
+        // 枚举根下**全部**条目，而不是复用 `temporary_files()`：后者按 `.rx-tmp` 结尾筛，
         // 用它挑出待验的名字再去验这个名字的形状就成了自证。此刻目标尚未提交，根下只该有临时产物。
         let names: Vec<String> = fs::read_dir(&harness.root)
             .expect("the storage root exists")
@@ -1372,7 +1432,7 @@ mod tests {
     /// [`refuses_symlinks_that_point_outside_the_storage_root`]。
     #[test]
     fn refuses_paths_that_resolve_outside_the_storage_root() {
-        let root = std::env::temp_dir().join(format!("rxdb-files-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-files-{}", uuid::Uuid::new_v4()));
         let error = resolve_within_root(&root, "../escape").unwrap_err();
         assert_eq!(error.code, ErrorCode::InvalidFilePath);
         let error = resolve_within_root(&root, "a/../../escape").unwrap_err();

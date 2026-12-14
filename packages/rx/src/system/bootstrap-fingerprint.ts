@@ -1,8 +1,8 @@
 /**
- * @fileoverview 引导指纹：把「表结构 + 迁移集」的标识存进 `rxdb_migration`，命中时跳过二次连接的重复引导。
+ * @fileoverview 引导指纹：把「表结构 + 迁移集」的标识存进 `rx_migration`，命中时跳过二次连接的重复引导。
  *
  * @remarks
- * 完整引导成功后写一行 `__rxdb_bootstrap__<指纹>`（与迁移行同表，水位线读法一致）。下一次连接
+ * 完整引导成功后写一行 `__rx_bootstrap__<指纹>`（与迁移行同表，水位线读法一致）。下一次连接
  * 在未认领能力守卫的同一趟只读事务里读到它，命中时仅跳过已完成的迁移事务。
  * 系统 schema 版本检查与插件引导仍运行，每次连接仍检查物理表存在性与存储约束。
  *
@@ -26,7 +26,7 @@ import type { EntityStorageOverride } from '../entity/storage-override.js';
 const BOOTSTRAP_FINGERPRINT_KEYS = [...FINGERPRINT_KEYS, 'checks', 'exclusions', 'log'];
 
 /** 引导指纹行的 `name` 前缀；与迁移行同表，前缀让读侧按形状认出来。 */
-export const BOOTSTRAP_FINGERPRINT_PREFIX = '__rxdb_bootstrap__';
+export const BOOTSTRAP_FINGERPRINT_PREFIX = '__rx_bootstrap__';
 
 /** 引导指纹的输入：实体结构、实例级存储声明与两条迁移链的名字。 */
 export interface BootstrapFingerprintInput {
@@ -43,7 +43,7 @@ export const bootstrapFingerprintName = (fingerprint: string): string =>
 /**
  * 从迁移名集合里读出已存的引导指纹。
  *
- * @param migrationNames - `rxdb_migration` 全表的 `name` 列，顺序无关
+ * @param migrationNames - `rx_migration` 全表的 `name` 列，顺序无关
  * @returns 已存指纹的集合；不同版本的指纹行都会留下，命中任意一条即可跳过
  */
 export const readBootstrapFingerprints = (migrationNames: readonly string[]): ReadonlySet<string> =>

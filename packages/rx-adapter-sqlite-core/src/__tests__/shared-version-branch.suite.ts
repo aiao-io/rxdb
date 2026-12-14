@@ -76,13 +76,13 @@ export function versionBranchSuite(factory: AdapterFactory) {
     /**
      * 变更日志里最后一条变更的 id。
      *
-     * `rxdb$rxdb_change.id` 是 `INTEGER PRIMARY KEY AUTOINCREMENT`，产品契约是单调递增、
+     * `rx$rx_change.id` 是 `INTEGER PRIMARY KEY AUTOINCREMENT`，产品契约是单调递增、
      * 删行也不回收；`cleanup_db` 因此不重置 `sqlite_sequence`（否则跨测试复用 id 会让
      * 身份缓存把上一个测试的变更实体当成本测试的新行）。所以断言 `fromChangeId` 只能比
      * 「刚写入的那条变更」，不能写死字面量 1。
      */
     const lastChangeId = async (): Promise<number> => {
-      const { rows } = await adapter.rawQuery(`SELECT MAX(id) FROM "rxdb$rxdb_change";`);
+      const { rows } = await adapter.rawQuery(`SELECT MAX(id) FROM "rx$rx_change";`);
       return Number(rows[0][0]);
     };
 
@@ -387,7 +387,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
       });
 
       describe('触发器控制', () => {
-        it('默认会生成 RxDBChange 记录', async () => {
+        it('默认会生成 AiaoRxChange 记录', async () => {
           const todoId = uuid();
           const actions: SwitchVersionActions = {
             deletes: new Map(),
@@ -407,7 +407,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           expect(changes.some((c: AiaoRxChange) => c.entityId === todoId)).toBe(true);
         });
 
-        it('disableTriggers=true 不会生成 RxDBChange 记录', async () => {
+        it('disableTriggers=true 不会生成 AiaoRxChange 记录', async () => {
           await cleanup_db(adapter);
 
           const todoId = uuid();
@@ -1106,12 +1106,12 @@ export function versionBranchSuite(factory: AdapterFactory) {
 
       it('切过去被拒：分支表一行不动，之后的写入仍记在原分支', async () => {
         await rx.versionManager.createBranch('held');
-        await adapter.internalQuery(`UPDATE "rxdb$rxdb_branch" SET "activeKey" = ? WHERE "id" = 'held'`, [holderKey]);
+        await adapter.internalQuery(`UPDATE "rx$rx_branch" SET "activeKey" = ? WHERE "id" = 'held'`, [holderKey]);
 
         await expect(rx.versionManager.switchBranch('held')).rejects.toBeInstanceOf(WorktreeBranchHeldError);
 
         const { rows } = await adapter.rawQuery(
-          `SELECT "id", "activated", "activeKey" FROM "rxdb$rxdb_branch" ORDER BY "id"`
+          `SELECT "id", "activated", "activeKey" FROM "rx$rx_branch" ORDER BY "id"`
         );
         expect(rows).toEqual([
           ['held', 0, holderKey],
@@ -1120,7 +1120,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
         const todo = new Todo();
         todo.title = 'after-rejected-switch';
         await todo.save();
-        const changes = await adapter.rawQuery(`SELECT "branchId" FROM "rxdb$rxdb_change" WHERE "entityId" = ?`, [
+        const changes = await adapter.rawQuery(`SELECT "branchId" FROM "rx$rx_change" WHERE "entityId" = ?`, [
           encodeAiaoRxChangeEntityId(todo.id)
         ]);
         expect(changes.rows).toEqual([['main']]);
@@ -2163,7 +2163,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
 
           expect(sql.toUpperCase()).toContain('TRIGGER');
           expect(sql).toContain('UPDATE');
-          expect(sql).toContain('rxdb_branch');
+          expect(sql).toContain('rx_branch');
           expect(sql).toContain('RETURNING');
         });
 
@@ -2232,7 +2232,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           const todo = new Todo();
           todo.title = 'stay';
           await todo.save();
-          const { rows } = await adapter.rawQuery(`SELECT branchId FROM "rxdb$rxdb_change" ORDER BY id DESC LIMIT 1;`);
+          const { rows } = await adapter.rawQuery(`SELECT branchId FROM "rx$rx_change" ORDER BY id DESC LIMIT 1;`);
           expect(rows[0][0]).toBe('stay-branch');
         });
       });
@@ -2249,11 +2249,11 @@ export function versionBranchSuite(factory: AdapterFactory) {
         // 它的删除触发器烙的是 'late-table-branch'，清库既不会撤掉它，也不会把它重装回 main。
         //
         // 留给共享工具那段逐表 DELETE 循环去清这一行会出事：循环按 `sqlite_master` 的建表
-        // 顺序走（无 ORDER BY），系统表 `rxdb$rxdb_change` 建于 bootstrap、排在前面，这张表是
+        // 顺序走（无 ORDER BY），系统表 `rx$rx_change` 建于 bootstrap、排在前面，这张表是
         // 本用例才临时补建的、天然排在后面。轮到这张表时那个还活着的删除触发器会向
-        // `rxdb$rxdb_change` 级联插入一条 branchId = 'late-table-branch' 的新行——而
-        // `rxdb$rxdb_change` 自己那一轮 DELETE 早就轮过了，不会回头再清一次。等循环清完
-        // `rxdb$rxdb_branch` 并只补回 main，这条级联行就成了悬空引用，COMMIT 时被 deferred FK
+        // `rx$rx_change` 级联插入一条 branchId = 'late-table-branch' 的新行——而
+        // `rx$rx_change` 自己那一轮 DELETE 早就轮过了，不会回头再清一次。等循环清完
+        // `rx$rx_branch` 并只补回 main，这条级联行就成了悬空引用，COMMIT 时被 deferred FK
         // 检查逮住（`FOREIGN KEY constraint failed`）。
         //
         // 直接 DROP TABLE 绕开整条链路：SQLite 官方文档（sqlite.org/foreignkeys.html）写明
@@ -2280,7 +2280,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
             `VALUES ('late-1', 'late', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);`
         );
 
-        const { results } = await adapter.internalQuery(`SELECT "branchId" FROM "rxdb$rxdb_change";`);
+        const { results } = await adapter.internalQuery(`SELECT "branchId" FROM "rx$rx_change";`);
         const branchIds = results[0].rows.map(row => row[0]);
         expect(branchIds).toEqual(['late-table-branch']);
       });

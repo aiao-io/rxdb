@@ -744,7 +744,7 @@ describe('BomDemoService', () => {
 
   it('取消变更：成功递增数据版本但保持代际，存储层拒绝进判别结果，找不到单据照常抛错', async () => {
     const refusal = new Error(
-      'SQLITE_CONSTRAINT: rxdb:bom_write_protocol: ecn 已生效的 ECN 不可取消，改走更正 ECN（AC#7）'
+      'SQLITE_CONSTRAINT: rx:bom_write_protocol: ecn 已生效的 ECN 不可取消，改走更正 ECN（AC#7）'
     );
     const { service } = transactionHarness(
       [
@@ -771,7 +771,7 @@ describe('BomDemoService', () => {
   it('直连删除来源：存储层拒绝保留原始错误，落空删除与意外错误照常抛出', async () => {
     const { service, adapter } = transactionHarness([], () => false);
     const refusal = new Error(
-      `SQLITE_CONSTRAINT: rxdb:bom_instance: 发生项 ${service.protectedInstanceSourceId} 被 1 个实例引用，禁止删除来源`
+      `SQLITE_CONSTRAINT: rx:bom_instance: 发生项 ${service.protectedInstanceSourceId} 被 1 个实例引用，禁止删除来源`
     );
     adapter.rawQuery.mockRejectedValueOnce(refusal);
     expect(await service.deleteDemoInstanceSource()).toEqual({ ok: false, error: refusal });
@@ -790,7 +790,7 @@ describe('BomDemoService', () => {
   it('直连成环：只有成环那条写入的存储层拒绝进结果，前置建行失败照常抛出', async () => {
     const { service, query } = transactionHarness([], () => false);
     Object.assign(service, { demoHeaderId: 'demo-header' });
-    const cycle = new Error('SQLITE_CONSTRAINT: rxdb:bom_cycle:a>b>a');
+    const cycle = new Error('SQLITE_CONSTRAINT: rx:bom_cycle:a>b>a');
     query
       .mockResolvedValueOnce({ rows: [[500]], columns: [], rowsAffected: 0 })
       .mockResolvedValueOnce({ rows: [], columns: [], rowsAffected: 1 })
@@ -809,7 +809,7 @@ describe('BomDemoService', () => {
       CREATE TABLE "bom$bom_line" ("id" TEXT PRIMARY KEY, "headerId" TEXT, "lineNo" INTEGER, "createdAt" TEXT, "updatedAt" TEXT, UNIQUE("headerId", "lineNo"));
       CREATE TABLE "bom$bom_line_occurrence" ("id" TEXT, "lineId" TEXT, "childItemId" TEXT, "qty" TEXT, "uom" TEXT, "effectiveFrom" TEXT, "createdAt" TEXT, "updatedAt" TEXT);
       INSERT INTO "bom$bom_line" VALUES ('legacy-empty', 'demo-header', 500, '', '');
-      CREATE TRIGGER reject_cycle BEFORE INSERT ON "bom$bom_line_occurrence" BEGIN SELECT RAISE(ABORT, 'rxdb:bom_cycle:a>b>a'); END;
+      CREATE TRIGGER reject_cycle BEFORE INSERT ON "bom$bom_line_occurrence" BEGIN SELECT RAISE(ABORT, 'rx:bom_cycle:a>b>a'); END;
     `);
     const execute = async (sql: string, params: readonly unknown[] = []) => {
       const values = params.map(value => String(value));
@@ -846,7 +846,7 @@ describe('BomDemoService', () => {
   });
 
   it('表单成环连续拒绝会回滚前置建行，实体写入全部经过同一执行器', async () => {
-    const cycle = new Error('SQLITE_CONSTRAINT: rxdb:bom_cycle:a>b>a');
+    const cycle = new Error('SQLITE_CONSTRAINT: rx:bom_cycle:a>b>a');
     const fixture = transactionHarness(
       [],
       entity => entity === BomLineOccurrence,

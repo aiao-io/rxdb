@@ -57,7 +57,7 @@ await rx.syncManager.pushRepository('public', 'note');
 
 单向：本包 `inject: ['plugin:history']`，历史包不认识本包。耦合只走一张窄接口（`SyncHistoryBridge`）——一次往返结束时 undo 边界要作废、待拉计数要结算，而那些状态的主人在历史侧。
 
-两件事的生命周期本就不同，所以它们各自成包：撤销重做要在第一条 `rxdb_change` 之前就位（历史插件因此**不**声明任何 `inject`），推拉同步则只在配了远端时才有意义。
+两件事的生命周期本就不同，所以它们各自成包：撤销重做要在第一条 `rx_change` 之前就位（历史插件因此**不**声明任何 `inject`），推拉同步则只在配了远端时才有意义。
 
 ## 与 QueryCache 插件的关系
 

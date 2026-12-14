@@ -7,7 +7,7 @@
 import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
- * `rxdb_commit_capability` 的单行主键常量。
+ * `rx_commit_capability` 的单行主键常量。
  *
  * @remarks
  * 主键取常量即单行守卫——第二行插不进来，不需要额外的「只允许一行」触发器。
@@ -48,9 +48,9 @@ export const COMMIT_GRAPH_SCHEMA_VERSION = 1;
  * @see {@link COMMIT_CAPABILITY_STATE_ID}
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'CommitCapabilityState',
-  tableName: 'rxdb_commit_capability',
+  tableName: 'rx_commit_capability',
   // 本表自身的写入若被 change trigger 记录，会与「写工作树条目」互相递归
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,

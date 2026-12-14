@@ -204,7 +204,7 @@ describe('修改清单（树形与列表）', () => {
 });
 
 describe('清单的状态与动作（修改页签与历史页签的版本详情共用，2026-12-11）', () => {
-  beforeEach(() => window.localStorage.removeItem('rxdb-admin.my-changes.view'));
+  beforeEach(() => window.localStorage.removeItem('rx-admin.my-changes.view'));
 
   it('清单不只认待推送的行：带 key、实体、记录标识与操作的记录都行（历史版本里改动的记录），名称由调用方给', () => {
     const items: ChangeRecord[] = [
@@ -240,10 +240,10 @@ describe('清单的状态与动作（修改页签与历史页签的版本详情�
       collapsed: new Set(),
       reveal: null
     });
-    window.localStorage.setItem('rxdb-admin.my-changes.view', 'list');
+    window.localStorage.setItem('rx-admin.my-changes.view', 'list');
     expect(storedView()).toBe('list');
     expect(changesListState().mode).toBe('list');
-    window.localStorage.setItem('rxdb-admin.my-changes.view', '别的');
+    window.localStorage.setItem('rx-admin.my-changes.view', '别的');
     expect(storedView()).toBe('tree');
   });
 
@@ -295,7 +295,7 @@ describe('清单的状态与动作（修改页签与历史页签的版本详情�
     expect(toggle.getAttribute('aria-label')).toBe('以列表形式查看');
     toggle.click();
     expect(state).toMatchObject({ mode: 'list', cursor: null });
-    expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('list');
+    expect(window.localStorage.getItem('rx-admin.my-changes.view')).toBe('list');
     expect(redraw).toHaveBeenCalledOnce();
     expect(changesViewToggle(state, redraw).getAttribute('aria-label')).toBe('以树形查看');
   });

@@ -156,12 +156,12 @@ runLocalSupabaseTest(
       []
     );
     const ownerLog = await owner.client
-      .from('rxdb_change')
+      .from('rx_change')
       .select('id')
       .eq('entity', 'MediaPromptTemplate')
       .eq('entityId', template.id);
     const peerLog = await peer.client
-      .from('rxdb_change')
+      .from('rx_change')
       .select('id')
       .eq('entity', 'MediaPromptTemplate')
       .eq('entityId', template.id);

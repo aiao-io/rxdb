@@ -3,15 +3,15 @@ import type { Plugin } from 'vite';
 import { scanDirectivePrologue } from './directive-prologue.js';
 
 /** 产物根目录下的真实全局对象登记模块，入口写、其余 chunk 读。 */
-export const REALM_MODULE = 'rxdb-realm.js';
+export const REALM_MODULE = 'rx-realm.js';
 /** 产物里替换 `globalThis` 的标识符；每个用到它的 chunk 开头声明。 */
-export const REALM_BINDING = '__rxdbRealm';
+export const REALM_BINDING = '__rxRealm';
 
 /** 需要构建期绑定 `globalThis` 的平台（Taro 平台名）。 */
 export type RealmPlatform = 'tt' | 'alipay';
 
 /** 支付宝入口临时挂在 `Object.prototype` 上的 getter 名，读完即删。 */
-const REALM_GETTER = '__rxdbRealmGetter';
+const REALM_GETTER = '__rxRealmGetter';
 
 /** realm 判据同 adapter：对象字面量的原型就是它的 `Object.prototype`，不读任何可能被遮蔽的自由变量。 */
 const REALM_MODULE_SOURCE = `"use strict";

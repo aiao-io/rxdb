@@ -2,7 +2,7 @@
  * @fileoverview 一条分支在提交侧的两行伴生记录（data-model.md §2.2/§2.5）
  *
  * @remarks
- * 一条 `rxdb_branch` 永远配一行 `CommitBranchRef` 与一行 `WorkingTreeState`。这个「永远」有
+ * 一条 `rx_branch` 永远配一行 `CommitBranchRef` 与一行 `WorkingTreeState`。这个「永远」有
  * **三条**入口要满足，缺一处就会出现一条读得到、却在 `readCommitBranchRef()` 上抛错的分支：
  *
  * 1. 新库建表时随初始行一起写（`AiaoRx.ts` 的 `createTables`）；
@@ -165,7 +165,7 @@ const readBranchRow = async (executor: TransactionExecutor, branchId: string): P
   });
   if (!row) {
     throw new AiaoRxError(
-      `分支 ${branchId} 的 rxdb_branch 行不在本事务里：writeBranchRows 只能由 create_branch 在写下分支行之后调用。`
+      `分支 ${branchId} 的 rx_branch 行不在本事务里：writeBranchRows 只能由 create_branch 在写下分支行之后调用。`
     );
   }
   return row;
@@ -333,7 +333,7 @@ const shareNamedCommit = async (
  *
  * @remarks
  * 不点名时，两条支线由**库里那两个值**判定，不看调用方用了哪个重载：分叉点
- * （`rxdb_branch.fromChangeId`）等于源分支 tip（两边都没有变更时同样算相等）就是
+ * （`rx_branch.fromChangeId`）等于源分支 tip（两边都没有变更时同样算相等）就是
  * 「当前物化状态」，否则就是历史点。`create_branch` 在调本函数之前就把 `parentId` /
  * `fromChangeId` 写进了同一个事务，再顺着入参把同样两个值传一遍等于让同一件事有两份
  * 可以互相漂移的真相；而按「传没传第二个实参」判的话，`createBranch(b, 源分支tip的id)`
@@ -461,12 +461,12 @@ const readStagePages = async (
  * `(branchId, headRevision)` 的调用方会误中新分支，而 `deriveCommitOperationId` 派生出的
  * 提交幂等键也在同一刻与旧分支的那批重合。
  *
- * **不碰 `rxdb_branch` 那一行**：`remove_branch` 的「查子分支 → 查 change → 删」是一段有顺序的
+ * **不碰 `rx_branch` 那一行**：`remove_branch` 的「查子分支 → 查 change → 删」是一段有顺序的
  * 校验，分支行由它最后删。贡献方抢在前面删掉，那段校验读到的就是一条已经不存在的分支。
  *
  * 分页先于 staging 删，两次 `removeMany` 而不是一次：`getEntityMutations` 按实体分组，
  * 一次调用里的跨表顺序不由调用方决定，而分页对 staging 挂着一条真正的外键。
- * 剩下五张表之间没有互指的关系（它们都只指向 `rxdb_branch`，而那一行本次不删），合在一次里。
+ * 剩下五张表之间没有互指的关系（它们都只指向 `rx_branch`，而那一行本次不删），合在一次里。
  */
 export const removeBranchCommitRows = async (executor: TransactionExecutor, branchId: string): Promise<void> => {
   // 串行而非 `Promise.all`：`executor` 是一条并发度为 1 的队列，并行发起一点都不会更快，
@@ -475,7 +475,7 @@ export const removeBranchCommitRows = async (executor: TransactionExecutor, bran
   const state = await readBranchOwnedRows(executor, WorkingTreeState, 'branchId', branchId);
   const entries = await readBranchOwnedRows(executor, WorkingTreeEntry, 'branchId', branchId);
   const sessions = await readBranchOwnedRows(executor, WorkingTreeRestoreSession, 'branchId', branchId);
-  // 这张表上**没有**指向 `rxdb_branch` 的关系，只有一个普通的 `targetBranchId` 列加一条索引：
+  // 这张表上**没有**指向 `rx_branch` 的关系，只有一个普通的 `targetBranchId` 列加一条索引：
   // 级联对它天然无效，于是「删分支行让数据库自己收尾」这种写法恰好只漏它。漏下来的是一条
   // `status='staged'`、指着一个已不存在的目标的 staging——同名重建之后它的目标 id 与新分支
   // 逐字相同，物化屏障会把它当成「上一次分页崩溃留下的现场」接着往下走。

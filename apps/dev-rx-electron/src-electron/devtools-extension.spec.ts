@@ -141,7 +141,7 @@ describe('三处字面量必须逐字一致', () => {
   const read = (path: string): string => readFileSync(join(__dirname, path), 'utf8');
 
   it('挂载键在 ipc-contract / preload / 渲染进程三处一致', () => {
-    const key = "'__aiaoRxdbDevToolsConfig__'";
+    const key = "'__aiaoRxDevToolsConfig__'";
     expect(read('ipc-contract.ts')).toContain(`DEVTOOLS_RUNTIME_CONFIG_KEY = ${key}`);
     expect(read('preload.ts')).toContain(`DEVTOOLS_RUNTIME_CONFIG_KEY = ${key}`);
     expect(read('../src/app/setup_rx_desktop.ts')).toContain(`DEVTOOLS_RUNTIME_CONFIG_KEY = ${key}`);

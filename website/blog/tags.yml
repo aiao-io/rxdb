@@ -3,9 +3,9 @@ hello:
   permalink: /hello
   description: Hello tag description
 
-rxdb:
+rx:
   label: AiaoRX
-  permalink: /rxdb
+  permalink: /rx
   description: AiaoRX 项目相关更新与思考
 
 Local-first:

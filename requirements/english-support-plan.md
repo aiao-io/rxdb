@@ -66,7 +66,7 @@ pnpm nx run @aiao/source:test-scripts
 pnpm nx run @aiao/source:audit-i18n
 pnpm audit:api-surface
 pnpm nx run website:build
-pnpm nx run website:site-build -- --locale en --out-dir /tmp/rxdb-english-site
+pnpm nx run website:site-build -- --locale en --out-dir /tmp/rx-english-site
 pnpm nx run website:pages-check
 pnpm test-all
 ```

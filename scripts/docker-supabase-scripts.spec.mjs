@@ -201,7 +201,7 @@ test('supabase-ci-up.sh 起的隔离栈，初始化仍发给这个隔离项目',
   const { calls } = await harness.run('supabase-ci-up.sh', { SUPABASE_CI_ID: 'spec-isolated' });
 
   const started = stackStarted(calls);
-  assert.equal(started?.project, 'rxdb-supabase-spec-isolated');
+  assert.equal(started?.project, 'rx-supabase-spec-isolated');
   const inits = initStacks(calls);
   assert.ok(inits.length > 0, 'supabase-ci-up.sh 应当执行 init-db.sh');
   for (const stack of inits) assert.deepEqual(stack, started);
@@ -287,7 +287,7 @@ test('supabase-ci-up.sh 等 Kong 通过健康检查才结束，端口先于监�
 
   const polled = healthInspects(calls);
   assert.equal(polled.length, 3, '前两次 starting 继续等，第三次 healthy 才放行');
-  assert.equal(polled.at(-1).args.at(-1), 'rxdb-supabase-kong-spec-kong-wait', '查的是这套隔离栈自己的 Kong 容器');
+  assert.equal(polled.at(-1).args.at(-1), 'rx-supabase-kong-spec-kong-wait', '查的是这套隔离栈自己的 Kong 容器');
 });
 
 test('supabase-ci-up.sh 在 Kong 一直不健康时报错退出，不把端口当成可用', async t => {

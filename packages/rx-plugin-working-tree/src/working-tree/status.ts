@@ -101,8 +101,8 @@ export class WorkingTreeEntryCountMismatchError extends AiaoRxError {
     readonly actual: number
   ) {
     super(
-      `分支 ${branchId} 的 rxdb_working_tree_state.entryCount 是 ${expected}，` +
-        `而 rxdb_working_tree_entry 里实际有 ${actual} 行。冗余列与行数必须在同一事务内一起改。`
+      `分支 ${branchId} 的 rx_working_tree_state.entryCount 是 ${expected}，` +
+        `而 rx_working_tree_entry 里实际有 ${actual} 行。冗余列与行数必须在同一事务内一起改。`
     );
     this.name = 'WorkingTreeEntryCountMismatchError';
     Object.setPrototypeOf(this, WorkingTreeEntryCountMismatchError.prototype);

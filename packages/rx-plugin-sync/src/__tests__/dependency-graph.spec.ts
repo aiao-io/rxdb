@@ -746,17 +746,17 @@ describe('dependency-graph', () => {
         graphInputs([
           {
             name: 'Branch',
-            namespace: 'rxdb',
+            namespace: 'rx',
             relations: [{ kind: RelationKind.MANY_TO_ONE, mappedEntity: 'Branch' }]
           }
         ])
       );
 
       expect(findDependencyCycles(graph)).toEqual([]);
-      expect(getDirectParents('rxdb', 'Branch', graph)).toEqual([{ namespace: 'rxdb', entity: 'Branch' }]);
-      expect(getDirectChildren('rxdb', 'Branch', graph)).toEqual([{ namespace: 'rxdb', entity: 'Branch' }]);
-      expect(getAllDependencies('rxdb', 'Branch', graph)).toEqual([{ namespace: 'rxdb', entity: 'Branch' }]);
-      expect(getAllRequiredBy('rxdb', 'Branch', graph)).toEqual([{ namespace: 'rxdb', entity: 'Branch' }]);
+      expect(getDirectParents('rx', 'Branch', graph)).toEqual([{ namespace: 'rx', entity: 'Branch' }]);
+      expect(getDirectChildren('rx', 'Branch', graph)).toEqual([{ namespace: 'rx', entity: 'Branch' }]);
+      expect(getAllDependencies('rx', 'Branch', graph)).toEqual([{ namespace: 'rx', entity: 'Branch' }]);
+      expect(getAllRequiredBy('rx', 'Branch', graph)).toEqual([{ namespace: 'rx', entity: 'Branch' }]);
     });
 
     it('菱形依赖通过 visited 防重且保持拓扑顺序', () => {

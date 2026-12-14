@@ -157,7 +157,7 @@ describe('diff 条目带齐重放所需的全部字段', () => {
 
     const [entry] = (await diffOf(scene)).entries;
 
-    // `rxdb_change` 会被删分支级联 / 压缩合并 / 失效清理，把它摊进 diff 等于
+    // `rx_change` 会被删分支级联 / 压缩合并 / 失效清理，把它摊进 diff 等于
     // 邀请调用方拿它当重放数据来源。
     expect(Object.keys(entry as object)).not.toContain('sourceChangeId');
   });

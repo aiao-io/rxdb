@@ -58,7 +58,7 @@ const CALLER_OPERATION_ID = '00000000-0000-4000-8000-0000000000aa';
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-commit-cas-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-commit-cas-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -265,7 +265,7 @@ describe('提交幂等（FR-036）', () => {
     const nextGeneration = deriveCommitOperationId({ branchGeneration: 2, operationId: CALLER_OPERATION_ID });
 
     expect(again).toBe(first);
-    // `rxdb_commit."operationId"` 是 uuid 列，组合键只能哈希进 uuid，不能拼成 `main:1:xxx`。
+    // `rx_commit."operationId"` 是 uuid 列，组合键只能哈希进 uuid，不能拼成 `main:1:xxx`。
     expect(first).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
     // generation 全局单调不复用，因此它同时盖住了 database 与 branch 两维。
     expect(nextGeneration).not.toBe(first);
@@ -357,7 +357,7 @@ describe('提交幂等（FR-036）', () => {
   it('CAS 成功后 INSERT 撞唯一约束 —— 原样抛出，不留下幽灵 HEAD', async () => {
     const entityManager = createEntityManager();
     const input = createWriteInput();
-    const failure = new Error('UNIQUE constraint failed: rxdb_commit.operationId');
+    const failure = new Error('UNIQUE constraint failed: rx_commit.operationId');
     const probe = createCommitGraphProbe({
       rowsAffected: 1,
       saveMany: async () => {
@@ -383,7 +383,7 @@ describe('提交幂等（FR-036）', () => {
     const probe = createCommitGraphProbe({
       rowsAffected: 1,
       saveMany: async () => {
-        throw new Error('UNIQUE constraint failed: rxdb_commit.operationId');
+        throw new Error('UNIQUE constraint failed: rx_commit.operationId');
       }
     });
     seedRef(probe, entityManager);

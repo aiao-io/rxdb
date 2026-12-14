@@ -56,11 +56,10 @@ async fn workspace_io<T: Send + 'static>(
                 .app_local_data_dir()
                 .map_err(|error| error.to_string())?;
             let workspace = Workspace::open(path).map_err(|error| error.to_string())?;
-            app.manage(DesktopHost::new(
-                &app,
-                workspace.root.clone(),
-                &[MAIN_WINDOW],
-            ));
+            // `Workspace::open` 已经在租约下升级过目录，这里构造时的同一步只会是空操作
+            let host = DesktopHost::new(&app, workspace.root.clone(), &[MAIN_WINDOW])
+                .map_err(|error| error.to_string())?;
+            app.manage(host);
             Ok(workspace)
         })?;
         work(&workspace, &app).map_err(|error| error.to_string())
@@ -188,7 +187,7 @@ fn main() {
     });
     builder
         .invoke_handler(tauri::generate_handler![
-            commands::rxdb_desktop_request,
+            commands::rx_desktop_request,
             desktop_workspace_path,
             desktop_workspace_metadata,
             desktop_update_workspace_metadata,
@@ -243,7 +242,10 @@ mod tests {
         let data = tempfile::tempdir().unwrap();
         let blocker = Workspace::open(data.path().into()).unwrap();
         let original_root = blocker.root.clone();
-        let original_body = original_root.join("rxdb-files/keep");
+        // 目录名取宿主 crate 的常量而不是再抄一份字面量：工作区与宿主共用这一个名字
+        let original_body = original_root
+            .join(aiao_rx_tauri::paths::STORAGE_DIRECTORY)
+            .join("keep");
         std::fs::write(&original_body, b"keep").unwrap();
         let state = WorkspaceState::default();
         let open = || Workspace::open(data.path().into()).map_err(|error| error.to_string());

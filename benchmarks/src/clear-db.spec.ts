@@ -21,7 +21,7 @@ type DeleteDatabaseBehavior = {
 };
 
 const OWNED_IDB = 'benchmark-db-run-1-throughput-wa-sqlite';
-const OWNED_OPFS = 'rxdb-benchmarks';
+const OWNED_OPFS = 'rx-benchmarks';
 const SIMILAR_NAMES = ['docs-benchmark-demo', 'my-benchmark-data', 'search-benchmark-demo'] as const;
 
 function createAsyncDirectory(names: string[], failOn?: string) {
@@ -62,7 +62,7 @@ function installBrowserStorage(options: {
 
   const locks = {
     request: vi.fn(async (_name: string, _opts: unknown, callback: (lock: object | null) => Promise<void>) => {
-      await callback({ name: 'rxdb-benchmarks-storage-cleanup' });
+      await callback({ name: 'rx-benchmarks-storage-cleanup' });
     })
   };
 

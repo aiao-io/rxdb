@@ -278,7 +278,7 @@ const rx = new AiaoRx({
 - **No pre-image is read**: create, update, and delete all check this one key against the snapshot, because the scope does not vary by row. An unknown snapshot rejects every write, one rejected row rejects the whole batch, and violations have the same shape as for a property scope, with `scope` set to the database's key.
 - **One form or the other**: `access.scope` is a single key, either `'database'` or `{ property, prefix }`; different entities in one instance may use different forms. Only a local primary is supported, as for property scopes.
 - **Configuration errors fail in `AiaoRx.init()`**: an entity that takes the database scope while the instance gives no `access.scope`, or any other string as `scope`, names the entity and the missing configuration; an empty `access.scope` fails at construction.
-- **The grant source is unchanged**: grants come from the remote when it reports them (Supabase's `rxdb_caller_grants()` just returns the `team:<teamId>` row), otherwise the app sets them with `rx.grants.set()`.
+- **The grant source is unchanged**: grants come from the remote when it reports them (Supabase's `rx_caller_grants()` just returns the `team:<teamId>` row), otherwise the app sets them with `rx.grants.set()`.
 
 ### How writes are checked
 
@@ -337,12 +337,12 @@ The snapshot has two possible sources, and an instance accepts only one:
 
 | Source         | When                                                                                                       | How it is updated                                                                                                         |
 | -------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Remote         | Some entity declares a scope and the remote adapter reports grants (Supabase reads `rxdb_caller_grants()`) | The remote is asked when it connects, at the start of every sync round, and on `rx.grants.refresh()`; `set()` is rejected |
+| Remote         | Some entity declares a scope and the remote adapter reports grants (Supabase reads `rx_caller_grants()`) | The remote is asked when it connects, at the start of every sync round, and on `rx.grants.refresh()`; `set()` is rejected |
 | Set by the app | Otherwise: no remote, or a remote that does not report grants                                              | `await rx.grants.set([{ scope: 'tenant:a', permissions: ['read', 'edit'] }])`                                             |
 
 Before asking the remote, the caller identity is verified (when `AiaoRxOptions.identity` is declared): the grants are data that land in this identity's database. When no entity declares a scope, the remote is never asked, so older servers without the grant function keep working.
 
-The snapshot is stored in the system table `rxdb_grant_state` of the local database: local databases are split per identity, switching identity means switching databases, and snapshots never cross databases; after closing and reopening offline, `connect()` reads the last snapshot back and checks writes with it. If the remote connects before the local database, that one refresh is published without being stored; the next refresh stores it. Each instance owns its snapshot; a refresh in one tab is not pushed to other tabs.
+The snapshot is stored in the system table `rx_grant_state` of the local database: local databases are split per identity, switching identity means switching databases, and snapshots never cross databases; after closing and reopening offline, `connect()` reads the last snapshot back and checks writes with it. If the remote connects before the local database, that one refresh is published without being stored; the next refresh stores it. Each instance owns its snapshot; a refresh in one tab is not pushed to other tabs.
 
 ### Per-row UI derivation
 
@@ -390,9 +390,9 @@ Local checks only make an unauthorized write fail on the spot, without leaving a
 
 Local checks and the server's decision must say the same thing, so three things have to line up:
 
-1. **The same scope key**: the key built from the entity's `access.scope` (`property: 'tenantId', prefix: 'tenant:'`) is the same string as `'tenant:' || tenant_id` in the write policies and the `scope` returned by `rxdb_caller_grants()`; with one scope for the whole database it is the instance's `access.scope`.
-2. **The same required permission**: the rule's `requires: 'edit'` is the permission the write policies check (in the Supabase reference implementation: `= ANY((SELECT public.rxdb_caller_scopes('edit'))::text[])`).
-3. **The same grants**: the snapshot comes from `rxdb_caller_grants()`, and the write policies read it through `rxdb_caller_scopes()`; change the member table and both sides change on the next request.
+1. **The same scope key**: the key built from the entity's `access.scope` (`property: 'tenantId', prefix: 'tenant:'`) is the same string as `'tenant:' || tenant_id` in the write policies and the `scope` returned by `rx_caller_grants()`; with one scope for the whole database it is the instance's `access.scope`.
+2. **The same required permission**: the rule's `requires: 'edit'` is the permission the write policies check (in the Supabase reference implementation: `= ANY((SELECT public.rx_caller_scopes('edit'))::text[])`).
+3. **The same grants**: the snapshot comes from `rx_caller_grants()`, and the write policies read it through `rx_caller_scopes()`; change the member table and both sides change on the next request.
 
 For the Supabase reference SQL, write policies, and upgrade steps, see the [Supabase adapter](/adapters/supabase.md) and the [member permissions migration](/migration/supabase-member-permissions.md) (in Chinese).
 

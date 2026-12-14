@@ -59,9 +59,9 @@ export async function fetchTenants(client: CatalogRemoteClient): Promise<DemoTen
   return unwrap(await client.from('demo_tenants').select('id, name').order('id'));
 }
 
-/** 当前身份能读的区：服务端 `rxdb_caller_buckets()` 的结果，同步与 RLS 都按它裁决。 */
+/** 当前身份能读的区：服务端 `rx_caller_buckets()` 的结果，同步与 RLS 都按它裁决。 */
 export async function fetchCallerBuckets(client: CatalogRemoteClient): Promise<string[]> {
-  return unwrap<string[]>(await client.rpc('rxdb_caller_buckets'));
+  return unwrap<string[]>(await client.rpc('rx_caller_buckets'));
 }
 
 /** 租户里的一个成员：只有这个租户的管理员列得出来（`demo_tenant_member_list`）。 */

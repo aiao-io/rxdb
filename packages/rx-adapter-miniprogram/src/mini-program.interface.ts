@@ -209,7 +209,7 @@ export interface WaSqliteMiniProgramBaseOptions extends IAiaoRxAdapterOptions {
   wasmRuntime: MiniProgramWasmRuntime;
   /** 代码包内 wasm 路径。小程序 WASM 运行时不接受 URL 或 ArrayBuffer。 */
   wasmPath?: string;
-  /** 数据库文件目录。默认 `${host.userDataPath}/rxdb-wa-sqlite`（微信为 `wx.env.USER_DATA_PATH`）。 */
+  /** 数据库文件目录。默认 `${host.userDataPath}/rx-wa-sqlite`（微信为 `wx.env.USER_DATA_PATH`）。 */
   databaseRoot?: string;
   /** SQLite 页缓存，单位 KB。 */
   cacheSizeKb?: number;

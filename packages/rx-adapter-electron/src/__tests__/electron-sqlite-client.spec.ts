@@ -32,7 +32,7 @@ const createInProcessTransport = (): DesktopHostTransport => ({
  * @remarks
  * 按**字段**改而不是按 `kind` 分支：`handshake` 与 `open` 两族应答都带这个字段，
  * 照 `kind` 枚举的话，将来多一族就会悄悄漏掉。与一致性测试的 stdio 二进制按
- * JSON 指针改写是同一手法（`packages/rx-adapter-tauri/rust/src/bin/rxdb_host_stdio.rs`）。
+ * JSON 指针改写是同一手法（`packages/rx-adapter-tauri/rust/src/bin/rx_host_stdio.rs`）。
  *
  * @param protocolVersion - 宿主谎报的版本号
  * @returns 会改写应答的传输层
@@ -47,7 +47,7 @@ const skewProtocolVersion = (protocolVersion: number): DesktopHostTransport => (
 });
 
 beforeEach(() => {
-  workspace = mkdtempSync(join(tmpdir(), 'rxdb-desktop-client-'));
+  workspace = mkdtempSync(join(tmpdir(), 'rx-desktop-client-'));
   listeners = new Set();
   host = createElectronSqliteHost({
     resolveDatabasePath: databaseName => join(workspace, databaseName),
@@ -262,7 +262,7 @@ describe('DesktopSqliteClient.execute', () => {
 
 describe('DesktopSqliteClient change events', () => {
   const createChangeTable = (client: DesktopSqliteClient): Promise<unknown> =>
-    client.execute('CREATE TABLE IF NOT EXISTS "rxdb$rxdb_change" (id INTEGER PRIMARY KEY, payload TEXT)');
+    client.execute('CREATE TABLE IF NOT EXISTS "rx$rx_change" (id INTEGER PRIMARY KEY, payload TEXT)');
 
   /** 变更事件在 host 侧防抖派发；`batchTimeout: 0` 把窗口压到「下一个宏任务」，用例才不用等真实毫秒。 */
   const connectClient = (): Promise<DesktopSqliteClient> =>
@@ -276,11 +276,11 @@ describe('DesktopSqliteClient change events', () => {
     const received: SqliteChangeEvent[] = [];
     await client.addEventListener(SQLiteChangeType.SQLITE_INSERT, event => received.push(event));
     await createChangeTable(client);
-    await client.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    await client.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await vi.waitFor(() => {
       expect(received).toHaveLength(1);
     });
-    expect(received[0]).toMatchObject({ tableName: 'rxdb$rxdb_change', rowIds: [1n] });
+    expect(received[0]).toMatchObject({ tableName: 'rx$rx_change', rowIds: [1n] });
   });
 
   it('only delivers the change type each handler asked for', async () => {
@@ -288,10 +288,10 @@ describe('DesktopSqliteClient change events', () => {
     const onDelete = vi.fn();
     await client.addEventListener(SQLiteChangeType.SQLITE_DELETE, onDelete);
     await createChangeTable(client);
-    await client.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    await client.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await settleChanges();
     expect(onDelete).not.toHaveBeenCalled();
-    await client.execute('DELETE FROM "rxdb$rxdb_change"');
+    await client.execute('DELETE FROM "rx$rx_change"');
     await vi.waitFor(() => {
       expect(onDelete).toHaveBeenCalledOnce();
     });
@@ -304,7 +304,7 @@ describe('DesktopSqliteClient change events', () => {
     const onFirst = vi.fn();
     await first.addEventListener(SQLiteChangeType.SQLITE_INSERT, onFirst);
     await createChangeTable(second);
-    await second.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    await second.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await settleChanges();
     expect(onFirst).not.toHaveBeenCalled();
   });
@@ -316,7 +316,7 @@ describe('DesktopSqliteClient change events', () => {
     await client.addEventListener(SQLiteChangeType.SQLITE_INSERT, first);
     await client.addEventListener(SQLiteChangeType.SQLITE_INSERT, second);
     await createChangeTable(client);
-    await client.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    await client.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await vi.waitFor(() => {
       expect(first).toHaveBeenCalledOnce();
       expect(second).toHaveBeenCalledOnce();
@@ -357,7 +357,7 @@ describe('DesktopSqliteClient change events', () => {
       event: {
         type: SQLiteChangeType.SQLITE_INSERT,
         dbName: 'main',
-        tableName: 'rxdb$rxdb_change',
+        tableName: 'rx$rx_change',
         rowIds: [1n],
         recordAt: new Date(0)
       }
@@ -411,7 +411,7 @@ describe('DesktopSqliteClient.disconnect', () => {
         event: {
           type: SQLiteChangeType.SQLITE_INSERT,
           dbName: 'main',
-          tableName: 'rxdb$rxdb_change',
+          tableName: 'rx$rx_change',
           rowIds: [1n],
           recordAt: new Date()
         }

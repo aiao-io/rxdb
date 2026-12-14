@@ -61,7 +61,7 @@ describe('pg-tsvector backend against a real PGlite database', () => {
       {
         title: 'Reactive database',
         body: 'a local first storage engine',
-        tags: ['rxdb', 'offline']
+        tags: ['rx', 'offline']
       },
       {
         title: 'Postgres full text',

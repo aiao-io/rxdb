@@ -25,9 +25,9 @@
 1. **PG uuid 输入是 8-4-4-4-12**：`deterministicId` 第二段漏了 `& 0xffff` 掩码（fnv1a32 是 8 位 hex、padStart 不截断），生成 8-8-4-4-12——wa-sqlite 的 TEXT 列不校验、PGlite 的 uuid 列保存即拒；PG 还校验变体位（第四组首字符 8/9/a/b）。
 2. **PGlite 0.5.8 的 DEFERRABLE FK CASCADE 不生效**（探针：confdeltype 'c' 但删父行后子行仍在），行级触发器内 DML 同样不触发——位号级联走 `BomRepository.remove` 应用层（两后端一致）。
 3. **PG BEFORE DELETE 触发器返回 NEW 会吞掉删除**：守卫函数统一 footer 按 `TG_OP` 返回（DELETE 放行时 `RETURN OLD`）。
-4. **`rxdb.bom` 门面从未挂载**：`declare module` 只解决类型，运行时属性要在插件工厂里 `Object.defineProperty(db, 'bom', ...)`（search 插件先例）——前两步的测试都走 adapter 级函数，门面空转直到 demo 第一次调用才暴露。
+4. **`rx.bom` 门面从未挂载**：`declare module` 只解决类型，运行时属性要在插件工厂里 `Object.defineProperty(db, 'bom', ...)`（search 插件先例）——前两步的测试都走 adapter 级函数，门面空转直到 demo 第一次调用才暴露。
 5. **`updatedAt`/`createdBy` 是引擎强制刷新列**：update patch 传固定值也被覆盖——确定性比对（AC#1）在 dump 层排除这两列，`createdAt` 固定基准照常比对。
-6. **多实例实体构造**：`new Entity()` 在多个 RxDB 实例间歧义（「registered with multiple RxDB instances」）——loadHistory/种子经 `entityManager.instantiate` 构造（缺省退化 new）。
+6. **多实例实体构造**：`new Entity()` 在多个 AiaoRX 实例间歧义（「registered with multiple AiaoRX instances」）——loadHistory/种子经 `entityManager.instantiate` 构造（缺省退化 new）。
 7. **wa-sqlite 的 IDBBatchAtomicVFS 把全部 dbName 存在同一个 IndexedDB 库**（实测 `indexedDB.databases()` 只有 `IDBBatchAtomicVFS`）——demo 的 reset 删整个库（dev 环境专用，注释写明）。
 8. **端口**：本机 4310 被 QQ 占用（非 HTTP 协议响应），demo 起在 4311（故事 INVEST 清单端口可调，e2e/launch 一致改 4311）。
 9. **门禁**：新 app 的 `nx sync`（tsconfig references 推断）、demo build 的 `allowedCommonJsDependencies`、模板 a11y（click 需 keydown + tabindex）、member-ordering 等一批新项目脚手架问题按仓库先例逐一修齐。

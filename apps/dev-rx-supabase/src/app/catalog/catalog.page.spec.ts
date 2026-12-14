@@ -103,7 +103,7 @@ describe('CatalogPage', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
-  // US-234 AC#11、#12：角色来自 rxdb_caller_grants()，按租户列出
+  // US-234 AC#11、#12：角色来自 rx_caller_grants()，按租户列出
   it('身份与权限：按租户列出当前身份的角色，两个预设以外的组合原样列出权限；登录身份显示用户 id', () => {
     const { page } = renderCatalog({
       signedIn: true,

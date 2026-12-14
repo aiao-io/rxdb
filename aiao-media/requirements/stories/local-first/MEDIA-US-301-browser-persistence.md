@@ -12,8 +12,8 @@ dependsOn: []
 capabilities:
   - ref: rx:US-502
     integration: verified
-    evidence: requirements/plans/rxdb-import-verification.md
-tags: [rxdb, web, offline, image, opfs, backup]
+    evidence: requirements/plans/rx-import-verification.md
+tags: [rx, web, offline, image, opfs, backup]
 ---
 
 # 用户故事：浏览器本地草稿与图片持久化

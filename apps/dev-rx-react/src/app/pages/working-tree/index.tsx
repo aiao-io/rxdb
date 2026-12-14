@@ -169,7 +169,7 @@ export default function WorkingTreePage(): React.JSX.Element {
   const [notice, setNotice] = useState<string | null>(null);
   const [restoreSession, setRestoreSession] = useState<WorkingTreeRestoreSessionInfo | null>(null);
   const [firstVisibleMs, setFirstVisibleMs] = useState<number | null>(null);
-  /** 仓库选择器的开合（工具栏最左的 rxdb-demo 下拉）。 */
+  /** 仓库选择器的开合（工具栏最左的 rx-demo 下拉）。 */
   const [repoMenuOpen, setRepoMenuOpen] = useState(false);
   /** 最近一次本地读取的时刻；挂载即 now（Angular 的 ngOnInit 同款，惰性初始化避免渲染期调用 Date.now）。 */
   const [lastFetchedAt, setLastFetchedAt] = useState<number | null>(() => Date.now());
@@ -1195,7 +1195,7 @@ export default function WorkingTreePage(): React.JSX.Element {
                 <FolderGit2 size={18} />
                 <span className='min-w-0 flex-1 text-left'>
                   <small>Current Repository</small>
-                  <strong>rxdb-demo</strong>
+                  <strong>rx-demo</strong>
                 </span>
                 <ChevronDown size={14} />
               </button>
@@ -1227,7 +1227,7 @@ export default function WorkingTreePage(): React.JSX.Element {
                     <div className='gd-menu-header'>Current Repository</div>
                     <button className='gd-menu-row' onClick={closeRepoMenu} type='button'>
                       <FolderGit2 size={14} />
-                      <span className='min-w-0 flex-1 truncate text-left'>rxdb-demo</span>
+                      <span className='min-w-0 flex-1 truncate text-left'>rx-demo</span>
                       <Check className='ml-auto shrink-0 text-[var(--gd-accent)]' size={13} />
                     </button>
                     <div className='gd-menu-divider'></div>

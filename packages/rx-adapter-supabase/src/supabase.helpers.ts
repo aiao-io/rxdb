@@ -44,7 +44,7 @@ const RETRYABLE_SUPABASE_WRITE_ERROR_PATTERNS = [
  * 数据库中止了整个事务、原样重发即可的 SQLSTATE。
  *
  * @remarks
- * 40P01：写日志的事务经 `rxdb_change_serialize_append` 排队提交（RV-01a1c49dee517814adf2e68788ad084e），
+ * 40P01：写日志的事务经 `rx_change_serialize_append` 排队提交（RV-01a1c49dee517814adf2e68788ad084e），
  * 直写业务表的多语句事务与推送改到同一行时会互锁，PostgreSQL 中止其中一个。被中止的事务整体回滚，
  * 推送按 `(clientId, localId)` 幂等，重发安全。
  */
@@ -52,7 +52,7 @@ const RETRYABLE_SUPABASE_WRITE_SQLSTATES: ReadonlySet<string> = new Set(['40P01'
 
 export const RETRYABLE_SUPABASE_WRITE_MAX_ATTEMPTS = 3;
 export const RETRYABLE_SUPABASE_WRITE_RETRY_DELAY_MS = 150;
-export const DEFAULT_RLS_CHECK_RPC_NAME = 'rxdb_check_rls';
+export const DEFAULT_RLS_CHECK_RPC_NAME = 'rx_check_rls';
 export const REALTIME_RECONNECT_BASE_DELAY_MS = 500;
 export const REALTIME_RECONNECT_MAX_DELAY_MS = 5_000;
 export const REALTIME_RECONNECTABLE_STATUSES = new Set(['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED']);
@@ -339,11 +339,11 @@ interface DependsOnConstraintRef {
 }
 
 /**
- * `rxdb_mutations`（`p_receipts = true`）回执数组 `entity_results` 的单个元素
+ * `rx_mutations`（`p_receipts = true`）回执数组 `entity_results` 的单个元素
  *
  * @remarks
  * 按 `status` 判别：`applied` 不带拒绝详情；`rejected` 必带 `code` / `reason` / `message`，
- * `reason = 'dependency'` 时还带 `dependsOn`（`git show 8cc005bb:specs/007-us218-rls-push-integrity/contracts/rxdb-mutations-receipts.md` §4）。
+ * `reason = 'dependency'` 时还带 `dependsOn`（`git show 8cc005bb:specs/007-us218-rls-push-integrity/contracts/rx-mutations-receipts.md` §4）。
  */
 type RawEntityResult =
   | { schema: string; table: string; entityId: string; status: 'applied'; localIds: number[] }
@@ -516,7 +516,7 @@ function assertRejectedLocalId(
 }
 
 /**
- * 校验 `rxdb_mutations`（`p_receipts = true`）的响应，并按本批源变更构造 {@link RemoteMergeResult}
+ * 校验 `rx_mutations`（`p_receipts = true`）的响应，并按本批源变更构造 {@link RemoteMergeResult}
  *
  * @param resolveDependsOnEntity - 把回执 `dependsOn` 里的表引用（`{schema,table,entityId}`）换算成
  *   本地实体引用；查不到对应实体时应抛错（无 fallback 兜底）

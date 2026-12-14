@@ -141,7 +141,7 @@ describe('bigint 区间排他：int8 最大值端点（RV-01a1bbb3b74e）', () =
 
     expect(insert('A', [0n, MAX])).toBe('ok');
     expect(String(attempt(database, insertSpan(metadata, 'A', [MAX, MAX])))).toContain(
-      `rxdb:exclusion_violation:${name}:`
+      `rx:exclusion_violation:${name}:`
     );
 
     // 相邻：[0, 10] 与 [11, MAX] 不相交

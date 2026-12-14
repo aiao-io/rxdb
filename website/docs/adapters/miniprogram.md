@@ -219,7 +219,7 @@ Taro（Vite）项目在 `config/index.ts` 的 `plugins` 里加一行 `'@aiao/rx-
 
 ## 全文搜索与 FTS5
 
-- `@subframe7536/sqlite-wasm` 的构建开启了 `ENABLE_FTS5`，所以小程序侧可以建 FTS5 虚拟表，`rxdb_fts_bigram` 也随基类一起
+- `@subframe7536/sqlite-wasm` 的构建开启了 `ENABLE_FTS5`，所以小程序侧可以建 FTS5 虚拟表，`rx_fts_bigram` 也随基类一起
   注册（中文需要它切 bigram，否则整段只成一个 token）。
 - 但 `@aiao/rx-plugin-search` 的后端注册表仍把 `wa-sqlite-miniprogram` 标为 `unverified`：在本适配器上注册搜索插件时抛
   `SearchUnsupportedAdapterError` fail-fast。放行名单与状态见[插件文档](/plugins/rx-plugin-search/README.md)。

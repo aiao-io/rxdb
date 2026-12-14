@@ -43,7 +43,7 @@ function createAiaoRx(): AiaoRx {
   });
 }
 
-describe('rxdb contract', () => {
+describe('rx contract', () => {
   let connector: DevToolsConnector;
   let postMessageSpy: ReturnType<typeof vi.fn>;
 
@@ -90,9 +90,9 @@ describe('rxdb contract', () => {
       const readMetadata: GetEntityMetadataFn = getEntityMetadata;
 
       expect(rx.version).toBe(createAiaoRx().version);
-      expect(metadata.name).toBe('RxDBBranch');
+      expect(metadata.name).toBe('AiaoRxBranch');
       expect(widened).toBeDefined();
-      expect(readMetadata(AiaoRxBranch)?.name).toBe('RxDBBranch');
+      expect(readMetadata(AiaoRxBranch)?.name).toBe('AiaoRxBranch');
     });
 
     // `DevToolsVersionManager` 是本包唯一手写的上游形状——`VersionManager` 住在
@@ -145,14 +145,14 @@ describe('rxdb contract', () => {
       postMessageSpy.mockClear();
 
       // 走公开 API 而不是手搓事件对象：宿主推送通道就是这么用的（见 AiaoRx.ts 的用例注释）。
-      rx.invalidateRemoteEntity('RxDBBranch');
+      rx.invalidateRemoteEntity('AiaoRxBranch');
 
       const forwarded = postMessageSpy.mock.calls
         .map(([message]) => message as { type: string; payload: { eventType: string; data: Record<string, unknown> } })
         .filter(message => message.type === 'EVENT' && message.payload.eventType === 'REMOTE_ENTITY_INVALIDATED');
 
       expect(forwarded, '远端失效没有到达传输层').toHaveLength(1);
-      expect(forwarded[0].payload.data['entity']).toBe('RxDBBranch');
+      expect(forwarded[0].payload.data['entity']).toBe('AiaoRxBranch');
     });
 
     it('MUST NOT subscribe an event name that AiaoRX does not dispatch', () => {
@@ -190,7 +190,7 @@ describe('rxdb contract', () => {
 
       connector.init(rx, getEntityMetadata);
 
-      expect(entities.map(entity => getEntityMetadata(entity).name)).toContain('RxDBBranch');
+      expect(entities.map(entity => getEntityMetadata(entity).name)).toContain('AiaoRxBranch');
     });
 
     // `config.entities` 是**活数组**（`LIVE_BEHAVIOUR_CONFIG_KEYS` 把它排除在冻结之外）：
@@ -223,7 +223,7 @@ describe('rxdb contract', () => {
         .map(([message]) => message as { type: string; payload: { entities: { name: string }[] } })
         .filter(message => message.type === 'DB_INFO');
 
-      expect(dbInfo[0].payload.entities.map(entity => entity.name)).toContain('RxDBBranch');
+      expect(dbInfo[0].payload.entities.map(entity => entity.name)).toContain('AiaoRxBranch');
     });
   });
 });

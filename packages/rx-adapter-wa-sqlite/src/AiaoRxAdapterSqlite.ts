@@ -88,7 +88,7 @@ export class AiaoRxAdapterWaSqlite extends AiaoRxAdapterSqliteBase {
    * @returns 按库名区分的锁名；不走 SharedWorker 时为 `undefined`
    */
   protected override sharedClientLockName(): string | undefined {
-    return this.options.sharedWorker === true ? `rxdb-sqlite-shared-client:${ADAPTER_NAME}:${this.#dbName}` : undefined;
+    return this.options.sharedWorker === true ? `rx-sqlite-shared-client:${ADAPTER_NAME}:${this.#dbName}` : undefined;
   }
 
   /** 本库存储的删法；`canDropStorage()` 与 `dropStorage()` 共用这一份，删不掉的 VFS 交回 `undefined`。 */

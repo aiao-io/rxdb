@@ -71,9 +71,9 @@ const LOGICAL_LOCATION_SCHEME = 'desktop-pglite://app-scope';
  * 查询在桌面下永远不刷新——而浏览器下一切正常，排查时几乎不会怀疑到订阅清单上。
  */
 export const DESKTOP_PGLITE_WATCH_CHANNELS: readonly string[] = Object.freeze([
-  'rxdb_change_notify',
-  'rxdb_branch_notify',
-  'rxdb_migration_notify'
+  'rx_change_notify',
+  'rx_branch_notify',
+  'rx_migration_notify'
 ]);
 
 /**

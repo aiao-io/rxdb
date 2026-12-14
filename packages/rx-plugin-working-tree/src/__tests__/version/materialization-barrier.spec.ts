@@ -112,7 +112,7 @@ const FROZEN_FINGERPRINT = 'stage-fingerprint-frozen';
 /** 一个挂了 mock 适配器、已 `init()` 的宿主；本插件的系统表由它贡献，必须早于 `init()` 进 `use()`。 */
 function createDatabase(): AiaoRx {
   const database = new AiaoRx({
-    dbName: `rxdb-materialization-barrier-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-materialization-barrier-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });

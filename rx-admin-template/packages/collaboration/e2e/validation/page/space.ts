@@ -1,6 +1,6 @@
 /**
  * ADMIN-US-226 测试专用页的空间库：与三端应用同一份团队库配置（`teamDatabaseOptions()`，sqlite-wasm 主线程 + IndexedDB），
- * 经协作包的 `openTeamDatabase()` 打开；授权来源换成页内的桩客户端（只应答 `rxdb_caller_grants()`），不连云端。
+ * 经协作包的 `openTeamDatabase()` 打开；授权来源换成页内的桩客户端（只应答 `rx_caller_grants()`），不连云端。
  * 只在验证项目里由 `scripts/browser-server.mjs` 托管，不进三端产物。
  */
 import { AiaoRx, type AiaoRxIdentity } from '@aiao/rx';
@@ -32,12 +32,12 @@ function token(subject: string): string {
   return `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ role: 'authenticated', sub: subject })}.signature`;
 }
 
-/** 授权来源的桩客户端：只应答 `rxdb_caller_grants()`，交出这个团队应用的给定权限。 */
+/** 授权来源的桩客户端：只应答 `rx_caller_grants()`，交出这个团队应用的给定权限。 */
 function grantsClient(scope: TeamScope, permissions: readonly string[]): SupabaseClient {
   return {
     supabaseUrl: 'https://team.test',
     rpc: async (name: string) =>
-      name === 'rxdb_caller_grants' ?
+      name === 'rx_caller_grants' ?
         { data: [{ scope: teamAccessScope(scope), permissions: [...permissions] }], error: null, status: 200 }
       : { data: null, error: { code: 'PGRST202', message: `Could not find the function public.${name}` }, status: 404 },
     from: (table: string) => {

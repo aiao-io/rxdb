@@ -217,7 +217,7 @@ the bundle, binding Douyin's real global object, and raising Taro's hardcoded `e
 
 ## Full-text search and FTS5
 
-- `@subframe7536/sqlite-wasm`'s build enables `ENABLE_FTS5`, so the mini-program side can create FTS5 virtual tables, and `rxdb_fts_bigram` is registered with the base class
+- `@subframe7536/sqlite-wasm`'s build enables `ENABLE_FTS5`, so the mini-program side can create FTS5 virtual tables, and `rx_fts_bigram` is registered with the base class
   (Chinese needs it for bigram tokenization; otherwise a whole passage becomes a single token).
 - But `@aiao/rx-plugin-search`'s backend registry still marks `wa-sqlite-miniprogram` as `unverified`: registering the search plugin on this adapter throws
   `SearchUnsupportedAdapterError` fail-fast. See the [plugin docs](/plugins/rx-plugin-search/README.md) for the allowlist and status.

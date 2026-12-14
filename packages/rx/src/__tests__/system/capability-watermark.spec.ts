@@ -45,7 +45,7 @@ describe('能力认领水位的行名编解码', () => {
 
   it('不带前缀的迁移名返回 undefined，而不是抛错', () => {
     expect(parseCapabilityWatermark('0004-working-tree-commits')).toBeUndefined();
-    expect(parseCapabilityWatermark('__rxdb_system_schema__:5')).toBeUndefined();
+    expect(parseCapabilityWatermark('__rx_system_schema__:5')).toBeUndefined();
   });
 
   it.each([

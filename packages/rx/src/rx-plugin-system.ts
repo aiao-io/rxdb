@@ -88,7 +88,7 @@ export interface AiaoRxBranchCreationContext {
  * `executor.removeMany()`；多带一个用不上的入参，等于邀请贡献方在清理路径上造新行。
  *
  * 调用时点排在**分支行自己被删之前**：`remove_branch` 的「查子分支 → 查 change → 删」是一段
- * 有顺序的校验，贡献方抢在前面把 `rxdb_branch` 删掉的话，那段校验读到的就是一条不存在的分支。
+ * 有顺序的校验，贡献方抢在前面把 `rx_branch` 删掉的话，那段校验读到的就是一条不存在的分支。
  */
 export interface AiaoRxBranchRemovalContext {
   /** 正在删这条分支的事务执行器 */
@@ -329,11 +329,11 @@ export interface AiaoRxSystemContribution {
    * 也不该在加第七张表时跟着改。
    *
    * **不指望外键级联替它做这件事。** 级联要不要生效摊在六个后端各自的 `PRAGMA foreign_keys`
-   * 与建表路径上，而贡献方的表里完全可能有几张压根没有指向 `rxdb_branch` 的关系。一半靠约束、
+   * 与建表路径上，而贡献方的表里完全可能有几张压根没有指向 `rx_branch` 的关系。一半靠约束、
    * 一半靠代码的清理是两套要互相盯着的机制——`remove_branch` 对 `AiaoRxChange` 早已给出过答案：
    * 显式删，尽管那张表同样挂着级联。
    *
-   * **不碰 `rxdb_branch` 那一行**，那是调用方最后自己删的。也不碰任何全库单例行：那些行不属于
+   * **不碰 `rx_branch` 那一行**，那是调用方最后自己删的。也不碰任何全库单例行：那些行不属于
    * 任何分支，跟着分支一起删掉之后，整个库会在下一次读它们时永久失败。
    */
   removeBranchRows(context: AiaoRxBranchRemovalContext): Promise<void>;

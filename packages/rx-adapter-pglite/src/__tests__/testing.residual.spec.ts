@@ -70,7 +70,7 @@ describe('testing residual branches', () => {
 
     const branchInsert = query.mock.calls
       .map(([sql]) => String(sql))
-      .find(sql => sql.includes('rxdb_branch') && sql.includes('INSERT'));
+      .find(sql => sql.includes('rx_branch') && sql.includes('INSERT'));
     expect(branchInsert).toContain(`'main'`);
     expect(branchInsert).toContain(ACTIVE_BRANCH_KEY);
   });
@@ -111,7 +111,7 @@ describe('testing residual branches', () => {
 
     // 排在 main 分支行之后：那十张表的伴生行按分支挂靠，main 还不存在时补它们是悬空外键。
     const branchInsertOrder = query.mock.calls.findIndex(
-      ([sql]) => String(sql).includes('rxdb_branch') && String(sql).includes('INSERT')
+      ([sql]) => String(sql).includes('rx_branch') && String(sql).includes('INSERT')
     );
     expect(branchInsertOrder).toBeGreaterThanOrEqual(0);
     expect(transaction.mock.invocationCallOrder[0]).toBeGreaterThan(query.mock.invocationCallOrder[branchInsertOrder]);

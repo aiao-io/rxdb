@@ -16,8 +16,8 @@ import { compile } from '../core/query-compiler.js';
 
 describe('FR-015: 不启用拼写纠错', () => {
   describe('(a) query-compiler 不扩展为拼写纠错语法', () => {
-    it('"rxdb" 编译产物只含精确 + 前缀，不命中 "rxdb123" 之外的非前缀变体', () => {
-      const c = compile('rxdb');
+    it('"rx" 编译产物只含精确 + 前缀，不命中 "rx123" 之外的非前缀变体', () => {
+      const c = compile('rx');
       expect(c).not.toBeNull();
       // FTS5 前缀匹配语义：rx* 会命中 rx / rx1 / rx123 等以 rx 开头者，
       // 但 spec 关心的是“拼写纠错（如 rxbd → rx）”不应被启用 —— 编译产物不能含
@@ -27,7 +27,7 @@ describe('FR-015: 不启用拼写纠错', () => {
       expect(c?.match).not.toMatch(/spellfix/i);
       expect(c?.match).not.toMatch(/fuzzy/i);
       // 必须严格是 ("rx" OR "rx"*) 形态
-      expect(c?.match).toBe('("rxdb" OR "rxdb"*)');
+      expect(c?.match).toBe('("rx" OR "rx"*)');
     });
 
     it('查询不引入相似度阈值参数', () => {

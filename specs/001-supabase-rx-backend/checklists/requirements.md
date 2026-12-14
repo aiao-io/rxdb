@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Supabase-first 后台与 RxDB 同步架构
+# Specification Quality Checklist: Supabase-first 后台与 AiaoRX 同步架构
 
 **Purpose**: 验证本特性规格完整、可测试、范围清晰，并可进入技术计划阶段。
 **Created**: 2026-11-15
@@ -19,8 +19,8 @@
 - [x] Success criteria are technology-agnostic where possible — 重点描述用户和运营结果，必要的安全边界保留为合规要求。
 - [x] All acceptance scenarios are defined — 五个用户故事均有独立测试和场景。
 - [x] Edge cases are identified — 会话、RLS、冲突、投影窗口、重复消息和消费者崩溃均已覆盖。
-- [x] Scope is clearly bounded — 图片 Storage 保持现状，PGMQ 先 PoC，RxDB 内部系统表不直接同步。
-- [x] Dependencies and assumptions identified — 已列出现有 Supabase、RxDB、积分、任务和双区域约束。
+- [x] Scope is clearly bounded — 图片 Storage 保持现状，PGMQ 先 PoC，AiaoRX 内部系统表不直接同步。
+- [x] Dependencies and assumptions identified — 已列出现有 Supabase、AiaoRX、积分、任务和双区域约束。
 
 ## Feature Readiness
 
@@ -31,6 +31,6 @@
 
 ## Notes
 
-- 先实施 P1：Admin 权限边界和后台 RxDB 同步基础。
-- P2：`rxdb-model`、配置分支和 commit projection 依赖 P1。
+- 先实施 P1：Admin 权限边界和后台 AiaoRX 同步基础。
+- P2：`rx-model`、配置分支和 commit projection 依赖 P1。
 - P3：PGMQ 只做可回退 PoC，不改变现有 Durable Object 生产链路。

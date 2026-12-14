@@ -39,7 +39,7 @@ import { createMockAdapter } from './fixtures/test-db-setup.js';
 /** 一个没 `init()` 过的宿主；读 `system` 不需要连接（同 `system-entity-registration.spec.ts`）。 */
 const createDatabase = (): AiaoRx => {
   const database = new AiaoRx({
-    dbName: `rxdb-capability-identity-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-capability-identity-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -75,7 +75,7 @@ describe('本包身份', () => {
 });
 
 describe('本包写出的认领行走一趟真实守卫', () => {
-  /** 本包启用时**实际**落进 `rxdb_migration` 的那一行行名。 */
+  /** 本包启用时**实际**落进 `rx_migration` 的那一行行名。 */
   const WATERMARK_NAME = capabilityWatermarkName(CONTRIBUTION);
 
   it('行名由核心编码器算出，带前缀且三段可原样解回', () => {
@@ -83,7 +83,7 @@ describe('本包写出的认领行走一趟真实守卫', () => {
     // 包名自带一个 `:`（scope 的分隔符在 `@` 之后没有，但第三段本身允许含 `:`）——
     // 解码器按前两个 `:` 切，第三段取剩余全部。写死期望值而不是回比 CONTRIBUTION，
     // 是要让「谁改了编码格式」在这里当场可见。
-    expect(WATERMARK_NAME).toBe('__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree');
+    expect(WATERMARK_NAME).toBe('__rx_capability__:workingTree:1:@aiao/rx-plugin-working-tree');
     expect(parseCapabilityWatermark(WATERMARK_NAME)).toEqual({
       capability: WORKING_TREE_CAPABILITY,
       version: WORKING_TREE_CAPABILITY_VERSION,

@@ -21,6 +21,7 @@ import {
   DESKTOP_HOST_MAX_PENDING_WRITES_PER_SESSION,
   DESKTOP_HOST_MAX_QUEUED_LOCKS_PER_NAME,
   DESKTOP_HOST_PROTOCOL_VERSION,
+  DESKTOP_HOST_TEMPORARY_SUFFIX,
   parseDesktopHostFileRequest,
   type AiaoRxAdapterDesktopErrorCode,
   type DesktopHostFileEntry,
@@ -582,7 +583,9 @@ export function createElectronFileHost(options: ElectronFileHostOptions): Electr
     session.reservations.add(writeId);
     try {
       const target = await containedPath(relativePath);
-      const temporaryPath = join(dirname(target), `.${writeId}.rxdb-tmp`);
+      // 后缀取协议常量而不是再抄一份字面量：清扫（`isDesktopHostTemporaryName`）认的就是它，
+      // 改名时两处各改各的，新写的临时产物就成了清扫认不得的孤儿
+      const temporaryPath = join(dirname(target), `.${writeId}${DESKTOP_HOST_TEMPORARY_SUFFIX}`);
       await runPathOperation(() => mkdir(dirname(target), { recursive: true }), relativePath);
       const pending: PendingWrite = {
         logicalPath: relativePath,

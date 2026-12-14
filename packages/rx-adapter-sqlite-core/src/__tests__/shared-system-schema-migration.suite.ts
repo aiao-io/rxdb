@@ -214,7 +214,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
       ).toEqual(changesBefore);
     });
 
-    // FR-048 的「至多一个 active」那一半架在 `rxdb_branch.activeKey` 的可空唯一列上。该列是在
+    // FR-048 的「至多一个 active」那一半架在 `rx_branch.activeKey` 的可空唯一列上。该列是在
     // v4 水位线**之后**才进 schema 的，而既有库的升级路径只按表粒度补建、从不看列——不在这里补，
     // 那批库的约束就永远缺席，且不报任何错。
     it('给既有库补 activeKey 列与唯一索引；多 active 时整体回滚', async () => {
@@ -225,7 +225,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
       const branchTableName = get_table_name_by_metadata(branchMetadata, WorktreeTableSet.MAIN);
       const branchTable = quote_sql_identifier(branchTableName);
       const activeKeyProperty = branchMetadata.properties.find(property => property.name === 'activeKey');
-      if (!activeKeyProperty) throw new Error('RxDBBranch metadata is missing the "activeKey" property.');
+      if (!activeKeyProperty) throw new Error('AiaoRxBranch metadata is missing the "activeKey" property.');
       const indexName = getTableColumnIndexName(branchMetadata, activeKeyProperty, WorktreeTableSet.MAIN);
       const readBranchRows = async (): Promise<unknown[][]> =>
         readRows(adapter, `SELECT "id", "activated", "activeKey" FROM ${branchTable} ORDER BY "id"`);
@@ -281,7 +281,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
 
     // 这一步在**每一次** `migrateSystemSchema()` 上都会跑，新库也不例外：水位线是该方法最后
     // 才写的，所以第一次 connect() 同样走完整条升级路径。回填因此必须幂等到**一行都不写**，
-    // 而不只是「写回同一个值」——`rxdb_branch` 上挂着变更派发，白写一遍就会多出一条谁都没做过的
+    // 而不只是「写回同一个值」——`rx_branch` 上挂着变更派发，白写一遍就会多出一条谁都没做过的
     // UPDATE，落进调用方的事件流，且没有任何东西会报错。
     it('库已是目标形态时一行都不写', async () => {
       const migrationTable = quote_sql_identifier(
@@ -300,15 +300,15 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
 
       // SQLite 没有行版本号，拿一个 AFTER UPDATE 触发器当见证：写了就留痕，没写就是空表。
       // 名字刻意不带 `_change_trigger` 后缀，免得被迁移里那轮 remove_trigger_sql 顺手删掉。
-      await adapter.internalQuery(`CREATE TABLE "rxdb_branch_write_probe" ("id" text)`);
+      await adapter.internalQuery(`CREATE TABLE "rx_branch_write_probe" ("id" text)`);
       await adapter.internalQuery(
-        `CREATE TRIGGER "rxdb_branch_write_probe_watch" AFTER UPDATE ON ${branchTable}
-         BEGIN INSERT INTO "rxdb_branch_write_probe" ("id") VALUES (NEW."id"); END`
+        `CREATE TRIGGER "rx_branch_write_probe_watch" AFTER UPDATE ON ${branchTable}
+         BEGIN INSERT INTO "rx_branch_write_probe" ("id") VALUES (NEW."id"); END`
       );
       try {
         await adapter.migrateSystemSchema();
 
-        expect(await readRows(adapter, `SELECT "id" FROM "rxdb_branch_write_probe"`)).toEqual([]);
+        expect(await readRows(adapter, `SELECT "id" FROM "rx_branch_write_probe"`)).toEqual([]);
         // 只钉「基数没被动过」，不列全表：这条用例的前提是自己写死的，跟同一份库上前面几条
         // 用例留下多少分支行无关。
         expect(await readRows(adapter, `SELECT "id" FROM ${branchTable} WHERE "activeKey" IS NOT NULL`)).toEqual([
@@ -316,8 +316,8 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
         ]);
         expect(await readRows(adapter, `SELECT "id" FROM ${branchTable} WHERE "activated" = 1`)).toEqual([['main']]);
       } finally {
-        await adapter.internalQuery(`DROP TRIGGER "rxdb_branch_write_probe_watch"`);
-        await adapter.internalQuery(`DROP TABLE "rxdb_branch_write_probe"`);
+        await adapter.internalQuery(`DROP TRIGGER "rx_branch_write_probe_watch"`);
+        await adapter.internalQuery(`DROP TABLE "rx_branch_write_probe"`);
       }
     });
 
@@ -495,7 +495,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
       await adapter.migrateSystemSchema();
 
       // 断言落在触发器自己写下的那一格上，而不是触发器 DDL 的文本：这条链路的故障形态是
-      // 「变更被记到一条当前并不在的分支名下」，只有读回 rxdb_change 才能证伪它。写入必须是
+      // 「变更被记到一条当前并不在的分支名下」，只有读回 rx_change 才能证伪它。写入必须是
       // 裸写（不经 `transaction()`），否则默认事务会先自愈，窗口期根本踩不到。
       const todoId = crypto.randomUUID();
       const now = new Date().toISOString();
@@ -522,7 +522,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
       );
       await adapter.internalQuery(
         `INSERT INTO ${migrationTable} ("name", "executedAt") VALUES (?, CURRENT_TIMESTAMP)`,
-        ['__rxdb_change_codec__:2']
+        ['__rx_change_codec__:2']
       );
 
       await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(UnsupportedAiaoRxSystemVersionError);

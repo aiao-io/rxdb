@@ -25,7 +25,7 @@ capabilities: [rx:US-306, rx:US-702]
 - **2026-12-11 拍板（同日更新）**：概览的快捷操作（宿主的入口与「搜索记录」）删去不回；按实体的记录数统计卡、记录总数与空态同日按用户要求找回（统计卡随注册实体自动派生，相关 AC 与用例照旧），但统计卡区不写「记录数」标题与「当前分支」说明，卡片直接列出。契约表与 README 里 `dashboard-quick-actions` 与 `dashboard-metrics-scope` 保持删除。
 - **D-25、D-26 改写（2026-12-01）**：改为工作台的搜索、概览与命令面板，是本机工作台库下线（[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)）的前提（D-25 第 6 项）；阶段 0 的 V8（含补充观测）已通过，不再是价值待证，删去解锁条件；交付后 `/dashboard`、`/search` 是工作台的页面，此前这两个地址重定向到本机库子树里的同名页面，`/` 改为落到概览（新增 AC#10）；没有空间与空间切换，原 AC#5 的「切换到空间乙」改为切换分支与进入本机库子树；同步状态区的未推送与待拉取点开「我的修改」页的修改与历史页签，待我审核的数字取变更请求收件箱；「空间」读作工作台。依据 [D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干)、[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页)、[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)，处置见[改动清单](../../plans/unified-workbench-tasks.md)。
 - 交付阶段：阶段 7，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。承接的旧验收：无。开工前提是 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的第 8 项验证（V8，含 AC#6 所依赖的补充观测），已通过（[阶段 0 技术验证记录](../../plans/sync-workbench-validation-verification.md)）。[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)（本机工作台库下线）以本故事、[ADMIN-US-246](ADMIN-US-246-entity-space-declaration-schema-rollout.md) 与 [ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 都已交付为前提：下线之后搜索、概览与命令面板只在工作台里有。
-- 现状：搜索、概览、命令面板的数据记录来源都只接本机库（本机工作台库）。本机库在 history 之外还装了全文搜索与活动索引（三端 `apps/*/src/app/rxdb/setup_rxdb.ts`）；工作台副本（团队库）只装 history，注释写明「搜索与活动索引是匿名工作台自己的功能，团队库不装」（三端 `rx/team-database.ts`）。命令面板的数据记录来源在外壳根部用本机库注册一次（React `app.tsx`、Angular `app.ts`、Vue `app-layout.vue`），跳转目标写死 `/entities/命名空间/实体`。概览页三端都直接导入原实体类计数，统计卡清单 `DASHBOARD_METRICS` 的路由同样写死；工作台副本里注册的是克隆出来的实体类。ADMIN-US-237 把本机库移到 `/local/…` 子树之后，`/dashboard`、`/search` 暂时重定向到 `/local/dashboard`、`/local/search`。
+- 现状：搜索、概览、命令面板的数据记录来源都只接本机库（本机工作台库）。本机库在 history 之外还装了全文搜索与活动索引（三端 `apps/*/src/app/rx/setup_rx.ts`）；工作台副本（团队库）只装 history，注释写明「搜索与活动索引是匿名工作台自己的功能，团队库不装」（三端 `rx/team-database.ts`）。命令面板的数据记录来源在外壳根部用本机库注册一次（React `app.tsx`、Angular `app.ts`、Vue `app-layout.vue`），跳转目标写死 `/entities/命名空间/实体`。概览页三端都直接导入原实体类计数，统计卡清单 `DASHBOARD_METRICS` 的路由同样写死；工作台副本里注册的是克隆出来的实体类。ADMIN-US-237 把本机库移到 `/local/…` 子树之后，`/dashboard`、`/search` 暂时重定向到 `/local/dashboard`、`/local/search`。
 - 为什么曾以 V8 为前提：工作台副本启用了版本能力，切换分支、拉取、放弃修改都会整体改写业务表；平台的搜索插件对「主检出位上切分支、导入、放弃之后索引是否跟随」没有用例（计划登记的平台缺口「working-tree 库与搜索、活动索引的组合验收」）。V8 的结论：1 万条记录的库装上搜索与活动索引，切分支、导入、放弃修改、恢复历史版本之后 12 次搜索都与当前分支的数据逐条一致；存量回填 788 毫秒，在连接时完成；部分实体已建好全文索引时不装插件打开、写一条、再带插件重开不报错。
 - 工作台的概览不显示操作级的「最近活动」。本机库的概览读变更日志里当前分支的操作（`pages/dashboard-activity-source.ts`）。在工作台里，工作分支每次拉取后随主干重建，未推送的修改会被重放一遍，这张操作列表没有稳定含义，也与「我的修改」页的「最近活动」（本机最近 20 轮推拉）同名不同义。主干发生了什么看历史页，本机推拉记录看「我的修改」页。工作台副本因此不需要活动索引。
 - 相关规则：契约 C07（↑N、↓N 的口径，徽标数等于清单行数）、C08（功能权限表；界面层不是安全边界）、C12「一个工作台」（站点根下的业务路由，本机库下线之前在单独的子树）；D-25。
@@ -108,7 +108,7 @@ capabilities: [rx:US-306, rx:US-702]
 
 **工作台副本装搜索**
 
-- 三端 `rx/team-database.ts` 的 `createTeamDatabase()` 今天是 `new AiaoRx(teamDatabaseOptions(...)).use(aiaoRxPluginHistory).adapter(...)`。加上 `.use(aiaoRxPluginSearch, { debounce: 300, pageSize: 20, snippetLength: 64 })`，参数与 `setup_rxdb.ts` 相同。working-tree 仍由协作包在连接前装上（`openTeamDatabase()`）；插件的登记先后是否有要求，按搜索插件的 `install-order.spec.ts` 核对。
+- 三端 `rx/team-database.ts` 的 `createTeamDatabase()` 今天是 `new AiaoRx(teamDatabaseOptions(...)).use(aiaoRxPluginHistory).adapter(...)`。加上 `.use(aiaoRxPluginSearch, { debounce: 300, pageSize: 20, snippetLength: 64 })`，参数与 `setup_rx.ts` 相同。working-tree 仍由协作包在连接前装上（`openTeamDatabase()`）；插件的登记先后是否有要求，按搜索插件的 `install-order.spec.ts` 核对。
 - 同步改两处约定：`packages/collaboration/src/client/team-database.ts` 里 `TeamDatabaseFactory` 的注释（现写「工厂自己要装上 history」），与三端 `team-database.spec.ts`。
 - 已有本机副本：平台的能力守卫（`packages/rx/src/system/capability-watermark.ts` 的 `assertClaimedCapabilities()`）只拒绝「库里登记过、本次没装」的能力，给已有的库新增插件不受它限制；搜索插件也不写能力水位行。搜索插件对已有表做存量回填，但回填在 `install()` 里、而 `AiaoRx.connect()` 要等全部插件装完（`packages/rx/src/AiaoRx.ts` 的 `#await_plugin_installs()`）：回填期间工作台副本连不上，实体页与搜索一起等；安装失败时连接回滚并抛出原始错误。`AiaoRxPluginSearch.ready` 只是可选的等待点，不改变这一点。
 - 因此 AC#6 分两半落：建立期间由工作台的进入页（ADMIN-US-237 的载入状态）写明正在为搜索建立索引，不出现空白页；建立失败时，产品捕获这次由搜索安装引起的连接失败，改为不装搜索插件重新打开工作台副本，实体页、概览与同步照常，搜索页写明搜索暂不可用并给出重试（重试即带搜索插件重开）。这条做法的前提（部分实体已建好全文索引时，不装插件打开、再带插件重开都不报错）已由 V8 的补充观测证明；1 万条记录的回填 788 毫秒，在连接时完成，计划缺口表的「搜索存量回填阻塞连接」（ADMIN-US-226 立项表的第 22 行）因此不立项。
@@ -118,7 +118,7 @@ capabilities: [rx:US-306, rx:US-702]
 **搜索页**
 
 - 复用三端现有的 `pages/search-page.*`。它经 `useAiaoRx()` 取库、经 `visibleEntityEntries(rx.config.entities)` 取实体标签，挂在工作台的业务路由下读到的就是工作台副本，`/local/search` 的同一组件读本机库。换库的做法由 ADMIN-US-237、ADMIN-US-238 定（ADMIN-US-226 的 V1 已通过）。
-- React 的搜索路由 `loader`（`router.tsx`）写死连接 `setup_rxdb()`；工作台的 `/search` 要连接工作台副本，`/local/search` 照旧连本机库。每页条数偏好 `SEARCH_PAGE_SIZE_KEY` 沿用。
+- React 的搜索路由 `loader`（`router.tsx`）写死连接 `setup_rx()`；工作台的 `/search` 要连接工作台副本，`/local/search` 照旧连本机库。每页条数偏好 `SEARCH_PAGE_SIZE_KEY` 沿用。
 - 跟随当前数据：搜索句柄在本地实体事件（`ENTITY_LOCAL_*`）与表集变化时静默重查（`packages/rx-plugin-search/src/plugin.ts`）。V8 实测切分支、导入、放弃修改、恢复历史版本之后的搜索都与当前分支一致；页面另订阅内核状态（ADMIN-US-227 的 `branch` 与 `round`），变化后销毁并重建句柄、重发同一关键词；句柄没有公开的刷新方法。
 - 另一个标签页靠 [ADMIN-US-250](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 的跨标签页通知触发同一段重查。
 

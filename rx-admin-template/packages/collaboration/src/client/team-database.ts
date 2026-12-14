@@ -424,7 +424,7 @@ export interface TeamDatabase {
  * 没取库级作用域或增删改不要求 `edit`、没装 history 插件）、或库里已有不在任何提交里的内容（`not_empty`）时抛出 `configuration`，
  * 并关闭已打开的连接。库里绑定的是别的身份时，连接按平台 US-035 报身份不匹配，本地数据不动。
  *
- * 授权来源是 `AiaoRxAdapterSupabase`（平台 US-238 的只接身份与授权：只调 `rxdb_caller_grants()`，不做日志表自检、不订阅变更频道），
+ * 授权来源是 `AiaoRxAdapterSupabase`（平台 US-238 的只接身份与授权：只调 `rx_caller_grants()`，不做日志表自检、不订阅变更频道），
  * 用全局会话的同一个客户端；首次在线打开时连不上它、或授权函数这次答不上来（服务端回错误）都不挡打开，沿用库里的快照
  * （平台 US-029），快照还没有时写入口全关，下一次刷新再连。授权函数没部署这类配置错误让打开失败。
  * @param identity 本机库的身份（ADMIN-US-222），主体必须是 `scope.userId`。

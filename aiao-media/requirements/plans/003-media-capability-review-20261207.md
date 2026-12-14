@@ -10,13 +10,13 @@
 
 - 逐条核对 `MEDIA-US-306`、`MEDIA-US-303`、`MEDIA-US-110`、`MEDIA-US-005`、`MEDIA-US-111` 的验收标准、故事结论与实现代码。
 - 沿 Web、后台 Node、AiaoRX 插件与 Supabase 的实际调用链检查：写入中断与回执丢失、重复投递、租约争用、重复确认、结果过期、停止同步/退出/切账号/切工作区后的迟到响应。
-- 复验入口：`pnpm nx run aiao-media-e2e:backend-rxdb-supabase-e2e`、`sync-management-supabase-e2e`、`multimodal-e2e`、`pnpm nx run aiao-media-api:pgmq-local-test`、`pnpm nx run aiao-media-desktop:desktop-local-install-test`、`pnpm test-all`。
+- 复验入口：`pnpm nx run aiao-media-e2e:backend-rx-supabase-e2e`、`sync-management-supabase-e2e`、`multimodal-e2e`、`pnpm nx run aiao-media-api:pgmq-local-test`、`pnpm nx run aiao-media-desktop:desktop-local-install-test`、`pnpm test-all`。
 
 ## 已修复问题
 
 ### 后台同步部分失败时权限/身份错误不暂停
 
-- 位置：`aiao-media/apps/api/src/backend-rxdb/backend-rx-lifecycle.ts` `needsIntervention`。
+- 位置：`aiao-media/apps/api/src/backend-rx/backend-rx-lifecycle.ts` `needsIntervention`。
 - 触发步骤：后台同步部分成功后因 RLS 或远端身份错误中断，`syncManager.sync()` 抛 `AiaoRxPartialSyncError`（根因在 `error.cause`，如 `SupabaseDataError` 42501、`RemoteBackendMismatchError`）。
 - 预期结果：按 MEDIA-US-306 AC6/AC8 进入 `paused`，保留本地待推数据并停止危险同步。
 - 实际结果：包装类型不被识别，误判为瞬时故障，永久 `retrying`（退避至每 60 秒重试）。
@@ -44,7 +44,7 @@
 - `aiao-media` Web 单测 58 文件 997 通过。
 - 一次性隔离 Supabase 后台集成 3/3 通过（workspace pull/push 与身份轮换暂停恢复、Realtime 断线恢复/冲突/tombstone、配置双向同步）。
 - `pgmq-local-test`：事务回滚、三个硬退出位置、单次确认结算与删除、错误归档、过期回收、并发消费全 PASS；实测 180 秒任务续租 112 次、积压 0、死信 3。
-- `backend-rxdb-supabase-e2e`、`sync-management-supabase-e2e`、`multimodal-e2e`（7/7）沙箱外通过。
+- `backend-rx-supabase-e2e`、`sync-management-supabase-e2e`、`multimodal-e2e`（7/7）沙箱外通过。
 - `desktop-local-install-test` 沙箱外通过：新资料启动、移除后重装，原生进程打开同一工作区与两份 SQLite，ad-hoc 严格签名校验。
 - `pnpm test-all`：`lint, typecheck, test, test-memory, test-browser, build, audit-lazy-backend, e2e` 122 个项目全绿，耗时 7 分 5 秒。
 - 执行环境注意：`aiao-media:build:production` 与 Playwright Chrome fixture 在本机沙箱内会静默退出（Angular 构建原生插件与 Chrome 启动被沙箱中止），沙箱外复跑即通过；这不是仓库代码问题。

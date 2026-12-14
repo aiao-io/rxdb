@@ -30,7 +30,7 @@ const createAdapter = (dbName: string, options: DesktopOptions = {}): TestElectr
   new TestElectronAdapter(rxWith(dbName), { transport, ...options });
 
 beforeEach(() => {
-  workspace = mkdtempSync(join(tmpdir(), 'rxdb-desktop-adapter-'));
+  workspace = mkdtempSync(join(tmpdir(), 'rx-desktop-adapter-'));
   host = createElectronSqliteHost({
     resolveDatabasePath: databaseName => join(workspace, databaseName),
     postChange: () => undefined

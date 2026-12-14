@@ -396,7 +396,7 @@ export abstract class AiaoRxAdapterBase {
  * 恢复被删除实体的参数
  *
  * @remarks
- * 只对**删除**成立：`changeId` 必须指向 `rxdb_change` 里一条 DELETE 变更，
+ * 只对**删除**成立：`changeId` 必须指向 `rx_change` 里一条 DELETE 变更，
  * 恢复靠重放它的 `inversePatch` 把行重新插回去，因此日志被裁剪过、
  * 或 id 指向的是 CREATE / UPDATE 时都恢复不了。要回到某次修改之前的形态请走 undo/redo。
  *
@@ -404,7 +404,7 @@ export abstract class AiaoRxAdapterBase {
  * 变更日志是只追加的。
  */
 export interface RestoreEntityOptions {
-  /** DELETE 类型的 `rxdb_change` 记录 id；实现按 `Number()` 解析，所以只能是十进制整数字符串 */
+  /** DELETE 类型的 `rx_change` 记录 id；实现按 `Number()` 解析，所以只能是十进制整数字符串 */
   changeId: string;
 }
 
@@ -583,6 +583,27 @@ export abstract class AiaoRxAdapterLocalBase extends AiaoRxAdapterBase {
    * 不需要持久化系统 schema 状态的 adapter 保持默认的 no-op 实现。
    */
   migrateSystemSchema(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  /**
+   * 把 `@aiao/rxdb` 时代（0.0.28 及更早）留下的旧名系统对象就地升级成现名。
+   *
+   * @remarks
+   * 系统表、物理名、索引、触发器、密钥环表、恢复标记与迁移表里的行名，都在从旧品牌名改成现名的那次改名里换了名字。
+   * `connect()` 在**读迁移表之前**调用本方法：先问「新名的迁移表存在吗」得到「不存在」，就会走建新库的分支，
+   * 旧库里的数据于是看不见。所以它必须排在 `isTableExisted(AiaoRxMigration)` 之前。
+   *
+   * 约定：
+   * - **按目录探测、不看版本号**：旧名在、新名不在才升级；新旧名都不在或只有新名则空操作（幂等）；
+   *   新旧名都在且都非空抛错，不择一。
+   * - **原子**：改名、重建触发器与迁移表行名改写在同一个事务里，要么全做要么一行不动；
+   *   系统 schema 水位由随后的 {@link AiaoRxAdapterLocalBase.migrateSystemSchema} 写。
+   * - 升级后给 0.0.28 的客户端留一张旧名的迁移表（只含水位行），让它按版本号拒绝打开，而不是把库当成新库。
+   *
+   * 默认实现是 no-op：不持久化系统表的适配器不需要它。
+   */
+  upgradeLegacySystemNames(): Promise<void> {
     return Promise.resolve();
   }
 
@@ -1028,7 +1049,7 @@ export abstract class AiaoRxAdapterRemoteBase extends AiaoRxAdapterBase {
    * 同步每一轮进门时与 `rx.grants.refresh()` 都问它一次（之前先核对调用者身份），应用不能再自己设入。
    * 没有实体声明作用域时一次都不问，没部署对应服务端函数的旧服务端照常可用。
    *
-   * 授权必须来自服务端按当前会话的裁决（Supabase 读 `rxdb_caller_grants()`），不能取自令牌里的声明：
+   * 授权必须来自服务端按当前会话的裁决（Supabase 读 `rx_caller_grants()`），不能取自令牌里的声明：
    * 成员关系改了，下一次请求就该生效。读不到时抛错：服务端没部署对应函数这类配置错误让连接失败，
    * 连不上远端（离线）时核心沿用上次的快照。
    */

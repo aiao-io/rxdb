@@ -75,7 +75,7 @@ describe('renderer entry', () => {
     expect(ELECTRON_ADAPTER_NAME).toBe('sqlite-electron');
     expect(DESKTOP_DEFAULT_DATABASE_SUFFIX).toBe('.sqlite3');
     expect(DESKTOP_HOST_PROTOCOL_VERSION).toBe(2);
-    expect(DESKTOP_HOST_TRANSPORT_KEY).toBe('__aiaoRxdbDesktopHost__');
+    expect(DESKTOP_HOST_TRANSPORT_KEY).toBe('__aiaoRxDesktopHost__');
     expect(typeof AiaoRxAdapterElectron).toBe('function');
     expect(typeof DesktopSqliteClient).toBe('function');
     expect(typeof resolveDesktopHostTransport).toBe('function');
@@ -112,8 +112,8 @@ describe('host entry', () => {
 
   // 宿主应用按它清扫上一轮进程留下的临时产物；只认后缀会把同后缀的用户文件当垃圾删掉。
   it('exposes the temporary-name predicate that host apps sweep with', () => {
-    expect(isDesktopHostTemporaryName('.11111111-2222-4333-8444-555555555555.rxdb-tmp')).toBe(true);
-    expect(isDesktopHostTemporaryName('report.rxdb-tmp')).toBe(false);
+    expect(isDesktopHostTemporaryName('.11111111-2222-4333-8444-555555555555.rx-tmp')).toBe(true);
+    expect(isDesktopHostTemporaryName('report.rx-tmp')).toBe(false);
   });
 
   // 特权侧的东西泄漏到 renderer 入口，隔离就只剩文档上的一句话

@@ -430,12 +430,12 @@ async function deniedReasons(write: Promise<unknown>): Promise<string[]> {
 }
 
 describe('团队库的授权快照：标准 Supabase 适配器只接身份与授权（ADMIN-US-224）', () => {
-  it('AC#6 在线打开：只调用 rxdb_caller_grants()，没有表访问、日志表自检与频道订阅；快照来自远端，按这个团队应用判定', async () => {
+  it('AC#6 在线打开：只调用 rx_caller_grants()，没有表访问、日志表自检与频道订阅；快照来自远端，按这个团队应用判定', async () => {
     const grants = grantsSession(scope);
     const database = await open(undefined, scope, grants);
     opened.push(database);
 
-    expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(grants.requests).toEqual(['rpc:rx_caller_grants']);
     expect(database.rx.grants.databaseScope).toBe(teamAccessScope(scope));
     expect(database.rx.grants.snapshot).toMatchObject({
       status: 'known',
@@ -472,7 +472,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     expect(await deniedReasons(insertRecords(database, category(), ['AssetCategory']))).toEqual(['missing-permission']);
     expect(await database.tree.status()).toMatchObject({ entryCount: 0 });
     // 只问过一次授权：被拒的写不发请求，服务端规则不变
-    expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(grants.requests).toEqual(['rpc:rx_caller_grants']);
   });
   it('AC#3 从未在线取到快照（首次就离线冷启动）：一个请求都不发，授权未知，写入口全关', async () => {
     const grants = grantsSession(scope);
@@ -512,7 +512,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
       grants.set(['read']);
       grants.goOnline();
       await offline.refreshGrants();
-      expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);
+      expect(grants.requests).toEqual(['rpc:rx_caller_grants']);
       expect(offline.permits('edit')).toBe(false);
       expect(offline.permits('read')).toBe(true);
     } finally {
@@ -539,7 +539,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
       expect(cached.permits('edit')).toBe(true);
       expect(await cached.tree.status()).toMatchObject({ entryCount: 1 });
       await cached.refreshGrants();
-      expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);
+      expect(grants.requests).toEqual(['rpc:rx_caller_grants']);
       expect(cached.permits('edit')).toBe(false);
       expect(cached.permits('read')).toBe(true);
     } finally {
@@ -563,7 +563,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     expect(seen).toEqual([true, false]);
     expect(database.permits('edit')).toBe(false);
     expect(await deniedReasons(insertRecords(database, category(), ['AssetCategory']))).toEqual(['missing-permission']);
-    expect(grants.requests).toEqual(['rpc:rxdb_caller_grants', 'rpc:rxdb_caller_grants']);
+    expect(grants.requests).toEqual(['rpc:rx_caller_grants', 'rpc:rx_caller_grants']);
   });
   it('成员通知与主动检查交错：上一轮读到的管理权不能盖过下一轮的合并权', async () => {
     const database = await open();
@@ -621,7 +621,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     unreachable.dropNetwork();
     const first = await open(undefined, other, unreachable);
     opened.push(first);
-    expect(unreachable.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(unreachable.requests).toEqual(['rpc:rx_caller_grants']);
     expect(first.rx.grants.snapshot.status).toBe('unknown');
   });
   it('授权读取失败（服务端回 503）：照常打开，授权未知、写入被拒；服务端恢复后刷新即取到快照、可以写，不重开库（ADMIN-US-238 AC#9）', async () => {

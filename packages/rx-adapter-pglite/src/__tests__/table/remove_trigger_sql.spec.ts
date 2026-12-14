@@ -98,8 +98,8 @@ describe('remove_trigger_sql', () => {
       const sql = remove_all_triggers_sql(adapter, WorktreeTableSet.MAIN);
 
       // 不应包含 AiaoRxChange 和 AiaoRxBranch 的触发器
-      expect(sql).not.toContain('rxdb_change_change_trigger');
-      expect(sql).not.toContain('rxdb_branch_change_trigger');
+      expect(sql).not.toContain('rx_change_change_trigger');
+      expect(sql).not.toContain('rx_branch_change_trigger');
     });
 
     it('应该返回可以直接执行的 SQL 字符串', () => {
@@ -153,8 +153,8 @@ describe('remove_trigger_sql', () => {
       // 系统表 (log=false) 不应该生成触发器删除语句
       const sql = remove_all_triggers_sql(adapter, WorktreeTableSet.MAIN);
 
-      expect(sql).not.toContain('rxdb_change');
-      expect(sql).not.toContain('rxdb_branch');
+      expect(sql).not.toContain('rx_change');
+      expect(sql).not.toContain('rx_branch');
     });
   });
 });

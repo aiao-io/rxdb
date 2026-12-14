@@ -67,6 +67,7 @@ use std::io::{BufRead, Write};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
+use aiao_rx_tauri::paths::upgrade_legacy_directories;
 use aiao_rx_tauri::router::DesktopRouter;
 use aiao_rx_tauri::session::HostOptions;
 use serde_json::{json, Value};
@@ -131,6 +132,12 @@ fn parse_arguments() -> (String, String) {
 fn main() {
     let (root, owner) = parse_arguments();
     let version_override = protocol_version_override();
+    // 与 `DesktopHost::new` 同一个第一步：改名前的目录布局先升级成现名，再碰任何库与文件。
+    // 冲突即退出——替身在这里多一条「起得来」的路径，套件验到的就不再是生产的启动顺序。
+    if let Err(error) = upgrade_legacy_directories(std::path::Path::new(&root)) {
+        eprintln!("cannot start the desktop host: {error}");
+        std::process::exit(1);
+    }
     let out: Out = Arc::new(Mutex::new(std::io::stdout()));
     let events = Arc::clone(&out);
     // 投递闭包要反查会话归属，而归属表在路由器里，路由器又要拿这个闭包才能构造。
@@ -224,11 +231,11 @@ fn deliver_change(out: &Out, router: &std::sync::Weak<DesktopRouter>, message: &
         return;
     };
     let Some(session_id) = message["sessionId"].as_str() else {
-        eprintln!("[rxdb-desktop] dropped a change event without a session id");
+        eprintln!("[rx-desktop] dropped a change event without a session id");
         return;
     };
     let Some(owner) = router.session_owner(session_id) else {
-        eprintln!("[rxdb-desktop] dropped a change event for unowned session {session_id}");
+        eprintln!("[rx-desktop] dropped a change event for unowned session {session_id}");
         return;
     };
     write_line(out, &json!({ "event": message, "target": owner }));

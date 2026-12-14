@@ -56,7 +56,7 @@ import { of, type Observable } from 'rxjs';
 /** 变更行的物理存储键（namespace:entity:主键）。 */
 type RowKey = string;
 
-/** 变更行物理字段（rxdb_change 表列 + branchId 列）。 */
+/** 变更行物理字段（rx_change 表列 + branchId 列）。 */
 interface ChangeRow extends Record<string, unknown> {
   id: number;
   type: 'INSERT' | 'UPDATE' | 'DELETE';
@@ -95,7 +95,7 @@ interface FindShape {
   offset?: number;
 }
 
-const changeRowKey = (id: number | string): RowKey => `rxdb:RxDBChange:${String(id)}`;
+const changeRowKey = (id: number | string): RowKey => `rx:AiaoRxChange:${String(id)}`;
 
 /**
  * 读取实体实例的字段快照。
@@ -280,7 +280,7 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
 
   /** 测试断言用：库内全部变更行（按 id 升序）。 */
   get changes(): ChangeRow[] {
-    return [...(this.#tables.get('rxdb:RxDBChange')?.values() ?? [])].sort(
+    return [...(this.#tables.get('rx:AiaoRxChange')?.values() ?? [])].sort(
       (a, b) => Number(a['id']) - Number(b['id'])
     ) as unknown as ChangeRow[];
   }
@@ -339,7 +339,7 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
         redoInvalidatedAt: null
       };
       changeRows.push(row);
-      this.#tables.get('rxdb:RxDBChange')?.set(String(row.id), row as unknown as Row);
+      this.#tables.get('rx:AiaoRxChange')?.set(String(row.id), row as unknown as Row);
 
       if (change.type === 'INSERT') {
         created.push({
@@ -382,8 +382,8 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
       new EntityLocalCreatedEvent(
         changeRows.map(change => ({
           type: change.type,
-          namespace: 'rxdb',
-          entity: 'RxDBChange',
+          namespace: 'rx',
+          entity: 'AiaoRxChange',
           id: change.id as never,
           patch: { ...change } as never,
           inversePatch: null,
@@ -405,7 +405,7 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
   resetData(): void {
     const now = new Date();
     for (const [key, table] of this.#tables) {
-      if (key === 'rxdb:RxDBChange' || key === 'rxdb:RxDBBranch') continue;
+      if (key === 'rx:AiaoRxChange' || key === 'rx:AiaoRxBranch') continue;
       const [namespace, entity] = key.split(':');
       for (const row of [...table.values()]) {
         table.delete(String(row['id']));
@@ -452,7 +452,7 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
     }
     // 建出全部实体表 + 系统表，供 Repository 引导查询命中
     for (const EntityType of EntityTypes) this.tableFor(EntityType);
-    this.#tables.set('rxdb:RxDBChange', new Map());
+    this.#tables.set('rx:AiaoRxChange', new Map());
     this.#tablesCreated = true;
     this.completeBootstrap();
     return true;
@@ -549,7 +549,7 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
   async switchBranch(options: SwitchBranchOptions): Promise<void> {
     if (this.#disconnected) throw new Error('Adapter is disconnected');
     if (options.branchId) {
-      const branches = this.#tables.get('rxdb:RxDBBranch');
+      const branches = this.#tables.get('rx:AiaoRxBranch');
       for (const row of branches?.values() ?? []) {
         row['activated'] = String(row['id']) === options.branchId;
       }
@@ -606,7 +606,7 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
 
   /** 当前激活分支 id（无分支行时回退 main，覆盖建表前的写入）。 */
   #activeBranchId(): string {
-    const branches = this.#tables.get('rxdb:RxDBBranch');
+    const branches = this.#tables.get('rx:AiaoRxBranch');
     const active = [...(branches?.values() ?? [])].find(row => row['activated'] === true);
     return String(active?.['id'] ?? 'main');
   }
@@ -616,7 +616,7 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
    *
    * @remarks 业务实体键由核心的 `getAiaoRxChangeKey` 生成（实体 id 经身份编码），
    * 必须用核心的 {@link parseAiaoRxChangeKey} 还原；变更行键由历史插件以原始 id
-   * 拼接（`rxdb:RxDBChange:{id}`），单独解析。
+   * 拼接（`rx:AiaoRxChange:{id}`），单独解析。
    */
   async #applyActions(actions: SwitchVersionActions): Promise<void> {
     const created: AiaoRxEntityLocalCreatedEventData[] = [];
@@ -625,9 +625,9 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
     const now = new Date();
 
     const parseKey = (key: string): readonly [string, string, unknown] => {
-      const changePrefix = 'rxdb:RxDBChange:';
+      const changePrefix = 'rx:AiaoRxChange:';
       if (key.startsWith(changePrefix)) {
-        return ['rxdb', 'RxDBChange', key.slice(changePrefix.length)];
+        return ['rx', 'AiaoRxChange', key.slice(changePrefix.length)];
       }
       return parseAiaoRxChangeKey(key);
     };
@@ -663,7 +663,7 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
         entity,
         id: id as never,
         // 变更行（AiaoRxChange）的更新事件按整行广播，业务实体按 patch 广播
-        patch: (entity === 'RxDBChange' ? { ...row } : (action.patch ?? {})) as never,
+        patch: (entity === 'AiaoRxChange' ? { ...row } : (action.patch ?? {})) as never,
         inversePatch: (action.inversePatch ?? {}) as never,
         recordAt: now
       });

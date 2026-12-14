@@ -69,7 +69,7 @@ describe('emitEvent', () => {
   });
 
   it('监听器以 listenerThis 为 this 调用', () => {
-    const owner = { tag: 'rxdb' };
+    const owner = { tag: 'rx' };
     const listener = vi.fn();
 
     emitEvent(createEventMap(listener), owner, new EntityLocalCreatedEvent([]));

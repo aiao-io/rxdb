@@ -56,8 +56,8 @@ describe('switch_branch 单元测试', () => {
       expect(sql).toContain('trigger');
       // 应包含分支更新SQL
       expect(sql).toContain('UPDATE');
-      // AiaoRxBranch 的 tableName 为 'rxdb_branch'。
-      expect(sql).toContain('rxdb_branch');
+      // AiaoRxBranch 的 tableName 为 'rx_branch'。
+      expect(sql).toContain('rx_branch');
       expect(sql).toContain('RETURNING');
     });
 
@@ -124,7 +124,7 @@ describe('switch_branch 单元测试', () => {
       const branchEvents: AiaoRxEntityLocalUpdatedEventData[] = [];
       const listener = (event: EntityLocalUpdatedEvent) => {
         for (const e of event.entities) {
-          if (e.entity === 'RxDBBranch') branchEvents.push(e);
+          if (e.entity === 'AiaoRxBranch') branchEvents.push(e);
         }
       };
       rx.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
@@ -158,7 +158,7 @@ describe('switch_branch 单元测试', () => {
       await todo.save();
 
       const changes = await adapter.query<{ branchId: string }>(
-        `SELECT "branchId" FROM "rxdb"."rxdb_change"
+        `SELECT "branchId" FROM "rx"."rx_change"
          WHERE "entity" = 'Todo' AND "entityId" = $1
          ORDER BY id DESC`,
         [encodeAiaoRxChangeEntityId(todo.id)]
@@ -172,14 +172,14 @@ describe('switch_branch 单元测试', () => {
     it('切到被可写检出位持有的分支被拒：分支表一行不动，之后的写入仍记在原分支', async () => {
       const holderKey = '*worktree:wt1*';
       await rx.versionManager.createBranch('feature-branch');
-      await adapter.query(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = 'feature-branch'`, [
+      await adapter.query(`UPDATE "rx"."rx_branch" SET "activeKey" = $1::text WHERE "id" = 'feature-branch'`, [
         holderKey
       ]);
 
       await expect(rx.versionManager.switchBranch('feature-branch')).rejects.toBeInstanceOf(WorktreeBranchHeldError);
 
       const branches = await adapter.query<{ id: string; activated: boolean; activeKey: string | null }>(
-        `SELECT "id", "activated", "activeKey" FROM "rxdb"."rxdb_branch" ORDER BY "id"`
+        `SELECT "id", "activated", "activeKey" FROM "rx"."rx_branch" ORDER BY "id"`
       );
       expect(branches.rows).toEqual([
         { id: 'feature-branch', activated: false, activeKey: holderKey },
@@ -188,7 +188,7 @@ describe('switch_branch 单元测试', () => {
       const todo = new Todo({ title: 'after-rejected-switch' });
       await todo.save();
       const changes = await adapter.query<{ branchId: string }>(
-        `SELECT "branchId" FROM "rxdb"."rxdb_change" WHERE "entity" = 'Todo' AND "entityId" = $1`,
+        `SELECT "branchId" FROM "rx"."rx_change" WHERE "entity" = 'Todo' AND "entityId" = $1`,
         [encodeAiaoRxChangeEntityId(todo.id)]
       );
       expect(changes.rows).toEqual([{ branchId: 'main' }]);
@@ -197,7 +197,7 @@ describe('switch_branch 单元测试', () => {
     it('分支状态更新失败时回滚数据与 trigger', async () => {
       await rx.versionManager.createBranch('feature-branch');
       await adapter.query(`
-        CREATE OR REPLACE FUNCTION "rxdb"."fail_branch_switch"()
+        CREATE OR REPLACE FUNCTION "rx"."fail_branch_switch"()
         RETURNS TRIGGER AS $$
         BEGIN
           RAISE EXCEPTION 'injected branch switch failure';
@@ -206,8 +206,8 @@ describe('switch_branch 单元测试', () => {
       `);
       await adapter.query(`
         CREATE TRIGGER "fail_branch_switch_trigger"
-        BEFORE UPDATE ON "rxdb"."rxdb_branch"
-        FOR EACH STATEMENT EXECUTE FUNCTION "rxdb"."fail_branch_switch"()
+        BEFORE UPDATE ON "rx"."rx_branch"
+        FOR EACH STATEMENT EXECUTE FUNCTION "rx"."fail_branch_switch"()
       `);
 
       try {
@@ -215,8 +215,8 @@ describe('switch_branch 单元测试', () => {
           'injected branch switch failure'
         );
       } finally {
-        await adapter.query(`DROP TRIGGER IF EXISTS "fail_branch_switch_trigger" ON "rxdb"."rxdb_branch"`);
-        await adapter.query(`DROP FUNCTION IF EXISTS "rxdb"."fail_branch_switch"()`);
+        await adapter.query(`DROP TRIGGER IF EXISTS "fail_branch_switch_trigger" ON "rx"."rx_branch"`);
+        await adapter.query(`DROP FUNCTION IF EXISTS "rx"."fail_branch_switch"()`);
       }
 
       await expect(rx.versionManager.getCurrentBranch()).resolves.toMatchObject({ id: 'main' });
@@ -224,7 +224,7 @@ describe('switch_branch 单元测试', () => {
       const todo = new Todo({ title: 'after-failed-switch' });
       await todo.save();
       const changes = await adapter.query<{ branchId: string }>(
-        `SELECT "branchId" FROM "rxdb"."rxdb_change"
+        `SELECT "branchId" FROM "rx"."rx_change"
          WHERE "entity" = 'Todo' AND "entityId" = $1
          ORDER BY id DESC`,
         [encodeAiaoRxChangeEntityId(todo.id)]

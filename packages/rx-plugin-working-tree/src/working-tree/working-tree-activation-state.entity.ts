@@ -8,7 +8,7 @@
 import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
- * `rxdb_working_tree_activation` 里主检出位那一行的主键常量。
+ * `rx_working_tree_activation` 里主检出位那一行的主键常量。
  */
 export const WORKING_TREE_ACTIVATION_STATE_ID = 'default';
 
@@ -16,7 +16,7 @@ export const WORKING_TREE_ACTIVATION_STATE_ID = 'default';
  * 工作树激活态与分支代际源（主检出位一行，每个可写检出位各一行）
  *
  * @remarks
- * - **不复制第二份 active branch ID**：当前分支的唯一真相仍是 `rxdb_branch.activated`，
+ * - **不复制第二份 active branch ID**：当前分支的唯一真相仍是 `rx_branch.activated`，
  *   本表只存 revision，避免两份真相漂移。
  * - `branchGenerationSeq` 放在本表而不是 `CommitCapabilityState`：create / remove branch
  *   本来就要校验或递增 `activationRevision`，放同一行让分支生命周期只锁一行；
@@ -25,9 +25,9 @@ export const WORKING_TREE_ACTIVATION_STATE_ID = 'default';
  * @see {@link WORKING_TREE_ACTIVATION_STATE_ID}
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'WorkingTreeActivationState',
-  tableName: 'rxdb_working_tree_activation',
+  tableName: 'rx_working_tree_activation',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [

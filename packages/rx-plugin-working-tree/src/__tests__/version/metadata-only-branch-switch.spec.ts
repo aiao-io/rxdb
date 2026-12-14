@@ -108,7 +108,7 @@ const FROZEN_WATERMARK = { changeId: 100 } as const;
 /** 一个挂了 mock 适配器、已 `init()` 的宿主；本插件的系统表由它贡献，必须早于 `init()` 进 `use()`。 */
 function createDatabase(): { database: AiaoRx; plugin: AiaoRxPluginWorkingTree } {
   const database = new AiaoRx({
-    dbName: `rxdb-metadata-only-switch-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-metadata-only-switch-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -138,7 +138,7 @@ interface BranchSpec {
 }
 
 /**
- * 造一条 `rxdb_branch` 行。
+ * 造一条 `rx_branch` 行。
  *
  * @remarks
  * 远端分支那一支的字段取值逐字照抄 `rx-plugin-sync/src/sync-branches.ts` 里

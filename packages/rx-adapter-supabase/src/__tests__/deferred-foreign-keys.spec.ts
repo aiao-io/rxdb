@@ -1,5 +1,5 @@
 /**
- * @fileoverview 外键成环的推送：`mergeChanges` 怎么把延迟外键交给 `rxdb_mutations`（US-038 AC#11）
+ * @fileoverview 外键成环的推送：`mergeChanges` 怎么把延迟外键交给 `rx_mutations`（US-038 AC#11）
  *
  * @remarks
  * 全程 mock `client.rpc`，不连远端。服务端的三遍执行由 SQL 回归 `deferred-cycle` 覆盖，真栈由 `fk-cycle-sync.spec.ts` 覆盖。
@@ -80,7 +80,7 @@ describe('AiaoRxAdapterSupabase 的延迟外键（US-038）', () => {
     await adapter.mergeChanges(compactChanges([userChange, cardChange]), 'main', [userChange, cardChange], deferred);
 
     expect(rpc).toHaveBeenCalledWith(
-      'rxdb_mutations',
+      'rx_mutations',
       expect.objectContaining({ p_deferred_columns: [{ schema: 'shop', table: 'user', column: 'idCardId' }] })
     );
   });
@@ -100,14 +100,14 @@ describe('AiaoRxAdapterSupabase 的延迟外键（US-038）', () => {
     for (const [, params] of rpc.mock.calls) expect(params).not.toHaveProperty('p_deferred_columns');
   });
 
-  it('AC#11：服务端没升级（PGRST202，找不到带 p_deferred_columns 的 rxdb_mutations）时报 SupabaseConfigError，指向迁移文档', async () => {
+  it('AC#11：服务端没升级（PGRST202，找不到带 p_deferred_columns 的 rx_mutations）时报 SupabaseConfigError，指向迁移文档', async () => {
     const { adapter, rpc } = createAdapter();
     rpc.mockResolvedValue({
       data: null,
       error: {
         code: 'PGRST202',
         message:
-          'Could not find the function public.rxdb_mutations(p_changes, p_deferred_columns, ...) in the schema cache'
+          'Could not find the function public.rx_mutations(p_changes, p_deferred_columns, ...) in the schema cache'
       },
       status: 404
     });

@@ -26,6 +26,6 @@ pnpm nx run rx-plugin-bom:test-pg
 
 最终完整affected EXIT0：86项目、351任务、324本地缓存、12m14（本地日志`bom-affected-final-serial.log`，未留存）。三端共享51/51、demo24/24通过；Angular203/203（5.8m）、React199/199（5.5m）、Vue182/182有效缓存。最终首屏/输入p95分别1206/15.6、1105.2/42.2、796.3/9.5ms，均满足1500/100ms原预算，三端tree/editor均468px。
 
-PGlite真实summary/final已从有效本地缓存恢复：13任务、12缓存、791ms，本地日志`bom-pglite-final-coverage-restored.log`（未留存）。严格8包官方coverage逐包执行8次全部EXIT0，证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）；SQLite/PGlite两条趋势软提示保留、均达门槛，baseline未改。早期仅评估rxdb一包的日志不作为8包证据。
+PGlite真实summary/final已从有效本地缓存恢复：13任务、12缓存、791ms，本地日志`bom-pglite-final-coverage-restored.log`（未留存）。严格8包官方coverage逐包执行8次全部EXIT0，证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）；SQLite/PGlite两条趋势软提示保留、均达门槛，baseline未改。早期仅评估AiaoRX一包的日志不作为8包证据。
 
 本轮18条任务全部关闭，spec011～024共256/256完成，19条BOM故事、US-522 AC#1与US-030均Done。失败/控制历史、正式审计与最终结果见[最终验收](../021-bom-closure/closure-map.md)。

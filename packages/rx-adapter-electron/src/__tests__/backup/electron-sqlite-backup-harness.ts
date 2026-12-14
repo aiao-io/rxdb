@@ -125,7 +125,7 @@ const forkedHosts: ForkedElectronBackupHost[] = [];
  * @returns host
  */
 export const electronBackupHost = (): ElectronBackupHost =>
-  (running ??= startElectronBackupHost(mkdtempSync(join(tmpdir(), 'rxdb-electron-backup-'))));
+  (running ??= startElectronBackupHost(mkdtempSync(join(tmpdir(), 'rx-electron-backup-'))));
 
 /**
  * 关掉共用 host 与强杀 / 跨进程用例起过的子进程 host，再删掉工作区与子进程入口的打包产物；由 spec 在 `afterAll` 里调用。

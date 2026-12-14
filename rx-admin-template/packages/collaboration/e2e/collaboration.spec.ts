@@ -1419,8 +1419,8 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
 });
 
 /**
- * 记下页面打到这个 Supabase 项目上 AiaoRx 接口的请求（`/rest/v1/rpc/rxdb_*` 与 `/rest/v1/rxdb_*`，记成 `rpc/<函数>` 或表名），
- * 以及 Realtime 上 AiaoRx 变更频道（`rxdb:` 开头的主题）的订阅帧。协作自己的频道是 `collab:` 开头的，不算在内。
+ * 记下页面打到这个 Supabase 项目上 AiaoRx 接口的请求（`/rest/v1/rpc/rx_*` 与 `/rest/v1/rx_*`，记成 `rpc/<函数>` 或表名），
+ * 以及 Realtime 上 AiaoRx 变更频道（`rx:` 开头的主题）的订阅帧。协作自己的频道是 `collab:` 开头的，不算在内。
  */
 function rxTraffic(page: Page, fixture: Fixture) {
   const origin = new URL(fixture.supabaseUrl).origin;
@@ -1428,13 +1428,13 @@ function rxTraffic(page: Page, fixture: Fixture) {
   const joins: string[] = [];
   page.on('request', request => {
     const url = new URL(request.url());
-    const match = url.origin === origin ? /^\/rest\/v1\/((?:rpc\/)?rxdb_\w+)/.exec(url.pathname) : null;
+    const match = url.origin === origin ? /^\/rest\/v1\/((?:rpc\/)?rx_\w+)/.exec(url.pathname) : null;
     if (match?.[1]) calls.push(match[1]);
   });
   page.on('websocket', socket =>
     socket.on('framesent', frame => {
       const text = typeof frame.payload === 'string' ? frame.payload : frame.payload.toString();
-      if (text.includes('phx_join') && text.includes('realtime:rxdb:')) joins.push(text);
+      if (text.includes('phx_join') && text.includes('realtime:rx:')) joins.push(text);
     })
   );
   return { calls: () => [...calls], joins: () => [...joins] };
@@ -1481,11 +1481,11 @@ test('空间库经标准适配器读授权快照：编辑者照常写入、连�
   // AC#6：连接团队库只调授权函数：没有日志表自检、分区查询与直写入口，也不订阅 AiaoRx 的变更频道
   const granted = traffic.calls();
   expect(granted.length).toBeGreaterThan(0);
-  expect(new Set(granted)).toEqual(new Set(['rpc/rxdb_caller_grants']));
+  expect(new Set(granted)).toEqual(new Set(['rpc/rx_caller_grants']));
   expect(traffic.joins()).toEqual([]);
   // 团队的 Supabase 项目只部署产品迁移：日志同步的表与直写函数根本不存在（经管理员的页面问，不混进成员页面的请求记录）
-  expect(await rpc(page, fixture, 'rxdb_mutations', {})).toMatchObject({ status: 404, body: { code: 'PGRST202' } });
-  expect(await rest(page, fixture, 'rxdb_change?select=id&limit=1')).toMatchObject({
+  expect(await rpc(page, fixture, 'rx_mutations', {})).toMatchObject({ status: 404, body: { code: 'PGRST202' } });
+  expect(await rest(page, fixture, 'rx_change?select=id&limit=1')).toMatchObject({
     status: 404,
     body: { code: 'PGRST205' }
   });
@@ -1503,7 +1503,7 @@ test('空间库经标准适配器读授权快照：编辑者照常写入、连�
   await expect(branchChip(member)).toContainText('分支：成员的任务');
   await expect(member.getByText('分支编辑权限已撤销', { exact: true })).toHaveCount(0);
   expect(traffic.calls().length).toBeGreaterThan(granted.length);
-  expect(new Set(traffic.calls())).toEqual(new Set(['rpc/rxdb_caller_grants']));
+  expect(new Set(traffic.calls())).toEqual(new Set(['rpc/rx_caller_grants']));
   await context.close();
 });
 
@@ -1518,7 +1518,7 @@ test('授权快照还没取到时写入口全关、联网取到即放开；断�
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.enable');
   await cdp.send('Network.setBlockedURLs', {
-    urls: [new URL('/rest/v1/rpc/rxdb_caller_grants', fixture.supabaseUrl).href]
+    urls: [new URL('/rest/v1/rpc/rx_caller_grants', fixture.supabaseUrl).href]
   });
   await login(page, fixture.admin);
   await enterWorkbench(page);

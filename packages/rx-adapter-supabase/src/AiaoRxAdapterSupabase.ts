@@ -51,6 +51,7 @@ import {
   RX_CHANGES_TOPIC,
   rxChangesTopicForBucket
 } from './handle_supabase_change.js';
+import { LEGACY_SERVER_VERSION_RPC } from './legacy-system-names.js';
 import { chunk_values, select_after_id, select_all_pages, SUPABASE_IN_CHUNK_SIZE } from './pagination.js';
 import {
   assert_postgrest_ok,
@@ -112,14 +113,14 @@ type AuthStateChangeListener = (callback: (event: AuthChangeEvent, session: Sess
   data: { subscription: { unsubscribe: () => void } };
 };
 
-/** `rxdb_caller_grants()` 的一行：非空的作用域键，与非空字符串的权限名数组 */
+/** `rx_caller_grants()` 的一行：非空的作用域键，与非空字符串的权限名数组 */
 const isGrantRow = (row: unknown): row is AiaoRxGrant => {
   const { scope, permissions } = (row ?? {}) as Partial<Record<'scope' | 'permissions', unknown>>;
   const isText = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
   return isText(scope) && Array.isArray(permissions) && permissions.every(isText);
 };
 
-/** `rxdb_entity_sync_info()` 的答案：字符串的命名空间与实体名，字符串或 `null` 的表名，布尔的分区标记 */
+/** `rx_entity_sync_info()` 的答案：字符串的命名空间与实体名，字符串或 `null` 的表名，布尔的分区标记 */
 const isEntitySyncInfo = (value: unknown): value is SupabaseEntitySyncInfo => {
   const { namespace, entity, tableName, bucketed } = (value ?? {}) as Partial<
     Record<keyof SupabaseEntitySyncInfo, unknown>
@@ -152,7 +153,7 @@ const isChangeCount = (value: unknown): value is number =>
  * 时适配器自建一个没有会话的客户端，只适合公开区只读 RPC 或直读业务表。
  *
  * 实例里没有实体经它同步（实体全部只存本地，共享数据由应用自己的服务端命令改变）时，适配器只接身份与授权（US-238）：
- * 连接时不做 RLS 自检、不订阅变更频道、不问分区，服务端只需部署授权函数 `rxdb_caller_grants()`；
+ * 连接时不做 RLS 自检、不订阅变更频道、不问分区，服务端只需部署授权函数 `rx_caller_grants()`；
  * 日志同步的方法（`backendId()`、`syncIdentity()`、日志的拉取与推送、分区的读取、分支的推送与拉取）报 {@link SupabaseConfigError}；
  * `branchExists()` 不发请求、答 `false`：这样的实例从不把分支登记到远端，history 插件在本地建分支之前的远端预检照常放行。
  * 经它同步的实体指生效配置带远端、同步类型会从远端拉取的业务实体：`Full`、`Filter`、`QueryCache` 与只读远程。
@@ -190,15 +191,17 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    */
   #subscribedBuckets: ReadonlySet<string> = new Set();
   #authStateSubscription: { unsubscribe: () => void } | null = null;
+  /** 服务端协议探针已得到确定答复（新服务端，或新旧函数都不在）；探针失败时保持 `false`，下一次连接再问 */
+  #serverProtocolChecked = false;
   #rlsCheckDone = false;
   #databaseVersion: string | null = null;
   #supabaseScope: string | null = null;
   readonly name = ADAPTER_NAME;
   /**
-   * `rxdb_mutations` 能先把外键写空、再补写（`p_deferred_columns`，US-038）
+   * `rx_mutations` 能先把外键写空、再补写（`p_deferred_columns`，US-038）
    *
    * @remarks
-   * 服务端要升级到带第七个参数的 `rxdb_mutations`；没升级时需要补写的批次报 {@link SupabaseConfigError}，
+   * 服务端要升级到带第七个参数的 `rx_mutations`；没升级时需要补写的批次报 {@link SupabaseConfigError}，
    * 不需要补写的推送照常可用。
    */
   override readonly supportsDeferredForeignKeys = true;
@@ -237,6 +240,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
 
   async connect(): Promise<IAiaoRxAdapter> {
     this.#assertConfiguredEntitiesSupported();
+    await this.#verifyServerProtocol();
     await this.#verifyRlsConfiguration();
     await this.#enqueueRealtime(async () => {
       this.#clearReconnectTimer();
@@ -271,7 +275,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   async version(): Promise<string> {
     if (this.#databaseVersion) return this.#databaseVersion;
 
-    const { data, error, status } = await this.#client.rpc('rxdb_server_version');
+    const { data, error, status } = await this.#client.rpc('rx_server_version');
     assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to get database version');
     if (typeof data !== 'string' || data.trim().length === 0) {
       throw new SupabaseDataError('Failed to get database version: invalid response data');
@@ -282,9 +286,9 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   }
 
   /**
-   * 远端身份：`rxdb_backend` 单行表里的 id
+   * 远端身份：`rx_backend` 单行表里的 id
    *
-   * @returns 远端库的身份值；库重建或 `TRUNCATE rxdb_change` 后换新值
+   * @returns 远端库的身份值；库重建或 `TRUNCATE rx_change` 后换新值
    * @throws {SupabaseDataError} 远端没有身份行（参考 SQL 未执行，或那一行被删）
    *
    * @remarks
@@ -292,10 +296,10 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    */
   async backendId(): Promise<string> {
     this.#assertSyncsEntities('backendId');
-    const { data, error, status } = await this.#client.rpc('rxdb_backend_id');
+    const { data, error, status } = await this.#client.rpc('rx_backend_id');
     assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to get backend id');
     if (typeof data !== 'string' || data.length === 0) {
-      throw new SupabaseDataError('Failed to get backend id: public.rxdb_backend has no row');
+      throw new SupabaseDataError('Failed to get backend id: public.rx_backend has no row');
     }
     return data;
   }
@@ -352,7 +356,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   /**
    * 批量修改实体（事务）
    *
-   * 通过 PostgreSQL RPC 调用 `rxdb_mutations` 存储过程，
+   * 通过 PostgreSQL RPC 调用 `rx_mutations` 存储过程，
    * 在单个数据库事务中执行所有操作，确保原子性。
    *
    * @returns 新增和修改的服务器最终行，以及删除的原实体
@@ -377,7 +381,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     const upserted = await this.executeRetryableWrite(
       'execute transaction',
       async () => {
-        const { data, error, status } = await this.#client.rpc('rxdb_mutations', {
+        const { data, error, status } = await this.#client.rpc('rx_mutations', {
           p_upserts: upserts,
           p_updates: updates,
           p_deletes: deletes
@@ -460,7 +464,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    * 只拉未分区日志（`bucket IS NULL`）。分区日志只带元数据，正文要按调用者身份从业务表派生，经
    * {@link AiaoRxAdapterSupabase.pullBucketChanges} 拉取。
    *
-   * 当提供 filter 参数时，调用 `rxdb_pull_changes` RPC 在变更日志的快照上求值，不 JOIN 当前业务表：
+   * 当提供 filter 参数时，调用 `rx_pull_changes` RPC 在变更日志的快照上求值，不 JOIN 当前业务表：
    * `beforeData` 或 `afterData` 任一命中即返回整条变更，`snapshotComplete = false` 的历史变更不经过滤直接返回。
    * 因此 filter 只用于少拉数据，不是行级隔离边界。
    */
@@ -487,7 +491,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
       // RPC 返回的是行集，同样受 max-rows 截断：按 id 游标翻页
       const rows = await select_after_id(
         async (afterId, pageSize) => {
-          const { data, error, status } = await this.#client.rpc('rxdb_pull_changes', {
+          const { data, error, status } = await this.#client.rpc('rx_pull_changes', {
             p_since_id: afterId,
             p_limit: pageSize,
             p_namespace: scope.namespace,
@@ -514,7 +518,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     const rows = await select_after_id(
       async (afterId, pageSize) => {
         let query = this.#client
-          .from('rxdb_change')
+          .from('rx_change')
           .select('*')
           .gt('id', afterId)
           .is('bucket', null)
@@ -546,7 +550,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   /**
    * 当前调用者可读的分区（US-033）
    *
-   * @returns `rxdb_caller_buckets()` 的结果：anon 默认 `['public']`，登录用户默认再加 `user:<id>`，应用可扩展租户区
+   * @returns `rx_caller_buckets()` 的结果：anon 默认 `['public']`，登录用户默认再加 `user:<id>`，应用可扩展租户区
    * @throws {SupabaseDataError} 远端返回的不是非空字符串数组
    *
    * @remarks
@@ -560,7 +564,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    */
   async getCallerBuckets(): Promise<string[]> {
     this.#assertSyncsEntities('getCallerBuckets');
-    const { data, error, status } = await this.#client.rpc('rxdb_caller_buckets');
+    const { data, error, status } = await this.#client.rpc('rx_caller_buckets');
     assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to resolve caller buckets');
     if (!Array.isArray(data) || !data.every(bucket => typeof bucket === 'string' && bucket.length > 0)) {
       throw new SupabaseDataError('Failed to resolve caller buckets: invalid response data');
@@ -572,22 +576,22 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   /**
    * 当前调用者在各作用域上的成员权限（US-029）
    *
-   * @returns `rxdb_caller_grants()` 的结果，每行映射成 `{ scope, permissions }`；平台默认是登录用户自己的
+   * @returns `rx_caller_grants()` 的结果，每行映射成 `{ scope, permissions }`；平台默认是登录用户自己的
    *   `user:<id>` 区 `read + edit`，anon 一行都没有，应用经覆盖加上租户成员权限
-   * @throws {SupabaseConfigError} 服务端没有部署 `rxdb_caller_grants()`（PostgREST 回 `PGRST202`）
+   * @throws {SupabaseConfigError} 服务端没有部署 `rx_caller_grants()`（PostgREST 回 `PGRST202`）
    * @throws {SupabaseDataError} 远端拒绝，或返回的不是 `{ scope, permissions }` 数组
    * @throws `NetworkOfflineError` 连不上远端
    *
    * @remarks
    * 授权由服务端按当前会话裁决，成员表改了下一次请求就生效，不取自令牌里的声明。核心只在有实体声明了作用域时问它：
-   * 远端连接时、同步每一轮进门时与 `rx.grants.refresh()`。写策略与这里读的是同一份授权（`rxdb_caller_scopes`），
+   * 远端连接时、同步每一轮进门时与 `rx.grants.refresh()`。写策略与这里读的是同一份授权（`rx_caller_scopes`），
    * 本机按它判定的结果与 RLS 对得上。
    */
   override async callerGrants(): Promise<readonly AiaoRxGrant[]> {
-    const { data, error, status } = await this.#client.rpc('rxdb_caller_grants');
+    const { data, error, status } = await this.#client.rpc('rx_caller_grants');
     if (error?.code === 'PGRST202') {
       throw new SupabaseConfigError(
-        'The server has no public.rxdb_caller_grants(), so the grant snapshot for entities that declare ' +
+        'The server has no public.rx_caller_grants(), so the grant snapshot for entities that declare ' +
           'access.scope cannot be read. Deploy the reference SQL first: ' +
           'website/docs/migration/supabase-member-permissions.md'
       );
@@ -610,7 +614,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    *
    * @remarks
    * 历史与同步日志分开存放：同步日志按区开放读取、分区日志不带正文；历史记每次生效的业务写入的完整前后快照、
-   * 操作者与来源，只经服务端的 `rxdb_entity_history` 读取。能不能看由服务端的 `rxdb_caller_can_edit` 按每条历史
+   * 操作者与来源，只经服务端的 `rx_entity_history` 读取。能不能看由服务端的 `rx_caller_can_edit` 按每条历史
    * 记录时的行判定：一行换了租户之后，改动前的历史只对旧租户的成员可见；行删掉之后，它的历史照样按删除前的行开放。
    * 修改的前像另判一次：换租户那一条记在新租户，调用者不能编辑改动前的行时 `beforeData` 与 `inversePatch` 为 `null`。
    *
@@ -627,7 +631,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     options: SupabaseEntityHistoryOptions = {}
   ): Promise<SupabaseEntityHistoryItem[]> {
     const { namespace, name } = getEntityMetadata(EntityType);
-    const { data, error, status } = await this.#client.rpc('rxdb_entity_history', {
+    const { data, error, status } = await this.#client.rpc('rx_entity_history', {
       p_namespace: namespace,
       p_entity: name,
       p_entity_id: String(entityId),
@@ -646,12 +650,12 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    *
    * @param namespace - 实体命名空间（即业务表所在 schema）
    * @param entity - 实体名
-   * @returns 业务表名与是否按 `rxdb_bucket` 分区；没登记过的实体 `bucketed` 为 `false`
+   * @returns 业务表名与是否按 `rx_bucket` 分区；没登记过的实体 `bucketed` 为 `false`
    * @throws {SupabaseDataError} 远端返回的形状不对
    */
   async getEntitySyncInfo(namespace: string, entity: string): Promise<SupabaseEntitySyncInfo> {
     this.#assertSyncsEntities('getEntitySyncInfo');
-    const { data, error, status } = await this.#client.rpc('rxdb_entity_sync_info', {
+    const { data, error, status } = await this.#client.rpc('rx_entity_sync_info', {
       p_namespace: namespace,
       p_entity: entity
     });
@@ -670,10 +674,10 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    * @throws {SupabaseDataError} 远端返回的形状不对，或项数、顺序与请求对不上
    *
    * @remarks
-   * 同步状态统计与拉取每一轮问一次，不再逐个实体打 `rxdb_entity_sync_info`。按下标交回答案，所以逐项核对实体：
+   * 同步状态统计与拉取每一轮问一次，不再逐个实体打 `rx_entity_sync_info`。按下标交回答案，所以逐项核对实体：
    * 错位会把别的实体的分区标记安到这个实体头上，分区实体被当成不分区，拉取只读未分区日志、静默拉空。
    *
-   * 服务端要部署了 `rxdb_entity_sync_infos`（参考 SQL 的 `02-rx-sync-functions.sql`），旧服务端报 PostgREST 的 `PGRST202`：
+   * 服务端要部署了 `rx_entity_sync_infos`（参考 SQL 的 `02-rx-sync-functions.sql`），旧服务端报 PostgREST 的 `PGRST202`：
    * 与按区函数同一个升级顺序，先升级 SQL，再升级客户端。
    */
   async getEntitySyncInfos(
@@ -681,7 +685,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   ): Promise<SupabaseEntitySyncInfo[]> {
     this.#assertSyncsEntities('getEntitySyncInfos');
     if (entities.length === 0) return [];
-    const { data, error, status } = await this.#client.rpc('rxdb_entity_sync_infos', {
+    const { data, error, status } = await this.#client.rpc('rx_entity_sync_infos', {
       p_entities: entities.map(({ namespace, entity }) => ({ namespace, entity }))
     });
     assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to resolve entity sync infos');
@@ -703,7 +707,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    * @throws {SupabaseDataError} 远端返回的不是与探针等长的非负安全整数数组
    *
    * @remarks
-   * 以调用者身份数（`rxdb_pending_change_counts` 是 `SECURITY INVOKER`）：`rxdb_change` 的 RLS 只放行调用者可读的分区
+   * 以调用者身份数（`rx_pending_change_counts` 是 `SECURITY INVOKER`）：`rx_change` 的 RLS 只放行调用者可读的分区
    * 与 authenticated 的未分区日志，分区此刻已被撤销时数出 0，与 {@link AiaoRxAdapterSupabase.getBucketChangeCount} 同口径。
    * 本库推上去的远端 id 随请求体发出，不受请求地址长度的限制，不用分批。旧服务端没有这个函数时同
    * {@link AiaoRxAdapterSupabase.getEntitySyncInfos}，报 `PGRST202`。
@@ -714,7 +718,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   ): Promise<number[]> {
     this.#assertSyncsEntities('countPendingChanges');
     if (probes.length === 0) return [];
-    const { data, error, status } = await this.#client.rpc('rxdb_pending_change_counts', {
+    const { data, error, status } = await this.#client.rpc('rx_pending_change_counts', {
       p_probes: probes.map(({ namespace, entity, bucket, afterId, excludeIds }) => ({
         namespace,
         entity,
@@ -755,7 +759,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     branchIds?: readonly string[]
   ): Promise<number> {
     this.#assertSyncsEntities('getBucketSnapshotPoint');
-    const { data, error, status } = await this.#client.rpc('rxdb_bucket_snapshot_point', {
+    const { data, error, status } = await this.#client.rpc('rx_bucket_snapshot_point', {
       p_namespace: namespace,
       p_entity: entity,
       p_bucket: bucket,
@@ -781,7 +785,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    * @throws {@link SupabaseDataError} 查询失败，或应答里没有条数时
    *
    * @remarks
-   * 直接数 `rxdb_change`：表上的 `rxdb_change_read_by_bucket` 策略只放行调用者可读分区的行，
+   * 直接数 `rx_change`：表上的 `rx_change_read_by_bucket` 策略只放行调用者可读分区的行，
    * 分区此刻已被撤销时数出来是 0，不需要另开 RPC。不求值实体同步规则，与快照点同口径。
    * 不按 `clientId` 排除自己推的：它每次启动都换，刷新之后认不出上一次会话推的；
    * 同步插件拿本地记下的远端 id 按 `ids` 再数一次，两次相减。
@@ -796,7 +800,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   ): Promise<number> {
     this.#assertSyncsEntities('getBucketChangeCount');
     const query = this.#client
-      .from('rxdb_change')
+      .from('rx_change')
       .select('id', { count: 'exact', head: true })
       .eq('namespace', namespace)
       .eq('entity', entity)
@@ -835,7 +839,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     this.#assertSyncsEntities('pullBucketSnapshot');
     if (limit <= 0) return [];
     if (filter) assertSnapshotFilterSupported(filter);
-    const { data, error, status } = await this.#client.rpc('rxdb_pull_bucket_snapshot', {
+    const { data, error, status } = await this.#client.rpc('rx_pull_bucket_snapshot', {
       p_namespace: namespace,
       p_entity: entity,
       p_bucket: bucket,
@@ -878,7 +882,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     // RPC 返回的是行集，同样受 max-rows 截断：按 id 游标翻页
     const rows = await select_after_id(
       async (afterId, pageSize) => {
-        const { data, error, status } = await this.#client.rpc('rxdb_pull_bucket_changes', {
+        const { data, error, status } = await this.#client.rpc('rx_pull_bucket_changes', {
           p_since_id: afterId,
           p_limit: pageSize,
           p_namespace: namespace,
@@ -945,7 +949,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   }> {
     this.#assertSyncsEntities('getChangeCount');
     const scopes = this.#resolveRepositoryScopes(repositoryFilter);
-    let query = this.#client.from('rxdb_change').select('id', { count: 'exact' }).gt('id', sinceId).is('bucket', null);
+    let query = this.#client.from('rx_change').select('id', { count: 'exact' }).gt('id', sinceId).is('bucket', null);
 
     if (scopes?.length === 1) {
       query = query.eq('namespace', scopes[0].namespace).eq('entity', scopes[0].entity);
@@ -969,7 +973,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   /**
    * 应用压缩后的变更到远程（事务）
    *
-   * 通过 rxdb_mutations RPC 在单个事务中：
+   * 通过 rx_mutations RPC 在单个事务中：
    * 1. 写入 AiaoRxChange 表（用于其他客户端 pull）
    * 2. 应用 actions 到实体表（INSERT/UPDATE/DELETE）
    * 3. 自动跳过同步触发器（p_skip_sync=true）
@@ -978,12 +982,12 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    * @param branchId - 分支 ID
    * @param changes - 完整的原始变更记录（可选，用于保留完整历史）
    *
-   * @param options - 外键成环时先写空、再补写的外键（US-038），换成 `p_deferred_columns` 发给 `rxdb_mutations`
-   * @throws {SupabaseConfigError} 带了延迟外键、服务端的 `rxdb_mutations` 却还没有 `p_deferred_columns`（PGRST202）
+   * @param options - 外键成环时先写空、再补写的外键（US-038），换成 `p_deferred_columns` 发给 `rx_mutations`
+   * @throws {SupabaseConfigError} 带了延迟外键、服务端的 `rx_mutations` 却还没有 `p_deferred_columns`（PGRST202）
    *
    * @remarks
    * 载荷一律以 `id` 键定位行，不读实体主键的 columnName：同步协议的两端（变更日志触发器记 `NEW.id`、
-   * `rxdb_mutations` 按 `id` 判冲突）都绑定业务表的 `id` 列，只在本地改了主键列名的同步实体照常推送。
+   * `rx_mutations` 按 `id` 判冲突）都绑定业务表的 `id` 列，只在本地改了主键列名的同步实体照常推送。
    *
    * 延迟外键只在推 main 分支、且确有要补写的列时才带：非 main 推送只写日志、不写业务表；
    * 不带时请求与从前逐字相同，没升级的服务端照常可用。列名即载荷里的键（属性名），与其他列同一口径。
@@ -1033,7 +1037,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     return this.executeRetryableWrite(
       'merge changes',
       async () => {
-        const { data, error, status } = await this.#client.rpc('rxdb_mutations', {
+        const { data, error, status } = await this.#client.rpc('rx_mutations', {
           p_upserts,
           p_updates,
           p_deletes,
@@ -1044,7 +1048,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
         });
         if (p_deferred_columns.length > 0 && error?.code === 'PGRST202') {
           throw new SupabaseConfigError(
-            'The server rxdb_mutations does not accept p_deferred_columns, so rows whose foreign keys form a cycle ' +
+            'The server rx_mutations does not accept p_deferred_columns, so rows whose foreign keys form a cycle ' +
               'cannot be pushed. Upgrade the reference SQL first: website/docs/migration/supabase-fk-cycle-push.md'
           );
         }
@@ -1089,7 +1093,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     const rows = await select_after_id(
       async (afterId, pageSize) => {
         let query = this.#client
-          .from('rxdb_change')
+          .from('rx_change')
           .select('*')
           .or(orConditions)
           .is('bucket', null)
@@ -1125,7 +1129,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
       return { synced: 0, skipped: [] };
     }
 
-    const { data, error, status } = await this.#client.rpc('rxdb_enable_sync_for_branch', {
+    const { data, error, status } = await this.#client.rpc('rx_enable_sync_for_branch', {
       p_branches: branches
     });
 
@@ -1149,7 +1153,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   override async branchExists(branchId: string): Promise<boolean> {
     if (!this.#syncsEntities()) return false;
     const { count, error, status } = await this.#client
-      .from('rxdb_branch')
+      .from('rx_branch')
       .select('id', { count: 'exact', head: true })
       .eq('id', branchId);
 
@@ -1166,7 +1170,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
       this.rx.reachability,
       (from, to) =>
         this.#client
-          .from('rxdb_branch')
+          .from('rx_branch')
           .select('id, fromChangeId, parentId, createdAt, updatedAt')
           .order('id', { ascending: true })
           .range(from, to),
@@ -1396,7 +1400,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     return results;
   }
 
-  /** 延迟外键换成 `rxdb_mutations` 的 `p_deferred_columns`：表取实体的表名，列即属性名 */
+  /** 延迟外键换成 `rx_mutations` 的 `p_deferred_columns`：表取实体的表名，列即属性名 */
   #deferredColumns(options: RemoteMergeOptions | undefined): { schema: string; table: string; column: string }[] {
     return (options?.deferredForeignKeys ?? []).map(key => {
       const metadata = this.rx.schemaManager.getEntityMetadata(key.entity, key.namespace);
@@ -1462,6 +1466,65 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
         'the caller identity and reads grants, and the server may have no change-log SQL. To sync, give an entity a ' +
         'sync type that reads the remote (Full, Filter, QueryCache or remote-only) together with a remote.'
     );
+  }
+
+  /**
+   * 连接时核对服务端的参考 SQL 不是改名前的版本（0.0.29 落盘名改名）
+   *
+   * @throws {SupabaseConfigError} 服务端没有 `rx_server_protocol()`、却还有改名前的 `rxdb_server_version()`：
+   *   参考 SQL 停在 0.0.28，日志同步的 RPC、表与频道全都对不上新名
+   *
+   * @remarks
+   * 改名不留服务端兼容别名，服务端先于客户端升级；没有这道探针，新客户端连上旧服务端得到的是每个 RPC 的
+   * PostgREST `PGRST202` 原文，看不出是服务端 SQL 太旧。沿用 {@link AiaoRxAdapterSupabase.callerGrants} 把 `PGRST202`
+   * 当能力探针的做法，不另做握手。
+   *
+   * 只有「新名不在、旧名在」才报错。两个都不在（只装了部分参考 SQL）与探针本身失败（离线、超时、5xx）都照旧往下连：
+   * 本地优先的连接不能因为离线而失败，探针失败时也不记成已核对，下一次连接再问。答出过一次就不再问。
+   * 只接身份与授权的实例（US-238）连接时一个请求都不发，这里同样跳过：它的服务端可以只部署授权函数。
+   */
+  async #verifyServerProtocol(): Promise<void> {
+    if (this.#serverProtocolChecked || !this.#syncsEntities()) return;
+
+    const protocol = await this.#probeRpc('rx_server_protocol');
+    if (protocol === 'unreachable') return;
+    if (protocol === 'present') {
+      this.#serverProtocolChecked = true;
+      return;
+    }
+
+    const legacy = await this.#probeRpc(LEGACY_SERVER_VERSION_RPC);
+    if (legacy === 'unreachable') return;
+    if (legacy === 'present') {
+      throw new SupabaseConfigError(
+        'The Supabase server still runs the 0.0.28 reference SQL: public.rx_server_protocol() is missing while the ' +
+          'pre-rename public.rxdb_server_version() exists, so none of the renamed rx_* functions, tables and channels ' +
+          'are there. Upgrade the server before this client: run docker/sql/production/rx-rename-upgrade.sql with the ' +
+          'new 02/04 reference SQL and the production grants in one transaction, see ' +
+          'website/docs/migration/rx-identifier-rename.md'
+      );
+    }
+    this.#serverProtocolChecked = true;
+  }
+
+  /**
+   * 调一个无参 RPC，只为看它在不在
+   *
+   * @param name - 函数名
+   * @returns 答出了是 `present`；PostgREST 回 `PGRST202`（函数不存在）是 `missing`；
+   *   其余错误与请求本身失败（离线、超时）是 `unreachable`，说明不了函数在不在
+   */
+  async #probeRpc(name: string): Promise<'present' | 'missing' | 'unreachable'> {
+    let response: { error: { code?: string } | null } | null | undefined;
+    try {
+      response = await this.#client.rpc(name);
+    } catch {
+      // 请求没发出去或连接断了：说明不了函数在不在，交给调用方照旧往下连
+      return 'unreachable';
+    }
+    if (!response) return 'unreachable';
+    if (!response.error) return 'present';
+    return response.error.code === 'PGRST202' ? 'missing' : 'unreachable';
   }
 
   async #verifyRlsConfiguration(): Promise<void> {
@@ -1764,7 +1827,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   /**
    * 调用者的分区与频道订阅时的不同，就按新分区重建频道。没有订阅时不动
    *
-   * @param buckets - 刚从 `rxdb_caller_buckets()` 读到、已校验的分区
+   * @param buckets - 刚从 `rx_caller_buckets()` 读到、已校验的分区
    *
    * @remarks
    * 与 {@link AiaoRxAdapterSupabase.getCallerBuckets} 配套，只排队、不等待，重建走与身份轮换同一条串行队列。
@@ -1883,7 +1946,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
 }
 
 /** 令牌代表的调用者；声称已登录却没有 `sub`、读不出是谁时为 `undefined`（不猜） */
-/** `rxdb_entity_history()` 返回的一行，日期还是字符串 */
+/** `rx_entity_history()` 返回的一行，日期还是字符串 */
 type EntityHistoryRow = Omit<SupabaseEntityHistoryItem, 'createdAt'> & { createdAt: string };
 
 const HISTORY_TYPES: readonly unknown[] = ['INSERT', 'UPDATE', 'DELETE'];

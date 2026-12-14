@@ -75,7 +75,7 @@ describe('Supabase branch contracts', () => {
     const adapter = createAdapter({ from });
 
     await expect(adapter.branchExists('feature')).resolves.toBe(expected);
-    expect(from).toHaveBeenCalledWith('rxdb_branch');
+    expect(from).toHaveBeenCalledWith('rx_branch');
   });
 
   it('branchExists propagates query errors', async () => {

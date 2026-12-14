@@ -8,7 +8,7 @@
  * 批次集合相交（NULL = 全部批次；SQLite 用 `json_each`、PGlite 用
  * `jsonb_array_elements_text`，触发器 SQL 不用正则）。
  *
- * 消息前缀 `rxdb:bom_effectivity_overlap:`（与 US-030 的归一约定同构），错误带三维
+ * 消息前缀 `rx:bom_effectivity_overlap:`（与 US-030 的归一约定同构），错误带三维
  * 相交的 detail 文本。DDL 幂等且升级即替换（先删后建与 DO 块形态见 `ddl-kit`）。
  *
  * 另给 AC#4 的 `unit_from ≤ unit_to` 单行 CHECK 表达式文本（US-030 阶段 A 的落点）。

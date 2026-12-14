@@ -32,7 +32,7 @@ import { runSelfCheck } from './packaged-app';
 
 export default async function warmUpPackagedApp(): Promise<void> {
   // 目录在预热里创建与销毁：不给真实用户数据目录留下任何一次测试写盘的机会。
-  const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-warmup-'));
+  const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rx-tauri-warmup-'));
   const dataDir = join(workspace, 'app-data');
   mkdirSync(dataDir);
   try {

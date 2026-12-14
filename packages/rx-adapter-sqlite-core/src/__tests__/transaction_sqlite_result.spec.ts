@@ -375,7 +375,7 @@ describe('transaction_sqlite_result', () => {
     expect(getEntityStatus(cached).removed).toBe(false);
   });
 
-  it('RxDBChange 在进入缓存前恢复 typed entityId 与 bigint/binary patch', async () => {
+  it('AiaoRxChange 在进入缓存前恢复 typed entityId 与 bigint/binary patch', async () => {
     const rx = createAiaoRx('sqlite-core-result-change-codec');
     const adapter = new ResultTestAdapter(rx);
     const entityId = 9_007_199_254_740_993n;

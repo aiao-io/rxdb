@@ -23,13 +23,13 @@ import { decodeDesktopJsonPayload, encodeDesktopJsonPayload } from './desktop-js
  * `generate_handler!` 注册的应用自定义命令不受 capability 门禁约束，
  * 因此接上桌面数据库**不需要**给应用授予 `sql` / `fs` / `shell` 任何插件权限（AC#1）。
  */
-export const TAURI_DESKTOP_REQUEST_COMMAND = 'rxdb_desktop_request';
+export const TAURI_DESKTOP_REQUEST_COMMAND = 'rx_desktop_request';
 
 /** host 推送变更事件所用的 Tauri 事件名。 */
-export const TAURI_DESKTOP_CHANGE_EVENT = 'rxdb-desktop-change';
+export const TAURI_DESKTOP_CHANGE_EVENT = 'rx-desktop-change';
 
 /**
- * 宿主命令自身 panic 时，Rust 侧 `rxdb_desktop_request` reject 的消息前缀。
+ * 宿主命令自身 panic 时，Rust 侧 `rx_desktop_request` reject 的消息前缀。
  *
  * @remarks
  * 这是**本包自己写下的**文案（`rust/src/commands.rs` 的 `HOST_PANIC_PREFIX`），
@@ -39,7 +39,7 @@ export const TAURI_DESKTOP_CHANGE_EVENT = 'rxdb-desktop-change';
  * 两个常量之间唯一的机械联系是 Rust 侧的 `host_panic_prefix_matches_the_renderer_contract`，
  * 改一侧忘了改另一侧时那条用例会红。
  */
-export const TAURI_DESKTOP_HOST_PANIC_PREFIX = 'rxdb desktop host panicked: ';
+export const TAURI_DESKTOP_HOST_PANIC_PREFIX = 'rx desktop host panicked: ';
 
 /** {@link createTauriHostTransport} 的依赖注入点。 */
 export interface TauriHostTransportOptions {

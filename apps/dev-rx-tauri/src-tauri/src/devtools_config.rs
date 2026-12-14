@@ -49,14 +49,14 @@ pub const FORCE_VFS_ENV: &str = "DEV_RX_DEVTOOLS_FORCE_VFS";
 ///
 /// 与 `setup_rx_desktop.ts` 的 `devToolsRuntimeConfig()` 逐字相同，也与 Electron 侧
 /// preload 暴露的那个键同名——两个宿主上页内读法因此完全一致。
-pub const CONFIG_GLOBAL_KEY: &str = "__aiaoRxdbDevToolsConfig__";
+pub const CONFIG_GLOBAL_KEY: &str = "__aiaoRxDevToolsConfig__";
 
 /// 调试窗口里承载**驱动档位**的全局键。
 ///
 /// 与授权键分开：驱动跑在调试窗口（面板侧），授权跑在主窗口（connector 侧）。同一把键
 /// 在两边语义不同，驱动会把 connector 的授权档读成自己的档位。与 `devtools_driver.js`
 /// 读的键逐字相同。
-pub const DRIVER_CONFIG_GLOBAL_KEY: &str = "__aiaoRxdbDevToolsDriverConfig__";
+pub const DRIVER_CONFIG_GLOBAL_KEY: &str = "__aiaoRxDevToolsDriverConfig__";
 
 /// 合法能力档；与 `@aiao/rx-devtools` 的 `DEVTOOLS_CAPABILITIES` 同集。
 const CAPABILITIES: [&str; 3] = ["none", "readonly", "full"];

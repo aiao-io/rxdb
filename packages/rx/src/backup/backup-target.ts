@@ -53,7 +53,7 @@ export const getAiaoRxBackupConstraintFingerprint = (rx: AiaoRx): string =>
  * 恢复之前核对归档里的库绑定的身份（US-040）：库绑定了别的身份就拒绝，一个身份的备份不能恢复进另一个身份的库。
  *
  * @param rx - 恢复目标的实例
- * @param migrationNames - 恢复出来的库里 `rxdb_migration` 全表的 `name` 列，顺序无关
+ * @param migrationNames - 恢复出来的库里 `rx_migration` 全表的 `name` 列，顺序无关
  * @throws {@link AiaoRxBackupError} `incompatible_archive`（`details.field` 为 `identity`）：库里绑定的是别的身份；
  *   `corrupt_archive`（同一字段）：库里的首次绑定没有完成
  *

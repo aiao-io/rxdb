@@ -18,11 +18,11 @@ if (isRemoteE2E) {
   test.describe('Catalog local writes', () => {
     const runId = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
 
-    /** 打开商品目录；`mutations` 记下这个页面发出的每个推送请求（`rxdb_mutations`） */
+    /** 打开商品目录；`mutations` 记下这个页面发出的每个推送请求（`rx_mutations`） */
     async function openCatalog(browser: Browser, mutations: string[] = []): Promise<Page> {
       const page = await (await browser.newContext()).newPage();
       page.on('request', request => {
-        if (request.url().includes('/rpc/rxdb_mutations')) mutations.push(request.url());
+        if (request.url().includes('/rpc/rx_mutations')) mutations.push(request.url());
       });
       await page.goto('/catalog', { timeout: 60_000, waitUntil: 'domcontentloaded' });
       await expect(page.getByTestId('catalog-identity')).toBeVisible({ timeout: 60_000 });

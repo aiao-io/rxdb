@@ -1,5 +1,5 @@
 /**
- * `transaction_pglite_result` 对 `rxdb_change` 行的解码回归。
+ * `transaction_pglite_result` 对 `rx_change` 行的解码回归。
  *
  * @remarks
  * PGlite 侧有两条把变更行 hydrate 成 `AiaoRxChange` 实体的路径：仓储查询与事务结果映射。
@@ -19,7 +19,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { transaction_pglite_result } from '../transaction_pglite_result.js';
 
-describe('transaction_pglite_result 的 RxDBChange 解码', () => {
+describe('transaction_pglite_result 的 AiaoRxChange 解码', () => {
   let rx: AiaoRx | undefined;
 
   afterEach(async () => {
@@ -96,10 +96,10 @@ describe('transaction_pglite_result 的 RxDBChange 解码', () => {
     expect(adapter.rx.entityManager.getEntityRef(AiaoRxChange, 2)?.entityId).toBe(7n);
   });
 
-  it('非 RxDBChange 的实体不进解码路径', async () => {
+  it('非 AiaoRxChange 的实体不进解码路径', async () => {
     const adapter = await setup();
     const metadata = getEntityMetadata(AiaoRxChange);
-    expect(metadata.name).toBe('RxDBChange');
+    expect(metadata.name).toBe('AiaoRxChange');
 
     // `entityId` 在业务实体上只是一个普通字符串列名，不该被当成变更信封解析。
     const rows = [{ id: 'user-1', name: 'Ada', entityId: '__rxdb_change_id__:not-json' }];

@@ -12,7 +12,7 @@ import { fetchCallerBuckets, fetchTenants, type DemoTenant } from './catalog-rem
  * 商品目录页共用的远端状态：租户、当前身份能读的区，以及在各租户上的成员权限。
  *
  * @remarks
- * 页面级提供。成员权限来自引擎的授权快照 `rx.grants`（US-029）：Supabase 适配器读服务端 `rxdb_caller_grants()`，
+ * 页面级提供。成员权限来自引擎的授权快照 `rx.grants`（US-029）：Supabase 适配器读服务端 `rx_caller_grants()`，
  * 远端连接时与每轮同步进门时各刷新一次，写进本地库，离线重开沿用上次的快照。页面打开时、本页改了成员关系之后
  * 再刷新一次（`rx.grants.refresh()`）；每轮推拉之后重读租户与能读的区（拉到的可能是别人调整过的成员关系，
  * 能读的区跟着变，本地数据要等下一次同步才变，US-033 AC#3、#4）。两次刷新之间界面上可能还是旧权限，
@@ -30,7 +30,7 @@ export class CatalogRemoteState {
 
   /** 全部演示租户 */
   readonly $tenants = this.#tenants.asReadonly();
-  /** 服务端 `rxdb_caller_buckets()`：当前身份能读的区 */
+  /** 服务端 `rx_caller_buckets()`：当前身份能读的区 */
   readonly $callerBuckets = this.#callerBuckets.asReadonly();
   /** 引擎的授权快照：商品的写入口按它与 `CatalogItem` 的声明逐行派生（`CatalogLocalWrites`） */
   readonly $grantSnapshot = toSignal(this.#rx.grants.snapshot$, { initialValue: this.#rx.grants.snapshot });

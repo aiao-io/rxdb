@@ -4,7 +4,7 @@
  * @remarks
  * 这一层守的是 T020 与 T029 之间那道缝。T020（`working-tree-patch-codec.spec.ts`）钉的是
  * 「codec 不碰加密列」，T029（`commit-encryption.spec.ts`）钉的是「写入方拿到 patch 之后
- * 不再动它」。两条都成立，加密列的明文**仍然**可以躺进 `rxdb_commit_change_set`——
+ * 不再动它」。两条都成立，加密列的明文**仍然**可以躺进 `rx_commit_change_set`——
  * 因为谁都没有检查过「交给 commit 的那个值到底是不是已经加密了」。codec 跳过加密列，
  * 正意味着它对这些列的内容一无所知：捕获方给什么就落什么。
  *

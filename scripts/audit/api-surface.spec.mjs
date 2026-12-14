@@ -82,7 +82,7 @@ test('核心新增导出是 Commit* / WorkingTree* 前缀时放行', () => {
   assert.deepEqual(auditNaming({ pkg: 'rx', currentNames: added, addedNames: added }), []);
 });
 
-test('三个 RxDBBranch* 扩展点类型是**逐名登记**的例外，不是放宽前缀', () => {
+test('三个 AiaoRxBranch* 扩展点类型是**逐名登记**的例外，不是放宽前缀', () => {
   // 例外列成名单而不是加一条 `AiaoRxBranch` 前缀：加前缀之后，第四个同前缀的名字会静默通过，
   // 而这三个是插件系统扩展点（与既有 `AiaoRxBranchCreationContext` 同族），不是工作树契约。
   const added = ['AiaoRxBranchSwitchContext', 'AiaoRxBranchSwitchPreconditions', 'AiaoRxBranchRemovalContext'];

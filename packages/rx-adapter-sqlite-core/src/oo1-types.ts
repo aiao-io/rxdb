@@ -4,7 +4,7 @@
  *
  * ## 命名来源
  *
- * `oo1` **不是** rxdb 自创缩写，而是上游官方 SQLite WASM 的 API 命名：
+ * `oo1` **不是** AiaoRX 自创缩写，而是上游官方 SQLite WASM 的 API 命名：
  * - `oo` = **Object Oriented**（面向对象封装）
  * - `1` = **第 1 代** OO API
  *
@@ -30,7 +30,7 @@ export interface Oo1PreparedStatement {
  * @remarks
  * 缺省时 OO1 按 `xFunc.length - 1` 推导 arity（把回调首个 `ctxPtr` 参数扣除）。
  * 用 rest 参数写回调（`(_ctxPtr, ...args)`）时 `xFunc.length` 恒为 1，推导出的
- * arity 恒为 0，导致任何带参调用（如 `SELECT rxdb_fts_bigram('probe')`）因参数
+ * arity 恒为 0，导致任何带参调用（如 `SELECT rx_fts_bigram('probe')`）因参数
  * 个数不符被 SQLite 拒绝。必须显式传 `arity` 覆盖推导。
  */
 export interface Oo1CreateFunctionOptions {

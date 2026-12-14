@@ -182,7 +182,7 @@ describe('Admin 配置提交投影', () => {
 
   it('拒绝系统实体和未注册媒体实体进入领域 projection', async () => {
     await expect(
-      createMediaConfigCommitEnvelopeFromWorkingTree(source([unit({ entity: 'Commit', namespace: 'rxdb' })]), {
+      createMediaConfigCommitEnvelopeFromWorkingTree(source([unit({ entity: 'Commit', namespace: 'rx' })]), {
         commitId,
         workspaceId,
         authorId,

@@ -208,7 +208,7 @@ export default class WorkingTreePage implements OnInit {
   readonly $notice = signal<string | null>(null);
   readonly $restoreSession = signal<WorkingTreeRestoreSessionInfo | null>(null);
   readonly $firstVisibleMs = signal<number | null>(null);
-  /** 仓库选择器的开合（工具栏最左的 rxdb-demo 下拉）。 */
+  /** 仓库选择器的开合（工具栏最左的 rx-demo 下拉）。 */
   readonly $repoMenuOpen = signal(false);
   /** 最近一次本地读取的时刻。 */
   readonly $lastFetchedAt = signal<number | null>(null);

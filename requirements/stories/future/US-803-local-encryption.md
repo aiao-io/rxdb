@@ -29,7 +29,7 @@ tags: [security, adapter, encryption, local-first, mvp]
 | 表结构生成是否单点                         | 是，两边 DDL 都走 `PropertyType → column type` 单一 switch                                                                                                                                         | 列类型强制覆写也是单点                                                                              |
 | `saveMany` / `mergeChanges` / `upsertMany` | 最终复用 `transformEntityValueToSql` + `getEntityObjectFromResult`                                                                                                                                 | 不需要给批量路径单独写转换                                                                          |
 | undo/redo 历史快照                         | `packages/rx-plugin-history/src/HistoryManager.ts` 持有 materialized 实体快照                                                                                                                      | **泄漏面**：undo/redo 的 patch 经 `rx-adapter-encrypted` 的 `encrypt-patch.ts` 存 envelope 而非明文 |
-| 系统变更历史表 `rxdb_change`               | `packages/rx/src/system/change.ts` 记录的 `patch` / `inversePatch`                                                                                                                                 | **最易漏列的严重泄露面**：变更历史中的 JSON patch 必须深层脱敏，对应加密列数据转为 envelope 保存    |
+| 系统变更历史表 `rx_change`               | `packages/rx/src/system/change.ts` 记录的 `patch` / `inversePatch`                                                                                                                                 | **最易漏列的严重泄露面**：变更历史中的 JSON patch 必须深层脱敏，对应加密列数据转为 envelope 保存    |
 | FTS5 / pglite tsvector                     | `packages/rx-adapter-sqlite-core/src/fts5/`、`packages/rx-adapter-pglite/src/fts/`                                                                                                                 | **泄漏面**：加密字段绝不能进 FTS 索引，必须 schema 启动期硬拒                                       |
 
 **收敛后的接入点**：
@@ -40,7 +40,7 @@ tags: [security, adapter, encryption, local-first, mvp]
 4. SQLite core / PGlite 各自的 DDL 列类型映射：`encrypted: true` 一律改为 `TEXT` / `text`。
 5. FTS / search 注册路径：拒绝加密字段（schema 阶段由 `metadata-validation.ts` 的 `encrypted_fts_forbidden` 拦截，搜索插件的 `fts5-installer.ts` 另抛 `SearchEncryptedFieldError`）。
 6. undo/redo：patch / inversePatch 经 `envelopePlaintextPatches` / `unenvelopePlaintextPatches`（`packages/rx-adapter-encrypted/src/encrypt-patch.ts`）加解密，`HistoryManager` 本身不含加密代码。
-7. `rxdb_change` 记录的 `patch` / `inversePatch` 单点拦截处理：每个适配器的 utils 双单点中深层遍历加密/解密对象叶子节点。
+7. `rx_change` 记录的 `patch` / `inversePatch` 单点拦截处理：每个适配器的 utils 双单点中深层遍历加密/解密对象叶子节点。
 
 **不变目标**：开发者对非加密字段的 Repository / 查询 / 索引调用零修改。**任何**对加密字段做 where / order / index / FTS / join / groupBy 的尝试 = 配置错误，启动期 throw。
 
@@ -54,13 +54,13 @@ tags: [security, adapter, encryption, local-first, mvp]
 - **算法**：WebCrypto AES-256-GCM，96-bit 随机 IV。默认派生 PBKDF2(SHA-256, 600k iters) + per-database salt；允许 app 传自定义 key provider。
 - **列类型规则**：`encrypted: true` 字段无视逻辑类型，DDL 一律产出 SQLite `TEXT` / PGlite `text`。
 - **覆盖适配器**：wa-sqlite + pglite 跑完整 contract；sqlite-wasm + sqliteai 通过 SQLite core 复用同一实现，至少 smoke。
-- **覆盖写入路径**：Repository CRUD、`saveMany()`、`mergeChanges()`、`createTables(..., initialEntities)`、QueryCache `upsertMany()`、`rx_adapter_mutations()`，以及系统变更表 `rxdb_change` 行记录的写入。统一通过 utils 单点 → 一次接入全覆盖。
+- **覆盖写入路径**：Repository CRUD、`saveMany()`、`mergeChanges()`、`createTables(..., initialEntities)`、QueryCache `upsertMany()`、`rx_adapter_mutations()`，以及系统变更表 `rx_change` 行记录的写入。统一通过 utils 单点 → 一次接入全覆盖。
 - **覆盖读取路径**：`getEntityObjectFromResult` 所有调用点、`addQueryCache`、`transaction_*_result` materialize、undo/redo 内存快照，以及系统变更表 `patch`/`inversePatch` 的解密。
 - **密钥生命周期**：`unlock(passphrase | key)` / 显式 `lock()` / idle timeout 自动 lock。CryptoKey 仅留内存。
 - **schema 启动期硬约束**（typed error，fail-fast）：加密字段不可作为主键 / 外键 / 索引列 / unique / sortable / computed 表达式输入 / FTS 字段（在 transition 阶段进行全交叉校验阻断）。
 - **运行时硬约束**：查询的 where / order / projection / group / FTS 引用加密字段时，SQL 生成前 throw。
 - **null 语义**：`null` / `undefined` 不加密、直接落 `NULL`；这是允许 of 泄漏，文档化。
-- **明文泄漏扫描**：哨兵字符串扫描实体表、`rxdb_change`（深层遍历 `patch` & `inversePatch`）、QueryCache 对应表、持久化 dump、undo/redo 序列化快照。
+- **明文泄漏扫描**：哨兵字符串扫描实体表、`rx_change`（深层遍历 `patch` & `inversePatch`）、QueryCache 对应表、持久化 dump、undo/redo 序列化快照。
 - **benchmark**：create / find / batch 三档基线报告，不设硬门槛。
 
 ### Out of Scope
@@ -84,7 +84,7 @@ tags: [security, adapter, encryption, local-first, mvp]
 | --- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---- |
 | 1   | P 启用加密；实体含 `encrypted: true` 字段，覆盖 string / number / boolean / date / json / keyValue 各一 | create / find / update / remove                                                                                     | Repository API 行为与未加密一致；解锁态下应用层拿到原始 JS 类型与值                       | ✅   |
 | 2   | 同 #1                                                                                                   | 读取 `sqlite_master` / `information_schema`                                                                         | 加密字段列类型为 `TEXT` / `text`；非加密字段列类型保持原映射                              | ✅   |
-| 3   | 写入含高辨识度哨兵明文的加密字段                                                                        | 扫描实体表、`rxdb_change`（含 `patch` / `inversePatch`）、QueryCache 表、OPFS / IDB / PGlite 持久化 dump            | 哨兵 0 命中；非加密列原文可读                                                             | ✅   |
+| 3   | 写入含高辨识度哨兵明文的加密字段                                                                        | 扫描实体表、`rx_change`（含 `patch` / `inversePatch`）、QueryCache 表、OPFS / IDB / PGlite 持久化 dump            | 哨兵 0 命中；非加密列原文可读                                                             | ✅   |
 | 4   | 同 #3                                                                                                   | 序列化 undo/redo 内存快照                                                                                           | 快照中加密字段为 envelope，不出现哨兵明文                                                 | ✅   |
 | 5   | schema 把加密字段配为：主键 / 外键 / unique / 索引 / sortable / computed input / FTS 字段               | adapter / schema 初始化                                                                                             | 启动期抛 `EncryptedConfigurationError`，错误信息点名违规字段与原因                        | ✅   |
 | 6   | 运行时查询的 where / order / projection / group 引用加密字段                                            | find / count / repository 查询                                                                                      | SQL 生成前抛 `EncryptedQueryError`；不发出 any SQL                                        | ✅   |
@@ -103,15 +103,15 @@ tags: [security, adapter, encryption, local-first, mvp]
 
 - **架构定调**：放弃 `createEncryptedAdapter(inner)` wrapper 方案。两个适配器的 utils 单点已能覆盖所有路径；wrapper 反而引入 Comlink / worker boundary 与重复转换问题。改成「共享核心包 + 适配器内 utils 单点接入」。
 - **每个适配器只改一对函数 + 拦截系统历史变更表的 JSON patch/inversePatch 路径**：
-  - 写：`transformEntityValueToSql(metadata, entity)` 按 `encryptedPropertyMap` 替换值为 envelope 字符串。若持久化目标是系统历史表 `rxdb_change`，则深层遍历该系统表的 `patch` & `inversePatch` 对象，自动对涉及加密实体的已加密列进行二级 envelope 包裹。
-  - 读：`getEntityObjectFromResult(metadata, columns, row)` 按 `encryptedPropertyMap` 把 envelope 解码回 JS 元值。若是 `rxdb_change`，则深层解码 `patch` & `inversePatch` 以便上游还原正确的类型明文，确保内存中还原快照的正确。
+  - 写：`transformEntityValueToSql(metadata, entity)` 按 `encryptedPropertyMap` 替换值为 envelope 字符串。若持久化目标是系统历史表 `rx_change`，则深层遍历该系统表的 `patch` & `inversePatch` 对象，自动对涉及加密实体的已加密列进行二级 envelope 包裹。
+  - 读：`getEntityObjectFromResult(metadata, columns, row)` 按 `encryptedPropertyMap` 把 envelope 解码回 JS 元值。若是 `rx_change`，则深层解码 `patch` & `inversePatch` 以便上游还原正确的类型明文，确保内存中还原快照的正确。
 - **metadata 校验放在 `metadata-transition.ts`**：构建 `encryptedPropertyMap` 同时拒绝所有非法组合（pk / fk / index / unique / sortable / computed / FTS）。schema 阶段失败 = 永远不会污染数据。
 - **AAD 必须绑定 `columnName + primaryKey`**：防止把 A 行 envelope 复制到 B 行；测试 #10 必须覆盖。
 - **SQLite bind 上限**：999 参数限额按列数算，加密不增加列数，只增加单参数体积。建议加 smoke：1k 行 × 1KiB 加密字段的 `saveMany` 不应失败。
 - **undo/redo 快照**：`HistoryManager` 持有 materialized 实体（明文），不含加密代码；加密字段的 patch / inversePatch 在适配器边界由 `encrypt-patch.ts` 包 / 解 envelope，由测试 #4 与 `rx-test` 的 `change-log.suite.ts` 兜底。
 - **FTS5 / pglite fts**：`encrypted + searchable` 在 schema 校验阶段（`metadata-validation.ts`）以 `EncryptedConfigurationError`（`encrypted_fts_forbidden`）拒绝；搜索插件的 FTS5 安装器在配置阶段另抛 `SearchEncryptedFieldError`。FTS DDL 构造器本身不做检查。
 - **密钥派生默认参数**：PBKDF2-SHA-256 / 600k iters（OWASP 2023）/ 16-byte salt。salt 存独立 keyring 表，密钥本身永不落盘。
-- **明文泄漏扫描 helper**：放 `packages/rx-test/`，遍历用户表 + `rxdb_change*` + QueryCache 表 + history serialized blob，正则匹配哨兵。
+- **明文泄漏扫描 helper**：放 `packages/rx-test/`，遍历用户表 + `rx_change*` + QueryCache 表 + history serialized blob，正则匹配哨兵。
 - **性能策略**：本故事只给 baseline；如果加密 overhead > 30% 再开新故事讨论 batched encrypt / WebCrypto 优化。
 
 ## 后续拆分

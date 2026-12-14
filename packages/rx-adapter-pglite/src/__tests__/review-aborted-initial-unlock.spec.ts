@@ -16,7 +16,7 @@ const close = async (adapter: NativeAdapter) => {
   await (adapter.rx as unknown as AiaoRx).destroy();
 };
 const initialized = async (adapter: NativeAdapter) => {
-  const result = await adapter.query('SELECT count(*) AS count FROM rxdb_db_keyring');
+  const result = await adapter.query('SELECT count(*) AS count FROM rx_db_keyring');
   return Number(result.results[0]?.rows[0]?.[0]) > 0;
 };
 const providerGate = () => {

@@ -21,7 +21,7 @@ pnpm nx serve dev-rx-vue
 | 视图与表单        | 双后端28+2                                                | `pnpm nx test rx-plugin-bom --run src/__tests__/bom-view.spec.ts src/__tests__/bom-view-fields.spec.ts --coverage=false`           |
 | 生命周期与编辑    | 27/27，含旧SQLite守卫持久升级                             | `pnpm nx test rx-plugin-bom --run src/__tests__/bom-view-lifecycle.spec.ts src/__tests__/bom-view-editor.spec.ts --coverage=false` |
 | 查询成本回归      | 2/2，两端99条路径不合并、单事务一次子头查询、下一事务重读 | `pnpm nx test rx-plugin-bom --run src/__tests__/bom-view-query-cost.spec.ts --coverage=false`                                      |
-| 三框架浏览器      | Angular/React/Vue各17/17，共51；最终完整应用回归均通过    | `pnpm nx e2e dev-rxdb-<framework>-e2e --grep='BOM 三框架共享验收' --workers=1`                                                     |
+| 三框架浏览器      | Angular/React/Vue各17/17，共51；最终完整应用回归均通过    | `pnpm nx e2e dev-rx-<framework>-e2e --grep='BOM 三框架共享验收' --workers=1`                                                     |
 | 原BOM演示         | 23/23                                                     | `pnpm nx e2e aiao-bom-e2e --grep='BOM demo' --workers=1`                                                                           |
 | 最终完整BOM演示   | 24/24，含新联产与原23条，50.9s                            | 本地日志`bom-affected-complete3.log`（未留存）                                                                                     |
 
@@ -37,7 +37,7 @@ pnpm nx serve dev-rx-vue
 
 上表采用对称性修复后的已验证产物：Angular15/15、React17/17、Vue18/18通过，四项均≥80%，本地日志`bom-components-symmetry-green.log`（未留存）。React aria-selected、Angular/React叶子Space不应toggle及disabled submit保护三处差异已由7条增强行为测试先红后绿，再做最小修复。full3的14/16/18与旧行98.64/90.65%，以及更早98.61/92.92%均为历史轮次，不作为当前值；最终完整351任务及8包严格coverage已通过。
 
-PGlite真实summary/final已从有效本地缓存恢复：13任务、12缓存、791ms，本地日志`bom-pglite-final-coverage-restored.log`（未留存）。严格8包官方coverage逐包执行8次全部EXIT0，证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）；SQLite/PGlite两条趋势软提示保留、均达门槛，baseline未改。早期仅评估rxdb一包的日志不作为8包证据。
+PGlite真实summary/final已从有效本地缓存恢复：13任务、12缓存、791ms，本地日志`bom-pglite-final-coverage-restored.log`（未留存）。严格8包官方coverage逐包执行8次全部EXIT0，证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）；SQLite/PGlite两条趋势软提示保留、均达门槛，baseline未改。早期仅评估AiaoRX一包的日志不作为8包证据。
 
 搜索首个Node297留为历史；第二批pending竞态auditTime80/0先2红/10绿，再完整Node33文件299/299，Node四项91.13/80.46/94.88/92.80%，本地红绿日志`bom-search-pending-{red,green}.log`（未留存）。搜索最终Node299/299、真实browser6文件52/52均通过，合并四项93.50/84.80/96.80/94.70%已读有效summary核对。
 
@@ -49,7 +49,7 @@ pnpm nx run-many -t test -p rx-plugin-bom-angular,rx-plugin-bom-react,rx-plugin-
 
 同轮BOM完整默认套件60文件、886/886通过，已合并52条Reach、49条联产、16条v2集成、6条种子与55条既有导入导出契约；BOM四项为95.05/85.72/96.21/96.56%，均≥80%。SQLite共同层64文件1502通过/21既有跳过，四项94.79/90.09/93.78/95.92%；WA878通过/14既有跳过，Electron1267通过/8既有跳过，Angular基础绑定266/266通过。以上独立验证随后随最终351任务统一通过。
 
-前两轮完整收集分别因querycache与SQLite版本切换的过期mock中止：前者补`prepareUpdate.release`，后者补真实`rxdb.config`；修复后各自205/205、1502通过/21既有跳过，证据为本地日志`bom-querycache-final-green.log`与`bom-sqlite-core-final-green.log`（均未留存）。第三轮移除`nxBail`完整收集349任务，耗时39m44，166项命中本地缓存；347项通过或使用有效缓存，仅Vue/React两个e2e任务因下方首屏预算失败。联产与原23条合计24条demo已通过；失败控制与整套串行复验另列，不把full3记成首次全绿。
+前两轮完整收集分别因querycache与SQLite版本切换的过期mock中止：前者补`prepareUpdate.release`，后者补真实`rx.config`；修复后各自205/205、1502通过/21既有跳过，证据为本地日志`bom-querycache-final-green.log`与`bom-sqlite-core-final-green.log`（均未留存）。第三轮移除`nxBail`完整收集349任务，耗时39m44，166项命中本地缓存；347项通过或使用有效缓存，仅Vue/React两个e2e任务因下方首屏预算失败。联产与原23条合计24条demo已通过；失败控制与整套串行复验另列，不把full3记成首次全绿。
 
 ## 性能与体积
 
@@ -102,7 +102,7 @@ pnpm nx run @aiao/source:audit-bom-bundle
 
 最终完整affected EXIT0：86项目、351任务、324本地缓存、12m14（本地日志`bom-affected-final-serial.log`，未留存）。三端共享51/51、demo24/24通过；Angular203/203（5.8m）、React199/199（5.5m）、Vue182/182有效缓存。最终首屏/输入p95分别1206/15.6、1105.2/42.2、796.3/9.5ms，均满足1500/100ms原预算，三端tree/editor均468px。
 
-PGlite真实summary/final已从有效本地缓存恢复：13任务、12缓存、791ms，本地日志`bom-pglite-final-coverage-restored.log`（未留存）。严格8包官方coverage逐包执行8次全部EXIT0，证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）；SQLite/PGlite两条趋势软提示保留、均达门槛，baseline未改。早期仅评估rxdb一包的日志不作为8包证据。
+PGlite真实summary/final已从有效本地缓存恢复：13任务、12缓存、791ms，本地日志`bom-pglite-final-coverage-restored.log`（未留存）。严格8包官方coverage逐包执行8次全部EXIT0，证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）；SQLite/PGlite两条趋势软提示保留、均达门槛，baseline未改。早期仅评估AiaoRX一包的日志不作为8包证据。
 
 | 端      | 首屏ms | 输入p95 ms | tree/editor px |
 | ------- | -----: | ---------: | -------------: |

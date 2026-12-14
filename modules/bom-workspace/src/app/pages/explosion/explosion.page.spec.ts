@@ -193,13 +193,13 @@ describe('整机展开的主任务流程', () => {
     await fixture.componentInstance.runExplode();
     await fixture.whenStable();
     expect(element(fixture).querySelectorAll('[data-kind=requirement]')).toHaveLength(1);
-    service.explode.mockRejectedValue(new Error('rxdb:bom_cycle:SC-100'));
+    service.explode.mockRejectedValue(new Error('rx:bom_cycle:SC-100'));
 
     await fixture.componentInstance.runExplode();
     await fixture.whenStable();
 
     expect(element(fixture).querySelectorAll('[data-kind=requirement]')).toHaveLength(0);
-    expect(element(fixture).querySelector('[role=alert]')?.textContent).toContain('rxdb:bom_cycle:SC-100');
+    expect(element(fixture).querySelector('[role=alert]')?.textContent).toContain('rx:bom_cycle:SC-100');
   });
 
   it('查询成功但没有需求行时显示结果空态，不再提示尚未展开', async () => {

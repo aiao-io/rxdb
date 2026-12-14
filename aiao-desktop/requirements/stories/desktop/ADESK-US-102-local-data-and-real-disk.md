@@ -6,7 +6,7 @@ priority: High
 epic: ADESK-EPIC-002
 created: 2026-11-12
 updated: 2026-12-05
-tags: [desktop, rxdb, sqlite, opfs, terminal, e2e]
+tags: [desktop, rx, sqlite, opfs, terminal, e2e]
 dependsOn: [ADESK-US-101]
 capabilities: []
 ---

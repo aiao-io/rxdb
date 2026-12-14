@@ -28,7 +28,7 @@ import {
 } from './restore-machine.js';
 
 /** 恢复、启动读回与残留清理共用的跨页面锁名。 */
-export const BOARD_RESTORE_LOCK = 'rxdb-board:restore';
+export const BOARD_RESTORE_LOCK = 'rx-board:restore';
 
 /** 外壳阶段：启动选择 / 准备或连接中 / 恢复中（含重载后的读回）/ 看板。 */
 export type BoardShellPhase = 'startup' | 'loading' | 'restoring' | 'board';
@@ -305,7 +305,7 @@ export class BoardShellController {
         write: chunk => void chunks.push(chunk)
       })
     );
-    this.#runtime.download(new Blob(chunks as BlobPart[]), `board-backup-${db.config.dbName}.rxdb`);
+    this.#runtime.download(new Blob(chunks as BlobPart[]), `board-backup-${db.config.dbName}.rx`);
   }
 
   /**

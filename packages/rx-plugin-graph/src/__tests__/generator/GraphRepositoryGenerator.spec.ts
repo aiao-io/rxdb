@@ -230,7 +230,7 @@ describe('graph', () => {
       declare type PersonOrderByField = "id" | "createdAt" | "updatedAt" | "createdBy" | "updatedBy" | "name" | "age" | "city" | "bio";
 
       /**
-       * rxdb
+       * rx
        */
       declare module "@aiao/rx" {
         /**

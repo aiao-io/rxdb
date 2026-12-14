@@ -28,7 +28,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb',
+          bundleName: 'rx',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -76,7 +76,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb',
+    name: 'rx',
     watch: false,
     globals: true,
     testTimeout: 5000,

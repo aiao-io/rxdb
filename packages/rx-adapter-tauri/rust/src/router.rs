@@ -71,7 +71,7 @@ pub struct DesktopRouter {
 impl DesktopRouter {
     /// 用一份宿主配置构造路由器。
     ///
-    /// 文件存储根固定为 `<app_data_dir>/rxdb-files`，与 SQLite 的 `rxdb-data` 并列。
+    /// 文件存储根固定为 `<app_data_dir>/rx-files`，与 SQLite 的 `rx-data` 并列。
     /// 两者同在应用数据目录之下——同一个备份域，正是 US-505 的全部要点。
     pub fn new(options: HostOptions) -> Self {
         let root = options.app_data_dir.join(STORAGE_DIRECTORY);
@@ -377,7 +377,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// 两个存储根必须分开：文件写进 `rxdb-data` 会和数据库文件混在一个目录里，
+    /// 两个存储根必须分开：文件写进 `rx-data` 会和数据库文件混在一个目录里，
     /// 而 SQLite 的 WAL / journal 文件恰好是靠文件名约定被识别的。
     #[test]
     fn keeps_the_two_storage_roots_apart() {

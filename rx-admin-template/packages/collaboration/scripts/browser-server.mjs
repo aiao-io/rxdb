@@ -70,8 +70,8 @@ const auth = createClient(supabaseUrl, key('SUPABASE_SERVICE_KEY'), {
 });
 const stackId =
   process.env['SUPABASE_CI_ID'] ?? createHash('sha256').update(path.resolve(root)).digest('hex').slice(0, 10);
-const stackDatabase = `rxdb-supabase-db-${stackId}`;
-const stackGateway = `rxdb-supabase-kong-${stackId}`;
+const stackDatabase = `rx-supabase-db-${stackId}`;
+const stackGateway = `rx-supabase-kong-${stackId}`;
 const mode = process.env['ADMIN_E2E_COMMANDS'] ?? 'node';
 if (mode !== 'node' && mode !== 'edge') throw new Error(`ADMIN_E2E_COMMANDS must be node or edge, got ${mode}`);
 /**

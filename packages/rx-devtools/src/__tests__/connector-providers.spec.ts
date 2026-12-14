@@ -46,7 +46,7 @@ describe('页内 provider 装配', () => {
 
     // 顺序跟着领域枚举走而不是装配顺序：wire 上的顺序必须可复现。
     expect(descriptors.map(descriptor => descriptor.domain)).toEqual(['database', 'settings']);
-    expect(descriptors[0]).toMatchObject({ kind: 'rxdb', runtime: 'browser', limits: { maxTransferBytes: 0 } });
+    expect(descriptors[0]).toMatchObject({ kind: 'rx', runtime: 'browser', limits: { maxTransferBytes: 0 } });
   });
 
   it('把 provider 推上来的事件交给装配时给的回调', async () => {

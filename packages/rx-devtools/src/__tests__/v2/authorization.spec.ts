@@ -16,7 +16,7 @@ import { DEVTOOLS_V2_MESSAGE_TYPES } from '../../v2/wire.js';
 const CAPABILITIES: readonly DevToolsCapability[] = ['none', 'readonly', 'full'];
 
 function descriptor(domain: DevToolsProviderDomain, operations: readonly string[]): DevToolsProviderDescriptor {
-  const kind = domain === 'database' ? 'rxdb' : 'opfs';
+  const kind = domain === 'database' ? 'rx' : 'opfs';
   return {
     domain,
     version: 1,

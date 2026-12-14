@@ -80,7 +80,7 @@ describe('create_tables_sql', () => {
   it('触发器应写入调用方传入的 branchId，不固定写死 main', async () => {
     const sql = await create_tables_sql(adapter, WorktreeTableSet.MAIN, [CtsAlpha], 'cts-branch');
 
-    // 触发器体内 `INSERT INTO rxdb$rxdb_change (...) VALUES (...)` 把 branchId 烙成 SQL 字面量，
+    // 触发器体内 `INSERT INTO rx$rx_change (...) VALUES (...)` 把 branchId 烙成 SQL 字面量，
     // 这里直接断言字面量本身，而不是断言某个更高层行为——建表这一刻既没有事务执行器可用于
     // 查询当前分支，也不该在这里替调用方兜底，branchId 必须原样透传进触发器体。
     expect(sql).toContain(`'cts-branch'`);

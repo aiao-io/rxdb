@@ -8,7 +8,7 @@
 
 ## Technical Context
 
-- TypeScript strict、Nx 23、Node 26、pnpm 10；现有 RxDB、SQLite 家族/PGlite、Angular 演示。
+- TypeScript strict、Nx 23、Node 26、pnpm 10；现有 AiaoRX、SQLite 家族/PGlite、Angular 演示。
 - 实例落 bom_instance_node，不复用头/行/发生项，不写主数据可达性表。
 - Vitest 双后端真实存储，Playwright 保留原 21 条并新增 2 条。
 - 100 节点实例展开/序列点查 p95 <16ms、保存 <100ms；1000 台/10 万节点批量准备单独计时，主数据摘要/结果/计划零变化。

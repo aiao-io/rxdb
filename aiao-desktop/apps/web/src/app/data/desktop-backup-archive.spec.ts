@@ -64,6 +64,33 @@ describe('完整桌面归档', () => {
     }
   );
 
+  it('新归档的库条目写现名', async () => {
+    const archive = await encodeDesktopBackup(fixture());
+    let databaseEntry: unknown;
+    await rewriteManifest(archive, manifest => {
+      databaseEntry = (manifest['entries'] as Record<string, unknown>[])[0]['path'];
+    });
+    expect(databaseEntry).toEqual(['database.rx']);
+  });
+
+  // 改名前导出的备份里库条目叫旧名（刻意保留的旧归档形态）：用户手里的这些文件必须照样恢复得回来
+  it('改名前导出的归档（库条目是旧名）照样恢复', async () => {
+    const LEGACY_DATABASE_ENTRY = 'database.rxdb';
+    const legacy = await rewriteManifest(await encodeDesktopBackup(fixture()), manifest => {
+      (manifest['entries'] as Record<string, unknown>[])[0]['path'] = [LEGACY_DATABASE_ENTRY];
+    });
+    const restored = await decodeDesktopBackup(legacy, 123);
+    expect(await restored.database.text()).toBe('database snapshot');
+    expect(restored.files.map(file => file.path)).toEqual(fixture().files.map(file => file.path));
+  });
+
+  it('库条目既不是现名也不是旧名时拒绝，不猜', async () => {
+    const other = await rewriteManifest(await encodeDesktopBackup(fixture()), manifest => {
+      (manifest['entries'] as Record<string, unknown>[])[0]['path'] = ['database.sqlite'];
+    });
+    await expect(decodeDesktopBackup(other, 123)).rejects.toMatchObject({ code: 'invalid_archive' });
+  });
+
   it('拒绝其他 schema 和其他归档格式，不猜测兼容性', async () => {
     const archive = await encodeDesktopBackup(fixture());
     await expect(decodeDesktopBackup(archive, 124)).rejects.toMatchObject({ code: 'incompatible_version' });

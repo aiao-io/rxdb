@@ -36,11 +36,11 @@ async function openApp() {
   try {
     for (let i = 0; i < 120; i++) {
       assert.equal(child.exitCode, null, '安装版提前退出');
-      if ((await exists(join(data, 'media-profile-v1'))) && (await exists(join(data, 'rxdb-data')))) {
-        const files = (await readdir(join(data, 'rxdb-data'))).filter(file => file.endsWith('.sqlite3')).sort();
+      if ((await exists(join(data, 'media-profile-v1'))) && (await exists(join(data, 'rx-data')))) {
+        const files = (await readdir(join(data, 'rx-data'))).filter(file => file.endsWith('.sqlite3')).sort();
         if (files.length >= 2) {
           const opened = run('/usr/sbin/lsof', ['-nP', '-p', String(child.pid), '-Fn']).split('\n');
-          if (files.every(file => opened.includes('n' + join(data, 'rxdb-data', file))))
+          if (files.every(file => opened.includes('n' + join(data, 'rx-data', file))))
             return { profile: (await readFile(join(data, 'media-profile-v1'), 'utf8')).trim(), files };
         }
       }

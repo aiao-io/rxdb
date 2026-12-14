@@ -8,7 +8,7 @@
 -- ============================================
 -- 自动更新 updatedAt 的触发器函数
 -- ============================================
-CREATE OR REPLACE FUNCTION public.rxdb_update_timestamp_trigger()
+CREATE OR REPLACE FUNCTION public.rx_update_timestamp_trigger()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, pg_temp
@@ -23,10 +23,10 @@ $$;
 -- 远端变更历史的写入（US-229，内部函数）
 -- ============================================
 -- 每次生效的业务写入一条：完整的前后快照、操作者 auth.uid() 与角色、来源，与业务写在同一事务里。
--- 只由 SECURITY DEFINER 的写入点调用（本文件的同步触发器；推送走 04 的 rxdb_insert_changes 自己的批量写入），
+-- 只由 SECURITY DEFINER 的写入点调用（本文件的同步触发器；推送走 04 的 rx_insert_changes 自己的批量写入），
 -- 不授给任何客户端角色（生产权限脚本收回）。分区实体同样记完整正文：历史不经同步日志的按区读取开放，
--- 只经 rxdb_entity_history 按编辑权限与列权限读取
-CREATE OR REPLACE FUNCTION public.rxdb_record_change_history(
+-- 只经 rx_entity_history 按编辑权限与列权限读取
+CREATE OR REPLACE FUNCTION public.rx_record_change_history(
     p_change_id integer,
     p_namespace text,
     p_entity text,
@@ -44,7 +44,7 @@ LANGUAGE sql
 SECURITY DEFINER
 SET search_path = pg_catalog, pg_temp
 AS $$
-    INSERT INTO public.rxdb_change_history (
+    INSERT INTO public.rx_change_history (
         "changeId", namespace, entity, "entityId", bucket, type, patch, "inversePatch",
         "beforeData", "afterData", actor, role, source, "branchId"
     ) VALUES (
@@ -53,16 +53,16 @@ AS $$
     )
 $$;
 
-REVOKE ALL ON FUNCTION public.rxdb_record_change_history(
+REVOKE ALL ON FUNCTION public.rx_record_change_history(
     integer, text, text, text, text, text, jsonb, jsonb, jsonb, jsonb, text
 ) FROM PUBLIC, anon, authenticated;
 
 -- ============================================
 -- 通用变更追踪触发器函数
 -- ============================================
--- SECURITY DEFINER（US-218 阶段 C）：生产权限脚本撤销了客户端对 rxdb_change 的写权限，
+-- SECURITY DEFINER（US-218 阶段 C）：生产权限脚本撤销了客户端对 rx_change 的写权限，
 -- 触发器以属主身份写日志；触发器函数不能被直接调用，客户端无法借它写任意日志
-CREATE OR REPLACE FUNCTION public.rxdb_log_change_trigger()
+CREATE OR REPLACE FUNCTION public.rx_log_change_trigger()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -80,45 +80,55 @@ DECLARE
     v_branch_id text := 'main'; -- 默认为 main 分支
     v_old_bucket text;
     v_new_bucket text;
+    v_bucket_columns text[];
+    v_bucket_column text;
     v_is_bucketed boolean;
     v_captured_deletes jsonb;
     v_capture_key text;
     v_change_id integer;
 BEGIN
-    SELECT EXISTS (
-        SELECT 1
-        FROM pg_catalog.pg_attribute
-        WHERE attrelid = TG_RELID
-          AND attname = 'rxdb_bucket'
-          AND attnum > 0
-          AND NOT attisdropped
-    ) INTO v_is_bucketed;
+    -- 分区列：新登记的表叫 rx_bucket；0.0.29 改名之前建的分区表上叫 rxdb_bucket。后者是用户表上的生成列，
+    -- 被 RLS、视图与日志快照引用，改名升级不动它，两个名字永久都认。同一张表两列并存时拒绝写入，不择一
+    SELECT pg_catalog.array_agg(attname::text)
+    INTO v_bucket_columns
+    FROM pg_catalog.pg_attribute
+    WHERE attrelid = TG_RELID
+      AND attname IN ('rx_bucket', 'rxdb_bucket')
+      AND attnum > 0
+      AND NOT attisdropped;
 
-    v_old_bucket := CASE WHEN TG_OP <> 'INSERT' THEN NULLIF((pg_catalog.to_jsonb(OLD)->>'rxdb_bucket'), '') END;
-    v_new_bucket := CASE WHEN TG_OP <> 'DELETE' THEN NULLIF((pg_catalog.to_jsonb(NEW)->>'rxdb_bucket'), '') END;
+    IF pg_catalog.cardinality(v_bucket_columns) > 1 THEN
+        RAISE EXCEPTION 'rx: %.% has both rx_bucket and rxdb_bucket, keep a single bucket column', v_namespace, v_entity
+            USING ERRCODE = 'invalid_table_definition';
+    END IF;
+    v_bucket_column := v_bucket_columns[1];
+    v_is_bucketed := v_bucket_column IS NOT NULL;
+
+    v_old_bucket := CASE WHEN TG_OP <> 'INSERT' THEN NULLIF((pg_catalog.to_jsonb(OLD)->>v_bucket_column), '') END;
+    v_new_bucket := CASE WHEN TG_OP <> 'DELETE' THEN NULLIF((pg_catalog.to_jsonb(NEW)->>v_bucket_column), '') END;
 
     IF v_is_bucketed AND (TG_OP <> 'INSERT' AND v_old_bucket IS NULL OR TG_OP <> 'DELETE' AND v_new_bucket IS NULL) THEN
-        RAISE EXCEPTION 'rxdb: bucketed entity %.% requires a non-null rxdb_bucket', v_namespace, v_entity
+        RAISE EXCEPTION 'rx: bucketed entity %.% requires a non-null %', v_namespace, v_entity, v_bucket_column
             USING ERRCODE = 'not_null_violation';
     END IF;
 
-    IF pg_catalog.current_setting('rxdb.sync_enabled', true) = 'false' THEN
+    IF pg_catalog.current_setting('rx.sync_enabled', true) = 'false' THEN
         IF TG_OP != 'DELETE' THEN
             RETURN NULL;
         END IF;
 
-        v_captured_deletes := NULLIF(pg_catalog.current_setting('rxdb.captured_deletes', true), '')::jsonb;
+        v_captured_deletes := NULLIF(pg_catalog.current_setting('rx.captured_deletes', true), '')::jsonb;
         IF v_captured_deletes IS NULL THEN
             RETURN NULL;
         END IF;
 
-        -- 推送事务内只捕获实际 DELETE，不写日志；哪些是客户端显式删的，由 rxdb_mutations 在业务写之后
+        -- 推送事务内只捕获实际 DELETE，不写日志；哪些是客户端显式删的，由 rx_mutations 在业务写之后
         -- 按 id 列类型的等值关系配对。键取分区根：叶分区触发时 TG_RELID 是叶，请求里的可能是根表
         v_capture_key := pg_catalog.jsonb_build_array(
             COALESCE(pg_catalog.pg_partition_root(TG_RELID::regclass)::oid, TG_RELID)::text, OLD.id::text
         )::text;
         PERFORM pg_catalog.set_config(
-            'rxdb.captured_deletes',
+            'rx.captured_deletes',
             pg_catalog.jsonb_set(v_captured_deletes, ARRAY[v_capture_key], pg_catalog.jsonb_build_object(
                 'namespace', v_namespace, 'entity', v_entity, 'beforeData', pg_catalog.to_jsonb(OLD)
             ))::text,
@@ -128,7 +138,7 @@ BEGIN
     END IF;
 
     -- 尝试从配置或会话变量获取 branchId (可选)
-    -- v_branch_id := current_setting('rxdb.branch_id', true);
+    -- v_branch_id := current_setting('rx.branch_id', true);
     -- IF v_branch_id IS NULL THEN v_branch_id := 'main'; END IF;
 
     -- 历史（US-229）与日志同一事务、同一处写入；历史始终带完整正文，不受分区日志剥正文的影响
@@ -136,7 +146,7 @@ BEGIN
         v_entity_id := NEW.id::text;
         v_patch := pg_catalog.to_jsonb(NEW);
 
-        INSERT INTO public.rxdb_change (
+        INSERT INTO public.rx_change (
             namespace, entity, bucket, "entityId", type, patch, "inversePatch", "branchId",
             "beforeData", "afterData", "snapshotComplete"
         ) VALUES (
@@ -148,7 +158,7 @@ BEGIN
             CASE WHEN v_is_bucketed THEN NULL ELSE pg_catalog.to_jsonb(NEW) END,
             NOT v_is_bucketed
         ) RETURNING id INTO v_change_id;
-        PERFORM public.rxdb_record_change_history(
+        PERFORM public.rx_record_change_history(
             v_change_id, v_namespace, v_entity, v_entity_id, v_new_bucket, 'INSERT',
             v_patch, NULL, NULL, pg_catalog.to_jsonb(NEW), 'trigger'
         );
@@ -174,14 +184,14 @@ BEGIN
         END LOOP;
 
         IF v_old_bucket IS DISTINCT FROM v_new_bucket THEN
-            INSERT INTO public.rxdb_change (
+            INSERT INTO public.rx_change (
                 namespace, entity, bucket, "entityId", type, patch, "inversePatch", "branchId",
                 "beforeData", "afterData", "snapshotComplete"
             ) VALUES (
                 v_namespace, v_entity, v_old_bucket, v_entity_id, 'DELETE', NULL, NULL, v_branch_id,
                 NULL, NULL, true
             );
-            INSERT INTO public.rxdb_change (
+            INSERT INTO public.rx_change (
                 namespace, entity, bucket, "entityId", type, patch, "inversePatch", "branchId",
                 "beforeData", "afterData", "snapshotComplete"
             ) VALUES (
@@ -189,7 +199,7 @@ BEGIN
                 NULL, NULL, false
             ) RETURNING id INTO v_change_id;
             -- 换区在日志里是旧区的移除加新区的写入，在历史里仍是一次修改，记在新区
-            PERFORM public.rxdb_record_change_history(
+            PERFORM public.rx_record_change_history(
                 v_change_id, v_namespace, v_entity, v_entity_id, v_new_bucket, 'UPDATE',
                 v_patch, v_inverse_patch, pg_catalog.to_jsonb(OLD), pg_catalog.to_jsonb(NEW), 'trigger'
             );
@@ -198,7 +208,7 @@ BEGIN
 
         -- 如果有变更才插入
         IF v_patch != '{}'::jsonb THEN
-            INSERT INTO public.rxdb_change (
+            INSERT INTO public.rx_change (
                 namespace, entity, bucket, "entityId", type, patch, "inversePatch", "branchId",
                 "beforeData", "afterData", "snapshotComplete"
             ) VALUES (
@@ -210,7 +220,7 @@ BEGIN
                 CASE WHEN v_is_bucketed THEN NULL ELSE pg_catalog.to_jsonb(NEW) END,
                 NOT v_is_bucketed
             ) RETURNING id INTO v_change_id;
-            PERFORM public.rxdb_record_change_history(
+            PERFORM public.rx_record_change_history(
                 v_change_id, v_namespace, v_entity, v_entity_id, v_new_bucket, 'UPDATE',
                 v_patch, v_inverse_patch, pg_catalog.to_jsonb(OLD), pg_catalog.to_jsonb(NEW), 'trigger'
             );
@@ -221,7 +231,7 @@ BEGIN
         v_entity_id := OLD.id::text;
         v_patch := pg_catalog.to_jsonb(OLD);
 
-        INSERT INTO public.rxdb_change (
+        INSERT INTO public.rx_change (
             namespace, entity, bucket, "entityId", type, patch, "inversePatch", "branchId",
             "beforeData", "afterData", "snapshotComplete"
         ) VALUES (
@@ -233,7 +243,7 @@ BEGIN
             NULL,
             NOT v_is_bucketed
         ) RETURNING id INTO v_change_id;
-        PERFORM public.rxdb_record_change_history(
+        PERFORM public.rx_record_change_history(
             v_change_id, v_namespace, v_entity, v_entity_id, v_old_bucket, 'DELETE',
             v_patch, NULL, pg_catalog.to_jsonb(OLD), NULL, 'trigger'
         );
@@ -245,7 +255,7 @@ END;
 $$;
 
 -- 即使日志经 SECURITY DEFINER 推送入口或受信任的维护脚本写入，bucket 行也不能重新带正文。
-CREATE OR REPLACE FUNCTION public.rxdb_strip_bucket_change_payload()
+CREATE OR REPLACE FUNCTION public.rx_strip_bucket_change_payload()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, pg_temp
@@ -262,9 +272,9 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE TRIGGER rxdb_change_strip_bucket_payload
-BEFORE INSERT OR UPDATE ON public.rxdb_change
-FOR EACH ROW EXECUTE FUNCTION public.rxdb_strip_bucket_change_payload();
+CREATE OR REPLACE TRIGGER rx_change_strip_bucket_payload
+BEFORE INSERT OR UPDATE ON public.rx_change
+FOR EACH ROW EXECUTE FUNCTION public.rx_strip_bucket_change_payload();
 
 -- ============================================
 -- 日志 id 顺序 = 提交顺序（RV-01a1c49dee517814adf2e68788ad084e）
@@ -273,7 +283,7 @@ FOR EACH ROW EXECUTE FUNCTION public.rxdb_strip_bucket_change_payload();
 -- 先拿到 id 却晚提交的事务，会被已经越过它的拉取方永久漏掉，而且不报错。
 --
 -- 语句级 BEFORE INSERT 触发器先于 serial 默认值求值。在这里取一把全库共用的事务级咨询锁、
--- 持有到事务结束，写日志的事务就逐个提交，后提交的一定拿到更大的 id。推送（rxdb_insert_changes）、
+-- 持有到事务结束，写日志的事务就逐个提交，后提交的一定拿到更大的 id。推送（rx_insert_changes）、
 -- 直写业务表时的同步触发器、以及任何直接写本表的路径都经过它，不靠调用方各自加锁。
 --
 -- 代价：从写第一条日志到提交这一段，所有写日志的事务排队。推送在业务写之后才写日志，排队的只是尾段；
@@ -281,26 +291,26 @@ FOR EACH ROW EXECUTE FUNCTION public.rxdb_strip_bucket_change_payload();
 -- PostgreSQL 检测到后中止其中一个（40P01），适配器的写入重试会重发被中止的推送。
 --
 -- 用 `CREATE OR REPLACE TRIGGER` 而不是先 DROP 再 CREATE，原因见 01-rx-system-tables.sql 的触发器一节。
-CREATE OR REPLACE FUNCTION public.rxdb_change_serialize_append()
+CREATE OR REPLACE FUNCTION public.rx_change_serialize_append()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, pg_temp
 AS $$
 BEGIN
-    PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('rxdb'), pg_catalog.hashtext('rxdb_change:append'));
+    PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('rx'), pg_catalog.hashtext('rx_change:append'));
     RETURN NULL;
 END;
 $$;
 
-CREATE OR REPLACE TRIGGER rxdb_change_serialize_append
-BEFORE INSERT ON public.rxdb_change
-FOR EACH STATEMENT EXECUTE FUNCTION public.rxdb_change_serialize_append();
+CREATE OR REPLACE TRIGGER rx_change_serialize_append
+BEFORE INSERT ON public.rx_change
+FOR EACH STATEMENT EXECUTE FUNCTION public.rx_change_serialize_append();
 
 -- ============================================
 -- 变更通知：日志落库后广播只带元数据的提醒（US-225）
 -- ============================================
 -- 通知只说明「哪些实体在哪个分支变了、是谁推的」，不带 patch / inversePatch / beforeData / afterData；
--- 订阅者收到后以自己的身份拉取。未分区旧日志广播进私有频道 rxdb:changes，分区日志广播进带 bucket 的频道，
+-- 订阅者收到后以自己的身份拉取。未分区旧日志广播进私有频道 rx:changes，分区日志广播进带 bucket 的频道，
 -- 谁能接收由生产权限脚本里 realtime.messages 的策略按频道与 caller buckets 决定。日志表本身已移出 supabase_realtime 发布（见 01）。
 --
 -- 语句级触发、每个 bucket 每 200 条聚合成一条：realtime.send 每次调用都开一个子事务（内部 BEGIN … EXCEPTION），
@@ -309,7 +319,7 @@ FOR EACH STATEMENT EXECUTE FUNCTION public.rxdb_change_serialize_append();
 -- 库里没有 realtime.send（没有 Realtime 服务的部署，或 Realtime 还没建好它）时不发，否则每次写日志都会整体回滚。
 -- 它在推送事务内写 realtime.messages，事务回滚就不会发出。
 -- SECURITY DEFINER：realtime schema 的使用权只属于 Supabase 内置角色，不能转授给自定义角色。
-CREATE OR REPLACE FUNCTION public.rxdb_change_broadcast()
+CREATE OR REPLACE FUNCTION public.rx_change_broadcast()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -338,8 +348,8 @@ BEGIN
             ORDER BY numbered.id
         ),
         CASE
-            WHEN numbered.bucket IS NULL THEN 'rxdb:changes'
-            ELSE 'rxdb:changes:bucket:' || numbered.bucket
+            WHEN numbered.bucket IS NULL THEN 'rx:changes'
+            ELSE 'rx:changes:bucket:' || numbered.bucket
         END
         FROM (
             SELECT inserted.*,
@@ -355,54 +365,54 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.rxdb_change_broadcast() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.rx_change_broadcast() FROM PUBLIC, anon, authenticated;
 
-CREATE OR REPLACE TRIGGER rxdb_change_broadcast
-AFTER INSERT ON public.rxdb_change
+CREATE OR REPLACE TRIGGER rx_change_broadcast
+AFTER INSERT ON public.rx_change
 REFERENCING NEW TABLE AS inserted
-FOR EACH STATEMENT EXECUTE FUNCTION public.rxdb_change_broadcast();
+FOR EACH STATEMENT EXECUTE FUNCTION public.rx_change_broadcast();
 
 -- ============================================
--- 远端身份（rxdb_backend，表在 01）
+-- 远端身份（rx_backend，表在 01）
 -- ============================================
--- 客户端把 rxdb_backend_id() 的返回值与拉取游标存在一起，同步前比对，对不上就停止同步。
+-- 客户端把 rx_backend_id() 的返回值与拉取游标存在一起，同步前比对，对不上就停止同步。
 -- 清空变更日志等于重建：id 可能从头计数（TRUNCATE ... RESTART IDENTITY），旧游标随之失效，
 -- 所以语句级 AFTER TRUNCATE 触发器换一个新身份。只 DELETE 不重置序列时游标仍然有效，不换。
--- 两个函数都是 SECURITY DEFINER：生产权限撤销了客户端对 rxdb_backend 的写权限。
-CREATE OR REPLACE FUNCTION public.rxdb_rotate_backend_id()
+-- 两个函数都是 SECURITY DEFINER：生产权限撤销了客户端对 rx_backend 的写权限。
+CREATE OR REPLACE FUNCTION public.rx_rotate_backend_id()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = pg_catalog, pg_temp
 AS $$
 BEGIN
-    UPDATE public.rxdb_backend
+    UPDATE public.rx_backend
     SET id = pg_catalog.gen_random_uuid(), "createdAt" = pg_catalog.now()
     WHERE singleton;
     RETURN NULL;
 END;
 $$;
 
-CREATE OR REPLACE TRIGGER rxdb_change_rotate_backend_id
-AFTER TRUNCATE ON public.rxdb_change
-FOR EACH STATEMENT EXECUTE FUNCTION public.rxdb_rotate_backend_id();
+CREATE OR REPLACE TRIGGER rx_change_rotate_backend_id
+AFTER TRUNCATE ON public.rx_change
+FOR EACH STATEMENT EXECUTE FUNCTION public.rx_rotate_backend_id();
 
-CREATE OR REPLACE FUNCTION public.rxdb_backend_id()
+CREATE OR REPLACE FUNCTION public.rx_backend_id()
 RETURNS uuid
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = pg_catalog, pg_temp
 AS $$
-    SELECT id FROM public.rxdb_backend WHERE singleton
+    SELECT id FROM public.rx_backend WHERE singleton
 $$;
 
-GRANT EXECUTE ON FUNCTION public.rxdb_backend_id() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_backend_id() TO anon, authenticated;
 
 -- ============================================
 -- 按授权分区的只读同步
 -- ============================================
-CREATE OR REPLACE FUNCTION public.rxdb_caller_buckets()
+CREATE OR REPLACE FUNCTION public.rx_caller_buckets()
 RETURNS text[]
 LANGUAGE sql
 STABLE
@@ -415,7 +425,9 @@ AS $$
     END
 $$;
 
-CREATE OR REPLACE FUNCTION public.rxdb_entity_sync_info(
+-- bucketColumn 是登记时记下的分区列的实际列名（rx_bucket，或改名之前建的表上的 rxdb_bucket）。
+-- 按区拉取以调用者身份执行、读不到登记表，经本函数拿到列名，不写死
+CREATE OR REPLACE FUNCTION public.rx_entity_sync_info(
     p_namespace text,
     p_entity text
 )
@@ -431,24 +443,26 @@ AS $$
                 'namespace', namespace,
                 'entity', entity,
                 'tableName', "tableName",
-                'bucketed', "bucketColumn" IS NOT NULL
+                'bucketed', "bucketColumn" IS NOT NULL,
+                'bucketColumn', "bucketColumn"
             )
-            FROM public.rxdb_sync_entity
+            FROM public.rx_sync_entity
             WHERE namespace = p_namespace AND entity = p_entity
         ),
         pg_catalog.jsonb_build_object(
             'namespace', p_namespace,
             'entity', p_entity,
             'tableName', NULL,
-            'bucketed', false
+            'bucketed', false,
+            'bucketColumn', NULL
         )
     )
 $$;
 
--- 一次问齐多个实体的登记信息（US-236）：同步状态统计与拉取每一轮问一次，不再逐个实体各打一次 rxdb_entity_sync_info。
--- p_entities 是 [{"namespace": …, "entity": …}]；结果按传入顺序，每一项就是 rxdb_entity_sync_info 的答案。
--- SECURITY INVOKER：登记表只经 rxdb_entity_sync_info 读，调用者对它没有执行权限时这里同样不能读
-CREATE OR REPLACE FUNCTION public.rxdb_entity_sync_infos(p_entities jsonb)
+-- 一次问齐多个实体的登记信息（US-236）：同步状态统计与拉取每一轮问一次，不再逐个实体各打一次 rx_entity_sync_info。
+-- p_entities 是 [{"namespace": …, "entity": …}]；结果按传入顺序，每一项就是 rx_entity_sync_info 的答案。
+-- SECURITY INVOKER：登记表只经 rx_entity_sync_info 读，调用者对它没有执行权限时这里同样不能读
+CREATE OR REPLACE FUNCTION public.rx_entity_sync_infos(p_entities jsonb)
 RETURNS jsonb
 LANGUAGE sql
 STABLE
@@ -457,7 +471,7 @@ SET search_path = pg_catalog, pg_temp
 AS $$
     SELECT COALESCE(
         pg_catalog.jsonb_agg(
-            public.rxdb_entity_sync_info(requested.item->>'namespace', requested.item->>'entity')
+            public.rx_entity_sync_info(requested.item->>'namespace', requested.item->>'entity')
             ORDER BY requested.position
         ),
         '[]'::jsonb
@@ -469,9 +483,9 @@ $$;
 -- 不是调用方自己推上去的日志条数，结果按传入顺序。
 -- p_probes 是 [{"namespace", "entity", "bucket"（未分区日志为 null）, "afterId", "excludeIds"}]，
 -- excludeIds 是调用方本地记着的、自己推上去的远端 id（推送回执写下的），落在范围里的不算。
--- SECURITY INVOKER：以调用方身份数，rxdb_change 的 RLS 只放行可读分区与 authenticated 的未分区日志，
--- 分区此刻已被撤销时数出 0，与直接数 rxdb_change 同口径。p_branch_ids 为 NULL 时数全部分支，与水位同口径。
-CREATE OR REPLACE FUNCTION public.rxdb_pending_change_counts(
+-- SECURITY INVOKER：以调用方身份数，rx_change 的 RLS 只放行可读分区与 authenticated 的未分区日志，
+-- 分区此刻已被撤销时数出 0，与直接数 rx_change 同口径。p_branch_ids 为 NULL 时数全部分支，与水位同口径。
+CREATE OR REPLACE FUNCTION public.rx_pending_change_counts(
     p_probes jsonb,
     p_branch_ids text[] DEFAULT NULL
 )
@@ -490,7 +504,7 @@ AS $$
     ) AS excluded
     CROSS JOIN LATERAL (
         SELECT pg_catalog.count(*)::integer AS count
-        FROM public.rxdb_change AS change
+        FROM public.rx_change AS change
         WHERE change.namespace = probe.item->>'namespace'
           AND change.entity = probe.item->>'entity'
           AND change.bucket IS NOT DISTINCT FROM (probe.item->>'bucket')
@@ -502,9 +516,9 @@ $$;
 
 -- 水位只算调用方会拉的分支（p_branch_ids，通常是当前分支及其祖先）。拉取按分支过滤，
 -- 别的分支写进同一个 bucket 的日志永远拉不下来；算进水位，客户端的游标就永远追不上，状态一直是「有更新」。
-DROP FUNCTION IF EXISTS public.rxdb_bucket_snapshot_point(text, text, text);
+DROP FUNCTION IF EXISTS public.rx_bucket_snapshot_point(text, text, text);
 
-CREATE OR REPLACE FUNCTION public.rxdb_bucket_snapshot_point(
+CREATE OR REPLACE FUNCTION public.rx_bucket_snapshot_point(
     p_namespace text,
     p_entity text,
     p_bucket text,
@@ -517,15 +531,15 @@ SECURITY DEFINER
 SET search_path = pg_catalog, pg_temp
 AS $$
 BEGIN
-    IF p_bucket IS NULL OR NOT (p_bucket = ANY(public.rxdb_caller_buckets())) THEN
+    IF p_bucket IS NULL OR NOT (p_bucket = ANY(public.rx_caller_buckets())) THEN
         RAISE EXCEPTION USING
             ERRCODE = 'insufficient_privilege',
-            MESSAGE = 'rxdb: bucket is not authorized for the current caller';
+            MESSAGE = 'rx: bucket is not authorized for the current caller';
     END IF;
 
     RETURN (
         SELECT COALESCE(MAX(id), 0)::integer
-        FROM public.rxdb_change
+        FROM public.rx_change
         WHERE namespace = p_namespace
           AND entity = p_entity
           AND bucket = p_bucket
@@ -534,7 +548,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.rxdb_selectable_columns(
+CREATE OR REPLACE FUNCTION public.rx_selectable_columns(
     p_namespace text,
     p_table text
 )
@@ -564,7 +578,7 @@ AS $$
       )
 $$;
 
-CREATE OR REPLACE FUNCTION public.rxdb_assert_snapshot_filter_columns(
+CREATE OR REPLACE FUNCTION public.rx_assert_snapshot_filter_columns(
     p_filter jsonb,
     p_columns text[]
 )
@@ -585,7 +599,7 @@ BEGIN
     FOR node IN SELECT value FROM pg_catalog.jsonb_array_elements(COALESCE(p_filter->'rules', '[]'::jsonb))
     LOOP
         IF node ? 'rules' THEN
-            PERFORM public.rxdb_assert_snapshot_filter_columns(node, p_columns);
+            PERFORM public.rx_assert_snapshot_filter_columns(node, p_columns);
             CONTINUE;
         END IF;
 
@@ -593,13 +607,13 @@ BEGIN
         IF field IS NULL OR NOT (field = ANY(p_columns)) THEN
             RAISE EXCEPTION USING
                 ERRCODE = 'insufficient_privilege',
-                MESSAGE = pg_catalog.format('rxdb: snapshot filter field %s is not readable by the current caller', field);
+                MESSAGE = pg_catalog.format('rx: snapshot filter field %s is not readable by the current caller', field);
         END IF;
     END LOOP;
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.rxdb_selectable_row_expression(
+CREATE OR REPLACE FUNCTION public.rx_selectable_row_expression(
     p_columns text[]
 )
 RETURNS text
@@ -637,7 +651,7 @@ $$;
 -- ============================================
 -- 基于持久变更快照的 Filter Sync
 -- ============================================
-CREATE OR REPLACE FUNCTION public.rxdb_jsonb_matches_rule(
+CREATE OR REPLACE FUNCTION public.rx_jsonb_matches_rule(
     p_document jsonb,
     p_rule jsonb
 )
@@ -781,7 +795,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.rxdb_jsonb_matches_filter(
+CREATE OR REPLACE FUNCTION public.rx_jsonb_matches_filter(
     p_document jsonb,
     p_filter jsonb
 )
@@ -808,8 +822,8 @@ BEGIN
         -- 规则值是 JSON null 时比较得 NULL：按不匹配算，与核心的 isEntityMatchWhere 一致。
         -- 不收成 false 的话，NOT NULL 仍是 NULL，and 组合会把它当成匹配
         v_matches := COALESCE(CASE
-            WHEN v_node ? 'rules' THEN public.rxdb_jsonb_matches_filter(p_document, v_node)
-            ELSE public.rxdb_jsonb_matches_rule(p_document, v_node)
+            WHEN v_node ? 'rules' THEN public.rx_jsonb_matches_filter(p_document, v_node)
+            ELSE public.rx_jsonb_matches_rule(p_document, v_node)
         END, false);
         IF v_combinator = 'and' AND NOT v_matches THEN
             RETURN false;
@@ -823,7 +837,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.rxdb_pull_changes(
+CREATE OR REPLACE FUNCTION public.rx_pull_changes(
     p_since_id integer,
     p_limit integer,
     p_namespace text,
@@ -831,14 +845,14 @@ CREATE OR REPLACE FUNCTION public.rxdb_pull_changes(
     p_branch_id text DEFAULT NULL,
     p_filter jsonb DEFAULT NULL
 )
-RETURNS SETOF public.rxdb_change
+RETURNS SETOF public.rx_change
 LANGUAGE sql
 STABLE
 SECURITY INVOKER
 SET search_path = pg_catalog, pg_temp
 AS $$
     SELECT change.*
-    FROM public.rxdb_change AS change
+    FROM public.rx_change AS change
     WHERE change.id > p_since_id
       AND change.namespace = p_namespace
       AND change.entity = p_entity
@@ -847,22 +861,22 @@ AS $$
       AND (
         p_filter IS NULL
         OR NOT change."snapshotComplete"
-        OR public.rxdb_jsonb_matches_filter(change."beforeData", p_filter)
-        OR public.rxdb_jsonb_matches_filter(change."afterData", p_filter)
+        OR public.rx_jsonb_matches_filter(change."beforeData", p_filter)
+        OR public.rx_jsonb_matches_filter(change."afterData", p_filter)
       )
     ORDER BY change.id ASC
     LIMIT GREATEST(p_limit, 0)
 $$;
 
 -- 拉取要求已登录（US-225）；anon 的执行权由生产权限脚本收回（Supabase 的默认权限会在建函数时授给 anon）
-GRANT EXECUTE ON FUNCTION public.rxdb_jsonb_matches_rule(jsonb, jsonb) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_jsonb_matches_filter(jsonb, jsonb) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_pull_changes(integer, integer, text, text, text, jsonb) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_selectable_columns(text, text) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_assert_snapshot_filter_columns(jsonb, text[]) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_selectable_row_expression(text[]) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_jsonb_matches_rule(jsonb, jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_jsonb_matches_filter(jsonb, jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_pull_changes(integer, integer, text, text, text, jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_selectable_columns(text, text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_assert_snapshot_filter_columns(jsonb, text[]) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_selectable_row_expression(text[]) TO anon, authenticated;
 
-CREATE OR REPLACE FUNCTION public.rxdb_pull_bucket_changes(
+CREATE OR REPLACE FUNCTION public.rx_pull_bucket_changes(
     p_since_id integer,
     p_limit integer,
     p_namespace text,
@@ -871,7 +885,7 @@ CREATE OR REPLACE FUNCTION public.rxdb_pull_bucket_changes(
     p_branch_id text DEFAULT NULL,
     p_filter jsonb DEFAULT NULL
 )
-RETURNS SETOF public.rxdb_change
+RETURNS SETOF public.rx_change
 LANGUAGE plpgsql
 STABLE
 SECURITY INVOKER
@@ -884,29 +898,29 @@ DECLARE
     v_row_expression text;
     v_id_type text;
 BEGIN
-    IF p_bucket IS NULL OR NOT (p_bucket = ANY(public.rxdb_caller_buckets())) THEN
+    IF p_bucket IS NULL OR NOT (p_bucket = ANY(public.rx_caller_buckets())) THEN
         RAISE EXCEPTION USING
             ERRCODE = 'insufficient_privilege',
-            MESSAGE = 'rxdb: bucket is not authorized for the current caller';
+            MESSAGE = 'rx: bucket is not authorized for the current caller';
     END IF;
 
-    SELECT info->>'tableName',
-           CASE WHEN (info->>'bucketed')::boolean THEN 'rxdb_bucket' ELSE NULL END
+    -- 分区列取登记时记下的实际列名（rx_bucket，或改名之前建的表上的 rxdb_bucket），不写死
+    SELECT info->>'tableName', info->>'bucketColumn'
     INTO v_table_name, v_bucket_column
-    FROM (SELECT public.rxdb_entity_sync_info(p_namespace, p_entity) AS info) AS entity_info;
+    FROM (SELECT public.rx_entity_sync_info(p_namespace, p_entity) AS info) AS entity_info;
 
     IF v_table_name IS NULL OR v_bucket_column IS NULL THEN
         RAISE EXCEPTION 'Entity %.% is not bucketed', p_namespace, p_entity;
     END IF;
 
-    v_columns := public.rxdb_selectable_columns(p_namespace, v_table_name);
+    v_columns := public.rx_selectable_columns(p_namespace, v_table_name);
     IF NOT ('id' = ANY(v_columns)) OR NOT (v_bucket_column = ANY(v_columns)) THEN
         RAISE EXCEPTION USING
             ERRCODE = 'insufficient_privilege',
-            MESSAGE = 'rxdb: id and bucket columns must be readable for bucket sync';
+            MESSAGE = 'rx: id and bucket columns must be readable for bucket sync';
     END IF;
-    PERFORM public.rxdb_assert_snapshot_filter_columns(p_filter, v_columns);
-    v_row_expression := public.rxdb_selectable_row_expression(v_columns);
+    PERFORM public.rx_assert_snapshot_filter_columns(p_filter, v_columns);
+    v_row_expression := public.rx_selectable_row_expression(v_columns);
 
     -- 当前行按 id 列自己的类型找：id::text 比文本用不上主键索引，每条日志都要扫一遍业务表；
     -- 文本还认不出同一个 id 的不同写法（大写的 uuid），会把还在的行当成已删除。
@@ -918,7 +932,7 @@ BEGIN
       AND attribute.attname = 'id'
       AND NOT attribute.attisdropped;
 
-    -- 复合类型按列位置匹配、不看列名：rxdb_change 的物理列序因部署而异（从旧版升级的库里 bucket
+    -- 复合类型按列位置匹配、不看列名：rx_change 的物理列序因部署而异（从旧版升级的库里 bucket
     -- 由 ADD COLUMN 追加在表尾）。所以不手写输出列，取整行再按列名覆盖要改的字段。
     RETURN QUERY EXECUTE pg_catalog.format($query$
         WITH scoped_changes AS (
@@ -929,11 +943,11 @@ BEGIN
                 CASE
                     WHEN change.type = 'DELETE' OR current_row.row_json IS NULL THEN 'DELETE'
                     WHEN $7 IS NOT NULL
-                         AND NOT public.rxdb_jsonb_matches_filter(current_row.row_json, $7)
+                         AND NOT public.rx_jsonb_matches_filter(current_row.row_json, $7)
                         THEN 'DELETE'
                     ELSE change.type
                 END AS effective_type
-            FROM public.rxdb_change AS change
+            FROM public.rx_change AS change
             LEFT JOIN LATERAL (
                 SELECT %1$s AS row_json
                 FROM %2$I.%3$I AS table_data
@@ -962,7 +976,7 @@ BEGIN
         ) AS scoped_row
         WHERE $7 IS NULL
            OR scoped_changes.effective_type = 'DELETE'
-           OR public.rxdb_jsonb_matches_filter(scoped_changes.row_json, $7)
+           OR public.rx_jsonb_matches_filter(scoped_changes.row_json, $7)
         ORDER BY scoped_changes.id ASC
         LIMIT GREATEST($2, 0)
     $query$, v_row_expression, p_namespace, v_table_name, v_bucket_column, v_id_type)
@@ -973,9 +987,9 @@ $$;
 -- 快照按 id 做 keyset 分页：每页一个语句快照，页与页之间别人删掉一行，OFFSET 会把后面的行整体左移，
 -- 恰好跨在页边界上的幸存行就被跳过。它的日志早于快照点，之后的增量永远不会补它。
 -- 「id 大于上一页最后一行」不受删除位移影响；页间插入的行日志晚于快照点，由增量补上。
-DROP FUNCTION IF EXISTS public.rxdb_pull_bucket_snapshot(text, text, text, jsonb, integer, integer);
+DROP FUNCTION IF EXISTS public.rx_pull_bucket_snapshot(text, text, text, jsonb, integer, integer);
 
-CREATE OR REPLACE FUNCTION public.rxdb_pull_bucket_snapshot(
+CREATE OR REPLACE FUNCTION public.rx_pull_bucket_snapshot(
     p_namespace text,
     p_entity text,
     p_bucket text,
@@ -997,29 +1011,29 @@ DECLARE
     v_id_type text;
     v_rows jsonb;
 BEGIN
-    IF p_bucket IS NULL OR NOT (p_bucket = ANY(public.rxdb_caller_buckets())) THEN
+    IF p_bucket IS NULL OR NOT (p_bucket = ANY(public.rx_caller_buckets())) THEN
         RAISE EXCEPTION USING
             ERRCODE = 'insufficient_privilege',
-            MESSAGE = 'rxdb: bucket is not authorized for the current caller';
+            MESSAGE = 'rx: bucket is not authorized for the current caller';
     END IF;
 
-    SELECT info->>'tableName',
-           CASE WHEN (info->>'bucketed')::boolean THEN 'rxdb_bucket' ELSE NULL END
+    -- 分区列取登记时记下的实际列名（rx_bucket，或改名之前建的表上的 rxdb_bucket），不写死
+    SELECT info->>'tableName', info->>'bucketColumn'
     INTO v_table_name, v_bucket_column
-    FROM (SELECT public.rxdb_entity_sync_info(p_namespace, p_entity) AS info) AS entity_info;
+    FROM (SELECT public.rx_entity_sync_info(p_namespace, p_entity) AS info) AS entity_info;
 
     IF v_table_name IS NULL OR v_bucket_column IS NULL THEN
         RAISE EXCEPTION 'Entity %.% is not bucketed', p_namespace, p_entity;
     END IF;
 
-    v_columns := public.rxdb_selectable_columns(p_namespace, v_table_name);
+    v_columns := public.rx_selectable_columns(p_namespace, v_table_name);
     IF NOT ('id' = ANY(v_columns)) OR NOT (v_bucket_column = ANY(v_columns)) THEN
         RAISE EXCEPTION USING
             ERRCODE = 'insufficient_privilege',
-            MESSAGE = 'rxdb: id and bucket columns must be readable for bucket sync';
+            MESSAGE = 'rx: id and bucket columns must be readable for bucket sync';
     END IF;
-    PERFORM public.rxdb_assert_snapshot_filter_columns(p_filter, v_columns);
-    v_row_expression := public.rxdb_selectable_row_expression(v_columns);
+    PERFORM public.rx_assert_snapshot_filter_columns(p_filter, v_columns);
+    v_row_expression := public.rx_selectable_row_expression(v_columns);
 
     -- 游标按 id 列自己的类型比较，与 ORDER BY 同一个序（整数 id 按文本比较时 '10' < '9'）
     SELECT pg_catalog.format_type(attribute.atttypid, attribute.atttypmod)
@@ -1036,7 +1050,7 @@ BEGIN
              FROM %2$I.%3$I AS table_data
              WHERE table_data.%4$I::text = $1
                AND ($3 IS NULL OR table_data.id > $3::%5$s)
-               AND ($2 IS NULL OR public.rxdb_jsonb_matches_filter(%1$s, $2))
+               AND ($2 IS NULL OR public.rx_jsonb_matches_filter(%1$s, $2))
              ORDER BY table_data.id
              LIMIT GREATEST($4, 0)
          ) AS row_data',
@@ -1047,18 +1061,18 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.rxdb_caller_buckets() TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_entity_sync_info(text, text) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_entity_sync_infos(jsonb) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_bucket_snapshot_point(text, text, text, text[]) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_pending_change_counts(jsonb, text[]) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_pull_bucket_changes(integer, integer, text, text, text, text, jsonb) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.rxdb_pull_bucket_snapshot(text, text, text, jsonb, text, integer) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_caller_buckets() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_entity_sync_info(text, text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_entity_sync_infos(jsonb) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_bucket_snapshot_point(text, text, text, text[]) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_pending_change_counts(jsonb, text[]) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_pull_bucket_changes(integer, integer, text, text, text, text, jsonb) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_pull_bucket_snapshot(text, text, text, jsonb, text, integer) TO anon, authenticated;
 
 -- ============================================
 -- 启用 AiaoRX 同步的辅助函数
 -- ============================================
-CREATE OR REPLACE FUNCTION public.rxdb_enable_sync_for_table(
+CREATE OR REPLACE FUNCTION public.rx_enable_sync_for_table(
     p_table_name text,
     p_namespace text DEFAULT 'public',
     p_entity_name text DEFAULT NULL
@@ -1070,6 +1084,8 @@ AS $$
 DECLARE
     v_entity_name text;
     v_has_updated_at boolean;
+    v_bucket_columns text[];
+    v_bucket_column text;
     v_has_bucket_column boolean;
     v_was_bucketed boolean;
 BEGIN
@@ -1079,17 +1095,25 @@ BEGIN
         v_entity_name := p_entity_name;
     END IF;
 
-    SELECT EXISTS (
-        SELECT 1
-        FROM information_schema.columns
-        WHERE table_schema = p_namespace
-          AND table_name = p_table_name
-          AND column_name = 'rxdb_bucket'
-    ) INTO v_has_bucket_column;
+    -- 分区列：新表用 rx_bucket；0.0.29 改名之前建的分区表上是 rxdb_bucket（用户表上的生成列，被 RLS、视图与
+    -- 日志快照引用，不随改名改）。两个名字都认，登记表记下实际列名，触发器与按区拉取都按它读；两列并存时拒绝
+    SELECT pg_catalog.array_agg(column_name::text)
+    INTO v_bucket_columns
+    FROM information_schema.columns
+    WHERE table_schema = p_namespace
+      AND table_name = p_table_name
+      AND column_name IN ('rx_bucket', 'rxdb_bucket');
+
+    IF pg_catalog.cardinality(v_bucket_columns) > 1 THEN
+        RAISE EXCEPTION 'rx: %.% has both rx_bucket and rxdb_bucket, keep a single bucket column', p_namespace, p_table_name
+            USING ERRCODE = 'invalid_table_definition';
+    END IF;
+    v_bucket_column := v_bucket_columns[1];
+    v_has_bucket_column := v_bucket_column IS NOT NULL;
 
     SELECT COALESCE("bucketColumn" IS NOT NULL, false)
     INTO v_was_bucketed
-    FROM public.rxdb_sync_entity
+    FROM public.rx_sync_entity
     WHERE namespace = p_namespace AND entity = v_entity_name;
     v_was_bucketed := COALESCE(v_was_bucketed, false);
 
@@ -1102,12 +1126,12 @@ BEGIN
           AND column_name = 'updatedAt'
     ) INTO v_has_updated_at;
 
-    INSERT INTO public.rxdb_sync_entity (namespace, entity, "tableName", "bucketColumn", "updatedAt")
+    INSERT INTO public.rx_sync_entity (namespace, entity, "tableName", "bucketColumn", "updatedAt")
     VALUES (
         p_namespace,
         v_entity_name,
         p_table_name,
-        CASE WHEN v_has_bucket_column THEN 'rxdb_bucket' ELSE NULL END,
+        v_bucket_column,
         pg_catalog.now()
     )
     ON CONFLICT (namespace, entity) DO UPDATE SET
@@ -1117,12 +1141,12 @@ BEGIN
 
     IF v_has_bucket_column THEN
         IF NOT v_was_bucketed THEN
-            DELETE FROM public.rxdb_change
+            DELETE FROM public.rx_change
             WHERE namespace = p_namespace AND entity = v_entity_name;
         ELSE
-            DELETE FROM public.rxdb_change
+            DELETE FROM public.rx_change
             WHERE namespace = p_namespace AND entity = v_entity_name AND bucket IS NULL;
-            UPDATE public.rxdb_change
+            UPDATE public.rx_change
             SET patch = NULL,
                 "inversePatch" = NULL,
                 "beforeData" = NULL,
@@ -1141,17 +1165,17 @@ BEGIN
     -- 和 auth/realtime 后台 DDL 互锁的机会。
     IF v_has_updated_at THEN
         EXECUTE pg_catalog.format('
-            CREATE OR REPLACE TRIGGER rxdb_timestamp_trigger
+            CREATE OR REPLACE TRIGGER rx_timestamp_trigger
             BEFORE UPDATE ON %I.%I
-            FOR EACH ROW EXECUTE FUNCTION public.rxdb_update_timestamp_trigger();
+            FOR EACH ROW EXECUTE FUNCTION public.rx_update_timestamp_trigger();
         ', p_namespace, p_table_name);
     END IF;
 
     -- 3. 创建变更日志触发器 (AFTER I/U/D)
     EXECUTE pg_catalog.format('
-        CREATE OR REPLACE TRIGGER rxdb_sync_trigger
+        CREATE OR REPLACE TRIGGER rx_sync_trigger
         AFTER INSERT OR UPDATE OR DELETE ON %I.%I
-        FOR EACH ROW EXECUTE FUNCTION public.rxdb_log_change_trigger(%L, %L);
+        FOR EACH ROW EXECUTE FUNCTION public.rx_log_change_trigger(%L, %L);
     ', p_namespace, p_table_name, p_namespace, v_entity_name);
 END;
 $$;
@@ -1160,11 +1184,11 @@ $$;
 -- 非 main 分支的所有者（US-225，表在 01）
 -- ============================================
 -- 已有所有者：必须是调用者。没有所有者：分支已有日志或登记（所有者表出现之前的旧数据）就拒绝，
--- 要求先在 rxdb_branch_owner 补登；否则由调用者认领。并发认领同一分支时，唯一键让后到的一方
+-- 要求先在 rx_branch_owner 补登；否则由调用者认领。并发认领同一分支时，唯一键让后到的一方
 -- 等先到的事务结束，再按其结果判定。
--- 只被 rxdb_enable_sync_for_branch 与 rxdb_insert_changes 调用，两者都是 SECURITY DEFINER，
+-- 只被 rx_enable_sync_for_branch 与 rx_insert_changes 调用，两者都是 SECURITY DEFINER，
 -- 不授给任何客户端角色。
-CREATE OR REPLACE FUNCTION public.rxdb_claim_branch(p_branch_id text)
+CREATE OR REPLACE FUNCTION public.rx_claim_branch(p_branch_id text)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -1177,36 +1201,36 @@ BEGIN
     IF v_caller IS NULL THEN
         RAISE EXCEPTION USING
             ERRCODE = 'insufficient_privilege',
-            MESSAGE = pg_catalog.format('rxdb: writing branch %s requires an authenticated user', p_branch_id);
+            MESSAGE = pg_catalog.format('rx: writing branch %s requires an authenticated user', p_branch_id);
     END IF;
 
-    SELECT "ownerId" INTO v_owner FROM public.rxdb_branch_owner WHERE "branchId" = p_branch_id;
+    SELECT "ownerId" INTO v_owner FROM public.rx_branch_owner WHERE "branchId" = p_branch_id;
 
     IF NOT FOUND THEN
-        IF EXISTS (SELECT 1 FROM public.rxdb_branch WHERE id = p_branch_id)
-            OR EXISTS (SELECT 1 FROM public.rxdb_change WHERE "branchId" = p_branch_id) THEN
+        IF EXISTS (SELECT 1 FROM public.rx_branch WHERE id = p_branch_id)
+            OR EXISTS (SELECT 1 FROM public.rx_change WHERE "branchId" = p_branch_id) THEN
             RAISE EXCEPTION USING
                 ERRCODE = 'insufficient_privilege',
-                MESSAGE = pg_catalog.format('rxdb: branch %s has no owner', p_branch_id),
-                HINT = 'Assign its owner in public.rxdb_branch_owner before writing to it.';
+                MESSAGE = pg_catalog.format('rx: branch %s has no owner', p_branch_id),
+                HINT = 'Assign its owner in public.rx_branch_owner before writing to it.';
         END IF;
 
-        INSERT INTO public.rxdb_branch_owner ("branchId", "ownerId")
+        INSERT INTO public.rx_branch_owner ("branchId", "ownerId")
         VALUES (p_branch_id, v_caller)
         ON CONFLICT ("branchId") DO NOTHING;
 
-        SELECT "ownerId" INTO v_owner FROM public.rxdb_branch_owner WHERE "branchId" = p_branch_id;
+        SELECT "ownerId" INTO v_owner FROM public.rx_branch_owner WHERE "branchId" = p_branch_id;
     END IF;
 
     IF v_owner IS DISTINCT FROM v_caller THEN
         RAISE EXCEPTION USING
             ERRCODE = 'insufficient_privilege',
-            MESSAGE = pg_catalog.format('rxdb: branch %s belongs to another user', p_branch_id);
+            MESSAGE = pg_catalog.format('rx: branch %s belongs to another user', p_branch_id);
     END IF;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.rxdb_claim_branch(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.rx_claim_branch(text) FROM PUBLIC, anon, authenticated;
 
 -- ============================================
 -- 分支同步函数
@@ -1217,7 +1241,7 @@ REVOKE ALL ON FUNCTION public.rxdb_claim_branch(text) FROM PUBLIC, anon, authent
 --   2. 不修改远程已存在分支的 activated 属性
 --   3. 只能登记或改写调用者拥有的分支，第一次登记即认领（US-225）
 -- ============================================
-CREATE OR REPLACE FUNCTION public.rxdb_enable_sync_for_branch(
+CREATE OR REPLACE FUNCTION public.rx_enable_sync_for_branch(
     p_branches jsonb DEFAULT '[]'::jsonb
 )
 RETURNS jsonb
@@ -1242,17 +1266,17 @@ BEGIN
             CONTINUE;
         END IF;
 
-        -- 规则 3: 先认领或校验所有者，再动 rxdb_branch（认领要看分支此刻是否已有登记）
-        PERFORM public.rxdb_claim_branch(v_id);
+        -- 规则 3: 先认领或校验所有者，再动 rx_branch（认领要看分支此刻是否已有登记）
+        PERFORM public.rx_claim_branch(v_id);
 
         -- 规则 2: 查询远程是否已存在该分支，保留其 activated 值
         SELECT activated INTO v_existing_activated
-        FROM public.rxdb_branch
+        FROM public.rx_branch
         WHERE id = v_id;
 
         IF FOUND THEN
             -- 远程已存在：更新除 activated 以外的字段
-            UPDATE public.rxdb_branch
+            UPDATE public.rx_branch
             SET
                 "fromChangeId" = (item->>'fromChangeId')::integer,
                 "parentId" = item->>'parentId',
@@ -1260,7 +1284,7 @@ BEGIN
             WHERE id = v_id;
         ELSE
             -- 远程不存在：插入新分支，activated 设为 false
-            INSERT INTO public.rxdb_branch (
+            INSERT INTO public.rx_branch (
                 id, activated, "fromChangeId", "parentId", "createdAt", "updatedAt"
             ) VALUES (
                 v_id,
@@ -1283,4 +1307,4 @@ END;
 $$;
 
 -- 授权：登记分支要求已登录（anon 的执行权由生产权限脚本收回）
-GRANT EXECUTE ON FUNCTION public.rxdb_enable_sync_for_branch(jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_enable_sync_for_branch(jsonb) TO authenticated;

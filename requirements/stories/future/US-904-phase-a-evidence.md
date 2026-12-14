@@ -23,7 +23,7 @@
 | Chromium | 150.0.7871.224                             | 152.0.7977.54                                   |
 | Node     | 24.18.1（Electron 内置，非工作区 Node 26） | 24.18.1                                         |
 | 平台     | darwin arm64 (Darwin 25.5.0)               | darwin arm64 + linux arm64（noble 容器 + Xvfb） |
-| 扩展     | `RxDB DevTools`，`manifest_version: 3`     | 同左                                            |
+| 扩展     | `AiaoRx DevTools`，`manifest_version: 3`     | 同左                                            |
 
 ```bash
 # 门禁（推荐）：自动构建扩展产物后跑断言
@@ -60,7 +60,7 @@ fixture：
 
 ```json
 {
-  "extension": { "id": "ijimdocfmeklgilcgckfhhphpaemdleh", "name": "RxDB DevTools", "manifestVersion": 3 },
+  "extension": { "id": "ijimdocfmeklgilcgckfhhphpaemdleh", "name": "AiaoRx DevTools", "manifestVersion": 3 },
   "serviceWorkers": [
     {
       "scriptUrl": "chrome-extension://ijimdocfmeklgilcgckfhhphpaemdleh/service-worker-loader.js",
@@ -80,10 +80,10 @@ AiaoRX panel 真实出现在 DevTools **主** tab 条中。tab 元素的 id 才�
 ```text
 tab-elements | tab-console | tab-sources | tab-network | tab-timeline | tab-heap-profiler
 | tab-resources | tab-security | tab-lighthouse | tab-chrome-recorder
-| tab-chrome-extension://<扩展 id>RxDB
+| tab-chrome-extension://<扩展 id>AiaoRx
 ```
 
-按「下一个面板」快捷键循环 10 次后选中项为 `RxDB`，真实面板文档加载：
+按「下一个面板」快捷键循环 10 次后选中项为 `AiaoRx`，真实面板文档加载：
 
 ```text
 devtools://devtools/bundled/devtools_app.html?remoteBase=…

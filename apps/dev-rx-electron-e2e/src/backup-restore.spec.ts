@@ -37,7 +37,7 @@ const CROSS_OS_PLATFORMS: readonly NodeJS.Platform[] = ['linux', 'darwin', 'win3
 const archiveName = (platform: NodeJS.Platform, adapter: string): string => `${platform}-${adapter}.rx-backup`;
 
 /** 探针键，与 `backup-probe.ts` 的 `BACKUP_PROBE_KEY` 一致；写死的理由同 `packaged-app.ts` 的 `HIDE_WINDOW_ENV`。 */
-const PROBE_KEY = '__aiaoRxdbBackupProbe__';
+const PROBE_KEY = '__aiaoRxBackupProbe__';
 
 /** 与 `main.utils.ts` 的 `BACKUP_PROBE_ENV` 一致。 */
 const PROBE_ENV = 'DEV_RX_BACKUP_PROBE';
@@ -54,8 +54,8 @@ interface Backend {
 
 /** 两个桌面后端；落盘位置的出处见 `desktop-persistence.spec.ts` 与 `desktop-persistence-pglite.spec.ts`。 */
 const BACKENDS: readonly Backend[] = [
-  { adapter: 'sqlite-electron', env: {}, dataPath: join('rxdb-data', 'desktop_demo@0_1.sqlite3') },
-  { adapter: 'pglite-electron', env: { DEV_RX_PGLITE: '1' }, dataPath: join('rxdb-pglite', 'desktop_demo_pg') }
+  { adapter: 'sqlite-electron', env: {}, dataPath: join('rx-data', 'desktop_demo@0_1.sqlite3') },
+  { adapter: 'pglite-electron', env: { DEV_RX_PGLITE: '1' }, dataPath: join('rx-pglite', 'desktop_demo_pg') }
 ];
 
 type ProbeOutcome =

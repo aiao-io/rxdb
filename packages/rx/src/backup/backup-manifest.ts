@@ -44,6 +44,9 @@ const literalAt = <T>(node: Json, key: string, field: string, expected: T): T =>
   return expected;
 };
 
+/** 归档的系统 schema 版本能恢复的下界：0.0.28 发布的值；更旧的升级路径不可达。 */
+const RESTORABLE_SYSTEM_SCHEMA_MIN = 7;
+
 const stringListAt = (node: Json, key: string, field: string): string[] => {
   const value = node[key];
   if (!Array.isArray(value) || !value.every(item => typeof item === 'string')) throw invalid(field, value);
@@ -168,7 +171,14 @@ export const assertAiaoRxBackupCompatible = (
     ['schemaFingerprint', expected.schemaFingerprint, manifest.schemaFingerprint]
   ];
   for (const [field, want, got] of pairs) {
-    if (want !== got) throw mismatch(field, want, got);
+    // 系统 schema 版本不要求严格相等：[0.0.28 的 7, 目标] 内的归档恢复出旧结构的库，首次 connect() 时升级。
+    // 变更编码版本没有升级阶梯（旧客户端读不懂新负载），仍严格相等。
+    const ok =
+      field === 'rx.systemSchemaVersion' ?
+        want === got ||
+        (typeof got === 'number' && typeof want === 'number' && got >= RESTORABLE_SYSTEM_SCHEMA_MIN && got < want)
+      : want === got;
+    if (!ok) throw mismatch(field, want, got);
   }
   const { constraintFingerprint } = manifest;
   if (constraintFingerprint !== undefined && constraintFingerprint !== expected.constraintFingerprint) {

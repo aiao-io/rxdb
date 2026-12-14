@@ -9,7 +9,7 @@ import {
   type ChangeRecordEvent,
   DEFAULT_BATCH_TIMEOUT,
   describeSqliteDatabase,
-  FTS_BIGRAM_SQL_FUNCTION,
+  FTS_BIGRAM_SQL_FUNCTION_NAMES,
   get_cached_regexp,
   indexTextForFts,
   MAX_BATCH_WAIT_MS,
@@ -514,11 +514,15 @@ function registerCustomFunctions(sqlite: SQLiteAPI, db: number): void {
     const flags = values.length > 3 ? sqlite.value_text(values[3]) : '';
     sqlite.result(context, text.replace(get_cached_regexp(pattern, flags), replacement));
   });
-  // `rxdb_fts_bigram(text)`：FTS5 写入侧的 CJK bigram 变换，由
+  // `rx_fts_bigram(text)`：FTS5 写入侧的 CJK bigram 变换，由
   // `@aiao/rx-plugin-search` 生成的 trigger 与 backfill SQL 调用。
   // 实现取自 `@aiao/rx-adapter-sqlite-core`，与查询侧 `compileCjkToken` 同源——
   // 两侧切分方式只要不一致，索引就整体失配。NULL 原样返回，非 CJK 文本零改动。
-  sqlite.create_function(db, FTS_BIGRAM_SQL_FUNCTION, 1, SQLITE_UTF8 | SQLITE_DETERMINISTIC, 0, (context, values) => {
-    sqlite.result(context, indexTextForFts(sqlite.value_text(values[0])));
-  });
+  // 改名之前的旧函数名用同一份实现一并注册（FTS_BIGRAM_SQL_FUNCTION_NAMES）：升级过来的库里已落盘的
+  // FTS trigger 按旧名调用，只注册现名的话之后每次业务写入都报 `no such function`。
+  for (const name of FTS_BIGRAM_SQL_FUNCTION_NAMES) {
+    sqlite.create_function(db, name, 1, SQLITE_UTF8 | SQLITE_DETERMINISTIC, 0, (context, values) => {
+      sqlite.result(context, indexTextForFts(sqlite.value_text(values[0])));
+    });
+  }
 }

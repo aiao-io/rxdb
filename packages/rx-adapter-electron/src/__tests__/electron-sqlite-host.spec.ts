@@ -35,7 +35,7 @@ const execute = async (sessionId: string, sql: string, bindings: unknown[] = [])
 };
 
 beforeEach(() => {
-  workspace = mkdtempSync(join(tmpdir(), 'rxdb-desktop-host-'));
+  workspace = mkdtempSync(join(tmpdir(), 'rx-desktop-host-'));
   changes = [];
   host = createElectronSqliteHost({
     resolveDatabasePath: databaseName => join(workspace, databaseName),
@@ -257,15 +257,15 @@ describe('version', () => {
 describe('change notification', () => {
   it('tags each change with the session it belongs to', async () => {
     const sessionId = await openSession();
-    await execute(sessionId, 'CREATE TABLE "rxdb$rxdb_change" (id INTEGER PRIMARY KEY, payload TEXT)');
-    await execute(sessionId, 'INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    await execute(sessionId, 'CREATE TABLE "rx$rx_change" (id INTEGER PRIMARY KEY, payload TEXT)');
+    await execute(sessionId, 'INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await vi.waitFor(() => {
       expect(changes).toHaveLength(1);
     });
     expect(changes[0]).toMatchObject({
       kind: 'change',
       sessionId,
-      event: { type: SQLiteChangeType.SQLITE_INSERT, tableName: 'rxdb$rxdb_change', rowIds: [1n] }
+      event: { type: SQLiteChangeType.SQLITE_INSERT, tableName: 'rx$rx_change', rowIds: [1n] }
     });
   });
 
@@ -273,10 +273,10 @@ describe('change notification', () => {
   it('keeps delivering to the sessions that are still open', async () => {
     const first = await openSession();
     const second = await openSession();
-    await execute(first, 'CREATE TABLE "rxdb$rxdb_change" (id INTEGER PRIMARY KEY, payload TEXT)');
+    await execute(first, 'CREATE TABLE "rx$rx_change" (id INTEGER PRIMARY KEY, payload TEXT)');
     await host.handle({ kind: 'close', sessionId: first });
     changes.length = 0;
-    await execute(second, 'INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    await execute(second, 'INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await vi.waitFor(() => {
       expect(changes).toHaveLength(1);
     });
@@ -297,12 +297,12 @@ describe('change notification', () => {
     await failing.handle({
       kind: 'execute',
       sessionId,
-      sql: 'CREATE TABLE "rxdb$rxdb_change" (id INTEGER PRIMARY KEY, payload TEXT)'
+      sql: 'CREATE TABLE "rx$rx_change" (id INTEGER PRIMARY KEY, payload TEXT)'
     });
     const write = await failing.handle({
       kind: 'execute',
       sessionId,
-      sql: `INSERT INTO "rxdb$rxdb_change" (payload) VALUES ('x')`
+      sql: `INSERT INTO "rx$rx_change" (payload) VALUES ('x')`
     });
     expect(write.kind).toBe('execute');
     await vi.waitFor(() => {
@@ -328,12 +328,12 @@ describe('change notification', () => {
     await failing.handle({
       kind: 'execute',
       sessionId,
-      sql: 'CREATE TABLE "rxdb$rxdb_change" (id INTEGER PRIMARY KEY, payload TEXT)'
+      sql: 'CREATE TABLE "rx$rx_change" (id INTEGER PRIMARY KEY, payload TEXT)'
     });
     const write = await failing.handle({
       kind: 'execute',
       sessionId,
-      sql: `INSERT INTO "rxdb$rxdb_change" (payload) VALUES ('x')`
+      sql: `INSERT INTO "rx$rx_change" (payload) VALUES ('x')`
     });
     expect(write.kind).toBe('execute');
     await vi.waitFor(() => {
@@ -343,7 +343,7 @@ describe('change notification', () => {
     const next = await failing.handle({
       kind: 'execute',
       sessionId,
-      sql: `SELECT count(*) FROM "rxdb$rxdb_change"`
+      sql: `SELECT count(*) FROM "rx$rx_change"`
     });
     expect(next).toMatchObject({ kind: 'execute', result: { results: [{ rows: [[1]] }] } });
     failing.closeAll();
@@ -359,15 +359,15 @@ describe('change notification', () => {
  */
 describe('mute', () => {
   const createChangeTable = (sessionId: string): Promise<SqliteResult> =>
-    execute(sessionId, 'CREATE TABLE IF NOT EXISTS "rxdb$rxdb_change" (id INTEGER PRIMARY KEY, payload TEXT)');
+    execute(sessionId, 'CREATE TABLE IF NOT EXISTS "rx$rx_change" (id INTEGER PRIMARY KEY, payload TEXT)');
 
   it('pushes nothing for a muted session until it is unmuted', async () => {
     const sessionId = await openSession();
     await createChangeTable(sessionId);
     expect(await host.handle({ kind: 'mute', sessionId, muted: true })).toEqual({ kind: 'mute' });
-    await execute(sessionId, 'INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['restored']);
+    await execute(sessionId, 'INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['restored']);
     expect(await host.handle({ kind: 'mute', sessionId, muted: false })).toEqual({ kind: 'mute' });
-    await execute(sessionId, 'INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['live']);
+    await execute(sessionId, 'INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['live']);
     await vi.waitFor(() => {
       expect(changes).toHaveLength(1);
     });
@@ -380,8 +380,8 @@ describe('mute', () => {
     const other = await openSession();
     await createChangeTable(restoring);
     await host.handle({ kind: 'mute', sessionId: restoring, muted: true });
-    await execute(restoring, 'INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['restored']);
-    await execute(other, 'INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['live']);
+    await execute(restoring, 'INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['restored']);
+    await execute(other, 'INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['live']);
     await vi.waitFor(() => {
       expect(changes).toHaveLength(1);
     });

@@ -44,7 +44,7 @@ try {
   const historyRows = () =>
     surgery(session, async db => {
       const [row] = await db.shell.rows(
-        'SELECT COUNT(*), COALESCE(SUM(length(patch)), 0) FROM "rxdb$rxdb_change" WHERE entity = ?',
+        'SELECT COUNT(*), COALESCE(SUM(length(patch)), 0) FROM "rx$rx_change" WHERE entity = ?',
         ['SystemPreference']
       );
       return { preferenceRows: await db.count(PREFERENCES), changeRows: row[0], patchCharacters: row[1] };

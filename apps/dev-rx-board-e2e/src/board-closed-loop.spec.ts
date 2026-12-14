@@ -288,7 +288,7 @@ test('AC#8：恢复损坏归档拒绝且原库可继续使用', async ({ boardPa
 
   // 外壳恢复入口选择损坏文件（不是归档的字节）；已有看板先确认
   await page.getByTestId('restore-file-menu').setInputFiles({
-    name: 'broken.rxdb',
+    name: 'broken.rx',
     mimeType: 'application/octet-stream',
     buffer: Buffer.from('this is not an archive')
   });

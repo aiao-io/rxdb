@@ -49,9 +49,9 @@ it('外壳配置是稳定引用；实例工厂按外壳分配的库名建 sqlite
   expect(first.adapterName).toBe('sqlite-wasm');
   expect(first.seed).toBe(seedReleaseBoardDataset);
 
-  first.createAiaoRx('rxdb-board-restore-0');
+  first.createAiaoRx('rx-board-restore-0');
   expect(state.constructed).toEqual([
-    expect.objectContaining({ dbName: 'rxdb-board-restore-0', entities: [Board, Column, Task, BoardLabel, TaskLabel] })
+    expect.objectContaining({ dbName: 'rx-board-restore-0', entities: [Board, Column, Task, BoardLabel, TaskLabel] })
   ]);
   expect(state.plugins).toHaveLength(2);
   expect(state.adapters).toEqual([['sqlite-wasm', { options: { vfs: 'idb' } }]]);

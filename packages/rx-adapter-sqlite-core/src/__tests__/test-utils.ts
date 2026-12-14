@@ -33,7 +33,7 @@ import { generateSwitchBranchSql } from '../version/switch_branch.js';
  * RTree 的 `_node`/`_rowid`/`_parent` 会被当普通表 DELETE 掉，直接损坏 R 树索引结构。
  *
  * 只清业务表与 `rx$` 系统表，**不碰 `sqlite_*` 内部表**。尤其不能重置 `sqlite_sequence`：
- * `rxdb$rxdb_change.id` 是 `INTEGER PRIMARY KEY AUTOINCREMENT`，产品契约是**单调递增、
+ * `rx$rx_change.id` 是 `INTEGER PRIMARY KEY AUTOINCREMENT`，产品契约是**单调递增、
  * 删行也不回收 id**，身份缓存（identity map）按 id 认实体正是建立在这条契约上。
  *
  * 重置序列会让每个测试的变更 id 都从 1 重来，于是同一个 id 在一个进程里指代不同的记录：
@@ -170,7 +170,7 @@ export const SUITE_DEADLINE_MS = 30_000;
  * `adapter.query` 装 spy」的断言会把这些后台查询算到被测调用头上，表现为调用次数按机器负载
  * 偶发偏多（`findByRowIds ...` 那几条用例的假红即出自此处）。
  *
- * 判据取「`rxdb$rxdb_change` 那条通知已处理完」：变更行由业务表的 AFTER 触发器写出，
+ * 判据取「`rx$rx_change` 那条通知已处理完」：变更行由业务表的 AFTER 触发器写出，
  * 它的通知总排在业务表之后；而适配器查询队列并发度为 1，等到它的终结事件到达时，
  * 业务表那条任务的回库查询早已出队完成。末尾再压一条空查询，走完两条任务尾部剩余的微任务。
  *
@@ -186,7 +186,7 @@ export const settle_change_notifications = async (
 ): Promise<void> => {
   let changeTableEvents = 0;
   const listener = (event: EntityLocalCreatedEvent) => {
-    if (event.entities.some(entity => entity.namespace === 'rxdb' && entity.entity === 'RxDBChange')) {
+    if (event.entities.some(entity => entity.namespace === 'rx' && entity.entity === 'AiaoRxChange')) {
       changeTableEvents += 1;
     }
   };

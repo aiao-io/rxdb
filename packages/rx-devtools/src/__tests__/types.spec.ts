@@ -43,7 +43,7 @@ describe('types', () => {
       ['PING', null],
       ['CLEAR', null],
       ['DISCONNECT', null],
-      ['DISCONNECT_RXDB', { requestId: 'request-1' }],
+      ['DISCONNECT_RX', { requestId: 'request-1' }],
       ['INSPECT_DB', null],
       ['QUERY_ENTITY', { entityName: 'User' }],
       ['QUERY_ENTITY', { entityName: 'User', limit: 1 }],
@@ -280,9 +280,9 @@ describe('types', () => {
       ['PING', 'ping'],
       ['CLEAR', undefined],
       ['DISCONNECT', false],
-      ['DISCONNECT_RXDB', null],
-      ['DISCONNECT_RXDB', { requestId: '' }],
-      ['DISCONNECT_RXDB', { requestId: 'request-1', extra: true }],
+      ['DISCONNECT_RX', null],
+      ['DISCONNECT_RX', { requestId: '' }],
+      ['DISCONNECT_RX', { requestId: 'request-1', extra: true }],
       ['INSPECT_DB', {}],
       ['QUERY_ENTITY', null],
       ['QUERY_ENTITY', { entityName: '' }],
@@ -349,7 +349,7 @@ describe('types', () => {
       const ping = createMessage('PING', 'devtools-to-page', null, 3);
       const clear = createMessage('CLEAR', 'devtools-to-page', null, 5);
       const disconnect = createMessage('DISCONNECT', 'page-to-devtools', null, 6);
-      const disconnectAiaoRx = createMessage('DISCONNECT_RXDB', 'devtools-to-page', { requestId: 'req-1' }, 7);
+      const disconnectAiaoRx = createMessage('DISCONNECT_RX', 'devtools-to-page', { requestId: 'req-1' }, 7);
       const disconnectAiaoRxResult = createMessage(
         'DISCONNECT_RX_RESULT',
         'page-to-devtools',
@@ -362,7 +362,7 @@ describe('types', () => {
       expect(ping.type).toBe('PING');
       expect(clear.type).toBe('CLEAR');
       expect(disconnect.type).toBe('DISCONNECT');
-      expect(disconnectAiaoRx.type).toBe('DISCONNECT_RXDB');
+      expect(disconnectAiaoRx.type).toBe('DISCONNECT_RX');
       expect(disconnectAiaoRxResult.type).toBe('DISCONNECT_RX_RESULT');
     });
 

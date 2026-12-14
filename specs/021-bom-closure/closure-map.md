@@ -28,7 +28,7 @@ BOM共享合计51/51，独立BOM demo24/24（新增联产及原23条）通过。
 
 | 包                     |  语句 |  分支 |  函数 |    行 | 门槛 |
 | ---------------------- | ----: | ----: | ----: | ----: | ---: |
-| rxdb                   | 95.56 | 92.29 | 96.16 | 96.27 |   90 |
+| AiaoRX                   | 95.56 | 92.29 | 96.16 | 96.27 |   90 |
 | rx-adapter-sqlite-core | 94.79 | 90.09 | 93.78 | 95.92 |   80 |
 | rx-adapter-pglite      | 94.99 | 87.53 | 94.32 | 96.47 |   80 |
 | rx-plugin-bom          | 95.05 | 85.72 | 96.21 | 96.56 |   80 |
@@ -37,7 +37,7 @@ BOM共享合计51/51，独立BOM demo24/24（新增联产及原23条）通过。
 | rx-plugin-bom-vue      |   100 | 97.36 |   100 |   100 |   80 |
 | rx-plugin-search       | 93.50 | 84.80 | 96.80 | 94.70 |   80 |
 
-正式证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）。每包分别执行一次`pnpm nx run @aiao/source:audit-coverage --args='--projects=<name> --check'`，共8次；Nx23会拆逗号args列表，早期`bom-final-coverage-audit.log`仅评估rxdb一包，不作为8包结论。
+正式证据为本地日志`bom-final-coverage-eight-packages.log`（未留存）。每包分别执行一次`pnpm nx run @aiao/source:audit-coverage --args='--projects=<name> --check'`，共8次；Nx23会拆逗号args列表，早期`bom-final-coverage-audit.log`仅评估AiaoRX一包，不作为8包结论。
 
 PGlite默认full会恢复无coverage产物；最后full后已用原显式Nx命令从有效本地缓存恢复真实summary/final（13任务、12缓存、791ms），证据为本地日志`bom-pglite-final-coverage-restored.log`（未留存）。SQLite共同层和PGlite有两条历史趋势下降软提示，均达80%硬门槛，未改coverage baseline；正式审计如实保留提示。
 

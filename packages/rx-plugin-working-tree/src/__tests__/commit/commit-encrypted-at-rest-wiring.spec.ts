@@ -11,7 +11,7 @@
  * 1. `writeCommit` 会调用它；
  * 2. 调用**排在两次指纹计算之前**。`computeCommitContentFingerprint` 会把加密列的值压进
  *    一个 SHA-256，先算指纹再校验，等于给一个落进加密列的明文留下确证——拿到库但没有密钥
- *    的人可以拿 `rxdb_commit.contentFingerprint` 做确认预言机。这条顺序不能靠读代码保证，
+ *    的人可以拿 `rx_commit.contentFingerprint` 做确认预言机。这条顺序不能靠读代码保证，
  *    因为把断言挪到 `buildCommitRows` 之后不会让任何东西变红。钉死的形式是
  *    **抛出时一次读都没发过**（`probe.finds` 为空）：读 ref 是写路径的第一步，
  *    它之后才轮得到幂等查重的指纹与 `buildCommitRows` 的指纹。
@@ -46,7 +46,7 @@ const CALLER_OPERATION_ID = '00000000-0000-4000-8000-0000000000bb';
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-commit-at-rest-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-commit-at-rest-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -220,7 +220,7 @@ describe('createCommitWriteContext 把适配器槽位接到 codec 上', () => {
    */
   const createAdapter = (): MockLocalAdapter => {
     const database = new AiaoRx({
-      dbName: `rxdb-commit-ctx-${Math.random().toString(36).slice(2)}`,
+      dbName: `rx-commit-ctx-${Math.random().toString(36).slice(2)}`,
       entities: [],
       sync: { local: { adapter: 'local' }, type: SyncType.None }
     });

@@ -143,7 +143,7 @@ describe('AiaoRxAdapterPGlite - change queue', () => {
     const changeEvent: PGliteChangeEvent = {
       type: PGliteChangeType.INSERT,
       dbName: 'test-db',
-      tableName: 'rxdb_change',
+      tableName: 'rx_change',
       rowIds: ['2'],
       recordAt: new Date()
     };
@@ -155,7 +155,7 @@ describe('AiaoRxAdapterPGlite - change queue', () => {
 
     expect(
       new Set(state.handleAiaoRxChange.mock.calls.map(([, event]) => (event as PGliteChangeEvent).tableName))
-    ).toEqual(new Set(['public$Todo', 'rxdb_change']));
+    ).toEqual(new Set(['public$Todo', 'rx_change']));
   });
 
   it('变更处理失败应发布原始错误并继续同表队列', async () => {

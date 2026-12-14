@@ -198,7 +198,7 @@ export const storageFaults = {
         const request = navigator.locks.request.bind(navigator.locks);
         let targetWasBusy = false;
         navigator.locks.request = function (name, options, callback) {
-          if (!targetWasBusy && name.startsWith('rxdb-sqlite-storage:') && options?.ifAvailable) {
+          if (!targetWasBusy && name.startsWith('rx-sqlite-storage:') && options?.ifAvailable) {
             targetWasBusy = true;
             console.info('Injected busy restore target');
             return Promise.resolve(callback(null));

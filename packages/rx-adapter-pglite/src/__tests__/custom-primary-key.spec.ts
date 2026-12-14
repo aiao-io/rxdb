@@ -279,7 +279,7 @@ describe.sequential('自定义主键列的写入链路（PGlite）', () => {
         ORDER BY c.relname`
     );
 
-    expect(rows.map(row => row.table)).toEqual(['rxdb_branch', 'rxdb_change', 'rxdb_migration']);
+    expect(rows.map(row => row.table)).toEqual(['rx_branch', 'rx_change', 'rx_migration']);
   });
 });
 

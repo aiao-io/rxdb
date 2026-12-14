@@ -6,7 +6,7 @@ priority: Medium
 epic: ADMIN-EPIC-004
 created: 2026-11-17
 updated: 2026-11-30
-tags: [admin, collaboration, working-tree, rxdb, model-driven]
+tags: [admin, collaboration, working-tree, rx, model-driven]
 dependsOn: [ADMIN-US-218]
 capabilities: [rx:US-319, rx:US-320]
 ---

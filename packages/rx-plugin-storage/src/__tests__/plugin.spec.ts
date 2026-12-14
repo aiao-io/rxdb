@@ -35,7 +35,7 @@ const install = (rx: StoragePluginAiaoRxStub): { plugin: AiaoRxPluginStorage; sc
 };
 
 describe('AiaoRxPluginStorage', () => {
-  it('should attach storage service to rxdb instance', () => {
+  it('should attach storage service to rx instance', () => {
     const rx = createAiaoRxStub();
     const { plugin } = install(rx);
 
@@ -44,7 +44,7 @@ describe('AiaoRxPluginStorage', () => {
     expect(rx.storage).toBe(plugin.storage);
   });
 
-  it('should register StorageFileMeta entity once per rxdb instance', () => {
+  it('should register StorageFileMeta entity once per rx instance', () => {
     const rx = createAiaoRxStub();
     install(rx);
     install(rx);
@@ -52,7 +52,7 @@ describe('AiaoRxPluginStorage', () => {
     expect(rx.config.entities.filter(entity => entity === StorageFileMeta)).toHaveLength(1);
   });
 
-  it('should not attach storage twice on the same rxdb instance', () => {
+  it('should not attach storage twice on the same rx instance', () => {
     const rx = createAiaoRxStub();
     const { plugin: owner } = install(rx);
     const { plugin: duplicate } = install(rx);
@@ -109,7 +109,7 @@ describe('AiaoRxPluginStorage', () => {
     expect(rx.config.entities).toContain(StorageFileMeta);
   });
 
-  it('should not mutate shared entity metadata across rxdb instances', () => {
+  it('should not mutate shared entity metadata across rx instances', () => {
     const metadata = getEntityMetadata(StorageFileMeta);
     const syncBeforeInstall = metadata.sync;
 
@@ -119,7 +119,7 @@ describe('AiaoRxPluginStorage', () => {
     expect(getEntityMetadata(StorageFileMeta).sync).toBe(syncBeforeInstall);
   });
 
-  it('should detach owned storage so the rxdb instance can install a fresh service', async () => {
+  it('should detach owned storage so the rx instance can install a fresh service', async () => {
     const rx = createAiaoRxStub();
     const { plugin: owner, scope } = install(rx);
     const firstStorage = owner.storage;

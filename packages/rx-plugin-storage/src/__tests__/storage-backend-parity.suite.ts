@@ -42,7 +42,7 @@ export interface ParityBackend {
 }
 
 /**
- * 临时条目的判据：service 层的 `.rx-storage-*` 与 host 层的 `*.rxdb-tmp`。
+ * 临时条目的判据：service 层的 `.rx-storage-*` 与 host 层的 `*.rx-tmp`。
  *
  * @remarks
  * 判据共享而遍历不共享，是刻意的：遍历方式各后端天差地别（内存句柄树 / 真实目录），
@@ -53,7 +53,7 @@ export interface ParityBackend {
  * @returns 该名字是否属于某种临时条目
  */
 export const isTemporaryStorageName = (name: string): boolean =>
-  name.includes('.rx-storage-') || name.endsWith('.rxdb-tmp');
+  name.includes('.rx-storage-') || name.endsWith('.rx-tmp');
 
 const textFile = (name: string, content: string): File => new File([content], name, { type: 'text/plain' });
 

@@ -256,7 +256,7 @@ export function changesList<T extends ChangeRecord>(options: ChangesListOptions<
 // —— 清单的状态与动作（两个页签共用）——
 
 /** 清单的视图在本机的记忆键（只是本机的偏好，读写失败时用默认值：树形）。两个页签共用同一个视图。 */
-const viewKey = 'rxdb-admin.my-changes.view';
+const viewKey = 'rx-admin.my-changes.view';
 
 /**
  * 读本机记住的清单视图。

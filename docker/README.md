@@ -103,9 +103,24 @@ sql/
 
 其中 `03-business-tables.sql` 会创建适配器测试需要的业务表，例如 `Todo`、`TypeDemo`、`User`、`Order`、`OrderItem`、`Category`、`MenuLarge` 等。
 
-`production/rx-change-grants.sql` 是生产权限脚本：客户端不能直写变更日志 `rxdb_change`，anon 退出日志同步协议，分支只经登记函数写入，实时通知频道只对 authenticated 开放。它必须最后加载：01 / 03 里的 `GRANT ALL ON ALL TABLES IN SCHEMA public` 会把权限放宽回去。开发库因此与生产同口径，适配器测试以 authenticated 身份运行，对 `rxdb_change` 的预置与清理走 `service_role`。生产部署的用法见 [Supabase 适配器文档](../website/docs/adapters/supabase.md#日志同步只对已登录身份开放)。
+`production/rx-change-grants.sql` 是生产权限脚本：客户端不能直写变更日志 `rx_change`，anon 退出日志同步协议，分支只经登记函数写入，实时通知频道只对 authenticated 开放。它必须最后加载：01 / 03 里的 `GRANT ALL ON ALL TABLES IN SCHEMA public` 会把权限放宽回去。开发库因此与生产同口径，适配器测试以 authenticated 身份运行，对 `rx_change` 的预置与清理走 `service_role`。生产部署的用法见 [Supabase 适配器文档](../website/docs/adapters/supabase.md#日志同步只对已登录身份开放)。
 
 01 / 03 的整库授权只用于开发与测试库，会连同 public 下的业务表一起放宽，生产权限脚本只收回 AiaoRX 自己的对象。已有业务表的生产库升级时不重跑 01，改用 `production/rx-sync-access-upgrade.sql` 这类增量脚本，与 02、04、生产权限脚本在同一个事务里执行，见[迁移说明](../website/docs/migration/supabase-sync-access.md)。`init-db.sh` 不加载增量脚本。
+
+### 0.0.29 的改名：新旧文件名对照
+
+0.0.29 把参考 SQL 里的对象从 `rxdb_*` 改成了 `rx_*`（表、函数、触发器、策略、事务级设置与 Realtime 频道），文件名随之改了。按 v0.0.28 写的部署脚本与 runbook 要改用新文件名；已部署的库先执行改名升级脚本，见[改名迁移说明](../website/docs/migration/rx-identifier-rename.md)。
+
+| v0.0.28                                    | 现在                                     |
+| ------------------------------------------ | ---------------------------------------- |
+| `sql/01-rxdb-system-tables.sql`            | `sql/01-rx-system-tables.sql`            |
+| `sql/02-rxdb-sync-functions.sql`           | `sql/02-rx-sync-functions.sql`           |
+| `sql/04-rxdb-utils-functions.sql`          | `sql/04-rx-utils-functions.sql`          |
+| `sql/production/rxdb-change-grants.sql`    | `sql/production/rx-change-grants.sql`    |
+| —（0.0.28 之后新增）                       | `sql/production/rx-sync-access-upgrade.sql`、`sql/production/rx-identity-grants-only.sql` |
+| —（0.0.29 新增）                           | `sql/production/rx-rename-upgrade.sql`：把已部署库里的旧名对象原地改名，与 rx-sync-access-upgrade、02、04、生产权限脚本同在一个事务里执行；`init-db.sh` 不加载 |
+
+`00-realtime-schema.sql` 与 `03-business-tables.sql` 的文件名没变。
 
 ## 服务结构
 
@@ -223,6 +238,7 @@ docker/
 │   ├── 04-rx-utils-functions.sql
 │   └── production/
 │       ├── rx-change-grants.sql        # 生产权限，init-db.sh 最后加载
+│       ├── rx-rename-upgrade.sql       # 已部署库从 rxdb_* 旧名原地改名（0.0.29），init-db.sh 不加载
 │       └── rx-sync-access-upgrade.sql  # 生产库从 US-225 之前升级的增量脚本，init-db.sh 不加载
 ├── tests/                         # 环境测试脚本
 ├── utils/                         # 密钥/升级工具脚本

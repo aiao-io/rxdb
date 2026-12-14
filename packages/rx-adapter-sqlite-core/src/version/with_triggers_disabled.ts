@@ -58,7 +58,7 @@ export function readCurrentBranchId(tx: SqlExecutor, tableSet: WorktreeTableSet)
  *
  * @remarks
  * 用于「把远端副本抄进本地表」的路径：拉取回填与 QueryCache 的缓存写入都不是本地变更，
- * 不该进 `rxdb_change`。表上的 `AFTER INSERT/UPDATE/DELETE` 触发器不区分写入来源，
+ * 不该进 `rx_change`。表上的 `AFTER INSERT/UPDATE/DELETE` 触发器不区分写入来源，
  * 唯一的抑制手段就是在写入期间把它们摘掉。
  *
  * **三步必须与写入同事务**：拆成两次 `runInTransaction` 会在 C2 嵌套事务下自死锁
@@ -126,7 +126,7 @@ export async function withTriggersDisabled<T>(
   if (restoreFailure && !outcome.ok) {
     // 两个错误都不能丢：`cause` 指向 body 的业务错误（调用方多半只关心这一个），但重建失败
     // 意味着库此刻真的没有触发器——这个次生故障必须同样可见，否则排查会一直卡在
-    // 「这张表的变更为什么没进 rxdb_change」上，看不到触发器早就没了。
+    // 「这张表的变更为什么没进 rx_change」上，看不到触发器早就没了。
     throw new AggregateError(
       [outcome.error, restoreFailure.error],
       'withTriggersDisabled: rebuilding triggers failed after body threw',

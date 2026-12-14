@@ -34,7 +34,7 @@
  * （用例「任一分支初始化失败时错误穿出 `up()`，不被吞掉」）与
  * `src/__tests__/commit/legacy-compat.spec.ts`，本套件不重复。
  *
- * 那条回滚用例的**判据是 `__rxdb_capability__:workingTree:…` 那一行认领行不留下**，不是核心的
+ * 那条回滚用例的**判据是 `__rx_capability__:workingTree:…` 那一行认领行不留下**，不是核心的
  * `RX_SYSTEM_SCHEMA_VERSION`：抽包之后本包的迁移一步都不动核心的系统 schema 号（它归核心，
  * 今天在 6）。契约 §2.2 一度把判据写成「那个号停在 3」，已随抽包一并更正——两处说的始终是
  * 同一件事「没落地就不认领」，只是认领物从核心的号变成了本包自己的行。
@@ -202,11 +202,11 @@ const commitSignatureOf = (row: Commit): string =>
     createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt)
   });
 
-/** 读 `rxdb_commit` 全表，**不按可达性收窄**：只追加是对全表说的，孤儿行也不许被改。 */
+/** 读 `rx_commit` 全表，**不按可达性收窄**：只追加是对全表说的，孤儿行也不许被改。 */
 const readAllCommits = async (executor: TransactionExecutor): Promise<Commit[]> =>
   executor.getRepository(Commit).find({ where: { combinator: 'and', rules: [] } });
 
-/** 读 `rxdb_commit_branch_ref` 全表。 */
+/** 读 `rx_commit_branch_ref` 全表。 */
 const readAllRefs = async (executor: TransactionExecutor): Promise<CommitBranchRef[]> =>
   executor.getRepository(CommitBranchRef).find({ where: { combinator: 'and', rules: [] } });
 
@@ -340,7 +340,7 @@ const injectCyclicBranch = async (database: AiaoRx): Promise<string> => {
   return branchId;
 };
 
-/** 往 `rxdb_change` 里塞一行旧变更，让「删光它」这条断言不是空转。 */
+/** 往 `rx_change` 里塞一行旧变更，让「删光它」这条断言不是空转。 */
 const seedLegacyChange = async (database: AiaoRx, branchId: string): Promise<void> => {
   await withTransaction(database, async executor => {
     const change = database.entityManager.instantiate(AiaoRxChange);
@@ -354,7 +354,7 @@ const seedLegacyChange = async (database: AiaoRx, branchId: string): Promise<voi
   });
 };
 
-/** 删光 `rxdb_change`，返回删掉的行数。 */
+/** 删光 `rx_change`，返回删掉的行数。 */
 const deleteAllChanges = async (database: AiaoRx): Promise<number> =>
   withTransaction(database, async executor => {
     const repository = executor.getRepository(AiaoRxChange);
@@ -512,7 +512,7 @@ const countEntries = (database: AiaoRx, branchId: string): Promise<number> =>
     })
   );
 
-/** 数一遍 `rxdb_commit_change_set` 全表行数。 */
+/** 数一遍 `rx_commit_change_set` 全表行数。 */
 const countChangeSets = (database: AiaoRx): Promise<number> =>
   withTransaction(database, executor =>
     executor.getRepository(CommitChangeSet).count({ where: { combinator: 'and', rules: [] } })
@@ -560,7 +560,7 @@ const discardWithFreshCredentials = async (database: AiaoRx): Promise<unknown> =
   );
 };
 
-/** 读 `rxdb_working_tree_restore_session` 全表；终态行也要数进来，「删掉了没有」全靠它。 */
+/** 读 `rx_working_tree_restore_session` 全表；终态行也要数进来，「删掉了没有」全靠它。 */
 const readRestoreSessions = (database: AiaoRx): Promise<WorkingTreeRestoreSession[]> =>
   withTransaction(database, executor =>
     executor.getRepository(WorkingTreeRestoreSession).find({ where: { combinator: 'and', rules: [] } })
@@ -1234,7 +1234,7 @@ export const workingTreeCommitConformanceSuite = (context: WorkingTreeConformanc
         });
       });
 
-      it('删光 rxdb_change 之后，历史仍然完整可重放', async () => {
+      it('删光 rx_change 之后，历史仍然完整可重放', async () => {
         const branchId = await readActiveBranchId(database);
         await seedLegacyChange(database, branchId);
         const units = [buildUnit(), buildUnit({ entityId: 'note-2', operation: 'insert', inversePatch: null })];
@@ -1264,7 +1264,7 @@ export const workingTreeCommitConformanceSuite = (context: WorkingTreeConformanc
         ).resolves.toBeUndefined();
       });
 
-      it('CommitChangeSet 结构上不引用 rxdb_change（静态断言）', () => {
+      it('CommitChangeSet 结构上不引用 rx_change（静态断言）', () => {
         const metadata = getEntityMetadata(CommitChangeSet);
         const changeEntityName = getEntityMetadata(AiaoRxChange).name;
         const propertyNames = metadata.properties.map(property => property.name);
@@ -1350,7 +1350,7 @@ export const workingTreeCommitConformanceSuite = (context: WorkingTreeConformanc
           executor.getRepository(WorkingTreeState).find({ where: { combinator: 'and', rules: [] } })
         );
         const fresh = refsAfter.find(ref => ref.id === 'feature-fresh');
-        // 只写 rxdb_branch 一行的话，这条分支在 readCommitBranchRef() 上一读就抛——
+        // 只写 rx_branch 一行的话，这条分支在 readCommitBranchRef() 上一读就抛——
         // 下一次 enable() 整体回滚，而 facade 承诺的「补根」对它永远失效。
         // HEAD 跟着源分支走、不是留空：不带 `fromChangeId` 的 `createBranch()` 是「从当前物化
         // 状态建分支」，两条分支的内容此刻逐字节相同，各锚一个 `branch_baseline` 等于给同一份

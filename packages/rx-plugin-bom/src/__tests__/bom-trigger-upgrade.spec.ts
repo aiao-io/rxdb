@@ -12,7 +12,7 @@ import { buildPgBomTriggerDdl, buildSqliteBomTriggerDdl } from '../backend/bom-t
 import { BOM_ENTITIES, BomHeader, BomItem, BomItemRevision, BomLine } from '../entities.js';
 import { createBomTestAdapter, disposeBomTestAdapter, type BomTestAdapter, type BomTestBackend } from './test-utils.js';
 
-const LEGACY_MARKER = 'rxdb-legacy-trigger-body';
+const LEGACY_MARKER = 'rx-legacy-trigger-body';
 
 const rows = (adapter: BomTestAdapter, sql: string): Promise<unknown[][]> =>
   adapter.transaction(async executor => (await executor.query(sql)).rows, false);
@@ -141,7 +141,7 @@ describe('存储层触发器升级替换', () => {
         reopened = await createBomTestAdapter(backend, BOM_ENTITIES, { dbName, persistent: true });
         expect(await legacyBodyCount(reopened, backend)).toBe(0);
         expect(await installedCount(reopened, backend)).toBe(installed);
-        await expect(insertOccurrence(reopened, backend, ids, '02')).rejects.toThrow('rxdb:bom_decimal_format:qty');
+        await expect(insertOccurrence(reopened, backend, ids, '02')).rejects.toThrow('rx:bom_decimal_format:qty');
       } finally {
         if (reopened) await disposeBomTestAdapter(reopened);
         if (first) await disposeBomTestAdapter(first);

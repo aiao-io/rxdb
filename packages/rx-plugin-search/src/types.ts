@@ -216,7 +216,7 @@ export class SearchUnsupportedAdapterError extends SearchError {
  * adapter 名解析出的后端正确，但**活连接**缺少该后端必需的存储能力。
  *
  * 这是两层守卫的第二层。名字只能告诉我们「这是个 SQLite 家族的 adapter」，
- * 告诉不了我们「这个 SQLite 构建有没有编进 FTS5」「有没有注册 `rxdb_fts_bigram`」。
+ * 告诉不了我们「这个 SQLite 构建有没有编进 FTS5」「有没有注册 `rx_fts_bigram`」。
  * 缺失时在装载期抛出，而不是等到第一次查询在一条 SQL 上报出与真因相距甚远的错误。
  *
  * @public

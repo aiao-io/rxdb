@@ -25,7 +25,7 @@ export const noPendingWrites: QueryCachePendingWriteIds = async () => new Set<st
  * 手搭 `as unknown as AiaoRx` 的用例要补这个槽：`Repository` 建 QueryCache 会话前会先
  * `getQueryCacheOutbox()`，空槽当场抛 `AiaoRxMissingPluginError`。
  *
- * 替身**只答一个空集**，不再模拟 `rxdb_change` / `rxdb_sync` / `rxdb_branch` 三张系统表 ——
+ * 替身**只答一个空集**，不再模拟 `rx_change` / `rx_sync` / `rx_branch` 三张系统表 ——
  * US-025 阶段 D 把队列实现搬进了 `@aiao/rx-plugin-sync`，本包的读路径从此一行 changelog
  * 代码都不再触及（阶段 C 时它还要经 `getCurrentBranch()` / `getLocalSystemRepositories()`
  * 真的去读，那份系统表替身也随之作废）。这正是这道接缝要的效果：读引擎与出站队列

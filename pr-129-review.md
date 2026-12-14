@@ -4,7 +4,7 @@
 
 - PR：#129
 - 分支：`origin/claude/bom-related-work-77235b`
-- 评审工作区：`/private/tmp/rxdb-pr-129`
+- 评审工作区：`/private/tmp/rx-pr-129`
 - 评审 HEAD：`c628471b49be290b82df77b8c569ccffc9c43845`
 - 基线：`origin/main`，提交 `fd8cdfa4aa126a0e883ab7d1d16a33933d0a37ed`
 - 评审方式：完整检查 `origin/main...HEAD` 的差异

@@ -128,7 +128,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 | 19  | 全部改动完成                                                         | `pnpm nx run-many -t lint test build --projects=tag:js-lib` 与门禁脚本 | 零 ESLint 警告；`@aiao/rx` 四项覆盖率 ≥ **90%**，四个插件包 ≥ **80%**；`api-surface.mjs --check` 通过。**注意**：`repository()` 与 `IAiaoRxPlugin` 的成员变更属公开 API 变更，只是不产生基线 diff（D4）                                        | ✅   |
 | 20  | 文档                                                                 | 检查插件作者文档与迁移说明                                             | 新契约写法、`lifecycle: 'scoped'` 的含义、`destroy()` 的废弃周期与双版本插件的写法已落到 `website/docs/plugins/` 与 `website/docs/migration/`；四个包 README 同步                                                                              | ✅   |
 | 21  | 插件**只**声明 `lifecycle: 'scoped'`，**不**实现 `destroy`           | 触发 `#shutdown()`                                                     | 不抛 `TypeError`：`#destroy_plugin()` 必须写成 `await plugin.destroy?.()`。拆卸路径对 `destroy` 必须带可选链保护，否则契约改成可选后，第一个纯作用域插件就在拆卸路径上崩                                                                       | ✅   |
-| 22  | `init()` 中 `schemaManager.init()` 抛错                              | 捕获后检查插件与作用域状态                                             | 连接纪元作用域已释放且置空、已安装插件已回滚——[`#install_plugin()`](../../../packages/rx/src/AiaoRx.ts) 在 `init()` 的 `try` **之外**，失败路径必须同时释放连接纪元作用域并重置插件调度记录，而不只是把 `#rxdb_initialized` 拨回 `false`       | ✅   |
+| 22  | `init()` 中 `schemaManager.init()` 抛错                              | 捕获后检查插件与作用域状态                                             | 连接纪元作用域已释放且置空、已安装插件已回滚——[`#install_plugin()`](../../../packages/rx/src/AiaoRx.ts) 在 `init()` 的 `try` **之外**，失败路径必须同时释放连接纪元作用域并重置插件调度记录，而不只是把 `#rx_initialized` 拨回 `false`       | ✅   |
 | 23  | 承接 AC#22                                                           | 修复问题后重新 `init()`                                                | 插件被**重新**安装到**全新**的连接纪元作用域下，不是叠在上一轮的半成品上；重复 `init()` 不产生双份注册                                                                                                                                         | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
@@ -154,7 +154,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 > 前者是新契约独有的失败模式：旧契约下 `install()` 抛错只是「没装成」，插件自己在 catch 里收拾；
 > 新契约下宿主已经替它拿着一份**部分登记**的清单，宿主不释放就没有别人会释放。
 > 后者是本仓库门禁的一个真实盲区：[utils.json](../../api-baseline/utils.json) 与
-> [rxdb.json](../../api-baseline/rx.json) 记录的是 `{"name": "IAiaoRxPlugin", "kind": "type"}`，
+> [rx.json](../../api-baseline/rx.json) 记录的是 `{"name": "IAiaoRxPlugin", "kind": "type"}`，
 > **成员签名怎么改都不会产生 diff**，所以 CI 的绿色在这条变更上不构成任何证据。
 
 ## 技术笔记
@@ -293,7 +293,7 @@ AiaoRX 注册期           use() 起；没有释放点（无 unuse()；AiaoRx.de
     └── 插件激活作用域  ← 每次 install 一个，逆插入序串行释放（AC#1）
 ```
 
-连接纪元作用域与 [`#rxdb_initialized`](../../../packages/rx/src/AiaoRx.ts)（在 `#shutdown()` 里被复位）
+连接纪元作用域与 [`#rx_initialized`](../../../packages/rx/src/AiaoRx.ts)（在 `#shutdown()` 里被复位）
 **寿命完全相同**——把那个布尔换成作用域状态因此在技术上成立，但那是**状态复位**不是资源释放，
 已随 `US-016` 移出 epic-008 承诺范围。
 
@@ -476,7 +476,7 @@ D7 第 4 条要求「终态销毁的服务每纪元新建」，但 workspace 的
   不要分两次做——`Promise.all` 换成串行循环时顺手加上可选链
 - `init()` 的失败路径要与作用域寿命对齐（AC#22）：`#install_plugin()` 在 `try` **之外**
   （[`init()`](../../../packages/rx/src/AiaoRx.ts) 里注释解释了为什么），catch 里只把
-  `#rxdb_initialized` 拨回 `false`。连接纪元作用域一旦在 `init()` 创建，catch 就必须**同时**
+  `#rx_initialized` 拨回 `false`。连接纪元作用域一旦在 `init()` 创建，catch 就必须**同时**
   释放 `#connection.scope`（`#release_connection_scope()`）并置空，否则「init 失败 → 修复 → 重新 init」会在一个
   已经装了半套插件的作用域上叠第二套
 - 搬 storage 时 `new AiaoRxFileStorage(...)` **一并**移进 `install(scope)`（D7）：只搬 `defineProperty`

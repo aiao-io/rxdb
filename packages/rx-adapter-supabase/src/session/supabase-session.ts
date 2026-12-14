@@ -162,7 +162,7 @@ export class SupabaseSession {
     this.#requireConfirmedEmail = options.requireConfirmedEmail === true;
     this.#clientOptions = options.clientOptions;
     this.#storage = options.storage ?? localStorage;
-    const prefix = options.storageKey ?? `rxdb-supabase-session:${this.scope}`;
+    const prefix = options.storageKey ?? `rx-supabase-session:${this.scope}`;
     this.#recordKey = `${prefix}:identity`;
     this.#channelName = `${prefix}:channel`;
     this.#isOnline = options.isOnline ?? (() => navigator.onLine);

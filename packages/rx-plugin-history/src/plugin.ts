@@ -18,7 +18,7 @@ export type AiaoRxPluginHistoryOptions = object;
  * @remarks
  * **不声明 `inject`**：`VersionManager.init()` 只挂事件监听与订阅，一条适配器读写都不发。
  * 声明 `adapter:local` 会把安装推到引导链之后，而 `HistoryManager` 的分支流必须在第一条
- * `rxdb_change` 事件到达之前就已经订阅上——装晚了，那一批变更不进历史。这也正是搬进插件
+ * `rx_change` 事件到达之前就已经订阅上——装晚了，那一批变更不进历史。这也正是搬进插件
  * 之前的时序：核心在构造器里 `new VersionManager()`、在 `init()` 里调 `init()`，
  * 两者都早于 `schemaManager.init()`。
  *

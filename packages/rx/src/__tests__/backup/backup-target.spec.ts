@@ -78,7 +78,7 @@ describe('assertAiaoRxRestoreIdentity（US-040）', () => {
   });
 
   it('库没有绑定、或绑定的正是目标的身份时放行', () => {
-    expect(() => assertAiaoRxRestoreIdentity(target(bob), ['__rxdb_system_schema__:8'])).not.toThrow();
+    expect(() => assertAiaoRxRestoreIdentity(target(bob), ['__rx_system_schema__:8'])).not.toThrow();
     expect(() => assertAiaoRxRestoreIdentity(target(alice), boundTo(alice))).not.toThrow();
   });
 

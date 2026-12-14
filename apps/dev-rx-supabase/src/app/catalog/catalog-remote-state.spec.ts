@@ -51,7 +51,7 @@ describe('CatalogRemoteState：成员权限出自引擎的授权快照（US-234 
     remote.fetchCallerBuckets.mockResolvedValue(['public', 'tenant:jiguang', 'tenant:xinghe']);
   });
 
-  it('所在的租户、能改的租户与能管理成员的租户都出自 rx.grants 的快照，不再自己读 rxdb_caller_grants()', () => {
+  it('所在的租户、能改的租户与能管理成员的租户都出自 rx.grants 的快照，不再自己读 rx_caller_grants()', () => {
     const { state } = setup();
 
     expect(state.$grantSnapshot()).toBe(ALICE);

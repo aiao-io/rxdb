@@ -12,9 +12,9 @@ import { test as base, expect } from '@playwright/test';
  */
 
 /** 活动库名与恢复中标记的本地记录键、恢复锁名（核心包 BoardShellController 的跨页协议）。 */
-const ACTIVE_DB_KEY = 'rxdb-board-active-db';
-const RESTORING_MARKER_KEY = 'rxdb-board-restoring';
-const RESTORE_LOCK = 'rxdb-board:restore';
+const ACTIVE_DB_KEY = 'rx-board-active-db';
+const RESTORING_MARKER_KEY = 'rx-board-restoring';
+const RESTORE_LOCK = 'rx-board:restore';
 
 /** 每个用例一个全新浏览器上下文；出现浏览器原生弹窗即记录，收尾断言为空。 */
 const test = base.extend<{ boardPage: Page }>({
@@ -153,7 +153,7 @@ test.describe('看板备份恢复（US-539 AC#4 / #5）', () => {
     await startWithSeed(page);
     const original = await activeDbOf(page);
     await page.getByTestId('restore-file-menu').setInputFiles({
-      name: 'broken.rxdb',
+      name: 'broken.rx',
       mimeType: 'application/octet-stream',
       buffer: Buffer.from('this is not an archive')
     });

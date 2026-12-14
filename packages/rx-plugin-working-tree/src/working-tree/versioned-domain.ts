@@ -14,7 +14,7 @@
  * QueryCache 实体、簿记字段、插件登记的派生索引列、关闭变更日志（`log: false`）的实体。粒度各不相同——
  * 第一、四类是**整实体**，第二类是**全域字段**，第三类是**按表登记的字段**——所以它们不能压成一个集合。
  *
- * 第四类不是新开的豁免，而是把既成事实写进清单：`log: false` 的实体不写 `rxdb_change`，挂载点 1 读的
+ * 第四类不是新开的豁免，而是把既成事实写进清单：`log: false` 的实体不写 `rx_change`，挂载点 1 读的
  * 变更日志增量里本来就没有它，分支投影与历史也看不见它。清单判它 tracked 的话，批量写与 raw 写按版本化表
  * 被拦，事务写却静默放行——正是上面那条硬规则禁止的形态。
  *
@@ -33,7 +33,7 @@ import { AiaoRxError, AiaoRxMixedVersionedCacheTransactionError, ENTITY_BOOKKEEP
  * 而不是按表登记的。回填它们是对实体行的 UPDATE，但不构成业务净变化。
  *
  * **为什么没有「同步水位」那一项**：spec.md 的三元组写作「`remoteId`、同步水位、审计时间」，
- * 但本仓库里同步水位存在 `rxdb_sync`（系统表，按目标类别就已经不进版本化域），**业务实体行上
+ * 但本仓库里同步水位存在 `rx_sync`（系统表，按目标类别就已经不进版本化域），**业务实体行上
  * 没有任何水位列**。给一个不存在的列名（`syncedAt` 之类）占位不是保守而是开洞：它今天豁免不了
  * 任何东西，却在有人把这个名字用作业务字段的那一天让该字段静默退出版本控制。真出现按行水位时，
  * 在这里补一项并补一条用例即可——那时它才有可豁免的对象。
@@ -104,7 +104,7 @@ export interface VersionedDomainEntityInput {
    *
    * @remarks
    * 缺省按 `true`，与核心实体元数据的默认值一致：判据是**显式声明**的 `log: false`，不是「没写 log」。
-   * 关掉变更日志的实体不产生 `rxdb_change`，捕获、分支投影、历史与同步推送都建在它上面，一个也看不见这张表。
+   * 关掉变更日志的实体不产生 `rx_change`，捕获、分支投影、历史与同步推送都建在它上面，一个也看不见这张表。
    */
   readonly log?: boolean;
 
@@ -312,7 +312,7 @@ function normalizePhysicalTableNames(input: VersionedDomainEntityInput): readonl
  *
  * @remarks
  * 与核心 `isSystemEntity()` 用的那把键同形（`namespace:name`）：两处判的是同一件事的两面，
- * 键形分叉会让「域里的 `public:Commit`」与「系统表里的 `rxdb:Commit`」需要各自的比对写法。
+ * 键形分叉会让「域里的 `public:Commit`」与「系统表里的 `rx:Commit`」需要各自的比对写法。
  */
 const identityKey = (namespace: string, entityName: string): string => `${namespace}:${entityName}`;
 

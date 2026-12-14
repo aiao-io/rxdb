@@ -119,17 +119,17 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
      * SQLite 没有行版本号：写了就留痕，没写就是空。名字不带 `_change_trigger` 后缀，免得被重建触发器的路径顺手删掉。
      */
     const branchWritesDuring = async (body: () => Promise<unknown>): Promise<unknown[]> => {
-      await adapter.internalQuery(`CREATE TABLE "rxdb_branch_write_probe" ("id" text)`);
+      await adapter.internalQuery(`CREATE TABLE "rx_branch_write_probe" ("id" text)`);
       await adapter.internalQuery(
-        `CREATE TRIGGER "rxdb_branch_write_probe_watch" AFTER UPDATE ON ${branchTable}
-         BEGIN INSERT INTO "rxdb_branch_write_probe" ("id") VALUES (NEW."id"); END`
+        `CREATE TRIGGER "rx_branch_write_probe_watch" AFTER UPDATE ON ${branchTable}
+         BEGIN INSERT INTO "rx_branch_write_probe" ("id") VALUES (NEW."id"); END`
       );
       try {
         await body();
-        return (await readRows(`SELECT "id" FROM "rxdb_branch_write_probe"`)).map(row => row[0]);
+        return (await readRows(`SELECT "id" FROM "rx_branch_write_probe"`)).map(row => row[0]);
       } finally {
-        await adapter.internalQuery(`DROP TRIGGER "rxdb_branch_write_probe_watch"`);
-        await adapter.internalQuery(`DROP TABLE "rxdb_branch_write_probe"`);
+        await adapter.internalQuery(`DROP TRIGGER "rx_branch_write_probe_watch"`);
+        await adapter.internalQuery(`DROP TABLE "rx_branch_write_probe"`);
       }
     };
 
@@ -543,7 +543,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
         await handle_rx_change(adapter, {
           type: SQLiteChangeType.SQLITE_INSERT,
           dbName: adapter.rx.config.dbName,
-          tableName: 'rxdb$rxdb_change',
+          tableName: 'rx$rx_change',
           rowIds: [BigInt(String(changeId))],
           recordAt: new Date()
         });

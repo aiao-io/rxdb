@@ -40,6 +40,8 @@ import {
 // 而 esbuild 只把**本入口**的导出面留在产物里。不转发的话 `main.ts` 就得从 tsc 的
 // 逐文件产物里取它们，那份产物在打包后的应用里 `require` 不到 node_modules。
 export { createStorageRootResolver, DESKTOP_STORAGE_DIRECTORY } from './desktop-file-bridge.js';
+// 目录升级同理：main.ts 要在建窗之前调它，而它只能从打包产物里取（ELEC-23）。
+export { upgradeLegacyDesktopDirectories, type DesktopDirectoryUpgrade } from './desktop-legacy-directories.js';
 export { DESKTOP_PGLITE_DIRECTORY, resolvePgliteDataRoot } from './desktop-pglite-bridge.js';
 export { createDatabasePathResolver, DESKTOP_DATABASE_DIRECTORY } from './desktop-sqlite-bridge.js';
 

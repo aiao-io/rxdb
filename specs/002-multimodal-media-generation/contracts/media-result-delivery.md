@@ -33,9 +33,9 @@
 
 ## Delete local result
 
-音频和视频使用现有 `deleting` 阶段。删除顺序必须是标记删除、删除存储对象、删除 OPFS 文件、删除 RxDB 记录、释放预览 URL。中途重启时恢复逻辑继续同一顺序。
+音频和视频使用现有 `deleting` 阶段。删除顺序必须是标记删除、删除存储对象、删除 OPFS 文件、删除 AiaoRX 记录、释放预览 URL。中途重启时恢复逻辑继续同一顺序。
 
-Transcript 没有 OPFS 文件，但仍使用 `saving`、`ready`、`deleting` 和 `broken` 状态保证 RxDB 事务和作品库索引一致。
+Transcript 没有 OPFS 文件，但仍使用 `saving`、`ready`、`deleting` 和 `broken` 状态保证 AiaoRX 事务和作品库索引一致。
 
 ## Download
 

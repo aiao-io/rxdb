@@ -21,7 +21,7 @@ import { createCommitGraphProbe, type CommitGraphProbe } from './fixtures/commit
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-commit-fork-point-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-commit-fork-point-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -126,7 +126,7 @@ describe('recordCommitForkPoint', () => {
 
     const recorded = recordedOf('commit-1');
     expect([recorded.changeId, recorded.revertedCount, recorded.maxRevertChangeId]).toEqual([null, 0, null]);
-    expect(probe.trace).not.toContain('count:RxDBChange');
+    expect(probe.trace).not.toContain('count:AiaoRxChange');
   });
 
   it('谱系有变更但没有回滚：记下零状态，不再查询最大回滚号', async () => {
@@ -137,8 +137,8 @@ describe('recordCommitForkPoint', () => {
 
     const recorded = recordedOf('commit-1');
     expect([recorded.changeId, recorded.revertedCount, recorded.maxRevertChangeId]).toEqual([2, 0, null]);
-    expect(probe.trace.filter(call => call === 'find:RxDBChange')).toHaveLength(1);
-    expect(probe.trace.filter(call => call === 'count:RxDBChange')).toHaveLength(1);
+    expect(probe.trace.filter(call => call === 'find:AiaoRxChange')).toHaveLength(1);
+    expect(probe.trace.filter(call => call === 'count:AiaoRxChange')).toHaveLength(1);
   });
 
   it('分叉点所在的分支不在库里：抛错，不记', async () => {
@@ -180,12 +180,12 @@ describe('isForkPointLineageRewritten', () => {
     probe.trace.length = 0;
 
     await expect(isForkPointLineageRewritten(probe.executor, forkPoint)).resolves.toBe(false);
-    expect(probe.trace).toContain('count:RxDBChange');
-    expect(probe.trace).not.toContain('find:RxDBChange');
+    expect(probe.trace).toContain('count:AiaoRxChange');
+    expect(probe.trace).not.toContain('find:AiaoRxChange');
 
     changeOf(1).revertChangeId = 25;
     await expect(isForkPointLineageRewritten(probe.executor, forkPoint)).resolves.toBe(true);
-    expect(probe.trace).toContain('find:RxDBChange');
+    expect(probe.trace).toContain('find:AiaoRxChange');
   });
 
   it('之后的撤销把那段谱系里的一条变更标成回滚：改过（最大回滚号变大）', async () => {

@@ -82,7 +82,7 @@ CASES=(
   deferred-columns-validation
   # 最后把全部用例放进同一个事务再跑一遍（SQL 文件不给 test_case 时的默认模式）：
   # 逐用例各起一个 psql 互相隔离，看不见用例之间经事务级设置漏过去的状态——
-  # 比如 p_skip_sync = true 留下的 rxdb.sync_enabled = 'false'，依赖同步触发器的用例必须自己恢复。
+  # 比如 p_skip_sync = true 留下的 rx.sync_enabled = 'false'，依赖同步触发器的用例必须自己恢复。
   all
 )
 failed=0
@@ -99,7 +99,7 @@ fi
 
 # psql 在容器里跑，读不到宿主机的文件：把参考 SQL 整个目录拷进容器。用例按生产部署与迁移指南的顺序
 # \i 这些文件，升级的原子性检查用同一组文件直接走 psql -f。按进程号分目录，两个 runner 并行也不互相覆盖。
-CONTAINER_SQL_DIR="/tmp/rxdb-sql-regression-$$"
+CONTAINER_SQL_DIR="/tmp/rx-sql-regression-$$"
 trap 'docker exec "$DB_CONTAINER" rm -rf "$CONTAINER_SQL_DIR" >/dev/null 2>&1 || true' EXIT
 if ! docker cp "$REFERENCE_SQL_DIR/." "$DB_CONTAINER:$CONTAINER_SQL_DIR" >/dev/null; then
   echo "🔴 Failed to copy the reference SQL into $DB_CONTAINER" >&2
@@ -131,7 +131,7 @@ done
 # 失败之后哨兵不在，说明前面执行过的语句全部回滚，没有哪份文件自己提交了事务。
 # 升级成功时业务表权限不变、AiaoRX 对象达到生产模型，由上面的 sync-access-upgrade 用例在事务内验证。
 upgrade_rolls_back_on_failure() {
-  local sentinel='public.rxdb_sql_upgrade_sentinel' output
+  local sentinel='public.rx_sql_upgrade_sentinel' output
   psql_in_db -qc "DROP TABLE IF EXISTS $sentinel" || return 1
   if output="$(psql_in_db --single-transaction \
     -c "CREATE TABLE $sentinel ()" \

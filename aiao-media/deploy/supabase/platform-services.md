@@ -20,6 +20,16 @@
 - Cloudflare 配置 `RELAY_TASKS` Durable Object 与私有 `RELAY_RESULTS` R2 bucket。不开公开访问，配置 1 天生命周期规则；应用 24 小时清理前先确认账本终态，账本故障保留任务与密文并重试释放。国内 Node 使用持久 SQLite 与加密文件目录，启动时恢复 alarm。
 - 浏览器接单带平台会话、公开模型 ID、提示词、单张模型参数、可选的短暂参考图片和设备任务令牌；后续查询、结果、确认与删除只用设备令牌。数量拆成独立单图任务顺序接单和结算。结果以 AES-GCM 密文暂存，成功保存本机后删除；保存失败保留原结果供续接。正式部署步骤见 [Cloudflare 发布](../cloudflare/local-first-pages.md#正式发布)与[国内部署](../../requirements/plans/dual-region-deployment.md)。
 
+## 平台对象改名（schema 30）
+
+AiaoRX 0.0.29 把平台的日志表、同步函数、触发器、策略与 Realtime 频道从 `rxdb_*` 改成了 `rx_*`，服务端不留旧名别名（总说明见 AiaoRX 文档的[落盘与跨进程标识符改名](https://rx.aiao.io/docs/migration/rx-identifier-rename)）。新版 Web、桌面与 Admin 只认新名：连到还没改名的库时，同步在连接阶段就报「服务端仍是 0.0.28 参考 SQL」。所以**先升级数据库，再发布新版应用**。
+
+1. 备份正式项目，在安装页核对当前数据库版本（`media_private` 的 schema 注释）。
+2. 停在 schema 16 且仍是旧同步布局的库，先运行一次性脚本 [`upgrade-schema16-image-sync.sql`](upgrade-schema16-image-sync.sql)，再用 [`verify-schema16-image-sync.sql`](verify-schema16-image-sync.sql) 核对。这两份脚本作用于改名前的库，按旧名 `rxdb_*` 断言，刻意不改。
+3. 按安装页的顺序逐个执行升级包，直到 schema 29。schema 30 之前的升级包都按旧名生成，对还没改名的库执行。
+4. 执行安装页的 `upgrade-rx-rename.sql`（29 → 30）。它在一个事务里把旧名对象原地改名（保留数据、序列当前值、权限与 RLS），接着重放平台 SQL 与产品权限迁移 003，提交前核对整批完整；任何一步失败整批回滚，库停在 29。取不到日志表的锁会在 5 秒后放弃，稍后重试即可。已在 30 的库重复执行是空操作。
+5. 数据库到 30 之后，再发布新版 Worker、Web、桌面与 Admin。旧版应用在这之后无法同步，需要刷新或更新。
+
 ## 账号与跨设备同步
 
 首次启用同步仍需确认本机数据范围，原图上传另行确认。草稿、作品信息与旧版公开配置继续兼容；账号会话、设备任务令牌、本机路径和文件句柄不进入同步或备份。

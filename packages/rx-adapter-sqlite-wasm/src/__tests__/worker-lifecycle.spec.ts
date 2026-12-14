@@ -40,7 +40,7 @@ interface RemoteSqliteClient extends SqliteClientLike {
 }
 
 /** WATCH_TABLES 里的表名之一——只有这三张表的写入才会触发 update_hook 派发。 */
-const WATCHED_TABLE = 'rxdb$rxdb_change';
+const WATCHED_TABLE = 'rx$rx_change';
 
 const liveWorkers: Worker[] = [];
 

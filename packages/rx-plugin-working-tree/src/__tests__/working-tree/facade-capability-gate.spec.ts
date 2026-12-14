@@ -103,7 +103,7 @@ interface Scene {
  */
 function createScene(capability: { enabled: boolean } | null): Scene {
   const database = new AiaoRx({
-    dbName: `rxdb-working-tree-facade-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-working-tree-facade-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -171,7 +171,7 @@ async function rejectionOf(value: unknown): Promise<unknown> {
 describe('workingTree 入口恒存在（contracts/core-api.md §1）', () => {
   it('use() 之后、init() 之前就已经在，且不是 undefined', () => {
     const database = new AiaoRx({
-      dbName: `rxdb-working-tree-entry-${Math.random().toString(36).slice(2)}`,
+      dbName: `rx-working-tree-entry-${Math.random().toString(36).slice(2)}`,
       entities: [],
       sync: { local: { adapter: 'local' }, type: SyncType.None }
     });
@@ -270,7 +270,7 @@ describe('enableIfEmpty：空库自动启用，有内容的库一行不写', () 
     >();
   });
 
-  // 判据是 `rxdb_change` 有没有行：本地每一次实体写入都会追加一条变更（undo/redo 的数据源），
+  // 判据是 `rx_change` 有没有行：本地每一次实体写入都会追加一条变更（undo/redo 的数据源），
   // sync pull 走 disableTriggers 不产生行。行数为零 ⟺ 这个库从来没有过用户内容，
   // 此时启用把「当前库状态」折成 baseline 是免费的；有行时折 baseline 是一次
   // 语义决定（全部既有数据并成一个初始提交），必须留给用户显式点。
@@ -282,9 +282,9 @@ describe('enableIfEmpty：空库自动启用，有内容的库一行不写', () 
 
     expect(result.kind).toBe('enabled');
     expect(result.kind === 'enabled' ? result.capability.enabled : null).toBe(true);
-    // 判空查的是 `rxdb_change` 全表行数，不是按实体收窄的某个子集——
+    // 判空查的是 `rx_change` 全表行数，不是按实体收窄的某个子集——
     // 收窄之后「这个库只有 Todo」和「这个库没有内容」会混成同一个答案。
-    expect(probe.finds).toContainEqual({ entity: 'RxDBChange', where: { combinator: 'and', rules: [] } });
+    expect(probe.finds).toContainEqual({ entity: 'AiaoRxChange', where: { combinator: 'and', rules: [] } });
     // 与 enable() 同一条启用迁移：给激活分支补上根节点，后续 commit 才有父可挂。
     expect(probe.rowsOf(Commit)).toHaveLength(1);
     expect(installSpy).toHaveBeenCalledTimes(1);

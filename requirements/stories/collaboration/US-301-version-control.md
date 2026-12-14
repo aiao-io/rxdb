@@ -51,7 +51,7 @@ tags: [collaboration, versioning]
 ## 技术笔记
 
 - 分支管理：`createBranch()` / `switchBranch()` / `removeBranch()`
-- 分支存储：分支是同一数据库内 `rxdb_branch` 表的行（[`branch.ts`](../../../packages/rx/src/system/branch.ts)，`activated` 列切换），各分支的 change/ref 也在同一主库内
+- 分支存储：分支是同一数据库内 `rx_branch` 表的行（[`branch.ts`](../../../packages/rx/src/system/branch.ts)，`activated` 列切换），各分支的 change/ref 也在同一主库内
 - 拓扑排序：分支切换时按外键依赖顺序处理实体
 - 变更压缩：`compactChanges()` - INSERT→DELETE 丢弃，INSERT→UPDATE\* 合并
 - 本地分支合并由 [`merge_branch()`](../../../packages/rx-plugin-history/src/merge-branch.ts) 应用源分支有效变更；远端同步的冲突单独使用 `ConflictResolver`（默认 `LWWConflictResolver`），两条路径不共用裁决语义

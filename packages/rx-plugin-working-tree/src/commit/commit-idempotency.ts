@@ -8,7 +8,7 @@
  * 用户以为提交成功了，历史里却查不出任何差别。`generation` 全局单调、永不复用
  * （data-model.md §2.2），因此它一个字段就把 database 与 branch 两维一起盖住了。
  *
- * **为什么要哈希成 uuid 而不是拼成 `main:1:xxx`。** `rxdb_commit."operationId"` 是 uuid 列，
+ * **为什么要哈希成 uuid 而不是拼成 `main:1:xxx`。** `rx_commit."operationId"` 是 uuid 列，
  * 六个后端里至少 PGlite 会在写入时校验字面量形状。拼接串在 SQLite 系后端上能存下去、
  * 在 PGlite 上直接报错，那是最难查的一类「只有某个后端红」。
  *
@@ -77,7 +77,7 @@ const uuidOfDigest = (text: string): string => {
 };
 
 /**
- * 把幂等键折成一个稳定的 uuid，作为 `rxdb_commit."operationId"` 的值。
+ * 把幂等键折成一个稳定的 uuid，作为 `rx_commit."operationId"` 的值。
  *
  * @param key - 见 {@link CommitIdempotencyKey}
  * @returns 36 字符小写 uuid 形状字符串；同一份入参恒得同一个值
@@ -108,7 +108,7 @@ const IMPORT_IDEMPOTENCY_DOMAIN = 'rxdb.commit.import.v1';
  * @returns 36 字符小写 uuid 形状字符串；同一个提交 id 恒得同一个值
  *
  * @remarks
- * `rxdb_commit."operationId"` 是唯一的 uuid 列，导入的提交也要有一个，而它在本库里没有「调用方的一次操作」可言：
+ * `rx_commit."operationId"` 是唯一的 uuid 列，导入的提交也要有一个，而它在本库里没有「调用方的一次操作」可言：
  * 远端提交的身份就是它的 id。于是键只由 id 合成——同一个提交在本库里至多一个节点，这一点由 id 主键守着，
  * 这个键只是让唯一列有一个确定的值。
  *

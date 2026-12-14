@@ -131,7 +131,7 @@ Refer to the TSDoc on each export for its security and lifecycle contract.
 | FR-003 | AES-GCM-256 with a unique 96-bit IV; length-prefixed AAD binds the database, entity namespace, table, column, typed ID and `kid`                                          |
 | FR-004 | `unlock()` accepts exactly one of `passphrase` / `keyBytes` / `key` / `keyProvider`                                                                                       |
 | FR-005 | All encrypted columns are emitted as `TEXT` regardless of logical type                                                                                                    |
-| FR-006 | Zero plaintext in DB files, `rxdb_change` patches, query cache, history snapshots                                                                                         |
+| FR-006 | Zero plaintext in DB files, `rx_change` patches, query cache, history snapshots                                                                                         |
 | US-804 | Encrypted bigint is signed 64-bit decimal; binary copies the current Uint8Array view and restores an independent Uint8Array                                               |
 | FR-007 | Filter / order / group / projection over encrypted columns throws `EncryptedQueryError`; FTS registration throws `EncryptedConfigurationError('encrypted_fts_forbidden')` |
 | FR-008 | Locked-state reads throw `EncryptedLockedError`; idle auto-lock after `5 min` (configurable, `0` disables)                                                                |

@@ -23,7 +23,7 @@ const SUPABASE_SCAFFOLD = `
     AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
   GRANT SELECT ON auth.users TO authenticated;
-  CREATE FUNCTION public.rxdb_enable_sync_for_table(a text, b text, c text) RETURNS void
+  CREATE FUNCTION public.rx_enable_sync_for_table(a text, b text, c text) RETURNS void
     LANGUAGE sql AS $$ SELECT $$;
 `;
 

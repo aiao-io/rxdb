@@ -30,7 +30,7 @@ import { applyBranchGenerationAdvance, readBranchGenerationRows } from '../worki
 /** 一个挂了 mock 适配器、尚未 `init()` 的宿主。 */
 function createDatabase(): AiaoRx {
   const database = new AiaoRx({
-    dbName: `rxdb-write-branch-rows-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-write-branch-rows-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -123,7 +123,7 @@ describe('writeBranchRows', () => {
   it('新分支同时落下 CommitBranchRef 与 WorkingTreeState', async () => {
     await contribution.writeBranchRows(entityManager, { executor, branchId: 'feature-x' });
 
-    // 只写 rxdb_branch 一行，`enable()` 里的 readCommitBranchRef 就会在这条分支上抛错，
+    // 只写 rx_branch 一行，`enable()` 里的 readCommitBranchRef 就会在这条分支上抛错，
     // 整条一次性初始化迁移回滚——而 facade 承诺的「再调一次 enable() 补根」永远失效。
     const ref = saved.find(row => row instanceof CommitBranchRef) as CommitBranchRef | undefined;
     const state = saved.find(row => row instanceof WorkingTreeState) as WorkingTreeState | undefined;

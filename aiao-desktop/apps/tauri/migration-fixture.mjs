@@ -8,13 +8,33 @@ import { isDeepStrictEqual } from 'node:util';
 import schemaSnapshot from '../web/src/app/data/schema-fingerprint.snapshot.json' with { type: 'json' };
 
 const candidateId = 'io.aiao.desktop.workspace-test';
-const databaseDir = 'rxdb-data';
-const filesDir = 'rxdb-files';
+/**
+ * 工作区的两代目录布局。当前产品写现名；改名前的候选（含已锁定的历史安装器对）写旧名，
+ * 新版宿主打开工作区时才把旧名同级改名过来（`src-tauri/src/workspace.rs`）。「旧版退出后、新版首次打开前」
+ * 的现场因此是旧名，每个工作区按它实际的那一代读。旧名是刻意保留的历史形态。
+ */
+const currentLayout = { databaseDir: 'rx-data', filesDir: 'rx-files' };
+const legacyLayout = { databaseDir: 'rxdb-data', filesDir: 'rxdb-files' };
+const layouts = [currentLayout, legacyLayout];
 const backupExportDir = 'aiao-desktop-backup-export';
 const dbName = generation => `aiao-desktop${generation ? `-${generation}` : ''}.sqlite`;
 const bodiesName = generation => `aiao-desktop-files${generation ? `-${generation}` : ''}`;
-const databasePath = join(databaseDir, dbName());
 const registryPath = 'workspace-state.sqlite';
+
+/** 工作区实际用的那一代布局；两代并存（宿主拒绝打开这样的工作区）或一个都没有时报错。 */
+function layoutOf(workspace) {
+  const present = layouts.filter(layout =>
+    [layout.databaseDir, layout.filesDir].some(name => lstatSync(join(workspace, name), { throwIfNoEntry: false }))
+  );
+  assert(
+    present.length < 2,
+    'Both the pre-rename and current storage directories exist; the host refuses this workspace.'
+  );
+  assert(present.length === 1, 'Expected the workspace storage directories.');
+  return present[0];
+}
+
+const databasePathOf = workspace => join(layoutOf(workspace).databaseDir, dbName());
 const supportedSourceVersions = new Set([schemaSnapshot.version, 2026120101]);
 const legacyVersion = 2026112101;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -85,7 +105,8 @@ function probePath(data, bodies) {
 
 function inspectSource(source) {
   assert.equal(inspectRegistry(join(source, registryPath)).length, 0, 'The registry must be empty.');
-  using data = readOnly(join(source, databasePath));
+  const { databaseDir, filesDir } = layoutOf(source);
+  using data = readOnly(join(source, databaseDir, dbName()));
   quickCheck(data);
   const fromVersion = inspectSchema(data);
   assert(supportedSourceVersions.has(fromVersion), 'Expected current or archived isolated candidate schema.');
@@ -99,7 +120,7 @@ function inside(parent, path) {
 }
 
 function downgrade(root, fromVersion, block) {
-  const path = join(root, databasePath);
+  const path = join(root, databasePathOf(root));
   {
     using db = new DatabaseSync(path, { allowExtension: false });
     db.exec('BEGIN IMMEDIATE');
@@ -142,6 +163,8 @@ export function prepareMigrationFixtures(sourcePath, outputPath) {
   regularTree(source);
   const inspected = inspectSource(source);
   const { fromVersion, probeBody } = inspected;
+  // 副本整棵树照抄，与源同一代布局，同一个相对路径在两边指向同一个库
+  const databasePath = databasePathOf(source);
   const probeBodySha256 = sha256(readFileSync(join(source, probeBody)));
   const sourceDbSha256 = sha256(readFileSync(join(source, databasePath)));
   mkdirSync(output, { mode: 0o700 });
@@ -194,6 +217,7 @@ function activeGeneration(rows, phase) {
 }
 
 function assertGenerations(workspace, generation) {
+  const { databaseDir, filesDir } = layoutOf(workspace);
   const dataNames = [dbName()];
   const bodyNames = [bodiesName()];
   if (generation) {
@@ -227,6 +251,7 @@ function inspectGeneration(
   expectedSchema,
   { blocked = false, withInventory = false } = {}
 ) {
+  const { databaseDir, filesDir } = layoutOf(workspace);
   const path = join(workspace, databaseDir, dbName(generation));
   using data = readOnly(path);
   quickCheck(data);
@@ -528,6 +553,7 @@ function inspectFileInventory(data, root) {
 }
 
 function inspectMacGeneration(workspace, generation) {
+  const { databaseDir, filesDir } = layoutOf(workspace);
   const file = join(workspace, databaseDir, dbName(generation));
   using data = readOnly(file);
   quickCheck(data);

@@ -47,7 +47,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-/** 变更行的完整 JSON 形态：日期是 ISO 字符串，和远端响应 / `rxdb_change` 里存的一样。 */
+/** 变更行的完整 JSON 形态：日期是 ISO 字符串，和远端响应 / `rx_change` 里存的一样。 */
 const jsonChangeRow = (id: number) => ({
   id,
   remoteId: null,
@@ -88,8 +88,8 @@ describe('事件载荷里的日期', () => {
       new EntityLocalCreatedEvent([
         {
           type: 'INSERT',
-          namespace: 'rxdb',
-          entity: 'RxDBChange',
+          namespace: 'rx',
+          entity: 'AiaoRxChange',
           id: 11,
           patch: row,
           inversePatch: null,
@@ -116,8 +116,8 @@ describe('事件载荷里的日期', () => {
       new EntityLocalCreatedEvent([
         {
           type: 'INSERT',
-          namespace: 'rxdb',
-          entity: 'RxDBChange',
+          namespace: 'rx',
+          entity: 'AiaoRxChange',
           id: 12,
           patch: row,
           inversePatch: null,

@@ -14,13 +14,13 @@ export interface BoardStorage {
 }
 
 /** 活动库名记录键（localStorage）：当前打开的看板库；无记录 = 首次启动（显示启动选择页）。 */
-export const ACTIVE_DB_KEY = 'rxdb-board-active-db';
+export const ACTIVE_DB_KEY = 'rx-board-active-db';
 /** 待切换库名记录键（localStorage）：恢复完成后整页重载、读回成功才转成活动位置。 */
-export const PENDING_SWITCH_KEY = 'rxdb-board-pending-switch';
+export const PENDING_SWITCH_KEY = 'rx-board-pending-switch';
 /** 恢复中标记键（localStorage）：跨页写门禁的信号源（US-539 AC#5）。 */
-export const RESTORING_MARKER_KEY = 'rxdb-board-restoring';
+export const RESTORING_MARKER_KEY = 'rx-board-restoring';
 /** 本次恢复目标库名记录键（localStorage）：中断后重开只清理这一份存储，清理失败时留着供下次重试。 */
-export const RESTORE_TARGET_KEY = 'rxdb-board-restore-target';
+export const RESTORE_TARGET_KEY = 'rx-board-restore-target';
 
 /** 当前活动库名；无记录 = 首次启动（显示启动选择页）。 */
 export const readActiveDbName = (storage: BoardStorage): string | null => storage.get(ACTIVE_DB_KEY);
@@ -51,10 +51,10 @@ export const clearRestoringMarker = (storage: BoardStorage): void => storage.rem
 export const nextRestoreDbName = (activeDbName: string | null, existing: readonly string[] = []): string => {
   const taken = new Set([...(activeDbName ? [activeDbName] : []), ...existing]);
   let index = 0;
-  let candidate = `rxdb-board-restore-${index}`;
+  let candidate = `rx-board-restore-${index}`;
   while (taken.has(candidate)) {
     index++;
-    candidate = `rxdb-board-restore-${index}`;
+    candidate = `rx-board-restore-${index}`;
   }
   return candidate;
 };

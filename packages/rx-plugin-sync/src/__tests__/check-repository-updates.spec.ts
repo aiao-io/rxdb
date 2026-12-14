@@ -677,7 +677,7 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
   // 服务端对它报未授权。拉取按分区记失败、其他分区照常，状态查询同口径，不整体抛错
   describe('问快照点时分区已被撤销', () => {
     const notAuthorized = () =>
-      Object.assign(new Error('rxdb: bucket is not authorized for the current caller'), { code: '42501' });
+      Object.assign(new Error('rx: bucket is not authorized for the current caller'), { code: '42501' });
 
     const createRevokingHarness = () => {
       const current = filterFingerprint(ACTIVE);

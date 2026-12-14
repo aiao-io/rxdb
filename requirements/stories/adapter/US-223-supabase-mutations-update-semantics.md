@@ -40,7 +40,7 @@ const upserts = [
 ];
 ```
 
-`rxdb_mutations` 对 `p_upserts` 执行 `INSERT … ON CONFLICT DO UPDATE`，拟插入行要先过 INSERT 策略与 `WITH CHECK`。
+`rx_mutations` 对 `p_upserts` 执行 `INSERT … ON CONFLICT DO UPDATE`，拟插入行要先过 INSERT 策略与 `WITH CHECK`。
 真实 Supabase 上的复现（[`mutations-update-rls-repro.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/mutations-update-rls-repro.spec.ts)，
 夹具表 `rls_mutations_owner` / `rls_mutations_shared` 在 `docker/sql/03-business-tables.sql`）：
 
@@ -92,10 +92,10 @@ const upserts = [
 - 推送路径的 `p_updates` 只含 id、变化的列与 `updatedBy`；直写路径使用序列化后的整实体，不从缓存推导差异。
   两条路径都不下发 `createdBy`（直写未设置 `context.userId` 时同样剥除，只是不注入 `updatedBy`），
   调用角色仍需目标表 UPDATE / SELECT 权限，并满足相应 RLS 策略。
-- `rxdb_execute_batch_update` 共用普通 UPDATE 与 denied / gone 判定，通过 `p_return_rows` 决定是否执行
-  RETURNING，返回 `{updated, rows}`。`rxdb_batch_update_rows` 以 `SECURITY INVOKER` 调用返回行模式；
-  原 `rxdb_batch_update` 调用无 RETURNING 模式，保留整数计数、原有列权限与 RLS 可见性语义。
-- `rxdb_mutations_apply_group` 只在直写（`p_skip_sync = false`）把 UPDATE 的最终行并入 `upserted` 数组，
+- `rx_execute_batch_update` 共用普通 UPDATE 与 denied / gone 判定，通过 `p_return_rows` 决定是否执行
+  RETURNING，返回 `{updated, rows}`。`rx_batch_update_rows` 以 `SECURITY INVOKER` 调用返回行模式；
+  原 `rx_batch_update` 调用无 RETURNING 模式，保留整数计数、原有列权限与 RLS 可见性语义。
+- `rx_mutations_apply_group` 只在直写（`p_skip_sync = false`）把 UPDATE 的最终行并入 `upserted` 数组，
   `mutations()` 由这份返回值组装结果，供直接调用方读取；不向 `save()` 的原实体自动合并这些字段。
   推送（`p_skip_sync = true`）沿用计数入口，不额外返回修改行；
   `updated` 在两条路径都提供计数。直写不启用逐实体回执，任一写入失败整批回滚。

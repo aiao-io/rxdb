@@ -5,7 +5,7 @@
  * @remarks
  * 这是 local-first 闭环的后半段。前半段是 `@aiao/rx-plugin-querycache` 的
  * `query-cache-primary.ts`：远端不可达时，写经**实体仓储**落本地，触发器随之在
- * `rxdb_change` 里排出一条正常的出站行。本模块负责把那批行送回去。
+ * `rx_change` 里排出一条正常的出站行。本模块负责把那批行送回去。
  *
  * **为什么不复用 `pushRepository`**：那条路的提交出口是 `remoteAdapter.mergeChanges()`，
  * 而 QueryCache 的远端契约是纯 REST（`create` / `update` / `delete` / `findByIds` /
@@ -14,13 +14,13 @@
  * `offlineWrite` 取 `true`，正是为了让调度侧能把这两件事分开派发
  * （见 `sync-type-utils.ts` 的 `SYNC_CAPABILITY_MATRIX`）。
  *
- * 共用的是**队列与水位线**：出站行就是触发器已经在写的 `rxdb_change`，水位线就是
+ * 共用的是**队列与水位线**：出站行就是触发器已经在写的 `rx_change`，水位线就是
  * `AiaoRxSync.lastPushedChangeId`（`syncType` 的联合类型里本来就有 `'querycache'`）。
  * 不同的只有提交动作。
  *
  * **为什么在 sync 插件里**（US-025 阶段 D）：正因为共用那条水位线，它是 changelog 的
  * 第二个消费者，与 push / pull 是同一类东西。按本次拆分的规则「搬走的是消费者，不是
- * 原语」，`rxdb_change` / `AiaoRxSync` 两张表与它们的解析函数留在核心，读它们的这三个
+ * 原语」，`rx_change` / `AiaoRxSync` 两张表与它们的解析函数留在核心，读它们的这三个
  * 入口随本包走。核心侧只剩 `QueryCacheOutboxProvider` 那一个接口 —— `Repository` 建
  * QueryCache 会话时要问一次「谁还占着 id」，由 {@link pendingQueryCacheWriteIds} 应答。
  *
@@ -334,7 +334,7 @@ async function runOutboxFlush(
   };
 
   // 远端资源与本地缓存表按 QueryCache 的实体标识定位（非 public 为 `namespace:entity`），与在线读写是同一个；
-  // 本地系统表（`rxdb_change` / `AiaoRxSync`）的条件仍按独立的 namespace / entity 两列查，不用它。
+  // 本地系统表（`rx_change` / `AiaoRxSync`）的条件仍按独立的 namespace / entity 两列查，不用它。
   const identifier = queryCacheEntityIdentifier(namespace, entity);
   const metadata = await probeRemoteMetadata(remoteAdapter, identifier, entries, rx, run);
   if (metadata) {
@@ -498,7 +498,7 @@ export async function pendingQueryCacheWriteIds(
  * @throws {@link AiaoRxError} 实体未注册，或它的 syncType 不是 `'querycache'`
  *
  * @remarks
- * 拦在最前面而不是让它安静地返回空结果：喂错仓库时，这里的每一步（读 `rxdb_change`、
+ * 拦在最前面而不是让它安静地返回空结果：喂错仓库时，这里的每一步（读 `rx_change`、
  * 推进 `AiaoRxSync` 水位线）都会动到那个仓库**真正的**推送状态 —— 一次 Full 同步仓库的
  * 水位线被 REST 路径推过去，等于把它没推的变更全部标成已推。
  */

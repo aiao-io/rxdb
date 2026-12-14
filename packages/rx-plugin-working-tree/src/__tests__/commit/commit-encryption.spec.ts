@@ -17,7 +17,7 @@
  *
  * 1. **摘要会长成序列化**。`contentFingerprint` 只要写成 `JSON.stringify(input)`
  *    就能通过 commit-graph.spec 的全部指纹断言（相同内容同指纹、任一处变化即变化），
- *    而它会把每个字段的值原样搬进 `rxdb_commit` 的一列——那一列进日志、进错误上报、
+ *    而它会把每个字段的值原样搬进 `rx_commit` 的一列——那一列进日志、进错误上报、
  *    进跨 realm 的诊断导出。摘要必须是摘要。
  * 2. **密文会被 JSON 化。**`structuredClone` 之外的任何「深拷贝」写法——尤其是
  *    `JSON.parse(JSON.stringify(patch))`——会把一段 `Uint8Array` 密文变成
@@ -118,7 +118,7 @@ const dumpOf = (rows: readonly unknown[]): string =>
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-commit-encryption-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-commit-encryption-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });

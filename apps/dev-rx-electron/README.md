@@ -70,10 +70,10 @@ pnpm nx run dev-rx-electron:electron-build
 
 桌面适配器的库文件由主进程决定落点：`main.ts` 把 `app.getPath('userData')` 交给
 `desktop-sqlite-bridge.ts` 的 `createDatabasePathResolver()`，后者在其下再开一层
-`rxdb-data/`（常量 `DESKTOP_DATABASE_DIRECTORY`）。demo 的完整路径是：
+`rx-data/`（常量 `DESKTOP_DATABASE_DIRECTORY`）。demo 的完整路径是：
 
 ```text
-<userData>/rxdb-data/desktop_demo@0_1.sqlite3
+<userData>/rx-data/desktop_demo@0_1.sqlite3
 ```
 
 文件名三段各有出处，改任意一段都会挪动落点：
@@ -85,14 +85,18 @@ pnpm nx run dev-rx-electron:electron-build
 `<userData>` 由 Electron 按平台推导，目录名取 `package.json` 的 `productName`（`DevAiaoRxElectron`），
 dev 与打包产物一致：
 
-| 平台    | 路径                                                         |
-| ------- | ------------------------------------------------------------ |
-| macOS   | `~/Library/Application Support/DevAiaoRxElectron/rxdb-data/` |
-| Windows | `%APPDATA%\DevAiaoRxElectron\rxdb-data\`                     |
-| Linux   | `~/.config/DevAiaoRxElectron/rxdb-data/`                     |
+| 平台    | 路径                                                       |
+| ------- | ---------------------------------------------------------- |
+| macOS   | `~/Library/Application Support/DevAiaoRxElectron/rx-data/` |
+| Windows | `%APPDATA%\DevAiaoRxElectron\rx-data\`                     |
+| Linux   | `~/.config/DevAiaoRxElectron/rx-data/`                     |
 
 引擎按 WAL + `synchronous=NORMAL` 打开，因此运行期同目录下还会有 `-wal` 和 `-shm` 两个侧车文件；
 拷贝或备份必须连它们一起，或先正常关闭应用（会做 WAL checkpoint）。
+
+改名前（0.0.28 及更早）的版本把库、文件与 PGlite 数据根放在 `rxdb-data/`、`rxdb-files/`、`rxdb-pglite/`。
+主进程在 ready 之后、建窗之前（也就是任何库被打开之前）把它们同级改名成现名；两代目录都有数据时弹出原因并以非零码退出，不择一。
+规则与 Tauri 宿主逐字相同，见 `src-electron/desktop-legacy-directories.ts`。
 
 子目录名**不能**改成 `databases`：那是 Chromium 在 `userData` 下自用的 WebSQL 目录，它启动时会把没登记过的文件全部删掉，
 数据会静默丢失且不报错。完整实测记录见 `desktop-sqlite-bridge.ts` 中 `DESKTOP_DATABASE_DIRECTORY` 的注释，
@@ -101,13 +105,13 @@ dev 与打包产物一致：
 需要换一个干净的数据目录（或不想污染日常开发库）时，用 Electron 自带的开关：
 
 ```bash
-pnpm exec electron dist/apps/dev-rx-electron --serve --user-data-dir=/tmp/rxdb-electron-scratch
+pnpm exec electron dist/apps/dev-rx-electron --serve --user-data-dir=/tmp/rx-electron-scratch
 ```
 
 e2e 就是这么做的：每次启动新建临时目录并在结束时删掉，重启持久化用例则对两次启动传同一个目录。
 
 renderer 单独用 `nx serve` 跑在浏览器里时走的是另一条路径 —— wa-sqlite 的 OPFS VFS（不可用时降级到 IndexedDB），
-数据落在浏览器 profile 里，与上面的 `rxdb-data/` 无关。
+数据落在浏览器 profile 里，与上面的 `rx-data/` 无关。
 
 ## 打包 e2e
 

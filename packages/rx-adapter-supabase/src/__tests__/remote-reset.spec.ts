@@ -2,7 +2,7 @@
  * 远端重置后旧客户端的拉取与推送（requirements/livestore-research.md「P0：记录远端身份，处理远端重置」）
  *
  * 连真实 Supabase。共享测试栈不能真的推倒重建（同一个栈上还有其它用例），这里拼出重建后的处境：
- * 以 service_role 把远端身份换成新值（重建会生成新的 `rxdb_backend` 行），再把旧客户端的拉取游标
+ * 以 service_role 把远端身份换成新值（重建会生成新的 `rx_backend` 行），再把旧客户端的拉取游标
  * 抬到远端全部 id 之上（重建后 id 从头计数，旧游标越过新库的全部 id）。
  * 远端身份在用例结束时换回原值。
  */
@@ -95,13 +95,13 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端重置后的旧客户端'
   }
 
   async function setRemoteBackendId(id: string): Promise<void> {
-    const { error } = await getSupabaseServiceRoleClient().from('rxdb_backend').update({ id }).eq('singleton', true);
+    const { error } = await getSupabaseServiceRoleClient().from('rx_backend').update({ id }).eq('singleton', true);
     if (error) throw error;
   }
 
   async function remoteMaxChangeId(): Promise<number> {
     const { data, error } = await getSupabaseServiceRoleClient()
-      .from('rxdb_change')
+      .from('rx_change')
       .select('id')
       .order('id', { ascending: false })
       .limit(1);
@@ -138,7 +138,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端重置后的旧客户端'
         const serviceRole = getSupabaseServiceRoleClient();
         const { error: entityError } = await serviceRole.from('todos').delete().in('id', todoIds);
         if (entityError) throw entityError;
-        const { error: logError } = await serviceRole.from('rxdb_change').delete().in('entityId', todoIds);
+        const { error: logError } = await serviceRole.from('rx_change').delete().in('entityId', todoIds);
         if (logError) throw logError;
       }
     } finally {

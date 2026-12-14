@@ -139,7 +139,7 @@ async function readActiveBranchId(tx: PGliteRowReader, tableSet: WorktreeTableSe
  *
  * @remarks
  * **必须排在建表语句之后**：`create_tables_statements` 的阶段顺序是「建表 → 触发器 → 初始行」，
- * 新库那条路径上 `rxdb_branch` 和它的根分支行都是本次调用写出来的，跑完之前读只能读到空表。
+ * 新库那条路径上 `rx_branch` 和它的根分支行都是本次调用写出来的，跑完之前读只能读到空表。
  *
  * 三种「读不到」都归根分支，而且都不是兜底——它们问的都不是「出错了怎么办」，
  * 而是「库里此刻有没有这个答案」：

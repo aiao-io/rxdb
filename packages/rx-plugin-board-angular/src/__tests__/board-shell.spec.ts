@@ -138,7 +138,7 @@ describe('BoardShellComponent（Angular 外壳）', () => {
     await waitFor(fixture, () => $('host-confirm-yes') !== null, '再次确认');
     $('host-confirm-yes')!.click();
     await waitFor(fixture, () => opened.length === 2 && $$('task-card').length === 12, '新库种子');
-    expect(opened[1].config.dbName).toBe('rxdb-board-restore-1@0_1');
+    expect(opened[1].config.dbName).toBe('rx-board-restore-1@0_1');
     expect(first).not.toBe(opened[1]);
   });
 
@@ -152,7 +152,7 @@ describe('BoardShellComponent（Angular 外壳）', () => {
     // 没选文件（用户取消选择）：什么都不做
     fileInput.dispatchEvent(new Event('change'));
     expect($('host-confirm')).toBeNull();
-    Object.defineProperty(fileInput, 'files', { value: [new File(['x'], 'board.rxdb')], configurable: true });
+    Object.defineProperty(fileInput, 'files', { value: [new File(['x'], 'board.rx')], configurable: true });
     fileInput.dispatchEvent(new Event('change'));
     await waitFor(fixture, () => $('host-confirm-yes') !== null, '恢复确认');
     $('host-confirm-yes')!.click();
@@ -166,7 +166,7 @@ describe('BoardShellComponent（Angular 外壳）', () => {
     await waitFor(fixture, () => $('startup-page') !== null, '启动选择');
     expect($('start-seed')).toBeNull();
     const fileInput = $('restore-file') as HTMLInputElement;
-    Object.defineProperty(fileInput, 'files', { value: [new File(['x'], 'board.rxdb')], configurable: true });
+    Object.defineProperty(fileInput, 'files', { value: [new File(['x'], 'board.rx')], configurable: true });
     fileInput.dispatchEvent(new Event('change'));
     await waitFor(fixture, () => $('app-error') !== null, '恢复失败提示');
     expect($('startup-page')).not.toBeNull();
@@ -184,15 +184,15 @@ describe('BoardShellComponent（Angular 外壳）', () => {
     expect(restoring.$('restoring-page')!.textContent).toContain('恢复中：全部写入口已暂停。');
 
     const hanging = {
-      config: { dbName: 'rxdb-board-restore-0@0_1' },
+      config: { dbName: 'rx-board-restore-0@0_1' },
       connect: () => new Promise(() => undefined),
       disconnectAll: async () => undefined
     } as unknown as AiaoRx;
     const switching = mount({
       createAiaoRx: () => hanging,
       runtime: {
-        ...memoryRuntime({ [PENDING_SWITCH_KEY]: 'rxdb-board-restore-0' }),
-        listDatabases: async () => ['rxdb-board-restore-0']
+        ...memoryRuntime({ [PENDING_SWITCH_KEY]: 'rx-board-restore-0' }),
+        listDatabases: async () => ['rx-board-restore-0']
       }
     });
     await waitFor(switching.fixture, () => switching.$('restoring-page') !== null, '切换中');

@@ -3,11 +3,11 @@
  *
  * @remarks
  * 实例的实体全部只存本地、按 `user:` 作用域判定写权限，远端只为身份核对与授权快照而配。客户端外面套一层，
- * 记下每一次 RPC、表访问与频道：连接与刷新只调 `rxdb_caller_grants()`。
+ * 记下每一次 RPC、表访问与频道：连接与刷新只调 `rx_caller_grants()`。
  *
  * 两处都跑：随普通真栈用例跑在装着全套 SQL 的共享栈上（客户端的行为不看服务端装了什么）；AC#6 由
  * `nx run rx-adapter-supabase:test-identity-grants-only-stack` 跑在只装最小安装集
- * （`docker/sql/production/rx-identity-grants-only.sql`）的一次性栈上。两处的 `rxdb_caller_grants()` 对没有成员关系的
+ * （`docker/sql/production/rx-identity-grants-only.sql`）的一次性栈上。两处的 `rx_caller_grants()` 对没有成员关系的
  * 用户都只给 `user:<自己>` 的 `read + edit`。每轮用随机用户，不写远端、不清任何表。
  *
  * 文末是 US-039 AC#6：整库一个作用域的库（Admin 团队库的形状）同样只接身份与授权，本库的作用域键取
@@ -183,7 +183,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     return note.save();
   }
 
-  it('AC#1 连接时只调 rxdb_caller_grants()：不自检、不订阅、不问分区；本机写按这份授权判定', async () => {
+  it('AC#1 连接时只调 rx_caller_grants()：不自检、不订阅、不问分区；本机写按这份授权判定', async () => {
     const user = crypto.randomUUID();
     const recording = recordingClient(() => user);
     const logs = captureSupabaseLogs();
@@ -192,7 +192,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     await rx.connect('wa-sqlite');
     await rx.connect('supabase');
 
-    expect(recording.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(recording.requests).toEqual(['rpc:rx_caller_grants']);
     expect(rx.grants.snapshot).toMatchObject({
       status: 'known',
       source: 'remote',
@@ -200,7 +200,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     });
     await expect(saveNote(user)).resolves.toBeInstanceOf(GrantsOnlyNote);
     await expect(saveNote(crypto.randomUUID())).rejects.toBeInstanceOf(PermissionDeniedError);
-    expect(recording.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(recording.requests).toEqual(['rpc:rx_caller_grants']);
     expect(logs()).toEqual([]);
   });
 
@@ -213,7 +213,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     await first.connect('supabase');
     await first.grants.refresh();
     const refreshed = first.grants.snapshot;
-    expect(online.requests).toEqual(['rpc:rxdb_caller_grants', 'rpc:rxdb_caller_grants']);
+    expect(online.requests).toEqual(['rpc:rx_caller_grants', 'rpc:rx_caller_grants']);
     await first.destroy();
 
     const offline = recordingClient(() => user, offlineFetch);
@@ -223,7 +223,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     expect(loaded).toMatchObject({ status: 'known', source: 'remote', grants: refreshed.grants });
     // 连不上远端不算连接失败：沿用读回的快照，下一次刷新再问
     await reopened.connect('supabase');
-    expect(offline.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(offline.requests).toEqual(['rpc:rx_caller_grants']);
     expect(reopened.grants.snapshot).toBe(loaded);
     await expect(saveNote(user)).resolves.toBeInstanceOf(GrantsOnlyNote);
     await expect(saveNote(crypto.randomUUID())).rejects.toBeInstanceOf(PermissionDeniedError);
@@ -242,7 +242,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     subject = crypto.randomUUID();
 
     await expect(rx.grants.refresh()).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
-    expect(recording.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(recording.requests).toEqual(['rpc:rx_caller_grants']);
     expect(rx.grants.snapshot).toBe(before);
   });
 
@@ -260,7 +260,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     await first.connect('wa-sqlite');
     await first.connect('supabase');
 
-    expect(online.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(online.requests).toEqual(['rpc:rx_caller_grants']);
     expect(first.grants.snapshot).toMatchObject({ status: 'known', source: 'remote' });
     expect(first.grants.databaseScope).toBe(`user:${user}`);
     await expect(saveTeamNote('online')).resolves.toBeInstanceOf(GrantsOnlyTeamNote);
@@ -290,6 +290,6 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     expect((error as PermissionDeniedError).violations).toEqual([
       expect.objectContaining({ scope: stranger, requires: 'edit', reason: 'missing-permission' })
     ]);
-    expect(recording.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(recording.requests).toEqual(['rpc:rx_caller_grants']);
   });
 });

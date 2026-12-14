@@ -44,12 +44,14 @@ const rx = new AiaoRx({
 });
 
 rx.adapter('pglite', async db => {
-  const pg = await PGlite.create({ dataDir: `idb://rxdb-${db.dbName}` });
+  const pg = await PGlite.create({ dataDir: `idb://rx-${db.dbName}` });
   return new AiaoRxAdapterPGlite(db, pg);
 });
 
 await rx.connect('pglite');
 ```
+
+> The `dataDir` prefix is chosen by your application; the library neither reads nor changes it. **An existing app keeps its current value** (for example `idb://rxdb-${db.dbName}`): changing the prefix points the app at an empty database.
 
 ### In-memory mode
 
@@ -60,7 +62,7 @@ const pg = await PGlite.create(); // no dataDir
 ### OPFS mode (experimental)
 
 ```typescript
-const pg = await PGlite.create({ dataDir: `opfs://rxdb-${db.dbName}` });
+const pg = await PGlite.create({ dataDir: `opfs://rx-${db.dbName}` });
 ```
 
 ## Configuration
@@ -277,7 +279,7 @@ let pgliteInstance: PGlite;
 rx.adapter('pglite', async db => {
   if (!pgliteInstance) {
     pgliteInstance = await PGlite.create({
-      dataDir: `idb://rxdb-${db.dbName}`
+      dataDir: `idb://rx-${db.dbName}`
     });
   }
   return new AiaoRxAdapterPGlite(db, pgliteInstance);
@@ -385,7 +387,7 @@ const pgliteAiaoRx = new AiaoRx({
 
 pgliteAiaoRx.adapter('pglite', async db => {
   const pg = await PGlite.create({
-    dataDir: `idb://rxdb-${db.dbName}`
+    dataDir: `idb://rx-${db.dbName}`
   });
   return new AiaoRxAdapterPGlite(db, pg);
 });
@@ -441,7 +443,7 @@ async function initDatabase() {
   // Register the PGlite adapter
   rx.adapter('pglite', async db => {
     const pg = await PGlite.create({
-      dataDir: `idb://rxdb-${db.dbName}`,
+      dataDir: `idb://rx-${db.dbName}`,
       debug: process.env.NODE_ENV === 'development'
     });
 

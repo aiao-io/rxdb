@@ -64,7 +64,7 @@ const healthyDist = () => ({
   // 而 `walkEagerGraph` 恰恰拿"走出过静态边"当正则还认得产物的凭据。
   'main.js': [
     'import{bootstrap}from"./chunk-app.js";',
-    'const t="__aiaoRxdbDesktopHost__",a="sqlite-electron",b="wa-sqlite";',
+    'const t="__aiaoRxDesktopHost__",a="sqlite-electron",b="wa-sqlite";',
     'export const load=x=>x?import(`./chunk-desktop.js`):import(`./chunk-wasqlite.js`);'
   ].join('\n'),
   'chunk-app.js': 'export const bootstrap=()=>1;',
@@ -257,7 +257,7 @@ test('不带参数是全部 demo，带名字取子集，不认识的名字报错
 });
 
 test('适配器名与探针键不在标记里 —— 它们本来就该待在主 chunk', () => {
-  for (const eagerByDesign of ['sqlite-electron', 'sqlite-tauri', 'wa-sqlite', '__aiaoRxdbDesktopHost__']) {
+  for (const eagerByDesign of ['sqlite-electron', 'sqlite-tauri', 'wa-sqlite', '__aiaoRxDesktopHost__']) {
     assert.equal(LAZY_MARKERS.includes(eagerByDesign), false, eagerByDesign);
   }
 });

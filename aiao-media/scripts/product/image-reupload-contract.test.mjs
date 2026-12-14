@@ -13,7 +13,7 @@ before(async () => {
     CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
     CREATE SCHEMA auth; CREATE TABLE auth.users (id uuid PRIMARY KEY);
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claim.sub',true),''),'${userId}')::uuid $$;
-    CREATE TABLE public.rxdb_change (namespace text,entity text,"entityId" text,"branchId" text,"beforeData" jsonb,"afterData" jsonb,"snapshotComplete" boolean NOT NULL DEFAULT true);
+    CREATE TABLE public.rx_change (namespace text,entity text,"entityId" text,"branchId" text,"beforeData" jsonb,"afterData" jsonb,"snapshotComplete" boolean NOT NULL DEFAULT true);
     CREATE SCHEMA storage;
     CREATE TABLE storage.buckets (id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
     CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),bucket_id text,name text,owner uuid,metadata jsonb);

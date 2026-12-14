@@ -185,7 +185,7 @@ describe('insert_sql (PGlite)', () => {
     // 实体实例上「没赋值」长什么样：`updatedAt!: Date` 这行字段声明本身就会装出一个
     // 值为 `undefined` 的自有属性（target es2025 默认开启 useDefineForClassFields），
     // 所以 `key in entity` 恒真——判定只能看值。写成 NULL 的后果是 DEFAULT now() 永远不生效，
-    // 而 `rxdb_working_tree_state.updatedAt` 这类 NOT NULL + DEFAULT 的列会直接 23502 建库失败。
+    // 而 `rx_working_tree_state.updatedAt` 这类 NOT NULL + DEFAULT 的列会直接 23502 建库失败。
     const metadata = createMetadata([
       ['id', PropertyType.uuid],
       ['name', PropertyType.string],

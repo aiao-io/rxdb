@@ -27,13 +27,13 @@ describe('Supabase filter sync snapshots', () => {
   afterEach(async () => {
     if (entityIds.length === 0) return;
     await adapter.client.from('todos').delete().in('id', entityIds);
-    await getSupabaseServiceRoleClient().from('rxdb_change').delete().in('entityId', entityIds);
+    await getSupabaseServiceRoleClient().from('rx_change').delete().in('entityId', entityIds);
     entityIds.length = 0;
   });
 
   async function latestChangeId(): Promise<number> {
     const { data, error } = await adapter.client
-      .from('rxdb_change')
+      .from('rx_change')
       .select('id')
       .order('id', { ascending: false })
       .limit(1);

@@ -121,7 +121,7 @@ const templateDirectory = (): string => {
  * initdb 一次，得到后续用例复制的模板数据目录。放进 `beforeAll`，超时给足（冷启动要几十秒）。
  */
 export const preparePgliteTemplate = async (): Promise<void> => {
-  templateRoot = mkdtempSync(join(tmpdir(), 'rxdb-electron-pg-backup-template-'));
+  templateRoot = mkdtempSync(join(tmpdir(), 'rx-electron-pg-backup-template-'));
   const pg = new PGlite(templateDirectory());
   await pg.waitReady;
   await pg.close();
@@ -197,7 +197,7 @@ export interface BackupHost {
  * @returns host 与观测手段
  */
 export const startBackupHost = (options: BackupHostOptions = {}): BackupHost => {
-  const root = options.root ?? mkdtempSync(join(tmpdir(), 'rxdb-electron-pg-backup-'));
+  const root = options.root ?? mkdtempSync(join(tmpdir(), 'rx-electron-pg-backup-'));
   const directoryOf = (name: string): string => join(root, name);
   const runtimes: PGlite[] = [];
   const listeners = new Set<(message: unknown) => void>();
@@ -675,7 +675,7 @@ export const readNotes = async (
   }));
 };
 
-/** `rxdb_change` 里用来比对历史的列。 */
+/** `rx_change` 里用来比对历史的列。 */
 export interface ChangeRow {
   id: number;
   type: string;
@@ -691,7 +691,7 @@ export interface ChangeRow {
  * @returns 按 id 排序的历史
  */
 export const readChanges = async (adapter: AiaoRxAdapterElectronPGlite): Promise<ChangeRow[]> =>
-  (await adapter.query<ChangeRow>('SELECT id, type, entity, "entityId", patch FROM "rxdb"."rxdb_change" ORDER BY id'))
+  (await adapter.query<ChangeRow>('SELECT id, type, entity, "entityId", patch FROM "rx"."rx_change" ORDER BY id'))
     .rows;
 
 /**

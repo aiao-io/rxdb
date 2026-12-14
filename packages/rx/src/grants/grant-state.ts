@@ -22,9 +22,9 @@ export const RX_GRANT_STATE_ID = 'current' as const;
  * 新库随建表建出它；本功能之前建的库由 `connect()` 的系统表补建建出，不升系统 schema 版本。
  */
 @Entity({
-  namespace: 'rxdb',
-  name: 'RxDBGrantState',
-  tableName: 'rxdb_grant_state',
+  namespace: 'rx',
+  name: 'AiaoRxGrantState',
+  tableName: 'rx_grant_state',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [

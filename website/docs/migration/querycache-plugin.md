@@ -21,22 +21,22 @@ pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 ```
 
 ```diff
- import { RxDB, SyncType } from '@aiao/rx';
-+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
-+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+ import { AiaoRx, SyncType } from '@aiao/rx';
++import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
++import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
++import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
 
- const db = new RxDB({ dbName: 'shop', entities: [CachedProduct] });
+ const db = new AiaoRx({ dbName: 'shop', entities: [CachedProduct] });
  db.adapter('sqlite', /* … */).adapter('supabase', /* … */);
 +// 注册顺序随意：宿主按 `inject` 拓扑排序，history 一定先于 sync 装完
-+db.use(rxDBPluginHistory);
-+db.use(rxDBPluginSync);
-+db.use(rxDBPluginQueryCache);
++db.use(aiaoRxPluginHistory);
++db.use(aiaoRxPluginSync);
++db.use(aiaoRxPluginQueryCache);
 
  await db.connect('sqlite');
 ```
 
-`use()` 传的是**插件工厂函数本身**，不要调用它（`db.use(rxDBPluginQueryCache)`，不是 `db.use(rxDBPluginQueryCache())`）。
+`use()` 传的是**插件工厂函数本身**，不要调用它（`db.use(aiaoRxPluginQueryCache)`，不是 `db.use(aiaoRxPluginQueryCache())`）。
 
 已经在用推拉同步的应用多半已经装好 history + sync，这一步只需要补 querycache 一个包。从旧版 core 升级的完整同步迁移见[历史与同步拆包](/migration/history-sync-plugins.md)。
 
@@ -44,11 +44,11 @@ pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 
 ### 2. 漏装的表现
 
-`connect()` 收尾时连查两个槽：读引擎、出站队列。缺哪个就点名哪个包，抛 `RxDBMissingPluginError`：
+`connect()` 收尾时连查两个槽：读引擎、出站队列。缺哪个就点名哪个包，抛 `AiaoRxMissingPluginError`：
 
 ```text
 Entity 'CachedProduct' declares SyncType.QueryCache but no engine is installed.
-Install '@aiao/rx-plugin-querycache' and register it via rxdb.use(rxDBPluginQueryCache).
+Install '@aiao/rx-plugin-querycache' and register it via rx.use(aiaoRxPluginQueryCache).
 ```
 
 只装 querycache、漏了 sync 时，第一道护栏放行，第二道拦下——所以务必三个包一起装。漏了 history 时 sync 插件根本不会安装（依赖未满足，控制台一条告警），出站槽同样是空的。
@@ -79,9 +79,9 @@ Install '@aiao/rx-plugin-querycache' and register it via rxdb.use(rxDBPluginQuer
 | `QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter`       | 适配器要实现的原语契约 |
 | `QueryCacheLocalReader` / `QueryCacheEntity` / `SyncStats` | 同一组契约的配套类型   |
 | `QueryCachePendingWriteIds`                                | 出站队列占用查询       |
-| `RxDBQueryCacheCapabilityError`                            | 适配器能力不足时的错误 |
+| `AiaoRxQueryCacheCapabilityError`                            | 适配器能力不足时的错误 |
 
-注意 `QueryCachePendingWriteIds` 是**契约**，留在 core 的只是这张接口；填它的实现（离线期本地改动重放回远端的那条出站路径）在 `@aiao/rx-plugin-sync` 里，core 的 `rxdb.queryCacheOutbox()` 槽由该插件在连接纪元内注册。
+注意 `QueryCachePendingWriteIds` 是**契约**，留在 core 的只是这张接口；填它的实现（离线期本地改动重放回远端的那条出站路径）在 `@aiao/rx-plugin-sync` 里，core 的 `rx.queryCacheOutbox()` 槽由该插件在连接纪元内注册。
 
 ## 插件作者 / 适配器作者
 
@@ -90,11 +90,11 @@ core 新增了一个**策略轴运行期槽位**，用来接住读引擎：
 ```typescript
 import type { QueryCacheEngineFactory, QueryCacheSession, QueryCacheSessionContext } from '@aiao/rx';
 
-rxdb.queryCacheEngine(factory, scope); // 带纪元作用域注册，断连时随之撤销
-rxdb.getQueryCacheEngine(); // 读槽位，未装插件时为 undefined
+rx.queryCacheEngine(factory, scope); // 带纪元作用域注册，断连时随之撤销
+rx.getQueryCacheEngine(); // 读槽位，未装插件时为 undefined
 ```
 
-它**不是**注册表：`SyncType` 是闭合联合，这个槽的成员恒为 QueryCache 一个。要新增同步策略仍需改 core，与门面轴的 `RxDBRepositories` 注册表（可由插件扩展）不同。
+它**不是**注册表：`SyncType` 是闭合联合，这个槽的成员恒为 QueryCache 一个。要新增同步策略仍需改 core，与门面轴的 `AiaoRxRepositories` 注册表（可由插件扩展）不同。
 
 ## 相关
 

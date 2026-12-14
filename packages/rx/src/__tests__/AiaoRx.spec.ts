@@ -213,7 +213,7 @@ describe('AiaoRx', () => {
 
       expect(() => localAiaoRx.init()).not.toThrow();
       // EntityManager.init() 的 per-entity 处理（挂载 save/remove/reset）只有真正跑完才会生效——
-      // 若重试被 #rxdb_initialized 挡住空跑，这里仍是 undefined。
+      // 若重试被 #rx_initialized 挡住空跑，这里仍是 undefined。
       expect(typeof new BrokenRepositoryEntity().save).toBe('function');
     });
 

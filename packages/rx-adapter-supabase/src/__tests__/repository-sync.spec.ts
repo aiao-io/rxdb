@@ -49,10 +49,10 @@ describe('Repository-Level Sync Integration', () => {
   async function cleanupRemoteData() {
     if (!remoteAdapter) return;
     try {
-      // todos 上有 change 触发器：必须先删实体，再清 rxdb_change，否则会残留 DELETE change
+      // todos 上有 change 触发器：必须先删实体，再清 rx_change，否则会残留 DELETE change
       await remoteAdapter.client.from('todos').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await getSupabaseServiceRoleClient().from('rxdb_change').delete().neq('id', 0);
-      await remoteAdapter.client.from('rxdb_sync').delete().neq('id', 0);
+      await getSupabaseServiceRoleClient().from('rx_change').delete().neq('id', 0);
+      await remoteAdapter.client.from('rx_sync').delete().neq('id', 0);
     } catch (error) {
       console.warn('Cleanup warning:', error);
     }
@@ -88,7 +88,7 @@ describe('Repository-Level Sync Integration', () => {
     await remoteAdapter.client.from('todos').insert(todoData);
 
     // 插入变更记录（注意：字段名是 type 不是 operation；日志表直写走 service_role）
-    await getSupabaseServiceRoleClient().from('rxdb_change').insert({
+    await getSupabaseServiceRoleClient().from('rx_change').insert({
       namespace: 'public',
       entity: 'Todo',
       entityId: id,
@@ -449,8 +449,8 @@ describe('Repository-Level Sync Integration', () => {
     });
   });
 
-  describe('RxDBSync 元数据管理', () => {
-    it('首次同步应该创建 RxDBSync 记录', async () => {
+  describe('AiaoRxSync 元数据管理', () => {
+    it('首次同步应该创建 AiaoRxSync 记录', async () => {
       await cleanupRemoteData();
       await cleanupLocalData();
 
@@ -478,7 +478,7 @@ describe('Repository-Level Sync Integration', () => {
       expect(record.lastPushedAt).toBeDefined();
     });
 
-    it('后续同步应该更新 RxDBSync 记录', async () => {
+    it('后续同步应该更新 AiaoRxSync 记录', async () => {
       await cleanupRemoteData();
       await cleanupLocalData();
 

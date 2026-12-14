@@ -51,7 +51,7 @@ const gate = (): Gate => {
 const createDatabase = (adapterNames: readonly ('local' | 'remote')[]) => {
   databaseSequence += 1;
   const database = new AiaoRx({
-    dbName: `rxdb-disconnect-window-${databaseSequence}`,
+    dbName: `rx-disconnect-window-${databaseSequence}`,
     entities: [],
     sync: {
       local: { adapter: 'local' },

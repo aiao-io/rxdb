@@ -20,7 +20,7 @@ class TestAiaoRxAdapterSqlite extends AiaoRxAdapterSqlite {
   }
 }
 
-const SHARED_CLIENT_LOCK = 'rxdb-sqlite-shared-client:sqlite-wasm:adapter-db';
+const SHARED_CLIENT_LOCK = 'rx-sqlite-shared-client:sqlite-wasm:adapter-db';
 
 describe('AiaoRxAdapterSqlite', () => {
   it('保留适配器名称、数据库名与 options，并原样创建客户端', async () => {

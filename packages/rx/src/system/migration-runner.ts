@@ -16,7 +16,7 @@ const MIGRATION_CLAIM_RETRIES = 3;
  *
  * @remarks
  * 「读出已执行集合」只是一次快照，两个实例可以读到同一份空快照并各跑一遍同一条
- * 非幂等迁移。仲裁只能交给 `rxdb_migration.name` 上的唯一索引：先认领执行权（INSERT）
+ * 非幂等迁移。仲裁只能交给 `rx_migration.name` 上的唯一索引：先认领执行权（INSERT）
  * 再执行 `up()`，输掉竞争的一方在认领处就被数据库挡下。
  *
  * 冲突不能在事务内 `continue` —— Postgres 里一条失败语句会让整个事务进入 aborted
@@ -68,7 +68,7 @@ async function runMigrationsOnce(
   // 的**全部**实体重建变更触发器，而既有库上新增实体的表要到迁移之后的 `#ensureEntityTables`
   // 才补建——写日志就是对一张还不存在的表 `CREATE TRIGGER`，整条 `connect()` 以 `no such table`
   // 失败。系统迁移自 `0004-working-tree-commits` 起每次 `connect()` 都会走到这里。
-  // 迁移里的写入照样由表上已有的触发器记进 `rxdb_change`，少的只是共享的 `transactionId`：
+  // 迁移里的写入照样由表上已有的触发器记进 `rx_change`，少的只是共享的 `transactionId`：
   // 若对迁移写入做 history 撤销，粒度是逐条而不是整次迁移（UI 的撤销路径碰不到迁移写入）。
   await adapter.bootstrapTransaction(async executor => {
     // 读写都走 executor 的仓库：事务体内经普通 adapter.query() 的调用会排在自己这个事务
@@ -106,7 +106,7 @@ async function runMigrationsOnce(
 }
 
 /**
- * 按已配置的迁移名生成初始水位线记录（建表时写入 `rxdb_migration` 表）。
+ * 按已配置的迁移名生成初始水位线记录（建表时写入 `rx_migration` 表）。
  *
  * @param migrations - 已配置的迁移列表
  * @param entityManager - 用于实例化 {@link AiaoRxMigration} 记录

@@ -24,7 +24,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  *
  * @remarks
  * 由四段拼成，少一段就指到一个不存在的路径上：
- * - `rxdb-data/` —— `desktop-sqlite-bridge.ts` 的 `DESKTOP_DATABASE_DIRECTORY`，
+ * - `rx-data/` —— `desktop-sqlite-bridge.ts` 的 `DESKTOP_DATABASE_DIRECTORY`，
  *   **不叫 `databases`**：那个名字归 Chromium，里面的文件每次启动都会被它清掉（详见该常量的注释）
  * - `desktop_demo` —— demo 传给 `AiaoRx` 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）
  * - `@0_1` —— `AiaoRx` 给物理库名加的 `RX_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
@@ -33,7 +33,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  * 写死而不 import：本文件跑在打包产物之外的纯 Node 进程里，import 这几个常量要把
  * `@aiao/rx` 拖进 e2e 的依赖里。写死也不会悄悄放行 —— 值一旦对不上，这条用例直接红。
  */
-const DATABASE_FILE = join('rxdb-data', 'desktop_demo@0_1.sqlite3');
+const DATABASE_FILE = join('rx-data', 'desktop_demo@0_1.sqlite3');
 
 /**
  * preload 暴露传输层用的全局键，与 `preload.ts` 的 `DESKTOP_HOST_BRIDGE_KEY` 一致。
@@ -41,7 +41,7 @@ const DATABASE_FILE = join('rxdb-data', 'desktop_demo@0_1.sqlite3');
  * 这里是第三份字面量（适配器包、preload、本文件）。理由同 ELEC-15：
  * 三者分属三个不打包在一起的运行环境，共享常量反而会把 preload 弄坏。
  */
-const BRIDGE_KEY = '__aiaoRxdbDesktopHost__';
+const BRIDGE_KEY = '__aiaoRxDesktopHost__';
 
 /**
  * 桌面适配器的注册名，与适配器包的 `ELECTRON_ADAPTER_NAME` 一致。

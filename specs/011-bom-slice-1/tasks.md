@@ -13,8 +13,8 @@
 - [x] T004 [US1] `sql-literal.ts` 补非整数字面量；新建 `entity/check-sql.ts` 编译路径（含 `ref`、`in/between`、IS NULL、8 位哈希约束命名）；`check-sql.spec.ts` + `sql-literal.spec.ts` 红→绿
 - [x] T005 [US1] sqlite-core + pglite 建表 DDL 生成 CHECK（`CONSTRAINT "ck_…" CHECK (…)`）；DDL 文本测试红→绿
 - [x] T006 [US1] sqlite-core 共享层 SQLite ≥ 3.47.0 版本门槛（每实例一次、点名实际版本与门槛）；mock 单测红→绿
-- [x] T007 [US1] `RxDBError.ts` 新增 `RxDBCheckViolationError` + `RxDBConstraintDriftError` + 判别函数（23514 / CHECK constraint failed）；保存路径归一接入；双后端可执行测试（AC#1/#2/#8）红→绿
-- [x] T008 [US1] 新适配器方法 `checkEntityConstraintDrift?` + RxDB.ts 调用点（AC#6 未实现即拒）+ PGlite（pg_constraint/pg_indexes）与 SQLite（sqlite_master）实现；双后端漂移测试（AC#10/#11/#16）红→绿
+- [x] T007 [US1] `AiaoRxError.ts` 新增 `AiaoRxCheckViolationError` + `AiaoRxConstraintDriftError` + 判别函数（23514 / CHECK constraint failed）；保存路径归一接入；双后端可执行测试（AC#1/#2/#8）红→绿
+- [x] T008 [US1] 新适配器方法 `checkEntityConstraintDrift?` + AiaoRX.ts 调用点（AC#6 未实现即拒）+ PGlite（pg_constraint/pg_indexes）与 SQLite（sqlite_master）实现；双后端漂移测试（AC#10/#11/#16）红→绿
 - [x] T009 [US1] `pnpm audit:api-surface:update` 同步基线、补 TSDoc、lint/typecheck/test、覆盖率 ≥ 90%（核心包）
 
 ## Phase 2: US2 条件唯一（US-030 阶段 B）
@@ -31,8 +31,8 @@
 独立验收：重叠区间双后端拒绝且报冲突区间（AC#4）；UPDATE 扩区间拒 / 自身扩区间放行（AC#12）；两维同交才冲突、相邻放行、NULL 无界（AC#13）；截止+新开重放通过（AC#14）。
 
 - [x] T014 [US3] `EntityExclusionMetadataOptions` + `exclusions` + 校验（equal ≥1、ranges ≥1、时间/整数列、bounds）+ `ex_` 命名 + 继承合并；红测试
-- [x] T015 [US3] PGlite：`btree_gist` 注入 + `CREATE EXTENSION IF NOT EXISTS` + `EXCLUDE USING gist` DDL + 23P01 → `RxDBExclusionViolationError` 归一；DDL 与执行测试红→绿
-- [x] T016 [US3] SQLite：`build-exclusion-triggers.ts` 纯函数（`_i`/`_u` 双触发器、`rxdb:exclusion_violation:` 前缀、UPDATE 排除自身）+ 漂移纳入 `ex_`；DDL 与执行测试红→绿
+- [x] T015 [US3] PGlite：`btree_gist` 注入 + `CREATE EXTENSION IF NOT EXISTS` + `EXCLUDE USING gist` DDL + 23P01 → `AiaoRxExclusionViolationError` 归一；DDL 与执行测试红→绿
+- [x] T016 [US3] SQLite：`build-exclusion-triggers.ts` 纯函数（`_i`/`_u` 双触发器、`rx:exclusion_violation:` 前缀、UPDATE 排除自身）+ 漂移纳入 `ex_`；DDL 与执行测试红→绿
 - [x] T017 [US3] 双后端可执行测试 AC#4/#12/#13 红→绿
 - [x] T018 [US3] 两侧 `execute_switch_actions` 顺序改 deletes → updates → inserts（`dispatch_switch_events` 同步；核对更新对新插行外键依赖）；AC#14 重放用例 + 全量既有共享套件回归
 - [x] T019 [US3] 门禁 + api-baseline + 覆盖率

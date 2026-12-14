@@ -24,7 +24,7 @@ const filesDescriptor = (overrides: Partial<Record<string, unknown>> = {}): Reco
 const databaseDescriptor: DevToolsProviderDescriptor = {
   domain: 'database',
   version: 1,
-  kind: 'rxdb',
+  kind: 'rx',
   operations: ['inspect', 'query', 'events', 'get-branches', 'switch-branch', 'create-branch', 'delete-branch'],
   runtime: 'browser',
   limits: { maxTransferBytes: 0 }
@@ -46,7 +46,7 @@ describe('provider descriptor catalogues', () => {
   });
 
   it('MUST freeze the kinds allowed per domain', () => {
-    expect([...DEVTOOLS_PROVIDER_KINDS.database]).toEqual(['rxdb', 'unavailable']);
+    expect([...DEVTOOLS_PROVIDER_KINDS.database]).toEqual(['rx', 'unavailable']);
     expect([...DEVTOOLS_PROVIDER_KINDS.files]).toEqual(['opfs', 'native-files', 'unavailable']);
     expect([...DEVTOOLS_PROVIDER_KINDS.settings]).toEqual(['opfs', 'idb', 'sqlite', 'unavailable']);
   });
@@ -99,7 +99,7 @@ describe('isDevToolsProviderDescriptor', () => {
 
   it('MUST reject a kind that is not allowed for the domain', () => {
     expect(isDevToolsProviderDescriptor(filesDescriptor({ kind: 'idb' }))).toBe(false);
-    expect(isDevToolsProviderDescriptor(filesDescriptor({ kind: 'rxdb' }))).toBe(false);
+    expect(isDevToolsProviderDescriptor(filesDescriptor({ kind: 'rx' }))).toBe(false);
   });
 
   it('MUST require unavailable descriptors to carry a shared reason and no operations', () => {

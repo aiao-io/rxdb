@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, net, protocol, session } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, net, protocol, session } from 'electron';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 // ELEC-23：加载 esbuild 打出来的那份，不是 tsc 的逐文件产物 —— 后者留着一句
@@ -9,6 +9,7 @@ import {
   createDesktopHostBridge,
   createStorageRootResolver,
   resolvePgliteDataRoot,
+  upgradeLegacyDesktopDirectories,
   type DesktopHostBridge
 } from './desktop-host-bridge.bundle.js';
 import { DEMO_RUN_CHANNEL, DESKTOP_HOST_REQUEST_CHANNEL, parseDemoRequest, type DemoResult } from './ipc-contract';
@@ -47,6 +48,34 @@ const requireDesktopHost = (): DesktopHostBridge =>
     pgliteWorkerPath: path.join(__dirname, 'desktop-pglite-worker.bundle.js'),
     onDeliveryError: error => console.error('[dev-rx-electron] 数据库变更事件送达失败：', error)
   }));
+
+/**
+ * 把改名前的应用数据目录布局升级成现名；新旧两代都有数据时拒绝启动。
+ *
+ * @remarks
+ * 必须在 ready 之后（`userData` 那时才拿得到）、建窗之前调用：host 首次被请求时才建，而请求只能来自
+ * 窗口，所以「建窗之前」就是「任何库被打开之前」。规则见 `desktop-legacy-directories.ts`。
+ *
+ * 拒绝启动是真的不启动：弹出原因（e2e 的隐藏模式下只写日志，免得一个模态框把整轮测试挂到超时）并以
+ * 非零码退出。带着一个打不开数据的窗口继续跑，用户看到的只会是「数据没了」。
+ *
+ * @returns 升级完成或无事可做时为 `true`；拒绝启动时为 `false`，进程已在退出途中
+ */
+function upgradeLegacyDirectoriesOrExit(): boolean {
+  try {
+    for (const step of upgradeLegacyDesktopDirectories(app.getPath('userData'))) {
+      console.info(`[dev-rx-electron] 改名前的目录 ${step.legacy} → ${step.current}：${step.action}`);
+    }
+    return true;
+  } catch (error) {
+    console.error('[dev-rx-electron] 应用数据目录升级失败，拒绝启动：', error);
+    if (!hideWindow) {
+      dialog.showErrorBox('应用数据目录升级失败', error instanceof Error ? error.message : String(error));
+    }
+    app.exit(1);
+    return false;
+  }
+}
 
 /**
  * 开发态 DevTools 扩展的总开关环境变量名；与 `devtools-extension.ts` 的 `DEVTOOLS_ENABLE_ENV`
@@ -243,6 +272,8 @@ void app
     // 哪怕窗口不可见 —— 对着 e2e 跑一整轮的人来说，这和弹窗一样打断输入。
     // 非 macOS 上 `app.dock` 是 undefined，可选链把它变成空操作。
     if (hideWindow) app.dock?.hide();
+    // 改名前的目录布局先升级：在建窗之前，也就是在任何库被打开之前
+    if (!upgradeLegacyDirectoriesOrExit()) return;
     // handler 必须先于 loadURL 注册，否则入口文档本身就 404
     if (!serve) serveRendererOverAppScheme();
     // 扩展必须在窗口加载之前就绪：content script 只在加载后注入的页面上生效（AC#45）。

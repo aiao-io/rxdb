@@ -54,7 +54,7 @@ import { codecWith } from './fixtures/encrypted-entities.js';
 /** 只为拿一个真的 {@link EntityManager}——commit 行要靠它 `instantiate()` 出来。 */
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-commit-graph-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-commit-graph-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });

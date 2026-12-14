@@ -112,7 +112,7 @@ const finish = async (host: ForkedBackupHost): Promise<void> => {
 /** 量一档：一个子进程 host 上备份，另一个上恢复。 */
 const measure = (mib: number, serverVersion: string): Promise<BackupMemoryMeasurement> =>
   backupMemoryTools.withArchiveFile(async archive => {
-    const root = mkdtempSync(join(tmpdir(), 'rxdb-electron-pg-memory-'));
+    const root = mkdtempSync(join(tmpdir(), 'rx-electron-pg-memory-'));
     try {
       const dbName = uniqueDbName('electron-pg-memory');
       const databaseBytes = await seed(root, dbName, mib);
@@ -159,7 +159,7 @@ const measure = (mib: number, serverVersion: string): Promise<BackupMemoryMeasur
  * @returns 探针报的版本号，供量备份 / 恢复的 host 原样回答；以及探针的新增峰值
  */
 const measureProbe = async (): Promise<{ serverVersion: string; cost: number }> => {
-  const root = mkdtempSync(join(tmpdir(), 'rxdb-electron-pg-probe-'));
+  const root = mkdtempSync(join(tmpdir(), 'rx-electron-pg-probe-'));
   const host = forkBackupHost(root);
   try {
     const baseline = await host.peakRss();

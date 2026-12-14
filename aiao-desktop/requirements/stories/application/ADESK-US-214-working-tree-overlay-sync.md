@@ -6,7 +6,7 @@ priority: High
 epic: ADESK-EPIC-006
 created: 2026-12-01
 updated: 2026-12-03
-tags: [application, remote, sync, rxdb, git, overlay, working-tree]
+tags: [application, remote, sync, rx, git, overlay, working-tree]
 dependsOn: [ADESK-US-213]
 capabilities: []
 ---

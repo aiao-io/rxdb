@@ -34,8 +34,8 @@ const openTodo = async (page: Page): Promise<void> => {
 
 const snapshot = (page: Page): Promise<DemoDbSnapshot> =>
   page.evaluate(async () => {
-    const api = window.__rxdbFailureArchive;
-    if (!api) throw new Error('window.__rxdbFailureArchive is not installed');
+    const api = window.__rxFailureArchive;
+    if (!api) throw new Error('window.__rxFailureArchive is not installed');
     return api.snapshot();
   });
 
@@ -87,8 +87,8 @@ test.describe('e2e 失败现场归档', () => {
     });
     expect(summary.reason).toBeUndefined();
 
-    const [archive] = attachmentsNamed(testInfo, 'rxdb-failure-archive');
-    const [summaryAttachment] = attachmentsNamed(testInfo, 'rxdb-failure-summary');
+    const [archive] = attachmentsNamed(testInfo, 'rx-failure-archive');
+    const [summaryAttachment] = attachmentsNamed(testInfo, 'rx-failure-summary');
     expect(archive?.contentType).toBe('application/octet-stream');
     expect(summaryAttachment?.contentType).toBe('application/json');
     expect(JSON.parse(String(summaryAttachment?.body))).toEqual(summary);
@@ -137,8 +137,8 @@ test.describe('e2e 失败现场归档', () => {
 
     expect(summary).toMatchObject({ page: 'unavailable', dbName: null });
     expectNotArchived(summary, 'page', 'context_unavailable');
-    expect(attachmentsNamed(testInfo, 'rxdb-failure-archive')).toHaveLength(0);
-    expect(attachmentsNamed(testInfo, 'rxdb-failure-summary')).toHaveLength(1);
+    expect(attachmentsNamed(testInfo, 'rx-failure-archive')).toHaveLength(0);
+    expect(attachmentsNamed(testInfo, 'rx-failure-summary')).toHaveLength(1);
   });
 
   test('各级预算超限只记原因，第二实例随后释放（AC#8）', async ({ page }, testInfo) => {
@@ -148,8 +148,8 @@ test.describe('e2e 失败现场归档', () => {
     expectNotArchived(await archiveFailure(page, testInfo, { nodeGuardMs: 1 }), 'transfer', 'timeout');
     expectNotArchived(await archiveFailure(page, testInfo, { deadlineMs: 1 }), 'connect', 'timeout');
     expectNotArchived(await archiveFailure(page, testInfo, { maxBytes: 1 }), 'backup', 'io_error');
-    expect(attachmentsNamed(testInfo, 'rxdb-failure-archive')).toHaveLength(0);
-    expect(attachmentsNamed(testInfo, 'rxdb-failure-summary')).toHaveLength(3);
+    expect(attachmentsNamed(testInfo, 'rx-failure-archive')).toHaveLength(0);
+    expect(attachmentsNamed(testInfo, 'rx-failure-summary')).toHaveLength(3);
 
     // `snapshot()` 排在之前每次归档的第二实例销毁之后；主实例此后仍能写入
     await addTodo(page, '预算后');

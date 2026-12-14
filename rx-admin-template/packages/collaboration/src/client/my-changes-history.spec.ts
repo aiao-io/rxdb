@@ -410,7 +410,7 @@ describe('版本详情', () => {
   };
 
   it('改动的记录按实体分类（树形的文件夹带条数），与修改页签是同一份清单与详情：点文件夹收起、点记录换详情、切到列表平铺并记在本机；换版本从头来', () => {
-    window.localStorage.removeItem('rxdb-admin.my-changes.view');
+    window.localStorage.removeItem('rx-admin.my-changes.view');
     const value = setup({ selected: 'v1' });
     value.contents['v1'] = multiple('v1', 'root');
     value.draw();
@@ -442,17 +442,17 @@ describe('版本详情', () => {
       '笔记本Asset新增',
       '显示器Asset新增'
     ]);
-    expect(window.localStorage.getItem('rxdb-admin.my-changes.view')).toBe('list');
+    expect(window.localStorage.getItem('rx-admin.my-changes.view')).toBe('list');
     // 换一个版本：选择从头来（第一条），视图仍是列表
     value.contents['v2'] = multiple('v2', 'v1');
     value.tab().select('v2', false);
     expect(rows()[0].getAttribute('aria-selected')).toBe('true');
     expect(value.q('my-changes-view-mode', detail())?.dataset['mode']).toBe('list');
-    window.localStorage.removeItem('rxdb-admin.my-changes.view');
+    window.localStorage.removeItem('rx-admin.my-changes.view');
   });
 
   it('改动清单的键盘与修改页签一样：方向键在节点之间走（走到记录就选中它、走到文件夹只移光标），→ ← 展开折叠，重绘后焦点还在那个节点上', () => {
-    window.localStorage.removeItem('rxdb-admin.my-changes.view');
+    window.localStorage.removeItem('rx-admin.my-changes.view');
     const value = setup({ selected: 'v1' });
     value.contents['v1'] = multiple('v1', 'root');
     value.draw();

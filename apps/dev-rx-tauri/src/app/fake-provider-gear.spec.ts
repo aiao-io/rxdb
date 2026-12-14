@@ -44,7 +44,7 @@ describe('fake-provider-gear 镜像档', () => {
     const gear = createFakeProviderGear('ok');
     const descriptors = byDomain(gear);
 
-    expect(descriptors['database']).toMatchObject({ kind: 'rxdb', runtime: 'tauri' });
+    expect(descriptors['database']).toMatchObject({ kind: 'rx', runtime: 'tauri' });
     expect(descriptors['files']).toMatchObject({ kind: 'native-files', runtime: 'tauri' });
     expect(descriptors['settings']).toMatchObject({ kind: 'sqlite', runtime: 'tauri' });
     for (const descriptor of Object.values(descriptors)) {

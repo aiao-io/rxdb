@@ -22,7 +22,7 @@ const PRESETS: readonly RolePreset[] = [
  *
  * @remarks
  * 改权限只经服务端的 `demo_set_member_permissions`：调用者要有这个租户的 manage，最后一个管理员撤不掉，失败原因原样显示。
- * 改完重读一次授权（`rxdb_caller_grants()`），本页的写入口跟着变，成员列表也随之重读；
+ * 改完重读一次授权（`rx_caller_grants()`），本页的写入口跟着变，成员列表也随之重读；
  * 被调整的人要到下一次推拉才看得到变化。渲染在「模拟服务端变更」面板里，成员关系一节之后。
  */
 @Component({

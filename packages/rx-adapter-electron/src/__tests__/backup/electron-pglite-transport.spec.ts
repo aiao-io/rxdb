@@ -427,7 +427,7 @@ describe('AiaoRxAdapterElectronPGlite.backup over the host channel', { timeout: 
   });
 
   it('reports io_error when the host process is killed mid-backup and the database reopens intact', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'rxdb-electron-pg-transport-'));
+    const root = mkdtempSync(join(tmpdir(), 'rx-electron-pg-transport-'));
     roots.push(root);
     const killable = forkBackupHost(root);
     forked.push(killable);

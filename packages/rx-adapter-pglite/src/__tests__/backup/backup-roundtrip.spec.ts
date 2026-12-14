@@ -3,7 +3,7 @@
  *
  * @remarks
  * 同步类型为 None 的本地库没有远端可推拉；「适用的同步操作」在这里落到同步所依赖的本地状态：
- * `rxdb_change` 历史逐行一致、恢复本身不追加历史、恢复后的新写入接着原序列记账。
+ * `rx_change` 历史逐行一致、恢复本身不追加历史、恢复后的新写入接着原序列记账。
  */
 import { isAiaoRxBackupError, RX_BACKUP_FORMAT, type AiaoRx } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -39,7 +39,7 @@ interface ChangeRow {
 }
 
 const readChanges = async (adapter: AiaoRxAdapterPGlite): Promise<ChangeRow[]> =>
-  (await adapter.query<ChangeRow>('SELECT id, type, entity, "entityId", patch FROM "rxdb"."rxdb_change" ORDER BY id'))
+  (await adapter.query<ChangeRow>('SELECT id, type, entity, "entityId", patch FROM "rx"."rx_change" ORDER BY id'))
     .rows;
 
 /** 用户可见 schema 里的索引、触发器与序列：恢复必须原样带回这些数据库对象。 */

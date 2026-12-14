@@ -260,7 +260,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const watermarks = await introduced.transaction(
           executor =>
             executor.query(
-              `SELECT "name" FROM ${backend === 'pglite' ? '"rxdb"."rxdb_migration"' : '"rxdb$rxdb_migration"'} WHERE "name" = '023-introduce-storage'`
+              `SELECT "name" FROM ${backend === 'pglite' ? '"rx"."rx_migration"' : '"rx$rx_migration"'} WHERE "name" = '023-introduce-storage'`
             ),
           false
         );
@@ -403,7 +403,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         expect(String(failure)).toContain('rohs_status');
         const reopened = await createBomTestAdapter(backend, BOM_ENTITIES, { dbName, persistent: true });
         try {
-          const tableName = backend === 'pglite' ? '"rxdb"."rxdb_migration"' : '"rxdb$rxdb_migration"';
+          const tableName = backend === 'pglite' ? '"rx"."rx_migration"' : '"rx$rx_migration"';
           const watermarks = await reopened.transaction(
             executor => executor.query(`SELECT "name" FROM ${tableName} WHERE "name" = '023-audited-storage'`),
             false

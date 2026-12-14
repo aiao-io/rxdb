@@ -32,7 +32,7 @@ describe.sequential('PGliteRepository', () => {
     if (rx) await rx.disconnectAll();
   });
 
-  it('RxDBChange should be created', async () => {
+  it('AiaoRxChange should be created', async () => {
     const todo = new Todo();
     // 创建。
     todo.title = 'Fanny';

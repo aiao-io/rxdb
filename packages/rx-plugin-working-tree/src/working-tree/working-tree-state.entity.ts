@@ -11,14 +11,14 @@ import { AiaoRxBranch, Entity, OnDeleteAction, PropertyType, RelationKind, SYSTE
  *
  * @remarks
  * {@link WorkingTreeState.entryCount} 是冗余列，存在理由是 `status()` 的「有没有未提交变更」
- * 要走常数时间而不是 `COUNT(*)`（SC-001 的 100 ms 绝对上限）。它与 `rxdb_working_tree_entry`
+ * 要走常数时间而不是 `COUNT(*)`（SC-001 的 100 ms 绝对上限）。它与 `rx_working_tree_entry`
  * 的实际行数**必须在同一事务内一起改**；conformance 套件要有一条「计数与行数一致」的不变量断言，
  * 否则冗余列就是第二份真相。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'WorkingTreeState',
-  tableName: 'rxdb_working_tree_state',
+  tableName: 'rx_working_tree_state',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [
@@ -52,7 +52,7 @@ import { AiaoRxBranch, Entity, OnDeleteAction, PropertyType, RelationKind, SYSTE
     {
       name: 'branch',
       kind: RelationKind.MANY_TO_ONE,
-      mappedEntity: 'RxDBBranch',
+      mappedEntity: 'AiaoRxBranch',
       mappedProperty: 'workingTreeState',
       onDelete: OnDeleteAction.CASCADE
     }
@@ -87,7 +87,7 @@ export class WorkingTreeState {
   workingTreeRevision!: number;
 
   /**
-   * 未提交条目数（`rxdb_working_tree_entry` 行数的冗余计数）
+   * 未提交条目数（`rx_working_tree_entry` 行数的冗余计数）
    */
   entryCount!: number;
 

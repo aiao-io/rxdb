@@ -4,7 +4,7 @@
   "identifier": "workspace",
   "local": true,
   "permissions": [
-    "allow-rxdb-desktop-request",
+    "allow-rx-desktop-request",
     "allow-desktop-workspace-path",
     "allow-desktop-workspace-metadata",
     "allow-desktop-update-workspace-metadata",

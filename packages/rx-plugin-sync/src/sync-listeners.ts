@@ -152,7 +152,7 @@ async function flushRepositories(sm: SyncManager, repositories: RepositoryIdenti
  * 而 `lastError` 说的是「你的数据没推上去」。把一次 COUNT 失败写进去会让用户
  * 以为刚推成功的一轮出了问题。
  *
- * 每轮都数而不是只在推过之后数：水位线推进不写 `rxdb_change`，实时查询看不见这个数
+ * 每轮都数而不是只在推过之后数：水位线推进不写 `rx_change`，实时查询看不见这个数
  * （见 {@link SyncStateHub.reportOutboxCount}），一轮一次重算是它唯一的纠偏时机。
  */
 async function refreshOutboxCount(sm: SyncManager): Promise<void> {

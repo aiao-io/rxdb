@@ -42,9 +42,9 @@ INVEST 检查清单:
        PRIMARY KEY ("categoriesId", "orderItemsId"),
    ```
 
-3. 推送整条路径按 `id` 定位行：载荷是 `{ id: entityId, ...patch }`（`build_merge_changes_payload`），`rxdb_mutations` 取快照用 `WHERE source.id::text = $1`，`rxdb_batch_upsert` 用 `ON CONFLICT (id)`。所以推送中间表行会以 42703 失败（**推断**），这类错误不可归类，变更一直待推。
+3. 推送整条路径按 `id` 定位行：载荷是 `{ id: entityId, ...patch }`（`build_merge_changes_payload`），`rx_mutations` 取快照用 `WHERE source.id::text = $1`，`rx_batch_upsert` 用 `ON CONFLICT (id)`。所以推送中间表行会以 42703 失败（**推断**），这类错误不可归类，变更一直待推。
 
-4. 没有 `id` 的表登记不了同步：`rxdb_log_change_trigger` 读 `NEW.id` / `OLD.id`，登记之后这张表的每一次写入都会报错。shop 的两张中间表也确实没有登记。
+4. 没有 `id` 的表登记不了同步：`rx_log_change_trigger` 读 `NEW.id` / `OLD.id`，登记之后这张表的每一次写入都会报错。shop 的两张中间表也确实没有登记。
 
 5. 关联行的 `id` 随机生成。[`relation-cache.ts`](../../../packages/rx/src/entity/relation-cache.ts) 的 `add()`：
 
@@ -151,12 +151,12 @@ INVEST 检查清单:
     "updatedAt" timestamptz(3) NOT NULL DEFAULT now(),
     "createdBy" varchar, "updatedBy" varchar,
     UNIQUE ("<relA>Id", "<relB>Id"));
-  SELECT public.rxdb_enable_sync_for_table('<A>_<B>', '<schema>', '<A>_<B>');
+  SELECT public.rx_enable_sync_for_table('<A>_<B>', '<schema>', '<A>_<B>');
   ```
 
-  `rxdb_enable_sync_for_table` 会顺带装上 `updatedAt` 触发器。登记之后，一端被删时 US-224 的隐式删除日志也能覆盖中间表行。
+  `rx_enable_sync_for_table` 会顺带装上 `updatedAt` 触发器。登记之后，一端被删时 US-224 的隐式删除日志也能覆盖中间表行。
 
-- **服务端直写的风险**：服务端自己插中间表行时如果不用派生 id，之后可能与客户端的行撞 23505；可选提供 `rxdb_junction_id(...)`（`uuid_generate_v5`）。
+- **服务端直写的风险**：服务端自己插中间表行时如果不用派生 id，之后可能与客户端的行撞 23505；可选提供 `rx_junction_id(...)`（`uuid_generate_v5`）。
 - **shop 迁移**：`ADD COLUMN IF NOT EXISTS` 并给默认值，主键从两列换成 `id` 加成对 `UNIQUE`，登记同步。
 
 ### 实现记录
@@ -166,7 +166,7 @@ INVEST 检查清单:
 - **已关联未加载**：没有走 upsert，而是让中间表的插入在同 id 时保留库里那一行（SQLite：`INSERT … ON CONFLICT (id) DO NOTHING`，`generate_entity_inserts_sql` 的新选项 `ignoreExisting`；PGlite：插入生成器的冲突模式 `ignore`）。同 id 就是同一对，没有可更新的值，也不该多记一条变更；读回时实例接管库里那一行。单条新建原本走仓储的单行插入，`EntityManager.create` 对中间表改走批量写，两条路径都落到这一处。
 - **同步类型跟随两端**：`createEntitySyncResolver` 的第三个参数 `junctionEndpointsOf`（类型 `JunctionEndpointsLookup`）；AiaoRX 传 `schemaManager.junctionEndpointsOf`，因为解析器先于 `init()` 建好、中间表在 `init()` 时才生成。两端按 `namespace:name` 排序，取第一个解析为 `local` / `none` 的端点的配置。
 - **DDL 契约与草案不同**：主键留在两端外键上，`id` 改为 `UNIQUE`。草案把主键换成 `id`，shop 迁过去之后 `test-many-to-many.spec.ts` 的三条跨中间表关系查询全部失败（`Could not find a relationship between 'order_item' and 'category'`）：PostgREST 只把外键在主键里的表认作多对多中间表。推送与触发器只需要 `id` 唯一（`ON CONFLICT (id)`、`NEW.id`），不需要它是主键；成对唯一由主键保证。
-- **shop 迁移**：`03-business-tables.sql` 的建表语句改成契约形状，另有一段可重复执行的迁移把旧形状（以及中途的 `id` 主键形状）收敛过来；两张中间表登记同步。没有提供 SQL 版的 `rxdb_junction_id`：`uuid-ossp` 不一定装在每个部署里，文档给出 `extensions.uuid_generate_v5` 的写法（Supabase 默认就有）。
+- **shop 迁移**：`03-business-tables.sql` 的建表语句改成契约形状，另有一段可重复执行的迁移把旧形状（以及中途的 `id` 主键形状）收敛过来；两张中间表登记同步。没有提供 SQL 版的 `rx_junction_id`：`uuid-ossp` 不一定装在每个部署里，文档给出 `extensions.uuid_generate_v5` 的写法（Supabase 默认就有）。
 - **旧的随机 id 行**：迁移文档 [many-to-many-junction-id.md](../../../website/docs/migration/many-to-many-junction-id.md) 写明先把远端已有行改成派生 id、再登记同步、最后升级客户端；本机升级前推不上去的旧关联取消后重新关联一次。
 
 ## 实现文件

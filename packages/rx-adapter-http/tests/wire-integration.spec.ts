@@ -131,7 +131,7 @@ const connectAdapter = async (
   options: Partial<HttpAdapterOptions> = {}
 ): Promise<AiaoRxAdapterHttp> => {
   const rx = new AiaoRx({
-    dbName: 'rxdb-http-wire',
+    dbName: 'rx-http-wire',
     entities: [],
     sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
   });
@@ -546,7 +546,7 @@ describe('AC#10 version() 只报后端版本', () => {
 
   it('未配 onVersion 时抛 unsupported，不回落到本包版本号', async () => {
     const rx = new AiaoRx({
-      dbName: 'rxdb-http-wire',
+      dbName: 'rx-http-wire',
       entities: [],
       sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
     });
@@ -668,7 +668,7 @@ describe('AC#14 传输失败 → NetworkOfflineError', () => {
   it('连到一个没人监听的端口', async () => {
     // 不用"刚关掉的端口"：内核会复用端口号，偶尔连上别的进程，症状是随机 flaky
     const rx = new AiaoRx({
-      dbName: 'rxdb-http-wire',
+      dbName: 'rx-http-wire',
       entities: [],
       sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
     });
@@ -809,7 +809,7 @@ describe('AC#8 走 core 全栈：findByIds 按 idChunkSize 分块发真请求', 
     databaseSequence += 1;
     const local = createLocalAdapter();
     const rx = new AiaoRx({
-      dbName: `rxdb-http-wire-fullstack-${databaseSequence}`,
+      dbName: `rx-http-wire-fullstack-${databaseSequence}`,
       entities: [WireChunkRecipe],
       sync: { type: SyncType.Full, local: { adapter: 'sqlite' }, remote: { adapter: 'http' } }
     });

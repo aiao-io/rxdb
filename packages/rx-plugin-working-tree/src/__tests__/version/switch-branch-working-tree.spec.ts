@@ -10,7 +10,7 @@
  * （`branch-commit-rows.ts` 自陈的第三条入口）。那份 spec 守的是「两行落没落下、代际怎么发」，
  * 本文件守的是「这两行里装的是什么」，所以同样直接调贡献对象，不经 `create_branch`。
  *
- * **判据取自刚写进去的那一行 `rxdb_branch`，不另开一条上下文通道。** `create_branch` 在调贡献
+ * **判据取自刚写进去的那一行 `rx_branch`，不另开一条上下文通道。** `create_branch` 在调贡献
  * 之前就把 `parentId` / `fromChangeId` 写进了同一个事务，再把同样两个值顺着
  * {@link AiaoRxBranchCreationContext} 传一遍，等于让同一件事有两份可以互相漂移的真相。
  * 分叉点等于源分支 tip（两边都没有变更时同样算相等）就是「当前物化状态」，否则就是历史点——
@@ -95,7 +95,7 @@ const REF_TABLE = getEntityMetadata(CommitBranchRef).tableName;
 /** 一个挂了 mock 适配器、已 `init()` 的宿主；本插件的系统表由它贡献，必须早于 `init()` 进 `use()`。 */
 function createDatabase(): { database: AiaoRx; plugin: AiaoRxPluginWorkingTree } {
   const database = new AiaoRx({
-    dbName: `rxdb-switch-branch-working-tree-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-switch-branch-working-tree-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -154,10 +154,10 @@ interface Scene {
 }
 
 /**
- * 造一个「`create_branch` 已经写完 `rxdb_branch` 那一行、正要调贡献方」的现场。
+ * 造一个「`create_branch` 已经写完 `rx_branch` 那一行、正要调贡献方」的现场。
  *
  * @remarks
- * `rxdb_branch` 里两行都要有：源分支与**新分支自己**。新分支那一行正是判据的来源
+ * `rx_branch` 里两行都要有：源分支与**新分支自己**。新分支那一行正是判据的来源
  * （`parentId` 指源分支、`fromChangeId` 是分叉点），而 `create_branch` 确实在调贡献之前
  * 就把它 `create()` 进了同一个事务。
  */

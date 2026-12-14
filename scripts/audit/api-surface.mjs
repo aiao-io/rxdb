@@ -620,7 +620,7 @@ const NAMING = {
     'AiaoRxGrants',
     'AiaoRxGrantSnapshot',
     'AiaoRxGrantSource',
-    'RxDBGrantState',
+    'AiaoRxGrantState',
     'AiaoRxGrantStatus',
     // US-039 整库一个作用域（`AiaoRxOptions.access` 与实体的 `access: { scope: 'database' }`）。`AiaoRxAccessOptions` 是实例选项的
     // 类型，与同族的 `AiaoRxIdentity` 一样是声明实例时必须能命名的；`EntityAccessScope` 改成按 `kind` 区分的联合之后，

@@ -5,7 +5,7 @@
  * 同一个本地库换了登录身份，上一个身份同步下来的行仍在库里，留下的待推变更也会被下一个身份推出去。
  * 这件事没有编译期形态，所以在两处按数据实测：
  *
- * - **打开时**：库里记着它属于谁（`rxdb_migration` 的一行水位，与能力认领、引导指纹同一类「这个库上发生过什么」），
+ * - **打开时**：库里记着它属于谁（`rx_migration` 的一行水位，与能力认领、引导指纹同一类「这个库上发生过什么」），
  *   与应用声明的身份对不上就拒绝连接。守卫排在一切写入之前，离线同样生效；
  * - **与远端交换数据之前**：问远端适配器当前调用者是谁，与声明的身份对不上就停下，一个请求都不发。
  *   问的是此刻的调用者而不是缓存值：令牌可能在两次请求之间换了主人。
@@ -57,15 +57,15 @@ export const RX_ANONYMOUS_SUBJECT = 'anon' as const;
  * 身份绑定水位行的名字前缀
  *
  * @remarks
- * 借 `rxdb_migration` 的一行记录，不另开表、不升系统 schema。双下划线包裹是为了不与用户迁移名相撞，
+ * 借 `rx_migration` 的一行记录，不另开表、不升系统 schema。双下划线包裹是为了不与用户迁移名相撞，
  * 与 `RX_CAPABILITY_WATERMARK_PREFIX`、`RX_SYSTEM_SCHEMA_WATERMARK_PREFIX` 互不重叠，
  * 所以迁移与能力守卫都读不到这些行。**前缀一旦发布就不能改**：改了等于既有库的绑定集体失踪，
  * 下一次打开会把它们当成未绑定、就地绑给打开它的那个身份。
  */
-export const RX_IDENTITY_WATERMARK_PREFIX = '__rxdb_identity__:' as const;
+export const RX_IDENTITY_WATERMARK_PREFIX = '__rx_identity__:' as const;
 
 /** 首次绑定的固定竞争行；不同身份必须竞争同一个唯一键。 */
-export const RX_IDENTITY_CLAIM_NAME = '__rxdb_identity_claim__' as const;
+export const RX_IDENTITY_CLAIM_NAME = '__rx_identity_claim__' as const;
 
 /** 身份键的编码版本：改了编码就换版本，旧键不会与新键撞上 */
 const IDENTITY_KEY_VERSION = 1;
@@ -117,7 +117,7 @@ export function assertAiaoRxIdentity(identity: AiaoRxIdentity): void {
  * @internal
  */
 export function getAiaoRxIdentityKey(identity: AiaoRxIdentity): string {
-  const encoded = JSON.stringify(['rxdb-identity', IDENTITY_KEY_VERSION, identity.scope, identity.subject]);
+  const encoded = JSON.stringify(['rx-identity', IDENTITY_KEY_VERSION, identity.scope, identity.subject]);
   return sha256Hex(new TextEncoder().encode(encoded));
 }
 
@@ -235,7 +235,7 @@ export class AiaoRxIdentityMismatchError extends AiaoRxError {
  * 身份绑定水位行的行名
  *
  * @param key - {@link getAiaoRxIdentityKey} 的结果
- * @returns `rxdb_migration."name"`
+ * @returns `rx_migration."name"`
  *
  * @internal
  */
@@ -247,7 +247,7 @@ export const identityClaimName = (): string => RX_IDENTITY_CLAIM_NAME;
 /**
  * 核对库里的身份绑定
  *
- * @param migrationNames - `rxdb_migration` 全表的 `name` 列，顺序无关
+ * @param migrationNames - `rx_migration` 全表的 `name` 列，顺序无关
  * @param clientKey - 本客户端声明的身份键；没有声明身份时为 `undefined`
  * @returns 库里已经绑定了本身份时为 `true`；没有声明身份、或库还没绑定时为 `false`（调用方据此决定要不要绑定）
  * @throws {@link AiaoRxIdentityMismatchError} 库里有别的身份的绑定

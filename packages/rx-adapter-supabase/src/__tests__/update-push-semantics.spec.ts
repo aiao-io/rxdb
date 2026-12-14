@@ -1,7 +1,7 @@
 /**
  * UPDATE 推送语义（US-220 AC#6）
  *
- * 连真实 Supabase，经常规推送路径（syncManager.push → mergeChanges → rxdb_mutations.p_updates）：
+ * 连真实 Supabase，经常规推送路径（syncManager.push → mergeChanges → rx_mutations.p_updates）：
  * 客户端 A 只改一条 todo 的 `completed` 并推送；客户端 B 用独立连接读远端。
  * 期望 A 推送成功、水位线推进，B 看到 `completed` 已变而 `title` 不变。
  *
@@ -107,7 +107,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('UPDATE 推送语义（US-220）
     expect(rows).toEqual([{ title: `${testPrefix}-toggle`, completed: true }]);
 
     const { data: updates } = await clientB
-      .from('rxdb_change')
+      .from('rx_change')
       .select('patch')
       .eq('entityId', todo.id)
       .eq('type', 'UPDATE');

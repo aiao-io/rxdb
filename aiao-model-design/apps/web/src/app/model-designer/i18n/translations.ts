@@ -351,7 +351,7 @@ export const DEFAULT_TRANSLATIONS: ModelDesignerTranslations = {
     errors: 'errors',
     downloadZip: 'Download ZIP',
     packageName: 'Package',
-    packageNamePlaceholder: '@scope/project-rxdb',
+    packageNamePlaceholder: '@scope/project-rx',
     archivePackage: 'Download package',
     archiving: 'Building package...',
     publishPackage: 'Publish package',

@@ -67,14 +67,14 @@ The archive begins with a manifest (`AiaoRxBackupManifest`); compatibility is va
 | `adapter.engine` / `adapter.engineCompatibility`       | engine and data compatibility keys (`sqlite` / `sqlite-3`, `postgres` / `postgres-<major>`) | equal                                           |
 | `adapter.extensions`                                   | extensions loaded by the source database                                                    | target must provide everything the archive used |
 | `adapter.engineVersion` / `adapter.storage`            | full engine version, source storage backend                                                 | recorded only                                   |
-| `rxdb.version`                                         | source AiaoRX version                                                                       | recorded only                                   |
-| `rxdb.systemSchemaVersion` / `rxdb.changeCodecVersion` | internal versions                                                                           | equal                                           |
+| `rx.version`                                         | source AiaoRX version                                                                       | recorded only                                   |
+| `rx.systemSchemaVersion` / `rx.changeCodecVersion` | internal versions                                                                           | equal                                           |
 | `schemaFingerprint`                                    | entity schema fingerprint                                                                   | equal                                           |
 | `encryption.authDomain`                                | encryption auth domain (`null` without encryption)                                          | equal, otherwise `auth_domain_mismatch`         |
 
 ### Schema fingerprint
 
-`computeAiaoRxSchemaFingerprint(entities)` SHA-256s the storage-relevant fields of user entities — `namespace` / `name` / `tableName` / `extends` / properties / computed properties / relations / indexes / foreign keys / features — as canonicalized JSON (keys sorted by code point, display text such as `displayName` / `description` dropped, bigint / dates / binary tagged with their types). It does not depend on the entity declaration order; system entities do not participate (system table structure is gated separately by `rxdb.systemSchemaVersion`).
+`computeAiaoRxSchemaFingerprint(entities)` SHA-256s the storage-relevant fields of user entities — `namespace` / `name` / `tableName` / `extends` / properties / computed properties / relations / indexes / foreign keys / features — as canonicalized JSON (keys sorted by code point, display text such as `displayName` / `description` dropped, bigint / dates / binary tagged with their types). It does not depend on the entity declaration order; system entities do not participate (system table structure is gated separately by `rx.systemSchemaVersion`).
 
 Both backup and restore compute and compare the fingerprint automatically — **normal flows never need to call it**. It is exported from `@aiao/rx` for tooling and tests:
 
@@ -90,8 +90,8 @@ The encryption auth domain (`getAiaoRxBackupAuthDomain`) works the same way: the
 
 Restore and normal connections need cross-context mutual exclusion, guaranteed by two layers:
 
-- **Web Locks** (`tryAcquireAiaoRxBackupLock`): restore takes an `exclusive` lock and normal connections take a `shared` lock, under the lock name `rxdb-sqlite-storage:<storageKey>` (SQLite) or `rxdb-pglite-storage:<storageKey>` (PGlite). Failure to acquire reports `target_busy` **immediately** — no queueing, because queueing would make restore wait on a connection that may never disconnect. Environments without Web Locks report `unsupported_combination`.
-- **In-database markers**: a SQLite persistent target first commits a marker table `rxdb$restore_in_progress` separately, deleting it after it is written and verified; a PGlite IndexedDB target first writes an `rxdb-pglite-restore` marker, removed once validation and persistence complete. While a marker exists, both normal connections and restore report `restore_incomplete`, and cleanup must happen first.
+- **Web Locks** (`tryAcquireAiaoRxBackupLock`): restore takes an `exclusive` lock and normal connections take a `shared` lock, under the lock name `rx-sqlite-storage:<storageKey>` (SQLite) or `rx-pglite-storage:<storageKey>` (PGlite). Failure to acquire reports `target_busy` **immediately** — no queueing, because queueing would make restore wait on a connection that may never disconnect. Environments without Web Locks report `unsupported_combination`.
+- **In-database markers**: a SQLite persistent target first commits a marker table `rx$restore_in_progress` separately, deleting it after it is written and verified; a PGlite IndexedDB target first writes an `rx-pglite-restore` marker, removed once validation and persistence complete. While a marker exists, both normal connections and restore report `restore_incomplete`, and cleanup must happen first.
 
 Backup's wait for the consistency lock is bounded by `lockTimeoutMs`, default 30 seconds (`PGLITE_BACKUP_LOCK_TIMEOUT_MS` / `SQLITE_BACKUP_LOCK_TIMEOUT_MS` are both `30_000`); a timeout reports `lock_timeout`. Calling backup inside a transaction callback of the same adapter waits on itself and can only escape through this bound.
 

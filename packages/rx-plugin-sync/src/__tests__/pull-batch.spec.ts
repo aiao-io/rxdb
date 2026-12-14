@@ -1006,7 +1006,7 @@ describe('pullBatch 生产路径', () => {
 });
 
 // RXD-029：批量拉取按 syncType 内联跳过（none/local/filter），从不看 `enabled`
-describe('pullBatch 尊重 RxDBSync.enabled（RXD-029）', () => {
+describe('pullBatch 尊重 AiaoRxSync.enabled（RXD-029）', () => {
   it('skips repositories whose sync record is disabled', async () => {
     const disabled = createSyncRecord('PullBatchParent', 'main', 0);
     disabled.enabled = false;

@@ -13,9 +13,9 @@ interface BomViewInput {
   params?: Record<string, string>;
 }
 
-rxdb.bom.watchView(input: BomViewInput): Observable<BomViewSnapshot>;
-createBomView(db: RxDB, input: BomViewInput): BomViewHandle;
-useBomView(db: RxDB, input: BomViewInput): BomViewBinding;
+rx.bom.watchView(input: BomViewInput): Observable<BomViewSnapshot>;
+createBomView(db: AiaoRx, input: BomViewInput): BomViewHandle;
+useBomView(db: AiaoRx, input: BomViewInput): BomViewBinding;
 ```
 
 - `ResolutionContext`、`ResolveTarget`、`PlannedQuantity`、`ExpansionBudgets` 复用已有 BOM 合同；公式参数是十进制字符串。

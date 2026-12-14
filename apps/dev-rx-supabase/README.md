@@ -119,7 +119,7 @@ Todo、商品目录、订单三页的撤销、重做、操作历史与推拉都�
 以及在本机改商品、推送之前撤销重做（US-034）、远端变更历史（US-229）与同一租户里的管理员和员工（US-234）。
 
 数据模型：参考夹具 `catalog_items` 与公开视图 `catalog_items_public` 在 `docker/sql/03-business-tables.sql`；
-演示用的租户、成员关系与成员权限、按成员关系扩展的 `rxdb_caller_buckets()` 与 `rxdb_caller_grants()`、
+演示用的租户、成员关系与成员权限、按成员关系扩展的 `rx_caller_buckets()` 与 `rx_caller_grants()`、
 按 `edit` 判定的写策略与种子数据在 [`supabase/catalog-demo.sql`](supabase/catalog-demo.sql)，由 `docker/init-db.sh` 与 CI
 在初始化链里加载。已经起好的本地栈重新加载一次它与生产权限脚本即可（第一次加载时成员表加上权限列，
 Alice、Bob 在各自登记的租户补成管理员，其余成员是员工）：
@@ -164,7 +164,7 @@ docker/supabase-ci-compose.sh exec -T db psql -U postgres -c "NOTIFY pgrst, 'rel
    谁改的（自己改的显示「我」）、从哪条路径改的（本机推送，或「模拟服务端变更」的直接写远端）。
 2. 本机还没推送的修改不在历史里；撤销掉又重做的修改只记推上去的那一次。
 3. 「历史」只给能编辑这件商品的成员：访客、不在星河零售的身份与星河零售的员工都没有这个按钮。历史经服务端的
-   `rxdb_entity_history` 读取，可见性由 `catalog-demo.sql` 覆盖的 `rxdb_caller_can_edit` 按成员在该租户的 `edit` 权限判定，
+   `rx_entity_history` 读取，可见性由 `catalog-demo.sql` 覆盖的 `rx_caller_can_edit` 按成员在该租户的 `edit` 权限判定，
    与商品的写策略同口径。
 
 管理员与员工（US-234）：同一个租户里，管理员（`read + edit + manage`）能改商品、调整成员权限，员工（`read`）能同步、
@@ -187,7 +187,7 @@ docker/supabase-ci-compose.sh exec -T db psql -U postgres -c "NOTIFY pgrst, 'rel
    Bob 这时把 X 设为员工；X 取消拦截、点「推送」：远端拒绝、本机对齐，写入口变灰。
 
 本机判定（US-234 阶段 B）：商品实体 `CatalogItem` 声明了作用域与所需权限（一行属于 `tenant:<tenantId>`，增删改都要 `edit`，
-与商品的三条写策略同口径）。授权快照由 Supabase 适配器读 `rxdb_caller_grants()` 交给引擎（`rx.grants`）：远端连接时、
+与商品的三条写策略同口径）。授权快照由 Supabase 适配器读 `rx_caller_grants()` 交给引擎（`rx.grants`）：远端连接时、
 每轮同步进门时、本页改了成员关系之后各刷新一次，存进本地库，断网重开沿用上次的快照。商品页的写入口按声明与快照逐行派生，
 演示里没有自己的判定；员工就算绕过界面、在控制台里调商品的 `save()` / `remove()`，本机也当场 `PermissionDeniedError`，
 不留待推修改。

@@ -102,7 +102,7 @@ export class WorktreeTableSet {
   }
 
   /**
-   * 这套表的检出位持有分支时写进 `rxdb_branch.activeKey` 的键
+   * 这套表的检出位持有分支时写进 `rx_branch.activeKey` 的键
    *
    * @remarks
    * 主表集是主检出位：哨兵 {@link ACTIVE_BRANCH_KEY}；影子表集是 `*worktree:<后缀>*`（US-314 B1.3）。
@@ -154,7 +154,7 @@ export class WorktreeTableSet {
   /**
    * 从持有键读回影子表集的后缀。
    *
-   * @param activeKey - `rxdb_branch.activeKey` 上的值
+   * @param activeKey - `rx_branch.activeKey` 上的值
    * @returns 后缀；主检出位的哨兵、或不是 {@link WorktreeTableSet.holderKey} 形状的值返回 `null`
    */
   static suffixOfHolderKey(activeKey: string): string | null {

@@ -170,7 +170,7 @@ export interface SyncStats {
  * @returns 还没推回远端的那些实体 id
  *
  * @remarks
- * 生产实现是 `@aiao/rx-plugin-sync` 的 `pendingQueryCacheWriteIds`；它读的是 `rxdb_change`，
+ * 生产实现是 `@aiao/rx-plugin-sync` 的 `pendingQueryCacheWriteIds`；它读的是 `rx_change`，
  * 与出站队列重放的取行条件同源。本类只认这个函数，不认同步插件 —— 缓存仓储不该反向
  * 依赖同步子系统。
  */

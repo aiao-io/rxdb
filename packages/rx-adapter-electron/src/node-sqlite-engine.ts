@@ -57,10 +57,10 @@ export interface NodeSqliteEngineOptions {
 }
 
 /** 注册给 SQLite 的通知函数名；触发器体内调用它把行变更捎回 JS。 */
-const NOTIFY_FUNCTION_NAME = 'rxdb_desktop_notify';
+const NOTIFY_FUNCTION_NAME = 'rx_desktop_notify';
 
 /** TEMP 触发器名前缀，方便诊断时一眼认出是本适配器装的。 */
-const TRIGGER_PREFIX = 'rxdb_desktop_notify';
+const TRIGGER_PREFIX = 'rx_desktop_notify';
 
 const NOTIFY_OPERATIONS = [
   { type: SQLiteChangeType.SQLITE_INSERT, event: 'INSERT', row: 'NEW' },

@@ -89,7 +89,7 @@ export function mapWaSqliteBackendToProviders(
         database: {
           domain: 'database',
           version: 1,
-          kind: 'rxdb',
+          kind: 'rx',
           operations: DEVTOOLS_PROVIDER_OPERATIONS.database,
           runtime,
           limits: { maxTransferBytes: 0 }
@@ -117,7 +117,7 @@ export function mapWaSqliteBackendToProviders(
         database: {
           domain: 'database',
           version: 1,
-          kind: 'rxdb',
+          kind: 'rx',
           operations: DEVTOOLS_PROVIDER_OPERATIONS.database,
           runtime,
           limits: { maxTransferBytes: 0 }

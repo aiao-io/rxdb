@@ -21,7 +21,7 @@ export const remoteReachDdl = (): string => {
     'CREATE UNIQUE INDEX IF NOT EXISTS "bom_reach_pair" ON "bom"."bom_reach" ("bomType", "orgId", "ancestorItemId", "descendantItemId");',
     'CREATE INDEX IF NOT EXISTS "bom_reach_descendant" ON "bom"."bom_reach" ("bomType", "orgId", "descendantItemId", "ancestorItemId");',
     `DO $$ BEGIN IF EXISTS (${closureCteSql(sql)} SELECT 1 FROM closure WHERE a = d LIMIT 1)
-      THEN RAISE EXCEPTION 'rxdb:bom_cycle:existing_graph'; END IF; END; $$;`,
+      THEN RAISE EXCEPTION 'rx:bom_cycle:existing_graph'; END IF; END; $$;`,
     'DELETE FROM "bom"."bom_reach";',
     backfillReachSql(sql),
     ...[BomItemRevision, BomHeader, BomLine, BomLineOccurrence].flatMap(Entity =>

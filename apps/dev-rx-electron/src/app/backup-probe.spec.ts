@@ -34,13 +34,13 @@ const readAll = async (source: ReadableStream<Uint8Array>): Promise<Uint8Array> 
 const recordingOps = () => {
   const restored: Uint8Array[] = [];
   const ops: BackupProbeArchiveOps = {
-    backup: async (_rxdb, sink) => {
+    backup: async (_rx, sink) => {
       const writer = sink.getWriter();
       for (const offset of [0, 70_000, 140_000]) await writer.write(ARCHIVE.subarray(offset, offset + 70_000));
       await writer.close();
       return RESULT;
     },
-    restore: async (_rxdb, source) => {
+    restore: async (_rx, source) => {
       restored.push(await readAll(source));
       return RESULT;
     }
@@ -50,7 +50,7 @@ const recordingOps = () => {
 
 const failingOps = (error: unknown): BackupProbeArchiveOps => ({
   backup: () => Promise.reject(error),
-  restore: async (_rxdb, source) => {
+  restore: async (_rx, source) => {
     await source.cancel();
     throw error;
   }

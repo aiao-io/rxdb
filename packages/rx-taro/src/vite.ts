@@ -24,7 +24,7 @@ export type MiniProgramBuildPlatform = 'weapp' | 'tt' | 'alipay';
  * 按平台组装 adapter 的构建前提，返回的插件追加进 vite 的 `plugins`（Taro 里是 `compiler.vitePlugins`）。
  *
  * - 全部平台：抹掉 `@subframe7536/sqlite-wasm` glue 里的 `import.meta.url`；把 wasm 发到产物根的 `wa-sqlite/wa-sqlite.wasm`。
- * - 抖音、支付宝：模块里没有可用的 `globalThis`，产物里自由的 `globalThis` 构建期改指入口登记的真实全局对象（`rxdb-realm.js`）。
+ * - 抖音、支付宝：模块里没有可用的 `globalThis`，产物里自由的 `globalThis` 构建期改指入口登记的真实全局对象（`rx-realm.js`）。
  * - 支付宝：另发 wasm 的 base64 文本副本与随机数 Worker（代码包路径 {@link ALIPAY_WORKER_PATH}，`app.config.ts` 要在
  *   `workers` 里声明）。懒加载分包与标签 `var` 提升不在这里，见 adapter README「支付宝」。
  *

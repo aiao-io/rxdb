@@ -236,7 +236,7 @@ const originCountsOf = (
  */
 export function createWorkingTreeScene(options: WorkingTreeSceneOptions = {}): WorkingTreeScene {
   const database = new AiaoRx({
-    dbName: `rxdb-working-tree-scene-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-working-tree-scene-${Math.random().toString(36).slice(2)}`,
     entities: [SceneNote, SceneSecret],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });

@@ -168,7 +168,7 @@ async function failGrants(page: Page): Promise<() => Promise<void>> {
       });
     else void cdp.send('Fetch.continueRequest', { requestId: event.requestId });
   });
-  await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*/rest/v1/rpc/rxdb_caller_grants*' }] });
+  await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*/rest/v1/rpc/rx_caller_grants*' }] });
   return async () => {
     failing = false;
     await cdp.send('Fetch.disable');

@@ -3,11 +3,11 @@ import { compileCjkToken, hasCjk, indexTextForFts } from '../../fts5/cjk-bigram.
 
 describe('cjk-bigram', () => {
   describe('hasCjk', () => {
-    it.each(['中文', 'rxdb 全文', 'ひらがな', '카카오', '漢字'])('识别 %s 含 CJK', value => {
+    it.each(['中文', 'rx 全文', 'ひらがな', '카카오', '漢字'])('识别 %s 含 CJK', value => {
       expect(hasCjk(value)).toBe(true);
     });
 
-    it.each(['rxdb', 'local-first', '', '123', 'café'])('识别 %s 不含 CJK', value => {
+    it.each(['rx', 'local-first', '', '123', 'café'])('识别 %s 不含 CJK', value => {
       expect(hasCjk(value)).toBe(false);
     });
   });
@@ -18,7 +18,7 @@ describe('cjk-bigram', () => {
     });
 
     it('保留非 CJK 部分与其间隔', () => {
-      expect(indexTextForFts('rxdb 全文搜索 guide')).toBe('rxdb 全 文 搜 索 全文 文搜 搜索 guide');
+      expect(indexTextForFts('rx 全文搜索 guide')).toBe('rx 全 文 搜 索 全文 文搜 搜索 guide');
     });
 
     it('单个 CJK 字原样保留（无法构成 bigram）', () => {
@@ -32,9 +32,9 @@ describe('cjk-bigram', () => {
     // 索引侧必须自己补空格，否则查询侧分段编译出的 token 在索引里根本不存在
     describe('SQLC-013 脚本边界补空格', () => {
       it.each([
-        ['rxdb搜索', 'rxdb 搜 索 搜索'],
+        ['rx搜索', 'rx 搜 索 搜索'],
         ['搜索guide', '搜 索 搜索 guide'],
-        ['rxdb搜索guide', 'rxdb 搜 索 搜索 guide'],
+        ['rx搜索guide', 'rx 搜 索 搜索 guide'],
         ['全文搜索引擎', '全 文 搜 索 引 擎 全文 文搜 搜索 索引 引擎'],
         ['v2全文搜索', 'v2 全 文 搜 索 全文 文搜 搜索'],
         ['第3章', '第 3 章'],
@@ -44,7 +44,7 @@ describe('cjk-bigram', () => {
       });
 
       it('已有空白的边界不再重复补空格', () => {
-        expect(indexTextForFts('rxdb 全文搜索 guide')).toBe('rxdb 全 文 搜 索 全文 文搜 搜索 guide');
+        expect(indexTextForFts('rx 全文搜索 guide')).toBe('rx 全 文 搜 索 全文 文搜 搜索 guide');
         expect(indexTextForFts('搜索\n引擎')).toBe('搜 索 搜索\n引 擎 引擎');
       });
 
@@ -71,7 +71,7 @@ describe('cjk-bigram', () => {
 
   describe('compileCjkToken', () => {
     it('非 CJK token 返回 undefined，交回原有编译规则', () => {
-      expect(compileCjkToken('rxdb')).toBeUndefined();
+      expect(compileCjkToken('rx')).toBeUndefined();
     });
 
     // 中文词绝大多数是 2 字，这是最主要的场景
@@ -88,7 +88,7 @@ describe('cjk-bigram', () => {
     });
 
     it('中英混排分段编译', () => {
-      expect(compileCjkToken('rxdb搜索')).toBe('("rxdb" OR "rxdb"*) AND "搜索"');
+      expect(compileCjkToken('rx搜索')).toBe('("rx" OR "rx"*) AND "搜索"');
       expect(compileCjkToken('搜索guide')).toBe('"搜索" AND ("guide" OR "guide"*)');
     });
   });
@@ -101,8 +101,8 @@ describe('cjk-bigram', () => {
       ['全文搜索引擎设计', '擎设'],
       ['数据库索引优化', '索引'],
       // SQLC-013：混排、数字、多段 CJK —— 补空格前这几条全部零召回
-      ['rxdb搜索指南', 'rxdb搜索'],
-      ['rxdb搜索指南', '搜索'],
+      ['rx搜索指南', 'rx搜索'],
+      ['rx搜索指南', '搜索'],
       ['a中b', 'a中b'],
       ['v2全文搜索', 'v2全文'],
       ['中文abc日本語', '中文abc']

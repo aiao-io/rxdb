@@ -2,7 +2,7 @@
 // 开关关着时它们都不该进包（FR-022）。
 
 /** 录制开关的 localStorage 键；值为 `'1'` 才录制，默认关。 */
-export const REPLAY_ENABLED_KEY = 'rxdb-demo-replay-enabled';
+export const REPLAY_ENABLED_KEY = 'rx-demo-replay-enabled';
 
 /**
  * 录制开关是否打开。

@@ -110,7 +110,7 @@ export const wrapEncryptedQueryShape = <A extends object>(adapter: A): PgSuiteQu
  *
  * @remarks
  * PGlite 没有单一库文件可读（内存档位干脆没有文件，Node 档位是一整棵目录树），
- * 所以检材只能由查询产出。覆盖面包括实体行、`rxdb_change` 日志、缓存快照与 keyring。
+ * 所以检材只能由查询产出。覆盖面包括实体行、`rx_change` 日志、缓存快照与 keyring。
  *
  * @public
  */
@@ -133,7 +133,7 @@ export const dumpPGliteUserTables = async (adapter: unknown): Promise<Uint8Array
 
 /**
  * 清理 PGlite 适配器持有的数据库：移除所有 trigger、TRUNCATE 业务与测试系统表、
- * 复位 `rxdb_branch` 至 `main`，并重新装配版本分支 trigger。
+ * 复位 `rx_branch` 至 `main`，并重新装配版本分支 trigger。
  *
  * 用于测试 setup/teardown 之间快速重置数据库，避免重建 PGlite 实例的开销。
  *
@@ -169,7 +169,7 @@ export const cleanup_db = async (adapter: AiaoRxAdapterPGlite): Promise<void> =>
 
   const tableResult = await adapter.internalQuery(
     `SELECT schemaname, tablename FROM pg_tables
-     WHERE schemaname IN ('public', 'rxdb')`
+     WHERE schemaname IN ('public', 'rx')`
   );
 
   if (tableResult.rows.length > 0) {
@@ -186,7 +186,7 @@ export const cleanup_db = async (adapter: AiaoRxAdapterPGlite): Promise<void> =>
   // 所以这条 INSERT 是本函数里唯一一处把 main 置为 active 的地方，哨兵值只能由它写。
   // 漏写的话清库之后的 main 就退出「至多一个 active」的唯一约束管辖，且不报任何错。
   await adapter.query(
-    `INSERT INTO "rxdb"."rxdb_branch" (id,activated,"activeKey","fromChangeId",local,remote) VALUES ('${MAIN_BRANCH_ID}',TRUE,'${ACTIVE_BRANCH_KEY}',NULL,TRUE,FALSE)`
+    `INSERT INTO "rx"."rx_branch" (id,activated,"activeKey","fromChangeId",local,remote) VALUES ('${MAIN_BRANCH_ID}',TRUE,'${ACTIVE_BRANCH_KEY}',NULL,TRUE,FALSE)`
   );
 
   // TRUNCATE 连工作树/提交侧的单例与 main 的伴生行一起清掉了，这里把它们补回来。

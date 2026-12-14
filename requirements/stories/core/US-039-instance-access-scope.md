@@ -46,7 +46,7 @@ INVEST 检查清单:
 - **判定**：create / update / delete 都按库级作用域查授权快照，不读前像（作用域不随行变化）；快照未取到时 fail-closed；批量任一行被拒整次拒绝；违规清单的形状与 US-029 一致。
 - **校验**：实体声明了库级作用域而实例没给作用域键、作用域键为空、同一实体两种作用域都写，均在配置期报错。
 - **界面**：`deriveRowCapabilities` / `deriveCreateCapability` / `deriveWriteBlockedReason` 与 `buildEditableColumns({ grants })` 支持库级作用域；Angular / React / Vue 的 `EntityList` 随 `snapshot$` 即时重算，三端跑同一组 e2e。
-- **授权来源不变**：远端 `callerGrants()`（Supabase 的 `rxdb_caller_grants()` 返回 `team:<id>` 这一行即可）或无远端时 `rx.grants.set()`。
+- **授权来源不变**：远端 `callerGrants()`（Supabase 的 `rx_caller_grants()` 返回 `team:<id>` 这一行即可）或无远端时 `rx.grants.set()`。
 
 ### Out of Scope
 
@@ -63,7 +63,7 @@ INVEST 检查清单:
 | 3   | 快照未取到                                                              | 写入                                 | fail-closed，原因是「授权未知」                                              | ✅   |
 | 4   | 实体声明库级作用域而实例没给作用域键；或同一实体两种作用域都写          | 打开库                               | 配置期报错，写明实体与缺的配置                                               | ✅   |
 | 5   | 三端 `EntityList` 绑定库级作用域的实体                                  | 快照从 `edit` 降为 `read`，再升回    | 不刷新页面：新增入口隐藏、所有行只读、删除入口消失；升回后恢复；三端结果一致 | ✅   |
-| 6   | 远端是 Supabase，`rxdb_caller_grants()` 返回 `team:t1`                  | 连接、离线重开                       | 快照来源 `remote`，离线重开沿用上次快照，判定与界面同 AC#1、#5               | ✅   |
+| 6   | 远端是 Supabase，`rx_caller_grants()` 返回 `team:t1`                  | 连接、离线重开                       | 快照来源 `remote`，离线重开沿用上次快照，判定与界面同 AC#1、#5               | ✅   |
 | 7   | 按属性作用域的实体（US-029 的 `CatalogItem`、`TenantNote`）             | 跑 US-029 的契约套件                 | 结果不变                                                                     | ✅   |
 | 8   | PGlite 与六个 SQLite 系后端                                             | 跑同一组库级作用域契约用例           | 结果一致                                                                     | ✅   |
 
@@ -74,7 +74,7 @@ INVEST 检查清单:
 - AC#1～#3：核心 [`entity-database-scope.spec.ts`](../../../packages/rx/src/__tests__/entity/entity-database-scope.spec.ts)（替身适配器，断言写有没有发出去、前像读没读）。「AC#1 快照有 team:t1 的 edit」：门面 `Repository`、`EntityManager` 与实体实例的增删改全部写出，仓储的 `find` 一次都没调（不读前像），批量也不读；「AC#2 只有 team:t1 的 read」：每个入口都报 `PermissionDeniedError`，违规项是 `{ entity, operation, id, scope: 'team:t1', requires: 'edit', reason: 'missing-permission' }`，含一条违规的 `saveMany()` 连合规的按属性作用域那一行也没写；「AC#3 快照未取到」：原因是 `grants-unknown`。重排按 update 判、作用域取本库的。
 - AC#4：同一份 spec 的「US-039 AC#4 配置期报错」：实体取库级作用域而实例没给作用域键时 `validateEntityMetadata()` 报 `access.scope` 的 `invalidAccess`、`AiaoRx.init()` 的消息点名实体与 `AiaoRxOptions.access.scope`；实例的 `access` 为空串、不是字符串、不是 `{ scope }` 或多了键，构造时抛 `AiaoRxError`；`scope` 写成别的字符串、或按属性的声明里混进 `database` 键，`invalidAccess` 说明只有两种写法。「两种作用域都写」在类型上写不出来（`access.scope` 只有一个键）。
 - AC#5：三端真实组件用例（真 `EntityList`、真 AiaoRX、内存适配器）各一组「US-039 库级作用域：每一行都按本库的作用域判」：[React](../../../packages/rx-model-react/src/__tests__/entity-list/entity-list.real.spec.tsx)、[Angular](../../../packages/rx-model-angular/src/__tests__/entity-list/entity-list.real.spec.ts)、[Vue](../../../packages/rx-model-vue/src/__tests__/entity-list/entity-list.real.spec.ts)。快照从 `edit` 降为 `read`（别的团队有 `edit` 也不算数）再升回，不重新挂载：新增入口隐藏、两行都只读、删除入口消失，升回后恢复，三端断言相同。派生口径在 [`entity-capabilities.database-scope.spec.ts`](../../../packages/rx-model/src/__tests__/entity-capabilities.database-scope.spec.ts) 与 `build-editable-columns.spec.ts` 的库级作用域用例。应用层的三端 e2e 由 Admin 的 ADMIN-US-224 承接，原因见技术笔记。
-- AC#6：[`identity-grants-only-stack.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/identity-grants-only-stack.spec.ts) 的两条「US-039 AC#6」：本库的作用域取调用者自己的 `user:<id>`（两种栈上 `rxdb_caller_grants()` 都给它 `edit`），连接后快照来源 `remote`、库级作用域实体的写放行；IndexedDB 持久化的库离线重开（同一地址、请求发不出去），沿用读回的快照照样放行；本库的作用域取别人的 user 区时写被拒，违规点名本库的作用域。共享栈与只装最小安装集的一次性栈（`test-identity-grants-only-stack`）上都通过。界面一侧同 AC#5。
+- AC#6：[`identity-grants-only-stack.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/identity-grants-only-stack.spec.ts) 的两条「US-039 AC#6」：本库的作用域取调用者自己的 `user:<id>`（两种栈上 `rx_caller_grants()` 都给它 `edit`），连接后快照来源 `remote`、库级作用域实体的写放行；IndexedDB 持久化的库离线重开（同一地址、请求发不出去），沿用读回的快照照样放行；本库的作用域取别人的 user 区时写被拒，违规点名本库的作用域。共享栈与只装最小安装集的一次性栈（`test-identity-grants-only-stack`）上都通过。界面一侧同 AC#5。
 - AC#7：US-029 的契约用例不改断言、全部通过：核心 `entity-access-enforcement.spec.ts`、`entity-access-declaration.spec.ts`（读出的作用域多了 `kind: 'property'`，断言随之补上这一键），PGlite 与六个 SQLite 系后端的「规则形式的写权限（US-029）」。
 - AC#8：同一组库级作用域契约用例在 PGlite（[`entity-access-rules.spec.ts`](../../../packages/rx-adapter-pglite/src/__tests__/entity-access-rules.spec.ts) 文末）与 SQLite 系共享套件（[`shared-entity-access-rules.suite.ts`](../../../packages/rx-adapter-sqlite-core/src/__tests__/shared-entity-access-rules.suite.ts) 的「库级作用域的写权限（US-039）」）上通过：wa-sqlite、sqlite-wasm、sqlite（Node）、sqliteai、electron、tauri（Rust 宿主）。断言库里的行原样、没有新的变更日志；PGlite 另有重排。
 
@@ -88,11 +88,11 @@ INVEST 检查清单:
 - 落地的键名：实例 `AiaoRxOptions.access: { scope: 'team:<teamId>' }`，实体 `access: { scope: 'database' }`，读出时 `getEntityAccessScope()` 按 `kind` 区分（`property` / `database`，公开面上是 `EntityPropertyAccessScope` / `EntityDatabaseAccessScope`）。改成联合是故意的：读作用域的每一处都得处理两种写法，编译不过就漏不掉（CHANGELOG Breaking）。作用域键经 `rx.grants.databaseScope` 交给写入口的判定（`GrantSnapshotSource.databaseScope`）与界面派生（`EntityCapabilityContext.databaseScope`）。
 - 实例那一侧的校验：`EntityManager.init()` 把 `rx.config` 作为 `validateEntityMetadataSet()` 的第五个参数传进去；不传（只校验装饰器声明）时不判实例。
 - 仍只支持本地主端：库级作用域不读前像，本可以放开 remote-only 与 QueryCache，但没有使用方，按 US-029 的限制保留。
-- AC#5 为什么落在组件层：dev-rx 三端应用的实体来自 `@aiao/rx-test` 的共享清单，几十个测试实例都注册它；往里加一个取库级作用域的实体，这些实例都得给 `access.scope`，否则 `init()` 报错。三端的真实组件用例覆盖了同一组可见行为；第一个真实使用方 Admin 团队库（ADMIN-US-224）在三端应用里跑 e2e：2026-11-29 已在只装 Admin 产品迁移的一次性 Supabase 栈上通过，作用域键是真实的团队应用（`team:<团队>:app:<应用>`，来自产品迁移的 `rxdb_caller_grants()`），三端 `EntityList` 按团队库的快照显隐，授权未知时写入口全关、离线重开沿用快照（见 ADMIN-US-224 的验收证据）。
+- AC#5 为什么落在组件层：dev-rx 三端应用的实体来自 `@aiao/rx-test` 的共享清单，几十个测试实例都注册它；往里加一个取库级作用域的实体，这些实例都得给 `access.scope`，否则 `init()` 报错。三端的真实组件用例覆盖了同一组可见行为；第一个真实使用方 Admin 团队库（ADMIN-US-224）在三端应用里跑 e2e：2026-11-29 已在只装 Admin 产品迁移的一次性 Supabase 栈上通过，作用域键是真实的团队应用（`team:<团队>:app:<应用>`，来自产品迁移的 `rx_caller_grants()`），三端 `EntityList` 按团队库的快照显隐，授权未知时写入口全关、离线重开沿用快照（见 ADMIN-US-224 的验收证据）。
 
 ## 实现文件
 
-- `packages/rx/src/rx.interface.ts`、`rxdb.ts` — `AiaoRxOptions.access` 与构造时校验
+- `packages/rx/src/rx.interface.ts`、`rx.ts` — `AiaoRxOptions.access` 与构造时校验
 - `packages/rx/src/entity/entity-options.interface.ts`、`entity-permissions.ts` — `access.scope: 'database'` 与按 `kind` 区分的读取
 - `packages/rx/src/entity/metadata-validate.ts`、`entity-manager.ts` — 声明与实例作用域键的校验
 - `packages/rx/src/entity/permission-rules.ts`、`grants/grants.ts` — 判定分支（不读前像）与 `rx.grants.databaseScope`

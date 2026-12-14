@@ -117,7 +117,7 @@ export async function create_tables_statements<T extends EntityType>(
 
     // 2. 触发器（仅对 log !== false 的实体）
     if (metadata.log !== false) {
-      // 这里固定写根分支，因为本函数是纯生成器：没有连接可读，而且新库走到这里时 `rxdb_branch`
+      // 这里固定写根分支，因为本函数是纯生成器：没有连接可读，而且新库走到这里时 `rx_branch`
       // 表**正在**本次调用里被建出来（阶段顺序是「建表 → 触发器 → 初始行」），还没有行可读。
       //
       // 库停在非根分支时（`AiaoRx.#ensureEntityTables` 补建缺失实体表），由调用方

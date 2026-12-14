@@ -88,7 +88,7 @@ describe('SUPA-003 — 树查询应用 FindTreeOptions.where', () => {
 
   afterAll(async () => {
     await adapter.client.from('menu_large').delete().eq('id', ids['root']);
-    await getSupabaseServiceRoleClient().from('rxdb_change').delete().eq('entity', 'MenuLarge');
+    await getSupabaseServiceRoleClient().from('rx_change').delete().eq('entity', 'MenuLarge');
   }, 60_000);
 
   it('findDescendants：锚点豁免，不匹配的子节点断链', async () => {

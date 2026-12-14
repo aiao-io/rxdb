@@ -256,7 +256,7 @@ interface RestoredEntryIdentity {
  * 一棵由恢复产生的工作树会在 `status().byOrigin` 里显示成「远端同步来的」，而硬裁决 6 已经说明这两个桶
  * 都不豁免 dirty 判定——分不清来源只会让用户更难解释眼前这批变更是哪来的。
  *
- * **`sourceChangeId` 恒为 `null`。** 它是指向 `rxdb_change` 的诊断线索，而这批条目的数据源是历史 ChangeSet；
+ * **`sourceChangeId` 恒为 `null`。** 它是指向 `rx_change` 的诊断线索，而这批条目的数据源是历史 ChangeSet；
  * 随手填一个 id 进去等于造一条指向别的表、别的语义的假线索。`transactionId` 同理。
  *
  * 补丁不与历史行共享引用：编码是一次浅拷贝，折叠与净差异又各拷一次。条目在 `commit()` 之后会被清理，

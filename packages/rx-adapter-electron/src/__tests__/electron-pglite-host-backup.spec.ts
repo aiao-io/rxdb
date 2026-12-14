@@ -52,7 +52,7 @@ let template: string;
 let templateItems: DesktopPgliteDataDirItem[];
 
 beforeAll(async () => {
-  templateRoot = mkdtempSync(join(tmpdir(), 'rxdb-pglite-host-template-'));
+  templateRoot = mkdtempSync(join(tmpdir(), 'rx-pglite-host-template-'));
   template = join(templateRoot, 'template');
   const pg = new PGlite(template);
   await pg.waitReady;
@@ -71,7 +71,7 @@ let probes: number;
 let hosts: ElectronPgliteHost[];
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'rxdb-pglite-host-backup-'));
+  root = mkdtempSync(join(tmpdir(), 'rx-pglite-host-backup-'));
   runtimes = [];
   probes = 0;
   hosts = [];

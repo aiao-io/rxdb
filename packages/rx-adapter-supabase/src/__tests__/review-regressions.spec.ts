@@ -368,10 +368,10 @@ describe('supabase review regressions', () => {
 
     await adapter.connect();
 
-    expect(rpc).toHaveBeenCalledWith('rxdb_check_rls', {
+    expect(rpc).toHaveBeenCalledWith('rx_check_rls', {
       p_tables: expect.arrayContaining([
-        { schema: 'public', table: 'rxdb_change' },
-        { schema: 'public', table: 'rxdb_branch' },
+        { schema: 'public', table: 'rx_change' },
+        { schema: 'public', table: 'rx_branch' },
         { schema: 'public', table: 'todos' }
       ])
     });
@@ -389,7 +389,7 @@ describe('supabase review regressions', () => {
     for (const calls of [pullQuery.calls, countQuery.calls]) {
       expect(calls).toContainEqual({ method: 'eq', args: ['namespace', 'shop'] });
       expect(calls).toContainEqual({ method: 'eq', args: ['entity', 'ScopedRecord'] });
-      // 与 rxdb_pull_changes 同口径：分区日志只经按区 RPC 拉取，旧式拉取与计数都只看未分区日志
+      // 与 rx_pull_changes 同口径：分区日志只经按区 RPC 拉取，旧式拉取与计数都只看未分区日志
       expect(calls).toContainEqual({ method: 'is', args: ['bucket', null] });
     }
   });
@@ -506,7 +506,7 @@ describe('supabase review regressions', () => {
 
     await expect(adapter.pullChanges(0, 10, ['shop:ScopedRecord'], filter)).resolves.toEqual([]);
 
-    expect(rpc).toHaveBeenCalledWith('rxdb_pull_changes', {
+    expect(rpc).toHaveBeenCalledWith('rx_pull_changes', {
       p_since_id: 0,
       p_limit: 10,
       p_namespace: 'shop',
@@ -548,7 +548,7 @@ describe('supabase review regressions', () => {
 
     await expect(adapter.getBucketChangeCount('public', 'Todo', 'tenant:a', 68, ['main'])).resolves.toBe(1);
 
-    expect(from).toHaveBeenCalledWith('rxdb_change');
+    expect(from).toHaveBeenCalledWith('rx_change');
     expect(query.calls).toContainEqual({ method: 'eq', args: ['namespace', 'public'] });
     expect(query.calls).toContainEqual({ method: 'eq', args: ['entity', 'Todo'] });
     expect(query.calls).toContainEqual({ method: 'eq', args: ['bucket', 'tenant:a'] });
@@ -590,7 +590,7 @@ describe('supabase review regressions', () => {
 
     await expect(adapter.getBucketSnapshotPoint('public', 'Todo', 'tenant:a', ['main', 'feature'])).resolves.toBe(7);
 
-    expect(rpc).toHaveBeenCalledWith('rxdb_bucket_snapshot_point', {
+    expect(rpc).toHaveBeenCalledWith('rx_bucket_snapshot_point', {
       p_namespace: 'public',
       p_entity: 'Todo',
       p_bucket: 'tenant:a',
@@ -604,7 +604,7 @@ describe('supabase review regressions', () => {
 
     await expect(adapter.getBucketSnapshotPoint('public', 'Todo', 'public')).resolves.toBe(0);
 
-    expect(rpc).toHaveBeenCalledWith('rxdb_bucket_snapshot_point', {
+    expect(rpc).toHaveBeenCalledWith('rx_bucket_snapshot_point', {
       p_namespace: 'public',
       p_entity: 'Todo',
       p_bucket: 'public',
@@ -662,7 +662,7 @@ describe('supabase review regressions', () => {
       await expect(adapter.getEntitySyncInfos([TODO, CATALOG])).resolves.toEqual(answer);
 
       expect(rpc).toHaveBeenCalledOnce();
-      expect(rpc).toHaveBeenCalledWith('rxdb_entity_sync_infos', { p_entities: [TODO, CATALOG] });
+      expect(rpc).toHaveBeenCalledWith('rx_entity_sync_infos', { p_entities: [TODO, CATALOG] });
     });
 
     it('getEntitySyncInfos 没有要问的实体：一个请求都不发', async () => {
@@ -689,11 +689,11 @@ describe('supabase review regressions', () => {
       );
     });
 
-    // 旧服务端没部署这个函数：与 rxdb_entity_sync_info 那次同一个约定，先升级 SQL 再升级客户端，这里响亮报错
+    // 旧服务端没部署这个函数：与 rx_entity_sync_info 那次同一个约定，先升级 SQL 再升级客户端，这里响亮报错
     it('getEntitySyncInfos reports query errors', async () => {
       const rpc = vi.fn(async () => ({
         data: null,
-        error: { message: 'Could not find the function public.rxdb_entity_sync_infos', code: 'PGRST202' },
+        error: { message: 'Could not find the function public.rx_entity_sync_infos', code: 'PGRST202' },
         status: 404
       }));
       const adapter = createAdapter({ rpc }, {}, [Todo]);
@@ -701,7 +701,7 @@ describe('supabase review regressions', () => {
       // 错误码原样保留：调用方据 PGRST202 看得出是服务端还没升级
       await expect(adapter.getEntitySyncInfos([TODO])).rejects.toThrow(
         new SupabaseDataError(
-          'Failed to resolve entity sync infos: Could not find the function public.rxdb_entity_sync_infos',
+          'Failed to resolve entity sync infos: Could not find the function public.rx_entity_sync_infos',
           { code: 'PGRST202' }
         )
       );
@@ -722,7 +722,7 @@ describe('supabase review regressions', () => {
       ).resolves.toEqual([3, 0]);
 
       expect(rpc).toHaveBeenCalledOnce();
-      expect(rpc).toHaveBeenCalledWith('rxdb_pending_change_counts', {
+      expect(rpc).toHaveBeenCalledWith('rx_pending_change_counts', {
         p_probes: [
           { ...TODO, bucket: null, afterId: 40, excludeIds: [41, 42] },
           { ...CATALOG, bucket: 'tenant:a', afterId: 68, excludeIds: [] }
@@ -824,7 +824,7 @@ describe('supabase review regressions', () => {
     });
 
     expect(rpc).toHaveBeenCalledWith(
-      'rxdb_mutations',
+      'rx_mutations',
       expect.objectContaining({
         p_changes: expect.arrayContaining([
           expect.objectContaining({ entityId: insertId, type: 'INSERT' }),
@@ -896,7 +896,7 @@ describe('supabase review regressions', () => {
     await adapter.mergeChanges(compactChanges(changes), undefined, changes);
 
     const payload = rpc.mock.calls[0]?.[1];
-    if (!payload) throw new Error('rxdb_mutations was not called');
+    if (!payload) throw new Error('rx_mutations was not called');
     // 日志的 createdAt 是每条变更的编辑时刻（拉取方 LWW 比的就是它），推送时刻记在 updatedAt
     expect(payload.p_changes.map(log => log['createdAt'])).toEqual(changes.map(item => item.createdAt.toISOString()));
     for (const log of payload.p_changes) {
@@ -942,7 +942,7 @@ describe('supabase review regressions', () => {
     );
 
     expect(rpc).toHaveBeenCalledWith(
-      'rxdb_mutations',
+      'rx_mutations',
       expect.objectContaining({ p_upserts: [], p_updates: [], p_deletes: [], p_skip_sync: true })
     );
   });
@@ -1369,7 +1369,7 @@ describe('supabase review regressions', () => {
 
     await adapter.connect();
 
-    expect(rpc).toHaveBeenCalledWith('rxdb_check_rls', {
+    expect(rpc).toHaveBeenCalledWith('rx_check_rls', {
       p_tables: [{ schema: 'public', table: 'todo' }]
     });
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('RLS is disabled for tables: public.todo'));
@@ -1412,7 +1412,7 @@ describe('supabase review regressions', () => {
 
   it('connect rejects disabled RLS in strict mode without starting realtime', async () => {
     const channel = vi.fn();
-    const rpc = vi.fn(async () => ({
+    const rpc = vi.fn(async (_name: string) => ({
       data: [{ schema: 'public', table: 'todo', exists: true, rlsEnabled: false, rlsForced: false }],
       error: null
     }));
@@ -1429,7 +1429,8 @@ describe('supabase review regressions', () => {
     await expect(adapter.connect()).rejects.toThrow('RLS is disabled for tables: public.todo');
     await expect(adapter.connect()).rejects.toThrow('RLS is disabled for tables: public.todo');
 
-    expect(rpc).toHaveBeenCalledTimes(2);
+    // 第一次连接先问一次服务端协议（桩照样答出），答出之后不再问；RLS 自检两次连接各问一次
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual(['rx_server_protocol', 'rx_check_rls', 'rx_check_rls']);
     expect(channel).not.toHaveBeenCalled();
   });
 
@@ -1440,6 +1441,8 @@ describe('supabase review regressions', () => {
     const channel = vi.fn(() => ({ on }));
     const rpc = vi
       .fn()
+      // 第一次连接先问服务端协议：新服务端答出之后不再问
+      .mockResolvedValueOnce({ data: { protocol: 1, release: '0.0.29' }, error: null })
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockResolvedValueOnce({
         data: [{ schema: 'public', table: 'todo', exists: true, rlsEnabled: true, rlsForced: false }],
@@ -1452,7 +1455,9 @@ describe('supabase review regressions', () => {
     await adapter.disconnect();
     await adapter.connect();
 
-    expect(rpc).toHaveBeenCalledTimes(4);
+    expect(rpc).toHaveBeenCalledTimes(5);
+    expect(rpc.mock.calls.filter(([name]) => name === 'rx_server_protocol')).toHaveLength(1);
+    expect(rpc.mock.calls.filter(([name]) => name === 'rx_check_rls')).toHaveLength(2);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('Failed to fetch'));
   });
 
@@ -1464,7 +1469,7 @@ describe('supabase review regressions', () => {
     // 订阅通知时还会问 caller buckets：桩按 RPC 名给出各自真实的形状
     const rpc = vi.fn(async (name: string) => ({
       data:
-        name === 'rxdb_caller_buckets' ?
+        name === 'rx_caller_buckets' ?
           ['public']
         : [{ schema: 'public', table: 'todo', exists: true, rlsEnabled: true, rlsForced: false }],
       error: null
@@ -1503,7 +1508,7 @@ describe('supabase review regressions', () => {
     // 订阅通知时还会问 caller buckets：桩按 RPC 名给出各自真实的形状
     const rpc = vi.fn(async (name: string) => ({
       data:
-        name === 'rxdb_caller_buckets' ?
+        name === 'rx_caller_buckets' ?
           ['public']
         : [{ schema: 'public', table: 'todo', exists: true, rlsEnabled: true, rlsForced: true }],
       error: null
@@ -1521,7 +1526,7 @@ describe('supabase review regressions', () => {
     const channel = vi.fn();
     const rpc = vi.fn(async () => ({
       data: null,
-      error: { message: 'function public.rxdb_check_rls(jsonb) does not exist' }
+      error: { message: 'function public.rx_check_rls(jsonb) does not exist' }
     }));
     const adapter = createAdapter(
       { rpc, channel },
@@ -1534,7 +1539,7 @@ describe('supabase review regressions', () => {
     );
 
     await expect(adapter.connect()).rejects.toThrow(
-      'RLS self-check skipped because RPC "rxdb_check_rls" is not installed'
+      'RLS self-check skipped because RPC "rx_check_rls" is not installed'
     );
 
     expect(channel).not.toHaveBeenCalled();
@@ -1582,7 +1587,7 @@ describe('supabase review regressions', () => {
 
     await adapter.connect();
 
-    expect(rpc).toHaveBeenCalledWith('rxdb_caller_buckets');
+    expect(rpc).toHaveBeenCalledWith('rx_caller_buckets');
     expect(channel).toHaveBeenCalledWith(RX_CHANGES_TOPIC, { config: { private: true } });
   });
 
@@ -1729,7 +1734,7 @@ describe('supabase review regressions', () => {
     const removeChannel = vi.fn(async () => undefined);
     const rpc = vi.fn(async (name: string) => ({
       data:
-        name === 'rxdb_caller_buckets' ?
+        name === 'rx_caller_buckets' ?
           realtime.accessTokenValue === tokenA ?
             ['public', 'user:user-a']
           : ['public', 'user:user-b']
@@ -1803,7 +1808,7 @@ describe('supabase review regressions', () => {
       return channelInstance;
     });
     const rpc = vi.fn(async (name: string) => ({
-      data: name === 'rxdb_caller_buckets' ? ['public'] : null,
+      data: name === 'rx_caller_buckets' ? ['public'] : null,
       error: null,
       status: 200
     }));
@@ -1855,7 +1860,7 @@ describe('supabase review regressions', () => {
     const removeChannel = vi.fn(async () => undefined);
     const rpc = vi.fn(async (name: string) => ({
       data:
-        name === 'rxdb_caller_buckets' ?
+        name === 'rx_caller_buckets' ?
           ['public', realtime.accessTokenValue === tokenA ? 'user:user-a' : 'user:user-b']
         : null,
       error: null,
@@ -1908,7 +1913,7 @@ describe('supabase review regressions', () => {
     });
     const removeChannel = vi.fn(async () => undefined);
     const rpc = vi.fn(async (name: string) => ({
-      data: name === 'rxdb_caller_buckets' ? ['public', `user:${userOf(realtime.accessTokenValue)}`] : null,
+      data: name === 'rx_caller_buckets' ? ['public', `user:${userOf(realtime.accessTokenValue)}`] : null,
       error: null,
       status: 200
     }));
@@ -1980,7 +1985,7 @@ describe('supabase review regressions', () => {
       });
       const removeChannel = vi.fn<(channel: unknown) => Promise<void>>(async () => undefined);
       const rpc = vi.fn(async (name: string) =>
-        name === 'rxdb_caller_buckets' ? response : { data: null, error: null, status: 200 }
+        name === 'rx_caller_buckets' ? response : { data: null, error: null, status: 200 }
       );
       return {
         adapter: createAdapter({ channel, realtime, removeChannel, rpc }, { rlsCheck: false }, [Todo]),
@@ -1991,7 +1996,7 @@ describe('supabase review regressions', () => {
           response = next;
         },
         /** 到目前为止问过几次 caller buckets */
-        bucketQueries: () => rpc.mock.calls.filter(([name]) => name === 'rxdb_caller_buckets').length,
+        bucketQueries: () => rpc.mock.calls.filter(([name]) => name === 'rx_caller_buckets').length,
         /** 已拆掉的频道，按拆的顺序 */
         removed: () => removeChannel.mock.calls.map(([removed]) => removed),
         topicsFrom: (start: number) => created.slice(start).map(item => item.topic),
@@ -2281,7 +2286,7 @@ describe('supabase review regressions', () => {
         return instance;
       });
       const rpc = vi.fn(async (name: string) =>
-        name === 'rxdb_caller_buckets' ?
+        name === 'rx_caller_buckets' ?
           { data: ['public', 'user:test-user'], error: null, status: 200 }
         : { data: null, error: null, status: 200 }
       );
@@ -3221,7 +3226,7 @@ describe('supabase column-name contract', () => {
     }
   );
 
-  // 同步协议两端（变更日志触发器 `NEW.id`、`rxdb_mutations` 按 `id` 判冲突）都绑定业务表的 `id` 列：
+  // 同步协议两端（变更日志触发器 `NEW.id`、`rx_mutations` 按 `id` 判冲突）都绑定业务表的 `id` 列：
   // 只在本地改了主键列名的同步实体推送照常可用，改按 columnName 下发或在这里拒绝都会弄坏它
   it('mergeChanges keys sync payloads by id regardless of the primary key columnName', async () => {
     const rpc = vi.fn(async () => ({
@@ -3239,7 +3244,7 @@ describe('supabase column-name contract', () => {
     });
 
     expect(rpc).toHaveBeenCalledWith(
-      'rxdb_mutations',
+      'rx_mutations',
       expect.objectContaining({
         p_upserts: [
           {

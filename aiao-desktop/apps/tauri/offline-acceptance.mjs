@@ -212,8 +212,8 @@ function readData(path) {
 
 export function readOfflineWorkspace(root) {
   const registry = readRegistry(join(root, 'workspace-state.sqlite'));
-  const { check, diskSeed, appearance, files, marker } = readData(join(root, 'rxdb-data/aiao-desktop.sqlite'));
-  const bodiesRoot = realpathSync(join(root, 'rxdb-files/aiao-desktop-files'));
+  const { check, diskSeed, appearance, files, marker } = readData(join(root, 'rx-data/aiao-desktop.sqlite'));
+  const bodiesRoot = realpathSync(join(root, 'rx-files/aiao-desktop-files'));
   assert(inside(realpathSync(root), bodiesRoot), 'Bodies directory is outside the workspace.');
   const markerPath = resolve(bodiesRoot, marker);
   assert(

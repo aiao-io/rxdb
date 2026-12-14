@@ -237,7 +237,7 @@ export class WorkingTreeManager {
    * 启用这个数据库的提交能力（幂等）。
    *
    * @returns 启用后的能力状态
-   * @throws {@link BranchNotMaterializableError} 任一本地分支沿 `rxdb_change` 链物化不了时
+   * @throws {@link BranchNotMaterializableError} 任一本地分支沿 `rx_change` 链物化不了时
    *
    * @remarks
    * 「启用」是两件事，而且**必须在同一个事务里**：翻能力位，以及给每条本地分支补上根节点
@@ -280,11 +280,11 @@ export class WorkingTreeManager {
    * 库为空时自动启用，已有内容时一行不写（应用启动时的自动初始化入口）。
    *
    * @returns 见 {@link WorkingTreeEnableIfEmptyResult}
-   * @throws {@link BranchNotMaterializableError} 任一本地分支沿 `rxdb_change` 链物化不了时
+   * @throws {@link BranchNotMaterializableError} 任一本地分支沿 `rx_change` 链物化不了时
    *   （只发生在「空」判定通过、启用迁移开跑之后，与 {@link enable} 同形）
    *
    * @remarks
-   * **「空」的判据是 `rxdb_change` 行数为零。** 本地每一次实体写入都会追加一条变更
+   * **「空」的判据是 `rx_change` 行数为零。** 本地每一次实体写入都会追加一条变更
    * （undo/redo 的数据源），sync pull 走 disableTriggers 不产生行；行数为零 ⟺ 这个库
    * 从来没有过用户内容。判据不用用户实体行数：插件不认识应用注册的实体清单，按实体
    * 逐张表数一遍等于把「什么是内容」摊给每个调用方。
@@ -431,7 +431,7 @@ export class WorkingTreeManager {
    * （FR-048）。别的分支的历史拿回去，既不能在它上面提交也不能丢弃，而「当前在哪条分支」
    * 由 active 分支唯一确定——开一个入参等于允许调用方问一个它无法作用于的对象。
    *
-   * 历史 ≠ `rxdb_commit` 全表：CAS 丢掉的提交与被删分支留下的节点，行都还在，但没有任何
+   * 历史 ≠ `rx_commit` 全表：CAS 丢掉的提交与被删分支留下的节点，行都还在，但没有任何
    * ref 指向它们。可达性遍历在 `commit/list-commits.ts`，翻译成公开条目在
    * `commit/commit-log.ts`。
    */

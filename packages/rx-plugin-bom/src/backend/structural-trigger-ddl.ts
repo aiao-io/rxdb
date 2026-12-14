@@ -17,7 +17,7 @@ import {
   sqliteTrigger
 } from './ddl-kit.js';
 
-const WRITE_PROTOCOL = (subject: string, detail: string): string => `rxdb:bom_write_protocol:${subject}:${detail}`;
+const WRITE_PROTOCOL = (subject: string, detail: string): string => `rx:bom_write_protocol:${subject}:${detail}`;
 const raiseWhen = (message: string, condition: string): string =>
   `  SELECT RAISE(ABORT, '${message}') WHERE ${condition};`;
 

@@ -35,10 +35,10 @@ async function connectScene({ appRoot, size, mode }) {
   if (mode === 'seed') {
     const {
       rows: [[branchId]]
-    } = await adapter.rawQuery('SELECT id FROM "rxdb$rxdb_branch" LIMIT 1');
+    } = await adapter.rawQuery('SELECT id FROM "rx$rx_branch" LIMIT 1');
     await adapter.rawQuery(
       `WITH RECURSIVE series(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM series WHERE n < ?)
-  INSERT INTO "rxdb$rxdb_change" (type,namespace,entity,entityId,patch,branchId,createdAt,transactionId)
+  INSERT INTO "rx$rx_change" (type,namespace,entity,entityId,patch,branchId,createdAt,transactionId)
   SELECT 'INSERT','assets','AssetCategory',CAST(n AS TEXT),?,?,
   strftime('%Y-%m-%dT%H:%M:%fZ','2026-01-01','+' || (n / 1000.0) || ' seconds'),
   CASE WHEN n % 8 < 6 THEN 'batch-' || CAST((n+2) / 8 AS INTEGER) ELSE NULL END FROM series`,
@@ -54,7 +54,7 @@ async function connectScene({ appRoot, size, mode }) {
         executor.execute = async (sql, params) => {
           const start = performance.now();
           const result = await execute(sql, params);
-          if (!sql.includes('rxdb$rxdb_change') || !/^\s*(?:SELECT|WITH)/i.test(sql)) return result;
+          if (!sql.includes('rx$rx_change') || !/^\s*(?:SELECT|WITH)/i.test(sql)) return result;
           queries.push({
             ms: performance.now() - start,
             rows: result.results.reduce((n, row) => n + row.rows.length, 0),
@@ -116,7 +116,7 @@ async function collectNativeProfile() {
     processingMs = performance.now() - start;
   }
   const raw = await globalThis.dashboardProfile.adapter.rawQuery(`SELECT id, namespace, entity, type, transactionId,
-  createdAt, revertChangeId, redoInvalidatedAt FROM "rxdb$rxdb_change"
+  createdAt, revertChangeId, redoInvalidatedAt FROM "rx$rx_change"
   WHERE branchId = 'main' AND namespace = 'assets' AND entity IN ('AssetCategory', 'Asset', 'AssetEvent') ORDER BY id DESC`);
   const changes = raw.rows.map(row => ({
     ...Object.fromEntries(raw.columns.map((column, index) => [column, row[index]])),

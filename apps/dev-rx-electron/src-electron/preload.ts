@@ -10,7 +10,7 @@ const DEMO_RUN_CHANNEL = 'demo:run';
 /** 桌面 SQLite host 的三个字面量，同样与 `ipc-contract.ts` 一一对应。见 ELEC-15。 */
 const DESKTOP_HOST_REQUEST_CHANNEL = 'desktop-sqlite:request';
 const DESKTOP_HOST_CHANGE_CHANNEL = 'desktop-sqlite:change';
-const DESKTOP_HOST_BRIDGE_KEY = '__aiaoRxdbDesktopHost__';
+const DESKTOP_HOST_BRIDGE_KEY = '__aiaoRxDesktopHost__';
 
 /**
  * 三族 host 请求 kind 的闭集，与 `desktop-host-request-guard.ts` 逐字一致。
@@ -142,7 +142,7 @@ contextBridge.exposeInMainWorld(DESKTOP_HOST_BRIDGE_KEY, desktopHostBridge);
  * 从生产包里整个排除掉的，import 它会让生产包启动即 `Cannot find module`。
  * 三处字面量由 `devtools-extension.spec.ts` 的一条用例钉住。
  */
-const DEVTOOLS_RUNTIME_CONFIG_KEY = '__aiaoRxdbDevToolsConfig__';
+const DEVTOOLS_RUNTIME_CONFIG_KEY = '__aiaoRxDevToolsConfig__';
 const DEVTOOLS_CAPABILITY_ARG = '--rx-devtools-capability=';
 const DEVTOOLS_MUTATION_ARG = '--rx-devtools-mutation=';
 

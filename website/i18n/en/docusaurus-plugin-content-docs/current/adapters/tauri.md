@@ -35,14 +35,14 @@ npm install @aiao/rx-adapter-tauri
 `aiao-rx-tauri` is an **ordinary crate, not a Tauri plugin**, so commands are registered by the app itself with `generate_handler!`:
 
 ```rust
-use aiao_rxdb_tauri::commands::{rxdb_desktop_request, DesktopHost};
+use aiao_rx_tauri::commands::{rx_desktop_request, DesktopHost};
 use tauri::Manager;
 
 tauri::Builder::default()
-    .invoke_handler(tauri::generate_handler![rxdb_desktop_request])
+    .invoke_handler(tauri::generate_handler![rx_desktop_request])
     .setup(|app| {
         let dir = app.path().app_data_dir()?;
-        // The third argument is the window whitelist: only windows with these labels may call rxdb_desktop_request.
+        // The third argument is the window whitelist: only windows with these labels may call rx_desktop_request.
         app.manage(DesktopHost::new(app.handle(), dir, &["main"]));
         Ok(())
     })
@@ -70,7 +70,7 @@ Key points:
 - **The whitelist has no default and cannot be omitted.** The app's own commands are open to every webview; session ownership only blocks "using someone else's sessionId", not "opening a new session of your own" — without naming an owner, any window (a debug window, a future window someone forgot to exclude) can open an app-scoped database on its own. Requests from windows outside the whitelist get an ordinary `{ kind: "error", code: "permission_denied" }` response.
 - **Being an ordinary crate rather than a plugin is deliberate**: app-custom commands registered with `generate_handler!` are **not subject to capability gating** (only `core:` / `plugin:` prefixed commands are), so wiring up the desktop database **does not** require granting the app any plugin permission — `capabilities/default.json` needs zero changes. As a plugin, the command would carry the `plugin:` prefix and land exactly inside the gate.
 - **The change-event half still goes through the gate**: `listen` is `core:event:listen`, so windows using it need `core:event:default` (`core:default` already includes it, which is why the scaffolded `default.json` works out of the box). What actually bites is a window with self-trimmed permissions — then `invoke` works, the database opens, and queries read data, but change events never arrive and the UI freezes at the first query's result, with no error at all.
-- The command and event names are pinned by two constants of this package (`TAURI_DESKTOP_REQUEST_COMMAND` / `TAURI_DESKTOP_CHANGE_EVENT`); renaming either breaks the other side. Change events are routed by `sessionId`, with the event name `rxdb-desktop-change`.
+- The command and event names are pinned by two constants of this package (`TAURI_DESKTOP_REQUEST_COMMAND` / `TAURI_DESKTOP_CHANGE_EVENT`); renaming either breaks the other side. Change events are routed by `sessionId`, with the event name `rx-desktop-change`.
 
 ## WebView side: use it like any other adapter
 

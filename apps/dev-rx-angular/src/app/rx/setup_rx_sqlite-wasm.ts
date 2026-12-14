@@ -14,7 +14,7 @@ let rx: AiaoRx | null | undefined;
 const DEFAULT_DB_NAME = 'aiao';
 
 /** e2e 需要「未启用 + 有内容」的手动启用路径时，用这个 localStorage 键跳过启动时的自动启用。 */
-const WORKING_TREE_AUTO_ENABLE_SKIP_KEY = 'rxdb-e2e-skip-working-tree-auto-enable';
+const WORKING_TREE_AUTO_ENABLE_SKIP_KEY = 'rx-e2e-skip-working-tree-auto-enable';
 
 // Angular demo 历史上用 localStorage（跨标签页共享同一隔离名）+ e2e 端口 8200 检测，
 // 这两个差异通过 options 注入，避免破坏既有 spec 期望
@@ -58,7 +58,7 @@ export default () => {
         worker: true,
         workerInstance: new Worker(new URL('./sqlite-wasm.worker', import.meta.url), {
           type: 'module',
-          name: 'rxdb-sqlite-wasm-worker'
+          name: 'rx-sqlite-wasm-worker'
         })
       };
     }
@@ -68,7 +68,7 @@ export default () => {
       sharedWorker: true,
       sharedWorkerInstance: new SharedWorker(new URL('./sqlite-wasm-shared.worker', import.meta.url), {
         type: 'module',
-        name: 'rxdb-sqlite-wasm-shared-worker'
+        name: 'rx-sqlite-wasm-shared-worker'
       })
     };
   });
@@ -83,7 +83,7 @@ export default () => {
   }
   installSearchDemoTestApi(db, { Article, Comment, seedData: seedSearchParityData });
   // 失败现场归档另开主线程 IDB 连接读同一个库，只在主实例确定走 IDB 时成立；OPFS 档的库在 Worker 里，读不到。
-  // 按需加载：备份读写不进初始包。fixture 归档前会等 `window.__rxdbFailureArchive` 出现
+  // 按需加载：备份读写不进初始包。fixture 归档前会等 `window.__rxFailureArchive` 出现
   if (forceIdb) {
     void import('./failure-archive-api').then(({ installFailureArchiveApi }) =>
       installFailureArchiveApi(db, { dbName, baseHref, startupReady })

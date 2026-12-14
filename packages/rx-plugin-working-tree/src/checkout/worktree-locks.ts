@@ -30,7 +30,7 @@ const locksOf = (): LockManager => {
  * @param id - 检出位 id
  * @returns Web Lock 名
  */
-export const worktreeLockName = (mainDbName: string, id: string): string => `rxdb-worktree:${mainDbName}:${id}`;
+export const worktreeLockName = (mainDbName: string, id: string): string => `rx-worktree:${mainDbName}:${id}`;
 
 /**
  * 拿下检出位的锁并一直持有，直到调用交回的释放函数。

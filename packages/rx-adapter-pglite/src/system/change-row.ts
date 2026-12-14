@@ -1,5 +1,5 @@
 /**
- * `rxdb_change` 行的读端解码：把列里存的编码形式还原成运行时值。
+ * `rx_change` 行的读端解码：把列里存的编码形式还原成运行时值。
  *
  * @remarks
  * 变更日志的 `entityId` / `patch` / `inversePatch` 三列存的都是**编码后**的形态
@@ -42,7 +42,7 @@ export const isAiaoRxChangeMetadata = (metadata: EntityMetadata): boolean =>
   metadata === getEntityMetadata(AiaoRxChange);
 
 /**
- * 解码一行 `rxdb_change` 查询结果。
+ * 解码一行 `rx_change` 查询结果。
  *
  * @param adapter - 提供 schemaManager 与加密上下文的适配器
  * @param data - 已经过 `getEntityObjectFromResult` 的一行数据

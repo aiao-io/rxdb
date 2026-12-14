@@ -45,13 +45,13 @@ describe('testing cleanup_db integration & cloneEntityClasses metadata', () => {
     todo.title = 'cleanup-me';
     await repo.create(todo);
 
-    // 写入额外的 change 行，使 truncate 路径中的 public/rxdb 表非空。
+    // 写入额外的 change 行，使 truncate 路径中的 public/rx 表非空。
     await expect(cleanup_db(adapter)).resolves.toBeUndefined();
 
     expect((await adapter.internalQuery(`SELECT id FROM "public"."todos"`)).rows).toEqual([]);
-    expect((await adapter.internalQuery(`SELECT id FROM "rxdb"."rxdb_change"`)).rows).toEqual([]);
+    expect((await adapter.internalQuery(`SELECT id FROM "rx"."rx_change"`)).rows).toEqual([]);
 
-    const branch = await adapter.internalQuery(`SELECT id, activated FROM "rxdb"."rxdb_branch" WHERE id = 'main'`);
+    const branch = await adapter.internalQuery(`SELECT id, activated FROM "rx"."rx_branch" WHERE id = 'main'`);
     expect(branch.rows.length).toBeGreaterThanOrEqual(1);
     expect((branch.rows[0] as { activated: boolean }).activated).toBe(true);
 
@@ -69,7 +69,7 @@ describe('testing cleanup_db integration & cloneEntityClasses metadata', () => {
   // 落进**下一个**用例的监听窗口，变成一条 `inversePatch:{}` 的裸 AiaoRxBranch UPDATE 事件。
   // switch_branch.spec.ts 里 `branchEvents.find(e => e.id === 'main')` 于是拿到它而不是
   // switch 自己发的那条，断言 `patch.activated` 随机翻车（CI 上偶发 expected true to be false）。
-  it('cleanup_db 不得残留 RxDBBranch 的 UPDATE 事件到下一个用例', async () => {
+  it('cleanup_db 不得残留 AiaoRxBranch 的 UPDATE 事件到下一个用例', async () => {
     const adapter = await connect();
     const repo = adapter.getRepository(Todo);
     const todo = new Todo();
@@ -79,7 +79,7 @@ describe('testing cleanup_db integration & cloneEntityClasses metadata', () => {
     const leaked: AiaoRxEntityLocalUpdatedEventData[] = [];
     const listener = (event: EntityLocalUpdatedEvent) => {
       for (const entity of event.entities) {
-        if (entity.entity === 'RxDBBranch') leaked.push(entity);
+        if (entity.entity === 'AiaoRxBranch') leaked.push(entity);
       }
     };
     rx!.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);

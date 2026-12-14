@@ -13,7 +13,7 @@
  */
 
 /**
- * 桌面后端的逻辑库名（落盘为 `rxdb-data/desktop_demo@<schema>.sqlite3`）。
+ * 桌面后端的逻辑库名（落盘为 `rx-data/desktop_demo@<schema>.sqlite3`）。
  *
  * @remarks
  * 与浏览器预览的 {@link WEB_PREVIEW_DB_NAME} **必须不同名**，这条已由 `selectLocalBackend`
@@ -25,7 +25,7 @@
 export const DESKTOP_DEMO_DB_NAME = 'desktop_demo';
 
 /**
- * PGlite 桌面后端的逻辑库名（也是数据目录名，落盘为 `rxdb-pglite/desktop_demo_pg/`）。
+ * PGlite 桌面后端的逻辑库名（也是数据目录名，落盘为 `rx-pglite/desktop_demo_pg/`）。
  *
  * @remarks
  * 只在 `?pglite=1`（由 `DEV_RX_PGLITE=1` 环境变量在 main 侧追加到入口 URL）时被选中，

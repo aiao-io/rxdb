@@ -14,7 +14,7 @@
  * CHECK 与排他时，SQLite 会报排他而 PG 报 CHECK（PG 先做行约束、插索引时才查排他），两后端的
  * 错误类就分叉了。`AFTER` 时行约束已经通过，`RAISE(ABORT)` 回滚整条语句，效果与 `BEFORE` 一致。
  *
- * 违约消息 `rxdb:exclusion_violation:<约束名>:<JSON>`，JSON 是逐维的
+ * 违约消息 `rx:exclusion_violation:<约束名>:<JSON>`，JSON 是逐维的
  * `[本行起点, 本行终点, 已有行起点, 已有行终点]`（`CAST(… AS TEXT)`：bigint 不丢精度、
  * 时间列本就是 ISO 文本）。`RAISE()` 接受表达式需要 SQLite ≥ 3.47.0，即宿主版本门槛（AC#7）。
  *
@@ -33,8 +33,16 @@ import {
 import { get_primary_key_column, quote_sql_identifier } from '../sqlite-core.utils.js';
 import { get_storage_object_name, get_table_name_by_metadata } from '../table-name-resolver.js';
 
-/** 已有行的表别名（与 `NEW` 并列出现在判定条件里）。 */
-const EXISTING = quote_sql_identifier('rxdb_existing');
+/**
+ * 已有行的表别名（与 `NEW` 并列出现在判定条件里），未加引号。
+ *
+ * @remarks
+ * 导出给旧名升级（`system/legacy-system-names.ts`）：改名前的库里，排他触发器的正文用的是旧别名，
+ * 升级把触发器正文改写成与本文件生成的一致。只在包内用，不从包入口导出。
+ */
+export const EXCLUSION_EXISTING_ALIAS = 'rx_existing';
+
+const EXISTING = quote_sql_identifier(EXCLUSION_EXISTING_ALIAS);
 
 const column = (row: string, name: string): string => `${row}.${quote_sql_identifier(name)}`;
 

@@ -7,8 +7,8 @@ export { expect } from '@playwright/test';
  *
  * @remarks
  * 本模块导出的 `test` 带一个 auto fixture：用例**意外地**以 `failed` / `timedOut` 结束时（`test.fail()` 的预期失败、
- * `skipped`、`interrupted` 不算），在拆卸阶段经页内 API `window.__rxdbFailureArchive` 把该用例的 e2e 库导出成
- * US-217 备份归档，挂成附件 `rxdb-failure-archive`，另附摘要 `rxdb-failure-summary`。通过的用例什么都不做。
+ * `skipped`、`interrupted` 不算），在拆卸阶段经页内 API `window.__rxFailureArchive` 把该用例的 e2e 库导出成
+ * US-217 备份归档，挂成附件 `rx-failure-archive`，另附摘要 `rx-failure-summary`。通过的用例什么都不做。
  * spec 一律从这里取 `test`（lint 守卫 `no-restricted-imports`）。
  *
  * 归档自己不抛：任何一步失败都记进摘要的 `reason`，原始失败与 trace 原样保留。
@@ -78,11 +78,11 @@ interface FailureArchiveApi {
 
 declare global {
   interface Window {
-    __rxdbFailureArchive?: FailureArchiveApi;
+    __rxFailureArchive?: FailureArchiveApi;
   }
 }
 
-/** 摘要附件 `rxdb-failure-summary` 的内容。 */
+/** 摘要附件 `rx-failure-summary` 的内容。 */
 export interface FailureArchiveSummary {
   readonly format: 'aiao-rx-e2e-failure-summary';
   readonly version: 1;
@@ -108,8 +108,8 @@ export type ArchiveFailureOptions = Partial<FailureArchiveRequest> & {
   readonly crashed?: boolean;
 };
 
-const ARCHIVE_ATTACHMENT = 'rxdb-failure-archive';
-const SUMMARY_ATTACHMENT = 'rxdb-failure-summary';
+const ARCHIVE_ATTACHMENT = 'rx-failure-archive';
+const SUMMARY_ATTACHMENT = 'rx-failure-summary';
 const DEFAULT_REQUEST: FailureArchiveRequest = {
   deadlineMs: 20_000,
   lockTimeoutMs: 10_000,
@@ -119,7 +119,7 @@ const DEFAULT_NODE_GUARD_MS = 25_000;
 const API_WAIT_MS = 10_000;
 const TEARDOWN_BUDGET_MS = 60_000;
 /** 与 dev 应用 `setup_rx_sqlite-wasm.ts` 同名：重开的页面不得在导出前自动启用工作树（那等于改了库）。 */
-const WORKING_TREE_AUTO_ENABLE_SKIP_KEY = 'rxdb-e2e-skip-working-tree-auto-enable';
+const WORKING_TREE_AUTO_ENABLE_SKIP_KEY = 'rx-e2e-skip-working-tree-auto-enable';
 
 type PageChoice =
   | { readonly page: 'original' | 'reopened'; readonly target: Page }
@@ -149,7 +149,7 @@ async function choosePage(page: Page, crashed: boolean): Promise<PageChoice> {
 }
 
 async function waitForApi(target: Page): Promise<string> {
-  const handle = await target.waitForFunction(() => window.__rxdbFailureArchive?.dbName, undefined, {
+  const handle = await target.waitForFunction(() => window.__rxFailureArchive?.dbName, undefined, {
     timeout: API_WAIT_MS
   });
   return String(await handle.jsonValue());
@@ -165,8 +165,8 @@ async function transfer(target: Page, request: FailureArchiveRequest, nodeGuardM
     return { ok: false, dbName: null, reason: { stage: 'page', code, message: describeError(error) } };
   }
   const evaluating = target.evaluate(async req => {
-    const api = window.__rxdbFailureArchive;
-    if (!api) throw new Error('window.__rxdbFailureArchive disappeared');
+    const api = window.__rxFailureArchive;
+    if (!api) throw new Error('window.__rxFailureArchive disappeared');
     return api.archive(req);
   }, request);
   let timer: ReturnType<typeof setTimeout> | undefined;

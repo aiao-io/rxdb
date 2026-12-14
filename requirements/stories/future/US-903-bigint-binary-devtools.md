@@ -32,8 +32,8 @@ INVEST 检查清单:
 DevTools connector 输出版本化、只读展示 envelope：
 
 ```ts
-type DevToolsBigIntValue = { $rxdb: 1; type: 'bigint'; value: string };
-type DevToolsBinaryValue = { $rxdb: 1; type: 'binary'; encoding: 'base64url'; value: string; byteLength: number };
+type DevToolsBigIntValue = { $rx: 1; type: 'bigint'; value: string };
+type DevToolsBinaryValue = { $rx: 1; type: 'binary'; encoding: 'base64url'; value: string; byteLength: number };
 ```
 
 该表示只用于 DevTools wire/display，不作为实体写回或 change 存储格式。

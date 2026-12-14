@@ -108,7 +108,7 @@ export class AiaoRxAdapterSqlite extends AiaoRxAdapterSqliteBase {
    * 判据与连接时实际走的 transport 同一份：只给 `sharedWorkerInstance`、没写 `sharedWorker: true` 也是共用连接。
    */
   protected override sharedClientLockName(): string | undefined {
-    return this.#transport.sharedWorker ? `rxdb-sqlite-shared-client:${ADAPTER_NAME}:${this.#dbName}` : undefined;
+    return this.#transport.sharedWorker ? `rx-sqlite-shared-client:${ADAPTER_NAME}:${this.#dbName}` : undefined;
   }
 
   /** 主线程 IndexedDB 的写事务耗尽序幕退避时，交回可以重试的类型化超时。 */

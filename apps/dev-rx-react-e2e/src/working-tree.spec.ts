@@ -471,7 +471,7 @@ test.describe('Working Tree 页面功能', () => {
   test('有内容的库不自动启用：手动点击启用仍可用', async ({ page }) => {
     // 用 localStorage 键跳过启动时的自动启用：这样先写内容、再进面板时，
     // 库是「有内容但未启用」——自动初始化的规则对它有内容这一点必须让路。
-    await page.addInitScript(() => window.localStorage.setItem('rxdb-e2e-skip-working-tree-auto-enable', '1'));
+    await page.addInitScript(() => window.localStorage.setItem('rx-e2e-skip-working-tree-auto-enable', '1'));
     await resetE2eState(page);
     await page.goto('/todo', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('todo-title-input')).toBeVisible({ timeout: 20000 });

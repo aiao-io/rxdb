@@ -219,7 +219,7 @@ describe('DevToolsConnector', () => {
       connector.init(rx);
       postMessageSpy.mockClear();
 
-      sendDevToolsMessage('DISCONNECT_RXDB', { requestId: 'req-1' });
+      sendDevToolsMessage('DISCONNECT_RX', { requestId: 'req-1' });
 
       await vi.waitFor(() => {
         expect(disconnectAll).toHaveBeenCalledTimes(1);
@@ -445,7 +445,7 @@ describe('DevToolsConnector', () => {
 
       // 断开被观测实例后 message 监听仍在（DevTools 通道没断），
       // 于是「命令到达时 #rxInstance 为 null」是真实可达状态，不是假想分支。
-      send('DISCONNECT_RXDB', { requestId: 'req-detach' });
+      send('DISCONNECT_RX', { requestId: 'req-detach' });
       await vi.waitFor(() => {
         const results = postMessageSpy.mock.calls.filter(c => c[0]?.type === 'DISCONNECT_RX_RESULT');
         expect(results).toHaveLength(1);
@@ -576,7 +576,7 @@ describe('DevToolsConnector', () => {
 
     const registryMetadata: GetEntityMetadata = entity => {
       if (entity === Late) return { name: 'Late', namespace: 'plugin' };
-      if (entity === AiaoRxBranch) return { name: 'RxDBBranch', namespace: 'rxdb' };
+      if (entity === AiaoRxBranch) return { name: 'AiaoRxBranch', namespace: 'rx' };
       return undefined;
     };
 
@@ -633,7 +633,7 @@ describe('DevToolsConnector', () => {
 
     // 「先 devtools.init() 后 rx.init()」的应用（dev-rx-http / dev-rx-supabase）
     // 连系统实体都是 init 之后才进 config.entities 的，分支面板因此整个是空的。
-    it('GET_BRANCHES 必须能看到 init 之后才注册的 RxDBBranch', () => {
+    it('GET_BRANCHES 必须能看到 init 之后才注册的 AiaoRxBranch', () => {
       const rx = createMockAiaoRx({
         config: { entities: [] },
         entityManager: rowEntityManager({ id: 'b1', activated: true })
@@ -701,7 +701,7 @@ describe('DevToolsConnector', () => {
         const rx = createMockAiaoRx();
         connector.init(rx);
 
-        sendCommand('DISCONNECT_RXDB', { requestId: 'req-detach' });
+        sendCommand('DISCONNECT_RX', { requestId: 'req-detach' });
         await vi.waitFor(() => {
           expect(postMessageSpy.mock.calls.filter(c => c[0]?.type === 'DISCONNECT_RX_RESULT')).toHaveLength(1);
         });

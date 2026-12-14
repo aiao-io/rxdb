@@ -149,18 +149,18 @@ describe('US-027 AC#4 核心系统表声明', () => {
 
 describe('US-027 AC#5 插件贡献的系统表必须声明完整', () => {
   @Entity({
-    namespace: 'rxdb',
+    namespace: 'rx',
     name: 'UndeclaredProbe',
-    tableName: 'rxdb_undeclared_probe',
+    tableName: 'rx_undeclared_probe',
     log: false,
     properties: []
   })
   class UndeclaredProbe extends EntityBase {}
 
   @Entity({
-    namespace: 'rxdb',
+    namespace: 'rx',
     name: 'HalfDeclaredProbe',
-    tableName: 'rxdb_half_declared_probe',
+    tableName: 'rx_half_declared_probe',
     log: false,
     properties: [],
     permissions: { create: 'system', update: 'system' }
@@ -170,12 +170,12 @@ describe('US-027 AC#5 插件贡献的系统表必须声明完整', () => {
   it('未声明的表：点名表名与全部三个操作', () => {
     expect(() => assertSystemEntityPermissions([UndeclaredProbe])).toThrow(AiaoRxError);
     expect(() => assertSystemEntityPermissions([UndeclaredProbe])).toThrow(
-      /rxdb\.UndeclaredProbe[\s\S]*create[\s\S]*update[\s\S]*delete/
+      /rx\.UndeclaredProbe[\s\S]*create[\s\S]*update[\s\S]*delete/
     );
   });
 
   it('只声明了一部分的表：只点名缺的操作', () => {
-    expect(() => assertSystemEntityPermissions([HalfDeclaredProbe])).toThrow(/rxdb\.HalfDeclaredProbe[\s\S]*delete/);
+    expect(() => assertSystemEntityPermissions([HalfDeclaredProbe])).toThrow(/rx\.HalfDeclaredProbe[\s\S]*delete/);
     expect(() => assertSystemEntityPermissions([HalfDeclaredProbe])).not.toThrow(/create|update/);
   });
 
@@ -201,7 +201,7 @@ describe('US-027 AC#5 插件贡献的系统表必须声明完整', () => {
     rx.adapter('sqlite', createMockAdapter);
     rx.use(plugin);
 
-    expect(() => rx.init()).toThrow(/rxdb\.UndeclaredProbe/);
+    expect(() => rx.init()).toThrow(/rx\.UndeclaredProbe/);
   });
 });
 

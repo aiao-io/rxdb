@@ -112,7 +112,7 @@ const requireWebLocks = (operation: string): void => {
 const assertTargetDisconnected = async (rx: AiaoRx): Promise<void> => {
   if (!(await firstValueFrom(rx.connected$))) return;
   throw new AiaoRxBackupError('target_busy', `AiaoRX "${rx.config.dbName}" is already connected`, {
-    details: { field: 'rxdb', actual: rx.config.dbName }
+    details: { field: 'rx', actual: rx.config.dbName }
   });
 };
 

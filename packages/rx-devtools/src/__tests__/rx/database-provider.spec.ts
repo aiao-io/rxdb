@@ -26,7 +26,7 @@ const BRANCH = BranchEntity as unknown as EntityType;
 const METADATA = new Map<EntityType, DevToolsEntityMetadata>([
   [ARTICLE, { name: 'Article', namespace: 'public', encryptedPropertyMap: new Map([['body', null]]) }],
   [COMMENT, { name: 'Comment', namespace: 'public' }],
-  [BRANCH, { name: 'RxDBBranch', namespace: 'rxdb' }]
+  [BRANCH, { name: 'AiaoRxBranch', namespace: 'rx' }]
 ]);
 
 const metadataReader =
@@ -95,7 +95,7 @@ describe('AiaoRX database provider（AC#46）', () => {
     const browser = create('browser').descriptor;
 
     expect(electron.domain).toBe('database');
-    expect(electron.kind).toBe('rxdb');
+    expect(electron.kind).toBe('rx');
     expect(electron.operations).toEqual([
       'inspect',
       'query',
@@ -120,7 +120,7 @@ describe('AiaoRX database provider（AC#46）', () => {
     expect(result['entities']).toEqual([
       { name: 'Article', namespace: 'public', encryptedFields: ['body'] },
       { name: 'Comment', namespace: 'public', encryptedFields: [] },
-      { name: 'RxDBBranch', namespace: 'rxdb', encryptedFields: [] }
+      { name: 'AiaoRxBranch', namespace: 'rx', encryptedFields: [] }
     ]);
   });
 

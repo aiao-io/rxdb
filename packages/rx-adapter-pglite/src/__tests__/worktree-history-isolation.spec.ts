@@ -62,7 +62,7 @@ describe('换挂检出位时的历史隔离', () => {
     expect(await titleOf('public')).toBe('a');
     expect(await titleOf('public$wt_history')).toBe('a');
     const reverted = await adapter.internalQuery<{ revertChangeId: number | null }>(
-      `SELECT "revertChangeId" FROM "rxdb"."rxdb_change" WHERE "branchId" = 'main' AND "type" = 'UPDATE'`
+      `SELECT "revertChangeId" FROM "rx"."rx_change" WHERE "branchId" = 'main' AND "type" = 'UPDATE'`
     );
     expect(reverted.rows[0].revertChangeId).not.toBeNull();
     expect(await firstValueFrom(history.redoCount$)).toBe(0);

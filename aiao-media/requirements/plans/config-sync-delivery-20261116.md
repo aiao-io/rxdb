@@ -1,6 +1,6 @@
 # 后台配置同步与提交工作流交付记录
 
-日期：2026-11-16。范围：Spec Kit 特性 `001-supabase-rxdb-backend` 余下的 T035、T036、T041、T044、T046、T051、T052，对应 [MEDIA-US-307](../stories/local-first/MEDIA-US-307-admin-rxdb-model.md) 与 [MEDIA-US-308](../stories/local-first/MEDIA-US-308-config-branch-commit-sync.md)。证据均来自本地真实 Supabase（Docker）、真实 AiaoRX 与真实浏览器；生产部署、双区域与正式账号不在本轮范围内。
+日期：2026-11-16。范围：Spec Kit 特性 `001-supabase-rx-backend` 余下的 T035、T036、T041、T044、T046、T051、T052，对应 [MEDIA-US-307](../stories/local-first/MEDIA-US-307-admin-rx-model.md) 与 [MEDIA-US-308](../stories/local-first/MEDIA-US-308-config-branch-commit-sync.md)。证据均来自本地真实 Supabase（Docker）、真实 AiaoRX 与真实浏览器；生产部署、双区域与正式账号不在本轮范围内。
 
 ## 交付内容
 
@@ -8,9 +8,9 @@
 
 - 配置实体（模板、供应商策略、平台模型）改到 `public` 命名空间，对应远端 `media_prompt_templates`、`media_provider_policies`、`media_platform_models`。它们按工作区经变更日志双向同步，编辑受工作树版本控制。
 - 领域层 `createMediaConfigSyncOptions` 生成同步计划：配置实体用 `Filter`（只拉本工作区），提交投影用 `QueryCache`（远端权威，不进工作树）。白名单之外的实体与 AiaoRX 内部系统实体（含工作树提交图）都会被拒绝。
-- 迁移 `023-config-rxdb-sync.sql`（22 → 23）内容如下：
+- 迁移 `023-config-rx-sync.sql`（22 → 23）内容如下：
   - 三张配置表，带管理员加工作区 RLS、身份字段不可改、同步触发器。
-  - `rxdb_change` 的配置日志只对本工作区管理员可读，按行快照里的工作区判定，删除日志同样适用。
+  - `rx_change` 的配置日志只对本工作区管理员可读，按行快照里的工作区判定，删除日志同样适用。
   - AiaoRX 形状的投影表 `media_config_projection_commits` / `_changes`。客户端只能写 `prepared`，变更到齐后才能标记 `synced`；其余状态只由应用或回滚 RPC 推进。
   - 旧投影表的数据迁入新表，旧表停止接收客户端写入。
   - 应用与回滚 RPC 改读新表，版本冲突改用 `PT409`。
@@ -50,7 +50,7 @@
 | 本地 `supabase-migrate`                                                  | 全量迁移首次执行与再次重放均通过                                                                                                                                                                                                                    |
 | `config-sync.local.integration.spec.ts`（真实本地 Supabase）             | 通过：配置实体推送与拉取、跨工作区不可见、日志只对本工作区可读、投影不进工作树、未到齐不能 synced、后台复核指纹后应用、重放复用、伪造状态被拒                                                                                                       |
 | `admin-config-working-tree.rx.spec.ts`（真实 AiaoRX + PGlite）           | 5 项通过：捕获与提交事件、跳过基线父节点、进程退出后补偿不重复、配置分支投影、合并预览暴露覆盖冲突且双方提交可恢复                                                                                                                                  |
-| `admin-config-entity.spec.ts`（真实 `rxdb-entity-list`）                 | 9 项通过：工作区查询、空态、加载、必填校验、UUID 格式、重复标识、保存、行内编辑                                                                                                                                                                     |
+| `admin-config-entity.spec.ts`（真实 `rx-entity-list`）                 | 9 项通过：工作区查询、空态、加载、必填校验、UUID 格式、重复标识、保存、行内编辑                                                                                                                                                                     |
 | `admin-config-status.spec.ts`                                            | 31 项通过：各状态的展示与角色、无权限隐藏控件、离线与忙碌时禁用、回滚二次确认、已发布与已拒绝、未知拒绝码、全部父提交                                                                                                                               |
 | `aiao-media-e2e:product-e2e -g 后台配置：`（真实浏览器 + 本地 Supabase） | 3 项通过：断网时修改留在本机、刷新后恢复未提交状态、联网后同步到工作区草稿；提交与应用、刷新后状态与操作者仍在、不留簿记修改、状态区与提交详情无 WCAG 2.1 AA 违规、回滚二次确认后服务端标记删除；其他设备已应用时冲突只在提交详情显示、服务端未写入 |
 | `aiao-media-e2e:product-e2e -g 后台`                                     | 既有 8 项后台回归通过，含真实配置表格与旧草稿导入                                                                                                                                                                                                   |

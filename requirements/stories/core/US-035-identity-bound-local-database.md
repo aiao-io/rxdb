@@ -35,7 +35,7 @@ INVEST 检查清单:
   const dbName = resolveDatabaseName(import.meta.env.VITE_RX_DB_NAME);
   ```
 
-- **库不记录数据是以谁的身份同步下来的。** 同步记录只绑定远端库：[`AiaoRxSync.remoteBackendId`](../../../packages/rx/src/system/sync.ts) 存的是 `rxdb_backend_id()`，[`assertRemoteBackend`](../../../packages/rx-plugin-sync/src/remote-backend.ts) 比对的也是它。[`AiaoRxContext.userId`](../../../packages/rx/src/rx.interface.ts) 由应用设置，只用来填 `createdBy` / `updatedBy`。
+- **库不记录数据是以谁的身份同步下来的。** 同步记录只绑定远端库：[`AiaoRxSync.remoteBackendId`](../../../packages/rx/src/system/sync.ts) 存的是 `rx_backend_id()`，[`assertRemoteBackend`](../../../packages/rx-plugin-sync/src/remote-backend.ts) 比对的也是它。[`AiaoRxContext.userId`](../../../packages/rx/src/rx.interface.ts) 由应用设置，只用来填 `createdBy` / `updatedBy`。
 - **待推变更不带身份。** 本地的 [`AiaoRxChange`](../../../packages/rx/src/system/change.ts) 没有记录作者的列，推送按 `remoteId = null` 取待推变更，不分是谁留下的。
 - **后果。** 远端按身份裁决读取时（QueryCache 以调用者身份直读业务表，或 [US-033](US-033-identity-scoped-read-sync.md) 的分区同步），A 同步下来的行留在库里。B 在同一个库上登录后，离线查询或 `localCacheFirst` 查询会先读到 A 的行；A 留下的未推送变更会在下一次推送时以 B 的会话发出。
 
@@ -108,7 +108,7 @@ INVEST 检查清单:
 
 - **为什么核对两处**：打开时核对拦的是「应用换了身份却还开着旧库」，离线也要生效，所以只能用应用给的身份键。与远端交换数据前核对拦的是「应用给的身份键与实际会话不符」，这时库里即将写入的是另一个身份的数据。两处缺一处，都会留下一条混数据的路。
 - **连接期守卫在核心**：核心新增配置 `AiaoRxOptions.identity`（过 API 基线）。既有库的引导里，身份核对与能力认领的核对（[`assertClaimedCapabilities`](../../../packages/rx/src/system/capability-watermark.ts)）在 [`AiaoRx.connect()`](../../../packages/rx/src/AiaoRx.ts) 的同一处，排在建表、迁移与一切写入之前，对不上时 `connect()` 被拒、库里一行不动；新库的绑定行随 `createTables` 同批写入，不存在「库建好了、还没绑定」的窗口。
-- **绑定存在 `rxdb_migration` 的水位行**：`__rxdb_identity__:<身份键>` 记下绑定，不升系统 schema。本功能之前建的库第一次带身份打开时，先写固定名的竞争行 `__rxdb_identity_claim__`：两个标签页同时绑定，后到的一方撞唯一键，重读之后按读到的绑定放行或拒绝。
+- **绑定存在 `rx_migration` 的水位行**：`__rx_identity__:<身份键>` 记下绑定，不升系统 schema。本功能之前建的库第一次带身份打开时，先写固定名的竞争行 `__rx_identity_claim__`：两个标签页同时绑定，后到的一方撞唯一键，重读之后按读到的绑定放行或拒绝。
 - **远端身份从远端适配器来**：契约 [`AiaoRxAdapterRemoteBase.callerIdentity()`](../../../packages/rx/src/rx-adapter.ts)，不支持的适配器默认拒绝回答，声明了身份的实例因此拒绝同步。Supabase 适配器按此刻的会话令牌回答（[`identityOfAccessToken`](../../../packages/rx-adapter-supabase/src/supabase.helpers.ts)）：已登录是 `sub`；没有令牌、anon key 是 anon；声称已登录却没有 `sub` 时拒绝回答，不猜。
 - **与远端身份守卫的关系**：[`RemoteBackendMismatchError`](../../../packages/rx-plugin-sync/src/remote-backend.ts) 管的是「远端库换了」，提供 `rebindRemoteBackend()`。本故事管的是「调用者换了」，不自动改绑，显式改绑也不在范围内。核对时机相同：与远端交换数据之前，以及拉回的每一轮落库之前。
 - **换身份时的在途请求**：`destroy()` 结束同步插件的这一轮连接，还在等本地适配器的在途操作以 `AiaoRxError` 结束，不会等到下一个实例的适配器；已经拿到响应的一轮在落库之前再核对一次，会话换了主人就一行不写、游标不动。

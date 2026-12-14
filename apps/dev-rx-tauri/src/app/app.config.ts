@@ -141,7 +141,7 @@ const probeDevToolsWindow = async (): Promise<DevToolsProbeResult | null> => {
       // 目录建出来了」之后的世界，而不是一个刚建好的空存储根。
       await devToolsWatcher.waitForNative();
       // AC#4：同 label 关掉再建一次，等第二轮。重开的那扇窗**不带驱动**（见 `lib.rs` 的
-      // `rxdb_devtools_recycle_window`）：它只需要加载面板、协商出一个新 session，
+      // `rx_devtools_recycle_window`）：它只需要加载面板、协商出一个新 session，
       // 而再跑一代驱动会在这之后把 e2e 要核对的目录删在半路。
       const nextHandshake = devToolsWatcher.waitForHandshake();
       await recycleDevToolsWindow(globalThis);

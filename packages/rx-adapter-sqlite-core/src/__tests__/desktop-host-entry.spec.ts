@@ -86,7 +86,7 @@ describe('desktop-host subpath', () => {
     expect(parseDesktopHostRequest({ kind: 'handshake' })).toEqual({ kind: 'handshake' });
     expect(parseDesktopPgliteRequest({ kind: 'pg.handshake' })).toEqual({ kind: 'pg.handshake' });
     // renderer client
-    expect(DESKTOP_HOST_TRANSPORT_KEY).toBe('__aiaoRxdbDesktopHost__');
+    expect(DESKTOP_HOST_TRANSPORT_KEY).toBe('__aiaoRxDesktopHost__');
     expect(DesktopSqliteClient).toBeTypeOf('function');
     expect(resolveDesktopHostTransport).toBeTypeOf('function');
     // 存储联合与错误类型

@@ -106,21 +106,21 @@ const createLegacyDatabase = async (): Promise<AiaoRxAdapterPGlite> => {
   const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
   adapters.add(adapter);
   await adapter.connect();
-  await adapter.internalQuery('CREATE SCHEMA IF NOT EXISTS "rxdb"');
+  await adapter.internalQuery('CREATE SCHEMA IF NOT EXISTS "rx"');
   await adapter.internalQuery(`
-    CREATE TABLE "rxdb"."rxdb_migration" (
+    CREATE TABLE "rx"."rx_migration" (
       "id" serial PRIMARY KEY,
       "name" varchar NOT NULL,
       "executedAt" timestamptz NOT NULL DEFAULT now()
     )
   `);
   await adapter.internalQuery(`
-    CREATE TABLE "rxdb"."rxdb_change" (
+    CREATE TABLE "rx"."rx_change" (
       "id" serial PRIMARY KEY,
       "entityId" uuid NOT NULL
     )
   `);
-  await adapter.internalQuery(`INSERT INTO "rxdb"."rxdb_change" ("entityId") VALUES ($1::uuid)`, [
+  await adapter.internalQuery(`INSERT INTO "rx"."rx_change" ("entityId") VALUES ($1::uuid)`, [
     '550e8400-e29b-41d4-a716-446655440000'
   ]);
   return adapter;
@@ -129,15 +129,15 @@ const createLegacyDatabase = async (): Promise<AiaoRxAdapterPGlite> => {
 const getEntityIdColumnType = async (adapter: AiaoRxAdapterPGlite): Promise<string | undefined> => {
   const result = await adapter.internalQuery<{ data_type: string }>(`
     SELECT data_type FROM information_schema.columns
-    WHERE table_schema = 'rxdb' AND table_name = 'rxdb_change' AND column_name = 'entityId'
+    WHERE table_schema = 'rx' AND table_name = 'rx_change' AND column_name = 'entityId'
   `);
   return result.rows[0]?.data_type;
 };
 
 const getWatermarks = async (adapter: AiaoRxAdapterPGlite): Promise<Array<{ id: number; name: string }>> => {
   const result = await adapter.internalQuery<{ id: number; name: string }>(`
-    SELECT "id", "name" FROM "rxdb"."rxdb_migration"
-    WHERE "name" LIKE '\\_\\_rxdb\\_%' ESCAPE '\\'
+    SELECT "id", "name" FROM "rx"."rx_migration"
+    WHERE "name" LIKE '\\_\\_rx\\_%' ESCAPE '\\'
     ORDER BY "id"
   `);
   return result.rows;
@@ -152,7 +152,7 @@ const getChangeRejectionColumns = async (
     column_default: string | null;
   }>(`
     SELECT column_name, is_nullable, column_default FROM information_schema.columns
-    WHERE table_schema = 'rxdb' AND table_name = 'rxdb_change' AND column_name IN ('rejectedAt', 'rejection')
+    WHERE table_schema = 'rx' AND table_name = 'rx_change' AND column_name IN ('rejectedAt', 'rejection')
     ORDER BY column_name
   `);
   return result.rows;
@@ -164,14 +164,14 @@ const getChangeRejectionColumns = async (
  * @param adapter - 目标适配器
  */
 const markSystemSchemaVersion6 = async (adapter: AiaoRxAdapterPGlite): Promise<void> => {
-  await adapter.internalQuery(`INSERT INTO "rxdb"."rxdb_migration" ("name") VALUES ($1::text), ($2::text)`, [
+  await adapter.internalQuery(`INSERT INTO "rx"."rx_migration" ("name") VALUES ($1::text), ($2::text)`, [
     `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`,
     RX_CHANGE_CODEC_WATERMARK
   ]);
 };
 
 /**
- * 造一张 v4 形态的 `rxdb_branch`：有 `activated`，没有 `activeKey`，也没有那条唯一索引。
+ * 造一张 v4 形态的 `rx_branch`：有 `activated`，没有 `activeKey`，也没有那条唯一索引。
  *
  * @param adapter - 目标适配器
  * @param branches - 要写进去的分支行
@@ -185,7 +185,7 @@ const createLegacyBranchTable = async (
   branches: ReadonlyArray<{ id: string; activated: boolean }>
 ): Promise<void> => {
   await adapter.internalQuery(`
-    CREATE TABLE "rxdb"."rxdb_branch" (
+    CREATE TABLE "rx"."rx_branch" (
       "id" varchar PRIMARY KEY,
       "activated" boolean NOT NULL DEFAULT false,
       "fromChangeId" integer,
@@ -196,7 +196,7 @@ const createLegacyBranchTable = async (
     )
   `);
   for (const branch of branches) {
-    await adapter.internalQuery(`INSERT INTO "rxdb"."rxdb_branch" ("id", "activated") VALUES ($1::text, $2::boolean)`, [
+    await adapter.internalQuery(`INSERT INTO "rx"."rx_branch" ("id", "activated") VALUES ($1::text, $2::boolean)`, [
       branch.id,
       branch.activated
     ]);
@@ -206,7 +206,7 @@ const createLegacyBranchTable = async (
 const getBranchColumns = async (adapter: AiaoRxAdapterPGlite): Promise<string[]> => {
   const result = await adapter.internalQuery<{ column_name: string }>(`
     SELECT column_name FROM information_schema.columns
-    WHERE table_schema = 'rxdb' AND table_name = 'rxdb_branch'
+    WHERE table_schema = 'rx' AND table_name = 'rx_branch'
     ORDER BY column_name
   `);
   return result.rows.map(row => row.column_name);
@@ -215,7 +215,7 @@ const getBranchColumns = async (adapter: AiaoRxAdapterPGlite): Promise<string[]>
 const getBranchIndexes = async (adapter: AiaoRxAdapterPGlite): Promise<string[]> => {
   const result = await adapter.internalQuery<{ indexname: string }>(`
     SELECT indexname FROM pg_indexes
-    WHERE schemaname = 'rxdb' AND tablename = 'rxdb_branch'
+    WHERE schemaname = 'rx' AND tablename = 'rx_branch'
     ORDER BY indexname
   `);
   return result.rows.map(row => row.indexname);
@@ -225,7 +225,7 @@ const getBranchRows = async (
   adapter: AiaoRxAdapterPGlite
 ): Promise<Array<{ id: string; activated: boolean; activeKey: string | null }>> => {
   const result = await adapter.internalQuery<{ id: string; activated: boolean; activeKey: string | null }>(
-    `SELECT "id", "activated", "activeKey" FROM "rxdb"."rxdb_branch" ORDER BY "id"`
+    `SELECT "id", "activated", "activeKey" FROM "rx"."rx_branch" ORDER BY "id"`
   );
   return result.rows;
 };
@@ -238,7 +238,7 @@ const getBranchRows = async (
  */
 const getBranchRowVersions = async (adapter: AiaoRxAdapterPGlite): Promise<Array<{ id: string; xmin: string }>> => {
   const result = await adapter.internalQuery<{ id: string; xmin: string }>(
-    `SELECT "id", "xmin"::text AS "xmin" FROM "rxdb"."rxdb_branch" ORDER BY "id"`
+    `SELECT "id", "xmin"::text AS "xmin" FROM "rx"."rx_branch" ORDER BY "id"`
   );
   return result.rows;
 };
@@ -379,16 +379,16 @@ describe('PGlite system schema migration', () => {
     todo.title = 'legacy';
     await todo.save();
     const legacyCreatedAt = new Date(Date.now() + 60_000);
-    await initial.adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_change"`);
-    await initial.adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" IN ($1, $2)`, [
+    await initial.adapter.internalQuery(`DELETE FROM "rx"."rx_change"`);
+    await initial.adapter.internalQuery(`DELETE FROM "rx"."rx_migration" WHERE "name" IN ($1, $2)`, [
       RX_SYSTEM_SCHEMA_WATERMARK,
       RX_CHANGE_CODEC_WATERMARK
     ]);
     await initial.adapter.internalQuery(
-      `ALTER TABLE "rxdb"."rxdb_change" ALTER COLUMN "entityId" TYPE uuid USING "entityId"::uuid`
+      `ALTER TABLE "rx"."rx_change" ALTER COLUMN "entityId" TYPE uuid USING "entityId"::uuid`
     );
     await initial.adapter.internalQuery(
-      `INSERT INTO "rxdb"."rxdb_change"
+      `INSERT INTO "rx"."rx_change"
        ("type", "namespace", "entity", "branchId", "entityId", "inversePatch", "patch", "createdAt", "updatedAt")
        VALUES ($1, $2, $3, $4, $5::uuid, $6, $7, $8, $8)`,
       ['INSERT', 'public', 'PGliteLegacyTodo', 'main', todo.id, null, '{"title":"legacy"}', legacyCreatedAt]
@@ -430,7 +430,7 @@ describe('PGlite system schema migration', () => {
 
     expect(await getEntityIdColumnType(adapter)).toBe('text');
     const change = await adapter.internalQuery<{ entityId: string }>(
-      `SELECT "entityId" FROM "rxdb"."rxdb_change" WHERE "id" = 1`
+      `SELECT "entityId" FROM "rx"."rx_change" WHERE "id" = 1`
     );
     expect(change.rows[0]?.entityId).toBe('550e8400-e29b-41d4-a716-446655440000');
     const firstWatermarks = await getWatermarks(adapter);
@@ -444,9 +444,9 @@ describe('PGlite system schema migration', () => {
   it('DDL 与 watermark 任一步失败都回滚，并允许下一次完整重试', async () => {
     const adapter = await createLegacyDatabase();
     await adapter.internalQuery(`
-      CREATE FUNCTION "rxdb"."reject_codec_watermark"() RETURNS trigger AS $$
+      CREATE FUNCTION "rx"."reject_codec_watermark"() RETURNS trigger AS $$
       BEGIN
-        IF NEW."name" LIKE '__rxdb_change_codec__:%' THEN
+        IF NEW."name" LIKE '__rx_change_codec__:%' THEN
           RAISE EXCEPTION 'injected codec watermark failure';
         END IF;
         RETURN NEW;
@@ -455,15 +455,15 @@ describe('PGlite system schema migration', () => {
     `);
     await adapter.internalQuery(`
       CREATE TRIGGER "reject_codec_watermark"
-      BEFORE INSERT ON "rxdb"."rxdb_migration"
-      FOR EACH ROW EXECUTE FUNCTION "rxdb"."reject_codec_watermark"()
+      BEFORE INSERT ON "rx"."rx_migration"
+      FOR EACH ROW EXECUTE FUNCTION "rx"."reject_codec_watermark"()
     `);
 
     await expect(adapter.migrateSystemSchema()).rejects.toThrow('injected codec watermark failure');
     expect(await getEntityIdColumnType(adapter)).toBe('uuid');
     expect(await getWatermarks(adapter)).toEqual([]);
 
-    await adapter.internalQuery(`DROP TRIGGER "reject_codec_watermark" ON "rxdb"."rxdb_migration"`);
+    await adapter.internalQuery(`DROP TRIGGER "reject_codec_watermark" ON "rx"."rx_migration"`);
     await expect(adapter.migrateSystemSchema()).resolves.toBeUndefined();
     expect(await getEntityIdColumnType(adapter)).toBe('text');
     expect((await getWatermarks(adapter)).map(row => row.name)).toEqual([
@@ -477,16 +477,16 @@ describe('PGlite system schema migration', () => {
     temporaryDirectories.add(dataDir);
     const dbName = `pglite-migration-lock-${++databaseIndex}`;
     const initializer = await createDiskLegacyAdapter(dataDir, dbName);
-    await initializer.internalQuery('CREATE SCHEMA IF NOT EXISTS "rxdb"');
+    await initializer.internalQuery('CREATE SCHEMA IF NOT EXISTS "rx"');
     await initializer.internalQuery(`
-      CREATE TABLE "rxdb"."rxdb_migration" (
+      CREATE TABLE "rx"."rx_migration" (
         "id" serial PRIMARY KEY,
         "name" varchar NOT NULL,
         "executedAt" timestamptz NOT NULL DEFAULT now()
       )
     `);
     await initializer.internalQuery(`
-      CREATE TABLE "rxdb"."rxdb_change" (
+      CREATE TABLE "rx"."rx_change" (
         "id" serial PRIMARY KEY,
         "entityId" uuid NOT NULL
       )
@@ -503,7 +503,7 @@ describe('PGlite system schema migration', () => {
     const writer = await createDiskLegacyAdapter(dataDir, dbName);
     const migrator = await createDiskLegacyAdapter(dataDir, dbName);
     await writer.internalQuery('BEGIN');
-    await writer.internalQuery(`INSERT INTO "rxdb"."rxdb_change" ("entityId") VALUES ($1::uuid)`, [
+    await writer.internalQuery(`INSERT INTO "rx"."rx_change" ("entityId") VALUES ($1::uuid)`, [
       '550e8400-e29b-41d4-a716-446655440001'
     ]);
 
@@ -563,11 +563,11 @@ describe('PGlite system schema migration', () => {
       END;
       $$ LANGUAGE plpgsql
     `);
-    await initial.adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" = $1::text`, [
+    await initial.adapter.internalQuery(`DELETE FROM "rx"."rx_migration" WHERE "name" = $1::text`, [
       RX_SYSTEM_SCHEMA_WATERMARK
     ]);
     await initial.adapter.internalQuery(
-      `INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ($1::text, now())`,
+      `INSERT INTO "rx"."rx_migration" ("name", "executedAt") VALUES ($1::text, now())`,
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION - 1}`]
     );
     await initial.rx.disconnectAll();
@@ -575,7 +575,7 @@ describe('PGlite system schema migration', () => {
 
     const reopened = await createDatabase();
     const definition = await getChangeTriggerFunctionDefinition(reopened.adapter, PGliteLegacyTodo);
-    expect(definition).toMatch(/current_setting\('rxdb\.transaction_id'(?:::text)?, true\)/);
+    expect(definition).toMatch(/current_setting\('rx\.transaction_id'(?:::text)?, true\)/);
     expect(definition).toContain(`'${branchId}'`);
 
     const todo = reopened.rx.entityManager.instantiate(PGliteLegacyTodo);
@@ -586,14 +586,14 @@ describe('PGlite system schema migration', () => {
       await executor.saveMany([todo]);
     });
     const change = await reopened.adapter.internalQuery<{ branchId: string; transactionId: string | null }>(
-      `SELECT "branchId", "transactionId" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1::text`,
+      `SELECT "branchId", "transactionId" FROM "rx"."rx_change" WHERE "entityId" = $1::text`,
       [encodeAiaoRxChangeEntityId(todo.id)]
     );
     const matchingChange = change.rows.find(row => row.transactionId === transactionId);
     expect(matchingChange).toEqual({ branchId, transactionId });
   });
 
-  // FR-048 的「至多一个 active」那一半架在 `rxdb_branch.activeKey` 的可空唯一列上。该列是在
+  // FR-048 的「至多一个 active」那一半架在 `rx_branch.activeKey` 的可空唯一列上。该列是在
   // v4 水位线**之后**才进 schema 的，而既有库的升级路径只按表粒度补建、从不看列——不在这里补，
   // 那批库的约束就永远缺席，且不报任何错。
   it('给既有库补 activeKey 列与唯一索引，并回填当前 active 分支', async () => {
@@ -606,7 +606,7 @@ describe('PGlite system schema migration', () => {
     await adapter.migrateSystemSchema();
 
     expect(await getBranchColumns(adapter)).toContain('activeKey');
-    expect(await getBranchIndexes(adapter)).toContain('idx_rxdb_rxdb_branch_activeKey');
+    expect(await getBranchIndexes(adapter)).toContain('idx_rx_rx_branch_activeKey');
     expect(await getBranchRows(adapter)).toEqual([
       { id: 'feature-x', activated: true, activeKey: ACTIVE_BRANCH_KEY },
       { id: 'main', activated: false, activeKey: null }
@@ -615,7 +615,7 @@ describe('PGlite system schema migration', () => {
     // 索引得真的在管事。只断言它存在的话，建到别的列上（比如 `activated`）照样能过，
     // 而那样的索引对「两行 active」毫无阻挡。
     await expect(
-      adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = 'main'`, [
+      adapter.internalQuery(`UPDATE "rx"."rx_branch" SET "activeKey" = $1::text WHERE "id" = 'main'`, [
         ACTIVE_BRANCH_KEY
       ])
     ).rejects.toThrow();
@@ -648,14 +648,14 @@ describe('PGlite system schema migration', () => {
     // 「整体回滚」要连**同一次迁移里的其它步骤**一起验，只看列没加回来是不够的：
     // entityId 的 ALTER 排在补列之前，它留在库里就说明这次升级其实是半截的。
     expect(await getBranchColumns(adapter)).not.toContain('activeKey');
-    expect(await getBranchIndexes(adapter)).not.toContain('idx_rxdb_rxdb_branch_activeKey');
+    expect(await getBranchIndexes(adapter)).not.toContain('idx_rx_rx_branch_activeKey');
     expect(await getWatermarks(adapter)).toEqual([]);
     expect(await getEntityIdColumnType(adapter)).toBe('uuid');
   });
 
   // 这一步在**每一次** `migrateSystemSchema()` 上都会跑，新库也不例外：水位线是本方法最后
   // 才写的，所以第一次 connect() 同样走完整条升级路径。回填因此必须幂等到**一行都不写**，
-  // 而不只是「写回同一个值」——`rxdb_branch` 挂着 NOTIFY 触发器，白写一遍就会异步派发出一条
+  // 而不只是「写回同一个值」——`rx_branch` 挂着 NOTIFY 触发器，白写一遍就会异步派发出一条
   // `inversePatch:{}` 的裸 AiaoRxBranch UPDATE 事件，落进调用方的事件流里（清库后的下一个用例、
   // 或者业务侧的 `ENTITY_LOCAL_UPDATE_EVENT` 订阅），且没有任何东西会报错。
   it('库已是目标形态时一行都不写', async () => {
@@ -666,11 +666,11 @@ describe('PGlite system schema migration', () => {
     ]);
     // 手工补到「当前形态」：列、唯一索引、哨兵值都已就位，只差水位线——这正是新库第一次
     // 走到这里时的样子。
-    await adapter.internalQuery(`ALTER TABLE "rxdb"."rxdb_branch" ADD COLUMN "activeKey" varchar`);
+    await adapter.internalQuery(`ALTER TABLE "rx"."rx_branch" ADD COLUMN "activeKey" varchar`);
     await adapter.internalQuery(
-      `CREATE UNIQUE INDEX "idx_rxdb_rxdb_branch_activeKey" ON "rxdb"."rxdb_branch" ("activeKey" bpchar_ops)`
+      `CREATE UNIQUE INDEX "idx_rx_rx_branch_activeKey" ON "rx"."rx_branch" ("activeKey" bpchar_ops)`
     );
-    await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = 'main'`, [
+    await adapter.internalQuery(`UPDATE "rx"."rx_branch" SET "activeKey" = $1::text WHERE "id" = 'main'`, [
       ACTIVE_BRANCH_KEY
     ]);
     const versionsBefore = await getBranchRowVersions(adapter);
@@ -700,12 +700,12 @@ describe('PGlite system schema migration', () => {
       branches: ReadonlyArray<{ id: string; activated: boolean; activeKey: string | null }>
     ): Promise<void> => {
       await createLegacyBranchTable(adapter, branches);
-      await adapter.internalQuery(`ALTER TABLE "rxdb"."rxdb_branch" ADD COLUMN "activeKey" varchar`);
+      await adapter.internalQuery(`ALTER TABLE "rx"."rx_branch" ADD COLUMN "activeKey" varchar`);
       await adapter.internalQuery(
-        `CREATE UNIQUE INDEX "idx_rxdb_rxdb_branch_activeKey" ON "rxdb"."rxdb_branch" ("activeKey" bpchar_ops)`
+        `CREATE UNIQUE INDEX "idx_rx_rx_branch_activeKey" ON "rx"."rx_branch" ("activeKey" bpchar_ops)`
       );
       for (const branch of branches) {
-        await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
+        await adapter.internalQuery(`UPDATE "rx"."rx_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
           branch.activeKey,
           branch.id
         ]);
@@ -785,11 +785,11 @@ describe('PGlite system schema migration', () => {
 
     /** 把系统模式水位退回上一版，让 migrateSystemSchema 整条重跑 */
     const rewindSystemSchema = async (adapter: AiaoRxAdapterPGlite): Promise<void> => {
-      await adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" = $1::text`, [
+      await adapter.internalQuery(`DELETE FROM "rx"."rx_migration" WHERE "name" = $1::text`, [
         RX_SYSTEM_SCHEMA_WATERMARK
       ]);
       await adapter.internalQuery(
-        `INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ($1::text, now())`,
+        `INSERT INTO "rx"."rx_migration" ("name", "executedAt") VALUES ($1::text, now())`,
         [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION - 1}`]
       );
     };
@@ -798,7 +798,7 @@ describe('PGlite system schema migration', () => {
       const { rx, adapter } = await createMemoryDatabase();
       const tableSet = WorktreeTableSet.of('wt_mig', [PGliteLegacyTodo]);
       await rx.versionManager.createBranch('held');
-      await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = 'held'`, [
+      await adapter.internalQuery(`UPDATE "rx"."rx_branch" SET "activeKey" = $1::text WHERE "id" = 'held'`, [
         tableSet.holderKey
       ]);
       await adapter.transaction(
@@ -818,7 +818,7 @@ describe('PGlite system schema migration', () => {
       )) {
         if (statement.trim()) await adapter.internalQuery(statement.trim());
       }
-      await adapter.internalQuery('ALTER TABLE "rxdb"."rxdb_change" DROP COLUMN "tableSetSuffix"');
+      await adapter.internalQuery('ALTER TABLE "rx"."rx_change" DROP COLUMN "tableSetSuffix"');
       await rewindSystemSchema(adapter);
 
       await adapter.migrateSystemSchema();
@@ -831,14 +831,14 @@ describe('PGlite system schema migration', () => {
         [id, 'in worktree']
       );
       const change = await adapter.internalQuery<{ branchId: string; tableSetSuffix: string | null }>(
-        `SELECT "branchId", "tableSetSuffix" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1::text`,
+        `SELECT "branchId", "tableSetSuffix" FROM "rx"."rx_change" WHERE "entityId" = $1::text`,
         [encodeAiaoRxChangeEntityId(id)]
       );
       expect(change.rows).toEqual([{ branchId: 'held', tableSetSuffix: tableSet.suffix }]);
       const main = new PGliteLegacyTodo({ title: 'main after migration' });
       await main.save();
       const mainChange = await adapter.internalQuery<{ tableSetSuffix: string | null }>(
-        `SELECT "tableSetSuffix" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1::text`,
+        `SELECT "tableSetSuffix" FROM "rx"."rx_change" WHERE "entityId" = $1::text`,
         [encodeAiaoRxChangeEntityId(main.id)]
       );
       expect(mainChange.rows).toEqual([{ tableSetSuffix: null }]);
@@ -847,7 +847,7 @@ describe('PGlite system schema migration', () => {
     it('认不出的持有键整体回滚：不知道该重建哪一套表', async () => {
       const { rx, adapter } = await createMemoryDatabase();
       await rx.versionManager.createBranch('held');
-      await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = '*worktree:wt1*' WHERE "id" = 'held'`);
+      await adapter.internalQuery(`UPDATE "rx"."rx_branch" SET "activeKey" = '*worktree:wt1*' WHERE "id" = 'held'`);
       await rewindSystemSchema(adapter);
 
       await expect(adapter.migrateSystemSchema()).rejects.toThrow(/持有键/);
@@ -861,19 +861,19 @@ describe('PGlite system schema migration', () => {
   it('模式 7 升级后记录物理表集来源，旧日志为空，重复迁移保持不变', async () => {
     const adapter = await createLegacyDatabase();
     await adapter.internalQuery(
-      `INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ($1, now()), ($2, now())`,
-      ['__rxdb_system_schema__:7', RX_CHANGE_CODEC_WATERMARK]
+      `INSERT INTO "rx"."rx_migration" ("name", "executedAt") VALUES ($1, now()), ($2, now())`,
+      ['__rx_system_schema__:7', RX_CHANGE_CODEC_WATERMARK]
     );
 
     await adapter.migrateSystemSchema();
 
     const columns = await adapter.internalQuery<{ is_nullable: string; column_default: string | null }>(
       `SELECT is_nullable, column_default FROM information_schema.columns
-       WHERE table_schema = 'rxdb' AND table_name = 'rxdb_change' AND column_name = 'tableSetSuffix'`
+       WHERE table_schema = 'rx' AND table_name = 'rx_change' AND column_name = 'tableSetSuffix'`
     );
     expect(columns.rows).toEqual([{ is_nullable: 'YES', column_default: null }]);
     const changes = await adapter.internalQuery<{ tableSetSuffix: string | null }>(
-      `SELECT "tableSetSuffix" FROM "rxdb"."rxdb_change"`
+      `SELECT "tableSetSuffix" FROM "rx"."rx_change"`
     );
     expect(changes.rows).toEqual([{ tableSetSuffix: null }]);
     const watermarks = await getWatermarks(adapter);
@@ -883,19 +883,19 @@ describe('PGlite system schema migration', () => {
     expect(await getWatermarks(adapter)).toEqual(watermarks);
   });
 
-  it('模式 8 的库升级后 RxDBSync 多出可空的 remoteBackendId，旧行为空，重复迁移不报错', async () => {
+  it('模式 8 的库升级后 AiaoRxSync 多出可空的 remoteBackendId，旧行为空，重复迁移不报错', async () => {
     const adapter = await createLegacyDatabase();
     await adapter.internalQuery(`
-      CREATE TABLE "rxdb"."rxdb_sync" (
+      CREATE TABLE "rx"."rx_sync" (
         "id" varchar PRIMARY KEY,
         "lastPullRemoteChangeId" integer
       )
     `);
     await adapter.internalQuery(
-      `INSERT INTO "rxdb"."rxdb_sync" ("id", "lastPullRemoteChangeId") VALUES ('public:Todo:main', 42)`
+      `INSERT INTO "rx"."rx_sync" ("id", "lastPullRemoteChangeId") VALUES ('public:Todo:main', 42)`
     );
     await adapter.internalQuery(
-      `INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ($1, now()), ($2, now())`,
+      `INSERT INTO "rx"."rx_migration" ("name", "executedAt") VALUES ($1, now()), ($2, now())`,
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RX_CHANGE_CODEC_WATERMARK]
     );
 
@@ -904,23 +904,23 @@ describe('PGlite system schema migration', () => {
     const readBackendIdColumn = () =>
       adapter.internalQuery<{ is_nullable: string; column_default: string | null }>(
         `SELECT is_nullable, column_default FROM information_schema.columns
-         WHERE table_schema = 'rxdb' AND table_name = 'rxdb_sync' AND column_name = 'remoteBackendId'`
+         WHERE table_schema = 'rx' AND table_name = 'rx_sync' AND column_name = 'remoteBackendId'`
       );
     expect((await readBackendIdColumn()).rows).toEqual([{ is_nullable: 'YES', column_default: null }]);
     const rows = await adapter.internalQuery<{ lastPullRemoteChangeId: number; remoteBackendId: string | null }>(
-      `SELECT "lastPullRemoteChangeId", "remoteBackendId" FROM "rxdb"."rxdb_sync"`
+      `SELECT "lastPullRemoteChangeId", "remoteBackendId" FROM "rx"."rx_sync"`
     );
     expect(rows.rows).toEqual([{ lastPullRemoteChangeId: 42, remoteBackendId: null }]);
     expect((await getWatermarks(adapter)).map(row => row.name)).toContain(RX_SYSTEM_SCHEMA_WATERMARK);
 
-    await adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" = $1::text`, [
+    await adapter.internalQuery(`DELETE FROM "rx"."rx_migration" WHERE "name" = $1::text`, [
       RX_SYSTEM_SCHEMA_WATERMARK
     ]);
     await expect(adapter.migrateSystemSchema()).resolves.toBeUndefined();
     expect((await readBackendIdColumn()).rows).toHaveLength(1);
   });
 
-  it('模式 6 的库升级后 RxDBChange 多出可空的 rejectedAt、rejection，旧行两列为空', async () => {
+  it('模式 6 的库升级后 AiaoRxChange 多出可空的 rejectedAt、rejection，旧行两列为空', async () => {
     const adapter = await createLegacyDatabase();
     await markSystemSchemaVersion6(adapter);
 
@@ -931,7 +931,7 @@ describe('PGlite system schema migration', () => {
       { column_name: 'rejection', is_nullable: 'YES', column_default: null }
     ]);
     const rows = await adapter.internalQuery<{ rejectedAt: Date | null; rejection: unknown }>(
-      `SELECT "rejectedAt", "rejection" FROM "rxdb"."rxdb_change"`
+      `SELECT "rejectedAt", "rejection" FROM "rx"."rx_change"`
     );
     expect(rows.rows).toEqual([{ rejectedAt: null, rejection: null }]);
     expect((await getWatermarks(adapter)).map(watermark => watermark.name)).toContain(RX_SYSTEM_SCHEMA_WATERMARK);
@@ -942,7 +942,7 @@ describe('PGlite system schema migration', () => {
     await markSystemSchemaVersion6(adapter);
     await adapter.migrateSystemSchema();
     // 退回模式 6 的水位线，模拟「列已补上、水位线未写」的库再走一遍升级。
-    await adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" = $1::text`, [
+    await adapter.internalQuery(`DELETE FROM "rx"."rx_migration" WHERE "name" = $1::text`, [
       RX_SYSTEM_SCHEMA_WATERMARK
     ]);
 
@@ -981,8 +981,8 @@ describe('PGlite system schema migration', () => {
     await saveTodo(initial.rx, 'old');
     const oldCommit = await commitAll(initial.rx, 'old');
     // 退回两张表出现之前的形状
-    await initial.adapter.internalQuery(`DROP TABLE "rxdb"."rxdb_worktree"`);
-    await initial.adapter.internalQuery(`DROP TABLE "rxdb"."rxdb_commit_fork_point"`);
+    await initial.adapter.internalQuery(`DROP TABLE "rx"."rx_worktree"`);
+    await initial.adapter.internalQuery(`DROP TABLE "rx"."rx_commit_fork_point"`);
     await initial.rx.disconnectAll();
     databases.delete(initial.rx);
 
@@ -1008,12 +1008,12 @@ describe('PGlite system schema migration', () => {
 
   it('高版本水位在 ALTER 或业务写入前 fail-fast', async () => {
     const adapter = await createLegacyDatabase();
-    await adapter.internalQuery(`INSERT INTO "rxdb"."rxdb_migration" ("name") VALUES ('__rxdb_change_codec__:2')`);
+    await adapter.internalQuery(`INSERT INTO "rx"."rx_migration" ("name") VALUES ('__rx_change_codec__:2')`);
 
     await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(UnsupportedAiaoRxSystemVersionError);
 
     expect(await getEntityIdColumnType(adapter)).toBe('uuid');
-    const changes = await adapter.internalQuery<{ entityId: string }>(`SELECT "entityId" FROM "rxdb"."rxdb_change"`);
+    const changes = await adapter.internalQuery<{ entityId: string }>(`SELECT "entityId" FROM "rx"."rx_change"`);
     expect(changes.rows).toEqual([{ entityId: '550e8400-e29b-41d4-a716-446655440000' }]);
   });
 });

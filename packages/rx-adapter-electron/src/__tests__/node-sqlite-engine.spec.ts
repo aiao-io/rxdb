@@ -43,12 +43,12 @@ const flushed = (count = 1): Promise<void> =>
 
 /** 建出与核心系统表同名的表，好让通知触发器有落点。 */
 const createChangeTable = (engine: NodeSqliteEngine): void => {
-  engine.execute('CREATE TABLE IF NOT EXISTS "rxdb$rxdb_change" (id INTEGER PRIMARY KEY, payload TEXT)');
+  engine.execute('CREATE TABLE IF NOT EXISTS "rx$rx_change" (id INTEGER PRIMARY KEY, payload TEXT)');
 };
 
 beforeEach(() => {
-  workspace = mkdtempSync(join(tmpdir(), 'rxdb-desktop-'));
-  outside = mkdtempSync(join(tmpdir(), 'rxdb-outside-'));
+  workspace = mkdtempSync(join(tmpdir(), 'rx-desktop-'));
+  outside = mkdtempSync(join(tmpdir(), 'rx-outside-'));
   engines = [];
   events = [];
 });
@@ -219,7 +219,7 @@ describe('NodeSqliteEngine file scope', () => {
   it('still delivers change events through the temp notify triggers', async () => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
 
     await flushed();
     expect(events[0]?.type).toBe(SQLiteChangeType.SQLITE_INSERT);
@@ -392,20 +392,20 @@ describe('NodeSqliteEngine change notification', () => {
   it('does not dispatch inside the execute call that produced the change', () => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     expect(events).toEqual([]);
   });
 
   it('emits an insert event for a watched system table', async () => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await flushed();
     expect(events).toEqual([
       {
         type: SQLiteChangeType.SQLITE_INSERT,
         dbName: 'main',
-        tableName: 'rxdb$rxdb_change',
+        tableName: 'rx$rx_change',
         rowIds: [1n],
         recordAt: expect.any(Date)
       }
@@ -415,7 +415,7 @@ describe('NodeSqliteEngine change notification', () => {
   it('groups the row ids written by a single statement into one event', async () => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?), (?)', ['x', 'y']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?), (?)', ['x', 'y']);
     await flushed();
     expect(events).toHaveLength(1);
     expect(events[0]?.rowIds).toEqual([1n, 2n]);
@@ -424,20 +424,20 @@ describe('NodeSqliteEngine change notification', () => {
   it('merges the writes of consecutive statements into one event', async () => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['y']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['y']);
     await flushed();
     expect(events).toHaveLength(1);
     expect(events[0]?.rowIds).toEqual([1n, 2n]);
   });
 
   it.each([
-    ['update', 'UPDATE "rxdb$rxdb_change" SET payload = \'y\'', SQLiteChangeType.SQLITE_UPDATE],
-    ['delete', 'DELETE FROM "rxdb$rxdb_change"', SQLiteChangeType.SQLITE_DELETE]
+    ['update', 'UPDATE "rx$rx_change" SET payload = \'y\'', SQLiteChangeType.SQLITE_UPDATE],
+    ['delete', 'DELETE FROM "rx$rx_change"', SQLiteChangeType.SQLITE_DELETE]
   ])('emits a %s event', async (_label, sql, type) => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await flushed();
     events.length = 0;
     engine.execute(sql);
@@ -450,20 +450,18 @@ describe('NodeSqliteEngine change notification', () => {
   it('splits one statement touching two watched tables into one event per table', async () => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('CREATE TABLE "rxdb$rxdb_branch" (id INTEGER PRIMARY KEY)');
-    engine.execute(
-      'INSERT INTO "rxdb$rxdb_change" (payload) VALUES (\'x\'); INSERT INTO "rxdb$rxdb_branch" (id) VALUES (1);'
-    );
+    engine.execute('CREATE TABLE "rx$rx_branch" (id INTEGER PRIMARY KEY)');
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (\'x\'); INSERT INTO "rx$rx_branch" (id) VALUES (1);');
     await flushed(2);
-    expect(events.map(event => event.tableName).sort()).toEqual(['rxdb$rxdb_branch', 'rxdb$rxdb_change']);
+    expect(events.map(event => event.tableName).sort()).toEqual(['rx$rx_branch', 'rx$rx_change']);
   });
 
-  // 业务表的写入通过核心生成的触发器间接落到 rxdb$rxdb_change，不该在这里再抛一次
+  // 业务表的写入通过核心生成的触发器间接落到 rx$rx_change，不该在这里再抛一次
   it('ignores writes to tables outside the watch set', async () => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('CREATE TABLE "rxdb$user" (id INTEGER PRIMARY KEY)');
-    engine.execute('INSERT INTO "rxdb$user" (id) VALUES (1)');
+    engine.execute('CREATE TABLE "rx$user" (id INTEGER PRIMARY KEY)');
+    engine.execute('INSERT INTO "rx$user" (id) VALUES (1)');
     await new Promise(resolve => setTimeout(resolve, MAX_BATCH_WAIT_MS * 2));
     expect(events).toEqual([]);
   });
@@ -472,7 +470,7 @@ describe('NodeSqliteEngine change notification', () => {
     const engine = openEngine();
     engine.execute('SELECT 1');
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await flushed();
     expect(events).toHaveLength(1);
   });
@@ -489,7 +487,7 @@ describe('NodeSqliteEngine change notification', () => {
     engine.execute('ROLLBACK');
 
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await flushed();
     expect(events).toHaveLength(1);
   });
@@ -523,18 +521,16 @@ describe('NodeSqliteEngine change notification', () => {
   it('reinstalls the notify triggers after an ON CONFLICT ROLLBACK tore down the transaction', async () => {
     const engine = openEngine();
     engine.execute('BEGIN IMMEDIATE');
-    engine.execute(
-      'CREATE TABLE "rxdb$rxdb_change" (id INTEGER PRIMARY KEY, payload TEXT UNIQUE ON CONFLICT ROLLBACK)'
-    );
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['dup']);
-    expect(() => engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['dup'])).toThrow();
+    engine.execute('CREATE TABLE "rx$rx_change" (id INTEGER PRIMARY KEY, payload TEXT UNIQUE ON CONFLICT ROLLBACK)');
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['dup']);
+    expect(() => engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['dup'])).toThrow();
     // 先把回滚前那次写入攒下的事件放出来再清账：不排空的话，它稍后落进 events 会被
     // 后面的断言错认成「触发器还在工作」，用例就变成了永远绿
     await new Promise(resolve => setTimeout(resolve, MAX_BATCH_WAIT_MS * 2));
     events.length = 0;
 
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await flushed();
     expect(events).toHaveLength(1);
   });
@@ -544,7 +540,7 @@ describe('NodeSqliteEngine change notification', () => {
     const engine = openEngine();
     engine.execute('BEGIN IMMEDIATE');
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     engine.execute('COMMIT');
     await flushed();
     expect(events).toHaveLength(1);
@@ -559,7 +555,7 @@ describe('NodeSqliteEngine change notification', () => {
     createChangeTable(engine);
 
     for (let i = 0; i < 30 && events.length === 0; i++) {
-      engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', [`v${i}`]);
+      engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', [`v${i}`]);
       await new Promise(resolve => setTimeout(resolve, 5));
     }
 
@@ -570,7 +566,7 @@ describe('NodeSqliteEngine change notification', () => {
   it('keeps its notify triggers out of the persisted schema', () => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     engine.close();
 
     const inspector = new DatabaseSync(join(workspace, 'app.sqlite3'));
@@ -583,7 +579,7 @@ describe('NodeSqliteEngine change notification', () => {
   it('flushes the pending batch synchronously on close', () => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     expect(events).toEqual([]);
     engine.close();
     expect(events).toHaveLength(1);
@@ -594,9 +590,9 @@ describe('NodeSqliteEngine change notification', () => {
     const engine = openEngine();
     createChangeTable(engine);
     engine.setChangeEventsMuted(true);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['restored']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['restored']);
     engine.setChangeEventsMuted(false);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['live']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['live']);
     await flushed();
     expect(events).toEqual([expect.objectContaining({ type: SQLiteChangeType.SQLITE_INSERT, rowIds: [2n] })]);
   });
@@ -605,9 +601,9 @@ describe('NodeSqliteEngine change notification', () => {
   it('still delivers the batch recorded before muting', async () => {
     const engine = openEngine();
     createChangeTable(engine);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['before']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['before']);
     engine.setChangeEventsMuted(true);
-    engine.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['restored']);
+    engine.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['restored']);
     await flushed();
     expect(events).toEqual([expect.objectContaining({ rowIds: [1n] })]);
   });
@@ -624,7 +620,7 @@ describe('NodeSqliteEngine change notification', () => {
     engine.close();
     events.length = 0;
     const other = openEngine();
-    other.execute('INSERT INTO "rxdb$rxdb_change" (payload) VALUES (?)', ['x']);
+    other.execute('INSERT INTO "rx$rx_change" (payload) VALUES (?)', ['x']);
     await flushed();
     expect(events).toHaveLength(1);
   });

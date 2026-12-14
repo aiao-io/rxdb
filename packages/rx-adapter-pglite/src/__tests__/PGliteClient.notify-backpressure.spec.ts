@@ -25,7 +25,7 @@ describe('PGL-008 NOTIFY 批量窗口', () => {
   });
 
   const notify = (ids: string[]) =>
-    client.exec(`NOTIFY rxdb_change_notify, '${JSON.stringify({ operation: 'INSERT', ids })}';`);
+    client.exec(`NOTIFY rx_change_notify, '${JSON.stringify({ operation: 'INSERT', ids })}';`);
 
   it('持续写入期间必须有事件派发，不能等到写入停止才一次性放出来', async () => {
     const received: PGliteChangeEvent[] = [];

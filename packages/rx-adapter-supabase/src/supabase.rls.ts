@@ -37,7 +37,7 @@ export function getRlsCheckOptions(
  * @returns 去重后的表清单：日志表、分支表，以及经 Supabase 同步的业务表；没有实体经它同步时为空
  *
  * @remarks
- * 系统表（核心与插件贡献的 `rxdb_migration`、`rxdb_sync`、`rxdb_sync_bucket_progress`……）是纯本地簿记，
+ * 系统表（核心与插件贡献的 `rx_migration`、`rx_sync`、`rx_sync_bucket_progress`……）是纯本地簿记，
  * 只存本地的业务实体也没有远端表；拿它们去远端查只会被报成缺表，`failureMode: 'throw'` 时连接直接失败。
  * 日志表与分支表虽然也是系统表，远端确有其表，由清单开头显式列出。
  *
@@ -72,8 +72,8 @@ function defaultRlsCheckTables(
   const synced = supabaseSyncedEntities(entities, entitySync);
   if (synced.length === 0) return [];
   return [
-    { schema: 'public', table: 'rxdb_change' },
-    { schema: 'public', table: 'rxdb_branch' },
+    { schema: 'public', table: 'rx_change' },
+    { schema: 'public', table: 'rx_branch' },
     ...synced.map(metadata => ({ schema: resolve_supabase_schema(metadata.namespace), table: metadata.tableName }))
   ];
 }

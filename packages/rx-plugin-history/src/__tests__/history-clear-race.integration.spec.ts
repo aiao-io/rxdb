@@ -25,7 +25,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HistoryManager } from '../HistoryManager.js';
 import { aiaoRxPluginHistory } from '../plugin.js';
 const ADAPTER_NAME = 'history-clear-race';
-const CHANGE_KEY_PREFIX = 'rxdb:RxDBChange:';
+const CHANGE_KEY_PREFIX = 'rx:AiaoRxChange:';
 
 type HistoryManagerBridge = Pick<HistoryManager, 'resetSyncCleared'>;
 type ChangeFindOptions = FindOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>;
@@ -53,8 +53,8 @@ function createEntityEventData(
   const patch = { id: patchId === undefined ? change.id : patchId };
   return {
     type: 'INSERT',
-    namespace: 'rxdb',
-    entity: 'RxDBChange',
+    namespace: 'rx',
+    entity: 'AiaoRxChange',
     id,
     patch,
     inversePatch: null,
@@ -223,7 +223,7 @@ async function createHarness(): Promise<TestHarness> {
 }
 
 describe('HistoryManager clear session race', () => {
-  it('忽略 clear 前排队、clear 后才由真实事务队列送达的旧 RxDBChange 事件', async () => {
+  it('忽略 clear 前排队、clear 后才由真实事务队列送达的旧 AiaoRxChange 事件', async () => {
     const harness = await createHarness();
     const oldChange = harness.addChange(50, new Date());
 
@@ -244,7 +244,7 @@ describe('HistoryManager clear session race', () => {
 
     const newChange = harness.addChange(51, new Date(Date.now() + 1_000));
     harness.dispatchChange(newChange, newChange.id);
-    // resetSyncCleared 的恢复路径需要依次等待 branch/localAdapter/RxDBSync 三次异步查询，
+    // resetSyncCleared 的恢复路径需要依次等待 branch/localAdapter/AiaoRxSync 三次异步查询，
     // 在 CI 负载较高时可能超过 vi.waitFor 的默认 1s 超时，故放宽到 3s。
     await vi.waitFor(() => expect(visibleChangeIds).toEqual([newChange.id]), { timeout: 3000 });
 
@@ -272,7 +272,7 @@ describe('HistoryManager clear session race', () => {
     expect(getLastUndoneChangeIds(harness)).toEqual(visibleChangeIds);
   });
 
-  it('顶层 change id 非数字时使用 RxDBChange patch 的数字 id', async () => {
+  it('顶层 change id 非数字时使用 AiaoRxChange patch 的数字 id', async () => {
     const harness = await createHarness();
     harness.rx.versionManager.resetSessionState();
 

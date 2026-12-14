@@ -18,7 +18,7 @@
 
 独立验收：真环+路径拒绝、自环拒绝、深度上限报错、直连 SQL 拒绝、跨类型放行、草稿头反向边拒绝、union_only 标记、http/supabase fail-fast、DDL 导出、同步拒绝。
 
-- [x] T007 [US3] 双后端判环触发器（并集边子查询 + 递归 CTE + 深度硬上限 + 三态判定）；`BomCycleError`（path）+ `rxdb:bom_cycle:` 归一；测试 AC#1/#2/#3/#5/#10/#14/#17 红→绿
+- [x] T007 [US3] 双后端判环触发器（并集边子查询 + 递归 CTE + 深度硬上限 + 三态判定）；`BomCycleError`（path）+ `rx:bom_cycle:` 归一；测试 AC#1/#2/#3/#5/#10/#14/#17 红→绿
 - [x] T008 [US3] `union_only` 标记（插件 API 层读路径边区间判共同生效时点）+ AC#9 测试红→绿
 - [x] T009 [US3] 适配器矩阵：http/supabase `init()` fail-fast（AC#6）；`cycleConstraintDdlForRemotePg()`（AC#7）；同步配置拒绝 `BomSyncUnsupportedError`（AC#12）；测试红→绿
 
@@ -31,7 +31,7 @@
 
 ## Phase 4: 门禁与回写
 
-- [x] T012 插件接线收尾（rxdb.bom 门面方法、DDL 下发追加判环/批次触发器、api-baseline 更新、lint/typecheck/test、覆盖率 ≥ 80%）
+- [x] T012 插件接线收尾（rx.bom 门面方法、DDL 下发追加判环/批次触发器、api-baseline 更新、lint/typecheck/test、覆盖率 ≥ 80%）
 - [x] T013 affected full（272 任务）+ 修复
 - [x] T014 故事回写（US-508 / US-509 / US-510 首轮 AC 勾选 + 技术笔记；epic/roadmap/status-overview 第 2 步记录）+ specs/012 quickstart
 - [x] T015 提交

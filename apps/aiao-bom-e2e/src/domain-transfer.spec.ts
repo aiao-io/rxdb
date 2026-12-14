@@ -87,7 +87,7 @@ test('BOM 完整库备份恢复，草稿、Decimal、ECN、换件历史不丢失
   await expect(page.getByTestId('domain-database')).toHaveText('aiao-bom-domain-v1');
   await page
     .locator('input[type=file]')
-    .setInputFiles({ name: 'domain.rxdb-backup', mimeType: 'application/octet-stream', buffer: old });
+    .setInputFiles({ name: 'domain.rx-backup', mimeType: 'application/octet-stream', buffer: old });
   await page.getByRole('button', { name: '校验并迁入新库', exact: true }).click();
   await expect(page.getByTestId('domain-database')).toHaveText(/^bom-r-/);
   const migratedName = await page.getByTestId('domain-database').textContent();
@@ -113,7 +113,7 @@ test('BOM 完整库备份恢复，草稿、Decimal、ECN、换件历史不丢失
   corrupted[corrupted.length - 8] ^= 1;
   await page
     .locator('input[type=file]')
-    .setInputFiles({ name: 'broken.rxdb-backup', mimeType: 'application/octet-stream', buffer: corrupted });
+    .setInputFiles({ name: 'broken.rx-backup', mimeType: 'application/octet-stream', buffer: corrupted });
   await page.getByRole('button', { name: '校验并迁入新库', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText(/checksum|archive|校验/i);
   await expect(page.getByTestId('domain-database')).toHaveText(migratedName!);
@@ -135,6 +135,6 @@ test('BOM 完整库备份恢复，草稿、Decimal、ECN、换件历史不丢失
   };
   await mkdir('test-output/evidence', { recursive: true });
   await writeFile('test-output/evidence/migration.json', JSON.stringify(report, null, 2));
-  await writeFile('test-output/evidence/migration-domain.rxdb-backup', old);
+  await writeFile('test-output/evidence/migration-domain.rx-backup', old);
   await info.attach('migration.json', { body: JSON.stringify(report, null, 2), contentType: 'application/json' });
 });

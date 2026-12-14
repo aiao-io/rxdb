@@ -3,7 +3,7 @@
  *
  * @remarks
  * 历史列表（`listCommits()`）只给元数据，一个 commit **改过哪些实体、每个字段改成了什么**
- * 由这里读：从 `rxdb_commit_change_set` 按 `commitId` 取全部变更单元，按 `sequence`
+ * 由这里读：从 `rx_commit_change_set` 按 `commitId` 取全部变更单元，按 `sequence`
  * 升序、过 codec 解码。与 {@link listCommits} 的「可达性」口径不同：这里按 id 直读
  * 不可变快照行，不先做可达性遍历——调用方点的是它刚在可达历史里看到的节点，而一个
  * 悬挂 commit 的快照行读出来也是它写入时的真实内容，不是编造的。

@@ -11,7 +11,7 @@
 | `entity/constraint-name.ts` 与 `system/constraint-drift.ts`                                                          | 复用规范化哈希、63 UTF-8 字节限制与缺失/多余错误；当前只管 `ck_`/`uq_`/`ex_`，不能把新增对象混进历史 `idx_`。                                                  |
 | 两端 `table/create_table_sql.ts`；PG 的 `create_tables_sql.ts`                                                       | 生成列随表创建，表达式/方法索引排在列创建之后；保留 PG 已有“全部表/关系列 → 索引/约束 → 触发器”的执行阶段。                                                    |
 | 两端 `table/check-entity-constraints.ts`                                                                             | 扩展只读目录读取：SQLite `table_xinfo`/`sqlite_master`，PG `pg_attribute`/`pg_attrdef`/`pg_index`/`pg_am`/`pg_opclass`。当前只比较名字，D 阶段必须比实际定义。 |
-| `RxDB.ts:1100～1127`                                                                                                 | 用户 migrations → 缺表创建 → 漂移检查 → PG 普通索引 reconcile；新对象纳入漂移而从 reconcile 排除。                                                             |
+| `AiaoRx.ts:1100～1127`                                                                                                 | 用户 migrations → 缺表创建 → 漂移检查 → PG 普通索引 reconcile；新对象纳入漂移而从 reconcile 排除。                                                             |
 | `rx-plugin-bom/src/entities.ts` 的三层 `ext`                                                                         | 实际是 `PropertyType.string`，SQLite TEXT、PG varchar；不能照故事标题假定列已是 jsonb。引擎原生 `PropertyType.json` 才映射 PG jsonb。                          |
 | `resolve/ext-attr.ts` 的 `validateExtWrite`、`buildExtFilterSql`、`filterByAttr`                                     | 保留 `attr_def` 校验、缺值/类型语义和旧签名；内部编译器接收已解析的存储计划，把原过滤改写为生成列或 GIN。                                                      |
 | 两端 `entity/*sql.ts`、`table/trigger_sql.ts`、`version/execute_switch_actions.ts`                                   | 现有写入/日志多从可写属性集取列，继续排除派生列；重点审计 SQLite 批量 INSERT 写全列与重放列列表。                                                              |
@@ -39,9 +39,9 @@ interface EntityGeneratedColumnMetadataOptions {
 
 索引仍可用 `properties: ['<生成列名>']` 引用新列；不再另造第二份 hot-field SQL 字符串。`dialects` 是作者明确选择的安装范围，默认所有方言；不在范围内的对象不参与该库预期清单，范围内的不支持能力则显式失败。GIN 的默认 `jsonb_ops` 随定义哈希与目录检查固定，不开放任意 opclass 字符串。
 
-现有实体元数据按类共享，而同一 BOM 类必须能同时用于普通库、热字段库和 PG GIN 库。因此增加一个实例级可选入口 `RxDBOptions.entityStorage: [{ entity, generatedColumns, indexes }]`，仅覆盖新增存储声明、按 name 合并，连接前冻结；解析结果保存在库自己的存储计划里，DDL/漂移/BOM 查询使用同一份。名称已在 T002 固化；禁止在插件 install 时原地改 `getEntityMetadata()` 的 Map。
+现有实体元数据按类共享，而同一 BOM 类必须能同时用于普通库、热字段库和 PG GIN 库。因此增加一个实例级可选入口 `AiaoRxOptions.entityStorage: [{ entity, generatedColumns, indexes }]`，仅覆盖新增存储声明、按 name 合并，连接前冻结；解析结果保存在库自己的存储计划里，DDL/漂移/BOM 查询使用同一份。名称已在 T002 固化；禁止在插件 install 时原地改 `getEntityMetadata()` 的 Map。
 
-BOM 提供纯 helper `createBomExtStorage({ hotFields, gin })` 生成这份声明，调用方把返回值放进上述入口；helper 不执行 DDL、不创建 `attr_def`、不修改已有 `rxDBPluginBom` 的安装方式。仅当 T002 证明已有实例级通道可复用时删除这个新入口，避免并存两条声明路径。
+BOM 提供纯 helper `createBomExtStorage({ hotFields, gin })` 生成这份声明，调用方把返回值放进上述入口；helper 不执行 DDL、不创建 `attr_def`、不修改已有 `aiaoRxPluginBom` 的安装方式。仅当 T002 证明已有实例级通道可复用时删除这个新入口，避免并存两条声明路径。
 
 ## SQL 与类型边界
 

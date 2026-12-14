@@ -188,7 +188,7 @@ describe('允许的那条路：原样透传，什么都不改', () => {
   it('系统表放行', () => {
     const probe = writePrimitiveProbe();
 
-    const returned = gateBulkWrite(gateRequest({ entityName: 'RxDBChange', targetClass: 'system' }), probe.run);
+    const returned = gateBulkWrite(gateRequest({ entityName: 'AiaoRxChange', targetClass: 'system' }), probe.run);
 
     expect(returned).toBe(probe.produced);
   });

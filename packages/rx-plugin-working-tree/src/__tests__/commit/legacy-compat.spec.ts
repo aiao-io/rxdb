@@ -20,14 +20,14 @@
  * 为什么这五组断言值得写：
  *
  * 1. **「给 change 打个标记」是最省事也最贵的做法**。要把 commit 和既有变更关联起来，
- *    给 `rxdb_change` 加一列 `commitId` 是一行的事，commit 侧全部用例照绿。
+ *    给 `rx_change` 加一列 `commitId` 是一行的事，commit 侧全部用例照绿。
  *    但 `AiaoRxChange` 是**同步表**：push/pull 的列投影、远端 schema、既有迁移阶梯
  *    全都跟着动，而这些地方一个 commit 用例也覆盖不到。所以这张表的列集按绝对值钉死，
  *    不用 `arrayContaining`——对它而言「只是加一列」本身就是破坏性变更。
  * 2. **`AiaoRxBranch` 的方向相反：只准加，不准改**。T027 要给它追加 `activeKey`，
  *    所以这里只能钉「既有 7 列一列不少、类型不变」。尤其是 `activated`——
  *    `switchBranch` 与分支解析读的就是它，语义一改，两处会在零编译错误的情况下改行为。
- * 3. **复用 `rxdb_change` 存 commit 会被既有清理逻辑悄悄删掉历史**。
+ * 3. **复用 `rx_change` 存 commit 会被既有清理逻辑悄悄删掉历史**。
  *    `compactChanges` / `cleanupExpired` 是按「change 是可回收的」写的，而 commit 是
  *    only-append 永不回收。真复用了，删的那天没有任何报错，只是历史短了一截；
  *    而 FR-018 又禁止为了 commit 去改这些既有清理路径。于是「commit 不碰 change 表」
@@ -126,7 +126,7 @@ const LEGACY_BRANCH_COLUMNS: [string, ColumnType][] = [
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-legacy-compat-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-legacy-compat-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -208,9 +208,9 @@ function createScene(): Scene {
   return { probe, entityManager, context: plainCommitWriteContext(entityManager) };
 }
 
-describe('RxDBChange 的形状不因 commit 能力而改（FR-018）', () => {
+describe('AiaoRxChange 的形状不因 commit 能力而改（FR-018）', () => {
   it('列集与类型逐列对齐启用前的样子——这张表只准原样不动', () => {
-    // 绝对值而非 arrayContaining：`rxdb_change` 走同步，加一列就动到远端 schema、
+    // 绝对值而非 arrayContaining：`rx_change` 走同步，加一列就动到远端 schema、
     // push/pull 列投影与既有迁移阶梯，而那些地方 commit 侧一个用例也覆盖不到。
     expect(columnsOf(AiaoRxChange)).toEqual(LEGACY_CHANGE_COLUMNS);
   });
@@ -218,9 +218,9 @@ describe('RxDBChange 的形状不因 commit 能力而改（FR-018）', () => {
   it('表名与 log 开关不变', () => {
     const metadata = getEntityMetadata(AiaoRxChange);
     expect({ tableName: metadata.tableName, log: metadata.log, namespace: metadata.namespace }).toEqual({
-      tableName: 'rxdb_change',
+      tableName: 'rx_change',
       log: false,
-      namespace: 'rxdb'
+      namespace: 'rx'
     });
   });
 
@@ -237,7 +237,7 @@ describe('RxDBChange 的形状不因 commit 能力而改（FR-018）', () => {
   });
 });
 
-describe('RxDBBranch 既有列一列不少（FR-018）', () => {
+describe('AiaoRxBranch 既有列一列不少（FR-018）', () => {
   it('7 个既有列与类型全在——允许追加，不允许改写', () => {
     // T027 要给这张表追加 `activeKey`，所以这里不能钉绝对集；
     // 但既有列少一个、或类型变一个，分支解析与 switchBranch 会当场改行为。
@@ -253,11 +253,11 @@ describe('RxDBBranch 既有列一列不少（FR-018）', () => {
 
   it('表名与 log 开关不变', () => {
     const metadata = getEntityMetadata(AiaoRxBranch);
-    expect({ tableName: metadata.tableName, log: metadata.log }).toEqual({ tableName: 'rxdb_branch', log: false });
+    expect({ tableName: metadata.tableName, log: metadata.log }).toEqual({ tableName: 'rx_branch', log: false });
   });
 });
 
-describe('commit 不写 RxDBChange（FR-018）', () => {
+describe('commit 不写 AiaoRxChange（FR-018）', () => {
   it('一次成功的 commit 之后，change 表一行没多', async () => {
     const scene = createScene();
 
@@ -279,14 +279,14 @@ describe('commit 不写 RxDBChange（FR-018）', () => {
     expect(scene.probe.rowsOf(CommitChangeSet)).toHaveLength(1);
   });
 
-  it('发出的原始语句里没有 rxdb_change', async () => {
+  it('发出的原始语句里没有 rx_change', async () => {
     const scene = createScene();
 
     await writeCommit(scene.probe.executor, scene.context, createWriteInput());
 
     // ORM 之外还有一条路：直接发 SQL 去 change 表上打标记。
     for (const sql of scene.probe.statements) {
-      expect(normalizeSql(sql)).not.toContain('rxdb_change');
+      expect(normalizeSql(sql)).not.toContain('rx_change');
     }
   });
 });
@@ -297,7 +297,7 @@ describe('durable commit 历史与会话级 redo 栈正交（FR-019）', () => {
   // `HistoryManager` 核心只转类型不转值，这个包拿不到它们的构造器与 prototype。
   // 两半合起来才是 FR-019：会话级的那份不许落盘，durable 的那份不许带失效语义。
 
-  it('commit 侧的表不带 redo 失效语义，而 RxDBChange 仍然带着', () => {
+  it('commit 侧的表不带 redo 失效语义，而 AiaoRxChange 仍然带着', () => {
     const redoInvalidationColumns = ['redoInvalidatedAt', 'revertChangedAt', 'revertChangeId'];
 
     for (const EntityClass of [Commit, CommitChangeSet, CommitBranchRef]) {

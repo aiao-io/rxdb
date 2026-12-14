@@ -3,7 +3,7 @@
 本节汇总跨版本、跨框架、跨适配器与跨插件的迁移操作。按你的场景选择：
 
 - [包改名迁移](/migration/package-rename.md)：`@aiao/rxdb-*` → `@aiao/rx-*`，公开标识符 `RxDB` → `AiaoRx`
-- [落盘与跨进程标识符迁移](/migration/persisted-identifiers.md)：系统表、备份键、桌面目录和协议标识符的兼容迁移
+- [落盘与跨进程标识符迁移](/migration/persisted-identifiers.md)：系统表、Supabase 参考 SQL、频道、备份键与桌面目录里的 `rxdb` 改成 `rx`；本地库打开时自动升级，Supabase 服务端先在一个事务里执行 `rx-rename-upgrade.sql` 与新版 SQL，再升级客户端
 - [v0 → 1.0 升级](/migration/v1.md)：破坏性变更清单与升级步骤
 - [框架绑定迁移](/migration/frameworks.md)：Angular / React / Vue 之间或版本升级
 - [适配器切换与数据迁移](/migration/adapters.md)：更换存储后端

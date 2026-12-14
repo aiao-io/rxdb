@@ -29,7 +29,7 @@ const createStalledAdapter = (rx: AiaoRx): StalledAdapter => {
 const createDatabase = (): AiaoRx => {
   databaseSequence += 1;
   const database = new AiaoRx({
-    dbName: `rxdb-disconnect-race-${databaseSequence}`,
+    dbName: `rx-disconnect-race-${databaseSequence}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });

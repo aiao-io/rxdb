@@ -20,9 +20,9 @@ const allowedTables = new Set([
   'desktop$system_preference',
   'desktop$watchlist_symbol',
   'desktop$weather_city',
-  'rxdb$rxdb_branch',
-  'rxdb$rxdb_change',
-  'rxdb$rxdb_migration',
+  'rx$rx_branch',
+  'rx$rx_change',
+  'rx$rx_migration',
   'sqlite_sequence',
   'storage$storage_file_meta'
 ]);
@@ -88,8 +88,8 @@ async function canonicalDatabase(captured, blobs) {
       db.exec('PRAGMA journal_mode = DELETE; BEGIN IMMEDIATE;');
       db.prepare(`DELETE FROM "desktop$system_preference" WHERE "key" NOT IN (${marks})`).run(...seedKeys);
       db.exec(`DELETE FROM "i18n$settings";
-        DELETE FROM "rxdb$rxdb_change";
-        DELETE FROM "sqlite_sequence" WHERE "name" = 'rxdb$rxdb_change';
+        DELETE FROM "rx$rx_change";
+        DELETE FROM "sqlite_sequence" WHERE "name" = 'rx$rx_change';
         UPDATE "desktop$system_preference" SET "value" = json_set("value", '$.starterVolume', 1) WHERE "key" = 'schema:desktop';
         COMMIT; VACUUM;`);
       const { quick_check: check } = db.prepare('PRAGMA quick_check').get();

@@ -260,13 +260,13 @@ describe('PGliteClient worker and disconnect residual', () => {
     const client = new PGliteClient();
     await client.init(`pglite-timer-${Date.now()}`, { store: 'memory' });
 
-    await client.exec(`NOTIFY rxdb_change_notify, '{"operation":"INSERT","ids":["1"]}';`);
+    await client.exec(`NOTIFY rx_change_notify, '{"operation":"INSERT","ids":["1"]}';`);
     // 立即断开连接，使定时器清理分支能够执行
     await client.disconnect();
 
     const client2 = new PGliteClient();
     await client2.init(`pglite-empty-payload-${Date.now()}`, { store: 'memory' });
-    await client2.exec(`NOTIFY rxdb_change_notify, '   ';`);
+    await client2.exec(`NOTIFY rx_change_notify, '   ';`);
     await new Promise(r => setTimeout(r, 30));
     await client2.disconnect();
   });
@@ -290,7 +290,7 @@ describe('PGliteClient worker and disconnect residual', () => {
     // 这样 flush 检查时 pending events 与 sendTimer 仍然存在。
     const flushPromise = client.flushPendingNotifications();
     await new Promise(resolve => setTimeout(resolve, 5));
-    await client.exec(`NOTIFY rxdb_change_notify, '{"operation":"INSERT","ids":["flush-1"]}';`);
+    await client.exec(`NOTIFY rx_change_notify, '{"operation":"INSERT","ids":["flush-1"]}';`);
     const flushed = await flushPromise;
     expect(flushed).toBe(true);
 

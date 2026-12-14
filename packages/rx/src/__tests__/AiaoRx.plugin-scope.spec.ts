@@ -582,7 +582,7 @@ describe('停机窗口与跨纪元迟到任务', () => {
     }));
     await database.connect('sqlite');
 
-    // 停机卡在闸门上：此刻 #rxdb_initialized 仍为 true，而纪元正在拆
+    // 停机卡在闸门上：此刻 #rx_initialized 仍为 true，而纪元正在拆
     const shutdown = database.disconnectAll();
     await vi.waitFor(() => expect(openGate).toBeTypeOf('function'));
 

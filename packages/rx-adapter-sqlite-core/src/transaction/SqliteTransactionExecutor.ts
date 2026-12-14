@@ -135,7 +135,7 @@ export class SqliteTransactionExecutor implements TransactionExecutor {
   }
 
   /**
-   * SQLite 家族的物理表引用：`namespace` 是表名前缀，拼成 `"rxdb$rxdb_change"`。
+   * SQLite 家族的物理表引用：`namespace` 是表名前缀，拼成 `"rx$rx_change"`。
    *
    * @remarks
    * 与建表路径（`table/create_table_sql.ts`）取同一对 {@link get_table_name_by_metadata}

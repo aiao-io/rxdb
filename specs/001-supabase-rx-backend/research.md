@@ -1,4 +1,4 @@
-# Research: Supabase-first 后台与 RxDB 同步架构
+# Research: Supabase-first 后台与 AiaoRX 同步架构
 
 ## Decision 1: 普通业务请求直连 Supabase，特权操作使用 Edge Function
 
@@ -17,17 +17,17 @@
 - **Security**: 浏览器只持有 publishable/anon 兼容 key 和用户 JWT；secret/service role 不进入 bundle。
 - **Rejected alternative**: 保留 Worker 登录代理。它保护了 Supabase URL，但不能提供比 Supabase Auth 更好的会话语义，并额外承担密码转发和 token 映射。
 
-## Decision 3: 后台服务作为普通 RxDB 同步节点
+## Decision 3: 后台服务作为普通 AiaoRX 同步节点
 
-- **Decision**: Node 后台服务运行本地 RxDB，使用 `@aiao/rxdb-adapter-supabase` 和 `@aiao/rxdb-plugin-sync`，以普通 JWT 访问 RLS 保护的业务数据；特权动作调用 Edge Function。
+- **Decision**: Node 后台服务运行本地 AiaoRX，使用 `@aiao/rxdb-adapter-supabase` 和 `@aiao/rxdb-plugin-sync`，以普通 JWT 访问 RLS 保护的业务数据；特权动作调用 Edge Function。
 - **Rationale**: 仓库已有 `pullChanges`、`mergeChanges`、Realtime、`syncManager.sync()` 和 `syncManager.syncBranches()`。复用这些能力比另写后台 CRUD/cache 状态机更简单。
-- **Boundary**: 同步业务实体和分支元数据；不把 RxDB 内部系统表直接暴露为公共同步契约。
+- **Boundary**: 同步业务实体和分支元数据；不把 AiaoRX 内部系统表直接暴露为公共同步契约。
 - **Rejected alternative**: 后台使用 service role 直接同步。它会绕过 RLS，无法验证后台服务自身的租户边界，也会让误配置变成全库写权限。
 
 ## Decision 4: 用领域 commit projection 同步配置提交
 
-- **Decision**: 保留 RxDB working-tree 的本地 `Commit`/`CommitChangeSet`，另建 `media_config_commits` 和 `media_config_commit_changes` 作为普通可同步领域实体。
-- **Rationale**: RxDB 系统实体不属于普通 HTTP 同步范围；直接同步内部系统表会把本地存储实现、清理和版本兼容性暴露成 Supabase 公共契约。
+- **Decision**: 保留 AiaoRX working-tree 的本地 `Commit`/`CommitChangeSet`，另建 `media_config_commits` 和 `media_config_commit_changes` 作为普通可同步领域实体。
+- **Rationale**: AiaoRX 系统实体不属于普通 HTTP 同步范围；直接同步内部系统表会把本地存储实现、清理和版本兼容性暴露成 Supabase 公共契约。
 - **Consistency**: projection 使用 `commitId`、`operationId`、`parentIds`、`contentFingerprint` 和完整 envelope；后台用原子 apply RPC 校验并应用。
 - **Recovery**: `commits$` 只是触发器，不是可靠 outbox。启动时扫描 `listCommits()` 补齐缺失 projection，重复写入由唯一键和幂等操作标识收敛。
 - **Rejected alternative**: 把 `Commit`、`CommitChangeSet` 等系统表直接加入普通同步。当前适配器没有完整的 commit graph 同步协议，且会产生内部实现耦合。
@@ -39,9 +39,9 @@
 - **Current boundary**: Durable Object + SQLite + alarm + R2 继续作为生产实现，直到 PoC 覆盖 provider 成功后 ack 前崩溃、重复投递、长任务、重启和双区域。
 - **Rejected alternative**: 直接删除 Durable Object 并把任务放入 PGMQ。当前任务已有刷新续接、结果取回、任务收敛和积分保护协议，直接切换会扩大故障面。
 
-## Decision 6: `rxdb-model` 只负责模型驱动 UI
+## Decision 6: `rx-model` 只负责模型驱动 UI
 
-- **Decision**: Admin 配置页使用 `@aiao/rxdb-model` 和 `@aiao/rxdb-model-angular` 显示、筛选、编辑和校验 RxDB 实体；权限仍由 RLS/RPC/Edge Function 控制。
+- **Decision**: Admin 配置页使用 `@aiao/rxdb-model` 和 `@aiao/rxdb-model-angular` 显示、筛选、编辑和校验 AiaoRX 实体；权限仍由 RLS/RPC/Edge Function 控制。
 - **Rationale**: 公共包已经提供 Entity List/Detail/Form/Table/Query Builder；Admin 当前 `admin-console.ts` 是手写 signals 和远端 API 状态。
 - **Boundary**: Angular 是 Aiao Media Admin 当前产品端；实体模型和公共 API 继续遵守跨框架对称规则。
 

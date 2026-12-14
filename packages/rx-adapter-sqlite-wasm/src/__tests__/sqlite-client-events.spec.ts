@@ -109,11 +109,11 @@ describe('SqliteClient 初始化与变更事件', () => {
     const hook = updateHookCallbacks[0];
     if (!hook) throw new Error('update hook was not registered');
 
-    hook(SQLiteChangeType.SQLITE_INSERT, '', 'rxdb$rxdb_change', 1n);
+    hook(SQLiteChangeType.SQLITE_INSERT, '', 'rx$rx_change', 1n);
     hook(SQLiteChangeType.SQLITE_INSERT, 'main', '', 2n);
     hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'users', 3n);
-    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rxdb$rxdb_change', 4n);
-    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rxdb$rxdb_change', 5n);
+    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rx$rx_change', 4n);
+    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rx$rx_change', 5n);
 
     await vi.advanceTimersByTimeAsync(9);
     expect(onInsert).not.toHaveBeenCalled();
@@ -127,7 +127,7 @@ describe('SqliteClient 初始化与变更事件', () => {
       dbName: 'main',
       recordAt: event.recordAt,
       rowIds: [4n, 5n],
-      tableName: 'rxdb$rxdb_change',
+      tableName: 'rx$rx_change',
       type: SQLiteChangeType.SQLITE_INSERT
     });
   });
@@ -146,11 +146,11 @@ describe('SqliteClient 初始化与变更事件', () => {
     const hook = updateHookCallbacks[0];
     if (!hook) throw new Error('update hook was not registered');
 
-    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rxdb$rxdb_change', 1n);
-    hook(SQLiteChangeType.SQLITE_UPDATE, 'main', 'rxdb$rxdb_change', 2n);
+    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rx$rx_change', 1n);
+    hook(SQLiteChangeType.SQLITE_UPDATE, 'main', 'rx$rx_change', 2n);
     await vi.advanceTimersByTimeAsync(10);
 
-    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rxdb$rxdb_change', 3n);
+    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rx$rx_change', 3n);
     await vi.advanceTimersByTimeAsync(10);
 
     expect(insertBatches).toEqual([[1n], [3n]]);
@@ -169,7 +169,7 @@ describe('SqliteClient 初始化与变更事件', () => {
     client.addEventListener(SQLiteChangeType.SQLITE_UPDATE, onUpdate);
     const hook = updateHookCallbacks[0];
     if (!hook) throw new Error('update hook was not registered');
-    hook(SQLiteChangeType.SQLITE_UPDATE, 'main', 'rxdb$rxdb_branch', 6n);
+    hook(SQLiteChangeType.SQLITE_UPDATE, 'main', 'rx$rx_branch', 6n);
 
     await client.disconnect();
     await vi.runAllTimersAsync();
@@ -180,7 +180,7 @@ describe('SqliteClient 初始化与变更事件', () => {
     expect(close).toHaveBeenCalledWith(17);
     const detachedHook = updateHookCallbacks[1];
     if (!detachedHook) throw new Error('update hook was not detached');
-    expect(detachedHook(SQLiteChangeType.SQLITE_UPDATE, 'main', 'rxdb$rxdb_branch', 7n)).toBeUndefined();
+    expect(detachedHook(SQLiteChangeType.SQLITE_UPDATE, 'main', 'rx$rx_branch', 7n)).toBeUndefined();
     await expect(client.execute('SELECT 1')).rejects.toThrow('SqliteClient has been disconnected');
   });
 });

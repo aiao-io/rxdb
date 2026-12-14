@@ -106,9 +106,9 @@ BEGIN
 END
 $config_entities$;
 
-SELECT public.rxdb_enable_sync_for_table('media_prompt_templates', 'public', 'MediaPromptTemplate');
-SELECT public.rxdb_enable_sync_for_table('media_provider_policies', 'public', 'MediaProviderPolicy');
-SELECT public.rxdb_enable_sync_for_table('media_platform_models', 'public', 'MediaPlatformModel');
+SELECT public.rx_enable_sync_for_table('media_prompt_templates', 'public', 'MediaPromptTemplate');
+SELECT public.rx_enable_sync_for_table('media_provider_policies', 'public', 'MediaProviderPolicy');
+SELECT public.rx_enable_sync_for_table('media_platform_models', 'public', 'MediaPlatformModel');
 
 -- 2. 配置变更日志只对本工作区管理员可读 -----------------------------------------
 
@@ -123,8 +123,8 @@ $$;
 REVOKE ALL ON FUNCTION media_private.change_workspace(jsonb, jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION media_private.change_workspace(jsonb, jsonb) TO authenticated, service_role;
 
-DROP POLICY IF EXISTS media_config_changes ON public.rxdb_change;
-CREATE POLICY media_config_changes ON public.rxdb_change FOR SELECT TO authenticated USING (
+DROP POLICY IF EXISTS media_config_changes ON public.rx_change;
+CREATE POLICY media_config_changes ON public.rx_change FOR SELECT TO authenticated USING (
   namespace = 'public'
   AND entity IN ('MediaPromptTemplate', 'MediaProviderPolicy', 'MediaPlatformModel')
   AND "branchId" = 'main'
@@ -132,8 +132,8 @@ CREATE POLICY media_config_changes ON public.rxdb_change FOR SELECT TO authentic
   AND media_private.owns_workspace(media_private.change_workspace("afterData", "beforeData"))
 );
 
-DROP POLICY IF EXISTS media_config_changes_scope ON public.rxdb_change;
-CREATE POLICY media_config_changes_scope ON public.rxdb_change AS RESTRICTIVE FOR SELECT TO authenticated USING (
+DROP POLICY IF EXISTS media_config_changes_scope ON public.rx_change;
+CREATE POLICY media_config_changes_scope ON public.rx_change AS RESTRICTIVE FOR SELECT TO authenticated USING (
   namespace <> 'public'
   OR entity NOT IN ('MediaPromptTemplate', 'MediaProviderPolicy', 'MediaPlatformModel')
   OR (
@@ -270,12 +270,12 @@ CREATE OR REPLACE TRIGGER media_config_projection_commit_guard
 CREATE OR REPLACE TRIGGER media_config_projection_change_guard
   BEFORE INSERT ON public.media_config_projection_changes
   FOR EACH ROW EXECUTE FUNCTION media_private.guard_config_projection_change();
-CREATE OR REPLACE TRIGGER rxdb_timestamp_trigger
+CREATE OR REPLACE TRIGGER rx_timestamp_trigger
   BEFORE UPDATE ON public.media_config_projection_commits
-  FOR EACH ROW EXECUTE FUNCTION public.rxdb_update_timestamp_trigger();
-CREATE OR REPLACE TRIGGER rxdb_timestamp_trigger
+  FOR EACH ROW EXECUTE FUNCTION public.rx_update_timestamp_trigger();
+CREATE OR REPLACE TRIGGER rx_timestamp_trigger
   BEFORE UPDATE ON public.media_config_projection_changes
-  FOR EACH ROW EXECUTE FUNCTION public.rxdb_update_timestamp_trigger();
+  FOR EACH ROW EXECUTE FUNCTION public.rx_update_timestamp_trigger();
 
 ALTER TABLE public.media_config_projection_commits ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_config_projection_changes ENABLE ROW LEVEL SECURITY;

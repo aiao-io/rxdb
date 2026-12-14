@@ -163,7 +163,7 @@ describe('refresh()', () => {
 
   it('远端报错：原样抛出，快照不变', async () => {
     const { rx, remote } = setup();
-    const failure = new AiaoRxError('rxdb_caller_grants() is missing');
+    const failure = new AiaoRxError('rx_caller_grants() is missing');
     remote.callerGrants?.mockRejectedValueOnce(failure);
 
     await expect(rx.grants.refresh()).rejects.toBe(failure);
@@ -221,7 +221,7 @@ describe('远端连接时刷新一次', () => {
   it('远端缺函数等配置错误：连接失败，错误原样抛出', async () => {
     const { rx, remote } = setup();
     await rx.connect('sqlite');
-    const failure = new AiaoRxError('The server has no public.rxdb_caller_grants()');
+    const failure = new AiaoRxError('The server has no public.rx_caller_grants()');
     remote.callerGrants?.mockRejectedValueOnce(failure);
 
     await expect(rx.connect('remote')).rejects.toBe(failure);

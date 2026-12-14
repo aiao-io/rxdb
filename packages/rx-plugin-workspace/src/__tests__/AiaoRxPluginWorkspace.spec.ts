@@ -291,7 +291,7 @@ describe('AiaoRxPluginWorkspace', () => {
     expect(idbState.stores).toHaveLength(2);
   });
 
-  it('attaches itself as a non-writable rxdb property', () => {
+  it('attaches itself as a non-writable rx property', () => {
     expect(Object.getOwnPropertyDescriptor(rx, 'workspace')).toMatchObject({
       value: plugin,
       configurable: false,
@@ -317,19 +317,19 @@ describe('AiaoRxPluginWorkspace', () => {
       expect(plugin.cacheCount).toBe(0);
     });
 
-    it.each(['RxDBBranch', 'RxDBChange', 'RxDBMigration', 'RxDBSync'])('忽略系统实体 %s 的 NEW 事件', entity => {
+    it.each(['AiaoRxBranch', 'AiaoRxChange', 'AiaoRxMigration', 'AiaoRxSync'])('忽略系统实体 %s 的 NEW 事件', entity => {
       rx.dispatchEvent({
         type: ENTITY_LOCAL_NEW_EVENT,
-        entities: [{ ...newEventData(TODO_ID_1), namespace: 'rxdb', entity }]
+        entities: [{ ...newEventData(TODO_ID_1), namespace: 'rx', entity }]
       });
 
       expect(plugin.cacheCount).toBe(0);
     });
 
-    it('不误伤 rxdb namespace 下的自定义实体', () => {
+    it('不误伤 rx namespace 下的自定义实体', () => {
       rx.dispatchEvent({
         type: ENTITY_LOCAL_NEW_EVENT,
-        entities: [{ ...newEventData(TODO_ID_1), namespace: 'rxdb', entity: 'CustomEntity' }]
+        entities: [{ ...newEventData(TODO_ID_1), namespace: 'rx', entity: 'CustomEntity' }]
       });
 
       expect(plugin.cacheCount).toBe(1);
@@ -939,20 +939,20 @@ describe('installation and lifecycle boundaries', () => {
   });
 
   it('清理身份自洽的存量系统草稿，但保留伪系统坏记录', async () => {
-    idbState.store.set('rxdb:RxDBBranch:main', { id: 'main', activated: true });
-    idbState.store.set('rxdb:RxDBSync:public:Todo:main', { id: 'public:Todo:main' });
-    idbState.store.set('rxdb:RxDBBranch:other', { id: 'mismatch', activated: false });
+    idbState.store.set('rx:AiaoRxBranch:main', { id: 'main', activated: true });
+    idbState.store.set('rx:AiaoRxSync:public:Todo:main', { id: 'public:Todo:main' });
+    idbState.store.set('rx:AiaoRxBranch:other', { id: 'mismatch', activated: false });
     const rx = createMockAiaoRx();
     const { plugin, scope } = createScoped(rx);
 
     try {
       await plugin.install(scope);
 
-      expect(idbState.store.has('rxdb:RxDBBranch:main')).toBe(false);
-      expect(idbState.store.has('rxdb:RxDBSync:public:Todo:main')).toBe(false);
-      expect(idbState.store.has('rxdb:RxDBBranch:other')).toBe(true);
+      expect(idbState.store.has('rx:AiaoRxBranch:main')).toBe(false);
+      expect(idbState.store.has('rx:AiaoRxSync:public:Todo:main')).toBe(false);
+      expect(idbState.store.has('rx:AiaoRxBranch:other')).toBe(true);
       expect(plugin.corruptedEntries).toEqual([
-        { key: 'rxdb:RxDBBranch:other', reason: expect.stringContaining('不是合法 UUID') }
+        { key: 'rx:AiaoRxBranch:other', reason: expect.stringContaining('不是合法 UUID') }
       ]);
     } finally {
       await scope.dispose();

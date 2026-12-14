@@ -4,7 +4,7 @@
 #   pnpm nx run rx-admin-template:deploy-local  按生产顺序发布一次
 #   pnpm nx run rx-admin-template:local-down    停栈（保留数据卷；加 --volumes 连数据一起删）
 # 端口只发布到 127.0.0.1，独占 4500～4529（分配见 deploy/README.md）。项目名、容器名、网络与卷都带 admin-template-local 前缀，
-# 不与 CI 隔离栈（rxdb-supabase-*）和其他产品的栈共用任何资源。
+# 不与 CI 隔离栈（rx-supabase-*）和其他产品的栈共用任何资源。
 name: admin-template-local
 
 x-function-env:

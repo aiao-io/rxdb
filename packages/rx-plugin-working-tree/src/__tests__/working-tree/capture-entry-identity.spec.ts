@@ -38,7 +38,7 @@ import { createMockAdapter } from '../fixtures/test-db-setup.js';
 /** 只为拿一个真的 {@link EntityManager}——单元行要靠它 `instantiate()` 出来。 */
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-capture-entry-identity-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-capture-entry-identity-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -104,7 +104,7 @@ describe('工作树捕获端口：单元主键', () => {
 
     const persisted = probe.rowsOf(WorkingTreeEntry) as WorkingTreeEntry[];
     expect(persisted).toHaveLength(1);
-    // 六个后端的 `rxdb_working_tree_entry.id` 都是 NOT NULL 主键：少这一个值，
+    // 六个后端的 `rx_working_tree_entry.id` 都是 NOT NULL 主键：少这一个值，
     // 捕获在第一次真的落库时就整事务回滚，业务写跟着一起没了。
     expect(typeof persisted[0]?.id).toBe('string');
     expect(persisted[0]?.id).not.toBe('');

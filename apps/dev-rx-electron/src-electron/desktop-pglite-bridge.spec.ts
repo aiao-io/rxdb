@@ -183,7 +183,7 @@ describe('createDesktopPgliteBridge', () => {
       expect(opened.result.resolvedLocation).not.toContain(workspace);
       expect(opened.result.resolvedLocation).toContain(DATA_DIRECTORY);
       // AC#7：同一个数据目录上的第二条会话复用同一个实例，磁盘上只有一棵树。旁边那对
-      // `.<名字>.rxdb-lock*` 是开启备份后的跨进程目录锁（US-217），不是第二个实例。
+      // `.<名字>.rx-lock*` 是开启备份后的跨进程目录锁（US-217），不是第二个实例。
       const trees = readdirSync(resolvePgliteDataRoot(workspace), { withFileTypes: true })
         .filter(entry => entry.isDirectory())
         .map(entry => entry.name);
@@ -313,13 +313,13 @@ describe('createDesktopPgliteBridge', () => {
       });
       expect(denied).toMatchObject({ kind: 'error', code: 'permission_denied' });
 
-      await query(bridge, owner, sessionId, `SELECT pg_notify('rxdb_change_notify', 'hello')`);
+      await query(bridge, owner, sessionId, `SELECT pg_notify('rx_change_notify', 'hello')`);
       await vi.waitFor(() => expect(owner.send).toHaveBeenCalled(), { timeout: 5_000 });
 
       const [channel, message] = owner.send.mock.calls[0] as [string, Record<string, unknown>];
       // 走的是与 SQLite 变更事件同一条通道：preload 暴露的方法名已被 e2e 冻结，不新增通道。
       expect(channel).toBe(DESKTOP_HOST_CHANGE_CHANNEL);
-      expect(message).toMatchObject({ kind: 'pg.notify', sessionId, channel: 'rxdb_change_notify', payload: 'hello' });
+      expect(message).toMatchObject({ kind: 'pg.notify', sessionId, channel: 'rx_change_notify', payload: 'hello' });
       expect(intruder.send).not.toHaveBeenCalled();
 
       await bridge.closeAll();

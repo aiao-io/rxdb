@@ -78,7 +78,7 @@ export const pgliteFactory: EncryptedAdapterFactory = {
 
 /**
  * 测试中的 PGlite 使用内存存储。转储非系统 schema 中的所有用户表，
- * 覆盖实体行、`rxdb_change` 日志、缓存快照和 keyring。
+ * 覆盖实体行、`rx_change` 日志、缓存快照和 keyring。
  */
 export async function readPGliteDatabaseFile(adapter: unknown): Promise<Uint8Array> {
   return dumpPGliteUserTables(adapter);

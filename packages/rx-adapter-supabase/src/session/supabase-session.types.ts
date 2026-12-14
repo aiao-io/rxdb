@@ -101,7 +101,7 @@ export interface SupabaseSessionOptions {
   readonly requireConfirmedEmail?: boolean;
   /** 原样交给 supabase-js `createClient` 的选项（`auth.storageKey` 等） */
   readonly clientOptions?: SupabaseClientOptions<'public'>;
-  /** 本机身份记录与跨标签页通道的键前缀；默认 `rxdb-supabase-session:<scope>` */
+  /** 本机身份记录与跨标签页通道的键前缀；默认 `rx-supabase-session:<scope>` */
   readonly storageKey?: string;
   /** 本机身份记录的存储；默认 `localStorage` */
   readonly storage?: SupabaseSessionStorage;

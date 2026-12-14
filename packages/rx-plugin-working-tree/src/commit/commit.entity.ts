@@ -57,9 +57,9 @@ export type LocalCommitKind = Exclude<CommitKind, 'merge'>;
  * - 祖先可达性沿 {@link Commit.parentIds} 向上走，方向与 FR-022 的损坏判定一致，因此**不建 edge 表**。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'Commit',
-  tableName: 'rxdb_commit',
+  tableName: 'rx_commit',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [
@@ -185,7 +185,7 @@ export class Commit {
    * 本 commit 的变更单元数
    *
    * @remarks
-   * 与 `rxdb_commit_change_set` 实际行数比对，图校验用。
+   * 与 `rx_commit_change_set` 实际行数比对，图校验用。
    */
   changeSetCount!: number;
 

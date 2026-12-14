@@ -34,9 +34,9 @@ INVEST 检查清单:
 
 | 步骤                 | 新增的草稿                                  |
 | -------------------- | ------------------------------------------- |
-| 启动后自动启用工作树 | `rxdb:Commit` ×1                            |
-| 写一条 Todo          | `rxdb:WorkingTreeEntry` ×1                  |
-| 提交                 | `rxdb:Commit` ×1、`rxdb:CommitChangeSet` ×1 |
+| 启动后自动启用工作树 | `rx:Commit` ×1                            |
+| 写一条 Todo          | `rx:WorkingTreeEntry` ×1                  |
+| 提交                 | `rx:Commit` ×1、`rx:CommitChangeSet` ×1 |
 | 上传一个文件         | `storage:StorageFileMeta` ×1                |
 
 这些键不会再被清掉：它们留在 `workspace.list()` 与 `cacheCount` 里，新建时广播给其他标签页，每次启动经
@@ -54,7 +54,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
    追加的系统表（工作树插件贡献的十张）不在其中。核心 [`system-entities.ts`](../../../packages/rx/src/system/system-entities.ts)
    对 `SYSTEM_ENTITIES` 写明：「不要在模块加载期把它 `map` 成一份派生常量」。
 2. **不写变更日志的实体没有 CREATE / REMOVE 事件。** 实体构造器经 `EntityManager` 的代理派发 NEW（`instantiate()` 同样如此）；
-   CREATE / UPDATE / REMOVE 只从 `rxdb_change` 行派生（sqlite-core 与 PGlite 各自的 `handle_rx_change.ts`），而 `log: false`
+   CREATE / UPDATE / REMOVE 只从 `rx_change` 行派生（sqlite-core 与 PGlite 各自的 `handle_rx_change.ts`），而 `log: false`
    的表不建变更日志触发器。草稿缓存只在 CREATE / REMOVE 时收尾，`log: false` 实体的草稿于是永远等不到清除。
    `StorageFileMeta` 声明了 `log: false`，由 `StorageService` 经 `entityManager.instantiate()` 造出。
    后来 [US-222](../adapter/US-222-unlogged-entity-delete-live-query.md) 让删行（`remove()` 与批量删除）为这类实体补派 REMOVE；
@@ -92,12 +92,12 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 | 2   | 一个 `log: false` 的已登记业务实体                                           | 构造它（NEW）                                                        | 不进缓存、不广播、不落盘                                                                                                   | ✅   |
 | 3   | IndexedDB 里有插件系统表或 `log: false` 实体的草稿                           | 启动恢复                                                             | 身份自洽的删掉，不进 `list()`、不计入 `corruptedEntries`；身份不自洽的照旧登记为坏记录                                     | ✅   |
 | 4   | 另一个标签页广播这两类实体的 `add`                                           | 收到消息                                                             | 丢弃                                                                                                                       | ✅   |
-| 5   | 核心四张系统表；`rxdb` 命名空间下的自定义实体；写变更日志的业务实体          | 派发 NEW                                                             | 前者不收，后两者照收                                                                                                       | ✅   |
+| 5   | 核心四张系统表；`rx` 命名空间下的自定义实体；写变更日志的业务实体          | 派发 NEW                                                             | 前者不收，后两者照收                                                                                                       | ✅   |
 | 6   | 版本化域登记一个 `log: false` 的实体                                         | `classifyEntity` / `versionedTables` / `isUntrackedField`            | `'untracked'`；它的表不在 `versionedTables`；每个字段都是 untracked；`log` 缺省或为 `true` 时仍是 tracked                  | ✅   |
 | 7   | 捕获运行时按实体元数据建域，库里有 `log: false` 的业务实体与 QueryCache 实体 | `targetClassOf()`                                                    | 两者都是 `'untracked'`，写变更日志的业务实体是 `'versioned'`                                                               | ✅   |
 | 8   | 目标类别为 `untracked`                                                       | 任一写入口                                                           | `no_capture`，理由 `untracked_target`                                                                                      | ✅   |
 | 9   | 混用守卫                                                                     | 同一事务登记 `log: false` 实体与 tracked 实体；QueryCache 与 tracked | 前者不抛；后者抛 `MixedVersionedCacheTransactionError`                                                                     | ✅   |
-| 10  | Angular demo，空库                                                           | 启用 → 写 Todo → 提交；上传一个文件                                  | IndexedDB 草稿仓库里没有 `rxdb:*` 与 `storage:StorageFileMeta` 的键                                                        | ✅   |
+| 10  | Angular demo，空库                                                           | 启用 → 写 Todo → 提交；上传一个文件                                  | IndexedDB 草稿仓库里没有 `rx:*` 与 `storage:StorageFileMeta` 的键                                                        | ✅   |
 | 11  | 文档                                                                         | 收尾                                                                 | epic-006 第四类按 `log: false` 表述、第一条不变量限定为 QueryCache；核心 `log` TSDoc、storage / workspace / 工作树文档同步 | ✅   |
 | 12  | 门禁                                                                         | 收尾                                                                 | 三个包的 lint / test / typecheck、workspace 浏览器用例、覆盖率、`audit:requirements`、`audit:api-surface` 全绿             | ✅   |
 
@@ -107,11 +107,11 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 `pnpm nx run rx-plugin-workspace:test-browser`（「关闭变更日志的实体不进草稿缓存」）；AC 6～9 见 `pnpm nx test rx-plugin-working-tree`
 的 `untracked-domain.spec.ts`、`capture-runtime-mount-points.spec.ts` 与 `write-entry-matrix.spec.ts`；AC 10 见
 `pnpm nx e2e dev-rx-angular-e2e -- src/storage.spec.ts src/working-tree.spec.ts --grep 草稿缓存`，把 `AiaoRxPluginWorkspace.ts`
-换回改动前的版本时这两条各自报出泄漏的键（`storage:StorageFileMeta:*`；`rxdb:Commit:*` 等四条）；AC 12 见 `pnpm audit:*` 各项。
+换回改动前的版本时这两条各自报出泄漏的键（`storage:StorageFileMeta:*`；`rx:Commit:*` 等四条）；AC 12 见 `pnpm audit:*` 各项。
 
 ## 技术笔记
 
-- **判据是 `log: false`，不是 storage 的实体名。** 关闭变更日志的实体不产生 `rxdb_change`：工作树捕获、分支投影、历史与撤销、
+- **判据是 `log: false`，不是 storage 的实体名。** 关闭变更日志的实体不产生 `rx_change`：工作树捕获、分支投影、历史与撤销、
   同步推送、实体 CREATE / UPDATE / REMOVE 事件都建在变更日志上，它们一个也看不见它。按名字认 `storage:StorageFileMeta`
   会让工作树插件按字符串依赖 storage 插件，而且放过其余 `log: false` 实体的同一个缺陷。
 - **混用守卫为什么只判 QueryCache。** 拒绝混用的理由是写路径不可调和：QueryCache 先写远端再落可丢弃的缓存，其余实体写本地

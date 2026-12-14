@@ -2,7 +2,7 @@
  * @fileoverview BOM 插件错误家族
  *
  * `name` 必须是字面量：`new.target.name` 会被压缩器改成单字母，判别只能靠字面量。
- * 消息前缀约定 `[rx-plugin-bom]`；存储层触发器的违约消息走 `rxdb:<kind>:` 前缀
+ * 消息前缀约定 `[rx-plugin-bom]`；存储层触发器的违约消息走 `rx:<kind>:` 前缀
  * （与 US-030 的归一约定同构），由 {@link normalizeBomError} 归一为下列类。
  */
 
@@ -186,18 +186,18 @@ export class BomTruncationError extends BomError {
 }
 
 /** SQLite 触发器消息前缀：写入协议。 */
-export const BOM_WRITE_PROTOCOL_PREFIX = 'rxdb:bom_write_protocol:';
+export const BOM_WRITE_PROTOCOL_PREFIX = 'rx:bom_write_protocol:';
 /** 实例约束前缀；与主数据环判定分开归一。 */
-export const BOM_INSTANCE_PREFIX = 'rxdb:bom_instance:';
+export const BOM_INSTANCE_PREFIX = 'rx:bom_instance:';
 /** SQLite 触发器消息前缀：发布校验。 */
-export const BOM_PUBLISH_VALIDATION_PREFIX = 'rxdb:bom_publish_validation:';
+export const BOM_PUBLISH_VALIDATION_PREFIX = 'rx:bom_publish_validation:';
 /** SQLite 触发器消息前缀：十进制格式。 */
-export const BOM_DECIMAL_FORMAT_PREFIX = 'rxdb:bom_decimal_format:';
+export const BOM_DECIMAL_FORMAT_PREFIX = 'rx:bom_decimal_format:';
 /** 序列 / 批次有效域三维重叠的存储层消息前缀（US-518，触发器 RAISE 归一入口）。 */
-export const BOM_EFFECTIVITY_OVERLAP_PREFIX = 'rxdb:bom_effectivity_overlap:';
+export const BOM_EFFECTIVITY_OVERLAP_PREFIX = 'rx:bom_effectivity_overlap:';
 
 /** 触发器判环前缀；路径以 `>` 连接，深度与远程配置守卫有独立载荷。 */
-export const BOM_CYCLE_PREFIX = 'rxdb:bom_cycle:';
+export const BOM_CYCLE_PREFIX = 'rx:bom_cycle:';
 
 /**
  * 沿 `cause` 链收集消息文本（适配器包装错误把原生消息藏在内层）。

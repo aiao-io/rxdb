@@ -90,7 +90,7 @@
 
 ## 版本与证据
 
-应用已迁入 AiaoRX 工作区，依赖本仓 `0.0.28` 的 RxDB、wa-sqlite adapter 和 storage plugin；Supabase JS 使用工作区 `^2.117.3`。本机持久化、旧 0.0.26 数据升级和真实本地 Auth 已通过[迁入验收](plans/rxdb-import-verification.md)。
+应用已迁入 AiaoRX 工作区，依赖本仓 `0.0.28` 的 AiaoRX、wa-sqlite adapter 和 storage plugin；Supabase JS 使用工作区 `^2.117.3`。本机持久化、旧 0.0.26 数据升级和真实本地 Auth 已通过[迁入验收](plans/rxdb-import-verification.md)。
 
 最小同步已消费本仓 Supabase adapter、history 与 sync plugin，产品绑定、DTO/RLS 和双独立副本已通过[本地产品验收](plans/local-delivery-verification.md)；本地通过不代表正式服务已上线。原仓基线和依赖版本见[导入清单](plans/source-import.json)，不再以同级仓库软链接或另装 0.0.26 作为构建前置。
 

@@ -310,15 +310,15 @@ describe('VersionManager 对协作模块的编排契约', () => {
     expect(doubles.history.resetPullableCount).toHaveBeenCalledOnce();
   });
 
-  it('filters local events and forwards only numeric RxDBChange ids', async () => {
+  it('filters local events and forwards only numeric AiaoRxChange ids', async () => {
     const { manager, addEventListener } = createHarness();
     manager.init();
     const listener = getLocalCreateListener(addEventListener);
 
     listener({
       entities: [
-        { namespace: 'rxdb', entity: 'RxDBChange', id: 41 },
-        { namespace: 'rxdb', entity: 'RxDBChange', id: 'not-numeric' },
+        { namespace: 'rx', entity: 'AiaoRxChange', id: 41 },
+        { namespace: 'rx', entity: 'AiaoRxChange', id: 'not-numeric' },
         { namespace: 'public', entity: 'Todo', id: 42 }
       ]
     });
@@ -330,7 +330,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
     expect(doubles.history.resetSyncCleared).toHaveBeenCalledWith([41]);
 
     doubles.history.isExecutingUndoRedo.mockReturnValue(true);
-    listener({ entities: [{ namespace: 'rxdb', entity: 'RxDBChange', id: 44 }] });
+    listener({ entities: [{ namespace: 'rx', entity: 'AiaoRxChange', id: 44 }] });
 
     expect(doubles.history.invalidateRedoStack).toHaveBeenCalledOnce();
     expect(doubles.history.resetSyncCleared).toHaveBeenCalledOnce();
@@ -345,7 +345,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
     const listener = getLocalCreateListener(addEventListener);
 
     listener({
-      entities: [{ namespace: 'rxdb', entity: 'RxDBChange', id: 51, patch: { id: 51, branchId: 'feature' } }]
+      entities: [{ namespace: 'rx', entity: 'AiaoRxChange', id: 51, patch: { id: 51, branchId: 'feature' } }]
     });
     await flushDetachedTask();
 
@@ -354,8 +354,8 @@ describe('VersionManager 对协作模块的编排契约', () => {
 
     listener({
       entities: [
-        { namespace: 'rxdb', entity: 'RxDBChange', id: 52, patch: { id: 52, branchId: 'feature' } },
-        { namespace: 'rxdb', entity: 'RxDBChange', id: 53, patch: { id: 53, branchId: 'main' } }
+        { namespace: 'rx', entity: 'AiaoRxChange', id: 52, patch: { id: 52, branchId: 'feature' } },
+        { namespace: 'rx', entity: 'AiaoRxChange', id: 53, patch: { id: 53, branchId: 'main' } }
       ]
     });
     await flushDetachedTask();
@@ -371,7 +371,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
     const listener = getLocalCreateListener(addEventListener);
 
     listener({
-      entities: [{ namespace: 'rxdb', entity: 'RxDBChange', id: 61, patch: { id: 61, branchId: 'feature' } }]
+      entities: [{ namespace: 'rx', entity: 'AiaoRxChange', id: 61, patch: { id: 61, branchId: 'feature' } }]
     });
     await flushDetachedTask();
 
@@ -389,8 +389,8 @@ describe('VersionManager 对协作模块的编排契约', () => {
     manager.init();
     const listener = getLocalCreateListener(addEventListener);
 
-    listener({ entities: [{ namespace: 'rxdb', entity: 'RxDBChange', id: 1 }] });
-    listener({ entities: [{ namespace: 'rxdb', entity: 'RxDBChange', id: 2 }] });
+    listener({ entities: [{ namespace: 'rx', entity: 'AiaoRxChange', id: 1 }] });
+    listener({ entities: [{ namespace: 'rx', entity: 'AiaoRxChange', id: 2 }] });
     await flushDetachedTask();
 
     expect(doubles.detachedError.isIgnorable).toHaveBeenCalledWith(shutdownError);

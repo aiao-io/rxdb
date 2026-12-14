@@ -10,11 +10,11 @@
  * `@Entity` 装饰的实体类把 `save()` / `remove()` / `.get()` 绑在全局实体注册表上，同一进程里
  * 两个 `AiaoRx` 实例同时声明同一个实体会报错（`update-push-semantics.spec.ts` 里也有这条注释）。
  * A 的角色是「已经把数据推上去的另一个用户」，只用一个裸 `supabase-js` 会话直接写
- * `rls_todos`（命中 `rxdb_log_change_trigger`，自动落一条 `rxdb_change`，等价于 A 真的推送过），
+ * `rls_todos`（命中 `rx_log_change_trigger`，自动落一条 `rx_change`，等价于 A 真的推送过），
  * 不需要也不能有自己的 `AiaoRx`/`RlsTodo` 实例。
  *
  * AC#13（不可归类 SQLSTATE 整批失败）额外用了 `rls_unique_probe` 夹具表 / `UniqueProbe`
- * 实体：`rls_todos` 的 INSERT/UPDATE 都经 `rxdb_batch_upsert` 的 `ON CONFLICT (id) DO
+ * 实体：`rls_todos` 的 INSERT/UPDATE 都经 `rx_batch_upsert` 的 `ON CONFLICT (id) DO
  * UPDATE`，同 id 重复插入天然幂等，造不出真正的 23505；`rls_unique_probe.uniqueSlug` 带独立
  * 于 `id` 的 UNIQUE 约束，才能撞出 `ON CONFLICT (id)` 盖不住的唯一键冲突。
  *
@@ -78,7 +78,7 @@ class RlsTodo extends EntityBase {
  * AC#13 专用夹具实体：对应 `rls_unique_probe`（`uniqueSlug` 列带独立于 `id` 的 UNIQUE 约束）。
  *
  * @remarks
- * 不能复用 `RlsTodo`/`rls_todos` 来制造 23505——INSERT/UPDATE 都委托给 `rxdb_batch_upsert`，
+ * 不能复用 `RlsTodo`/`rls_todos` 来制造 23505——INSERT/UPDATE 都委托给 `rx_batch_upsert`，
  * 它对主键 `id` 走 `ON CONFLICT (id) DO UPDATE`，同 `id` 重复插入天然幂等（AC#15 依赖的正是
  * 这个行为），永远不会因为 `id` 冲突抛 23505。必须有一列独立于 `id` 的 UNIQUE 约束，插入两个
  * 不同 `id` 但相同该列取值的行，才会撞上 `ON CONFLICT (id)` 盖不住的唯一键冲突。
@@ -111,7 +111,7 @@ async function signUpRandomUser(): Promise<{ client: SupabaseClient; userId: str
 
 /**
  * 模拟「另一个用户已经把这行推上去了」：直接写 `rls_todos`，命中
- * `rxdb_log_change_trigger` 自动落一条 `rxdb_change`（INSERT），等价于一次真实推送的结果。
+ * `rx_log_change_trigger` 自动落一条 `rx_change`（INSERT），等价于一次真实推送的结果。
  */
 async function insertAsExistingRemoteRow(
   client: SupabaseClient,
@@ -340,7 +340,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被�
       // rls_unique_probe.uniqueSlug 带独立于 id 的 UNIQUE 约束（见该实体类上的 @remarks）。
       // 先插入一行占住某个 slug（真实 applied），再用不同 id、相同 slug 的第二行去撞，
       // 这条唯一键冲突不在 42501 / RX001 / 23503 的可归类清单内，按 T043 的
-      // 「其它码不捕获」原样向上抛（contracts/rxdb-mutations-receipts.md §5-6）。
+      // 「其它码不捕获」原样向上抛（contracts/rx-mutations-receipts.md §5-6）。
       const slug = `ac13-${crypto.randomUUID()}`;
       const seedId = crypto.randomUUID();
       const seedChange: IAiaoRxChange = {

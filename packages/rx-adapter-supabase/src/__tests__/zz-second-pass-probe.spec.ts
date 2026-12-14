@@ -249,7 +249,7 @@ describe('second pass probes', () => {
 
     const changes = await adapter.pullChanges(0, 100, ['Todo'], filter as never);
 
-    expect(rpc).toHaveBeenCalledWith('rxdb_pull_changes', {
+    expect(rpc).toHaveBeenCalledWith('rx_pull_changes', {
       p_since_id: 0,
       p_limit: 100,
       p_namespace: 'public',

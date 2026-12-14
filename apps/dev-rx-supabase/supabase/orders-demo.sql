@@ -4,7 +4,7 @@
 -- 阶段 A：客户 1—n 订单 1—n 订单项。删客户级联删订单，删订单级联删订单项。
 -- 阶段 B：订单项 n—n 分类，中间表 "DemoCategory_DemoOrderItem" 按 US-228 的契约建表。
 -- 阶段 C：客户 1—1 证件，两边互相持有外键（US-038）：客户的 "idCardId" 可空、删证件时置空；证件的 "ownerId" 非空、
--- 删客户时一并删掉。两条外键都不是 DEFERRABLE：同批新建的一对由 rxdb_mutations 先把 "idCardId" 写空、同一事务里再补写。
+-- 删客户时一并删掉。两条外键都不是 DEFERRABLE：同批新建的一对由 rx_mutations 先把 "idCardId" 写空、同一事务里再补写。
 -- 全部表都登记同步（未分区日志）。实体在 apps/dev-rx-supabase/src/app/orders/order-entities.ts，本地声明同样的删除动作。
 --
 -- 已登录身份共享全部行：Alice 与 Bob 读写同一批订单，演示的是外键关系的推拉，不是按身份授权（那一套见 catalog-demo.sql）。
@@ -163,9 +163,9 @@ REVOKE ALL ON public."DemoCategory_DemoOrderItem" FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public."DemoCategory_DemoOrderItem" TO authenticated;
 
 -- 登记同步：装上同步触发器与 updatedAt 触发器，推送被外键拒绝时 dependsOn 才能指回父实体
-SELECT public.rxdb_enable_sync_for_table('demo_customers', 'public', 'DemoCustomer');
-SELECT public.rxdb_enable_sync_for_table('demo_orders', 'public', 'DemoOrder');
-SELECT public.rxdb_enable_sync_for_table('demo_order_items', 'public', 'DemoOrderItem');
-SELECT public.rxdb_enable_sync_for_table('demo_categories', 'public', 'DemoCategory');
-SELECT public.rxdb_enable_sync_for_table('demo_id_cards', 'public', 'DemoIdCard');
-SELECT public.rxdb_enable_sync_for_table('DemoCategory_DemoOrderItem', 'public', 'DemoCategory_DemoOrderItem');
+SELECT public.rx_enable_sync_for_table('demo_customers', 'public', 'DemoCustomer');
+SELECT public.rx_enable_sync_for_table('demo_orders', 'public', 'DemoOrder');
+SELECT public.rx_enable_sync_for_table('demo_order_items', 'public', 'DemoOrderItem');
+SELECT public.rx_enable_sync_for_table('demo_categories', 'public', 'DemoCategory');
+SELECT public.rx_enable_sync_for_table('demo_id_cards', 'public', 'DemoIdCard');
+SELECT public.rx_enable_sync_for_table('DemoCategory_DemoOrderItem', 'public', 'DemoCategory_DemoOrderItem');

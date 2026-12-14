@@ -191,7 +191,7 @@ const rowOf = async (
 /** 变更日志的行数：被拒的写不能留下待推修改 */
 const changeCount = async ({ adapter }: Database): Promise<number> => {
   const result = await adapter.internalQuery<{ count: number }>(
-    `SELECT count(*)::int AS "count" FROM "rxdb"."rxdb_change"`
+    `SELECT count(*)::int AS "count" FROM "rx"."rx_change"`
   );
   return result.rows[0].count;
 };

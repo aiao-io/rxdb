@@ -1,13 +1,13 @@
 /**
- * @fileoverview 四个挂载点共用的捕获执行体：把一次写原语产生的 `rxdb_change` 折成工作树单元。
+ * @fileoverview 四个挂载点共用的捕获执行体：把一次写原语产生的 `rx_change` 折成工作树单元。
  *
  * @remarks
  * **捕获的数据源是变更日志，不是实体对象。** 写原语拿到的是实体实例或 SQL action，两者都不知道
- * 「这次写实际改了哪几列」——那个答案只有触发器写下的 `rxdb_change.patch` 有。从实体对象反推的话，
+ * 「这次写实际改了哪几列」——那个答案只有触发器写下的 `rx_change.patch` 有。从实体对象反推的话，
  * 未改动的列会一起进 patch，`diff()` 于是把「保存了一次」显示成「整行都变了」。
  *
  * **`sourceChangeId` 只是诊断线索。** 单元自带 `patch` / `inversePatch` 的独立完整副本
- * （data-model.md §2.7），因为 `rxdb_change` 会被删分支级联、压缩合并、回滚标记清理拿走——
+ * （data-model.md §2.7），因为 `rx_change` 会被删分支级联、压缩合并、回滚标记清理拿走——
  * 冷重放要是去 join 它，重放结果就依赖一张随时会被清的表。
  *
  * **捕获与业务写同事务**（adapter-contract.md §5）：本模块的每个入口都收一个
@@ -32,7 +32,7 @@ import type {
 import { captureCrudWrite } from './write-entry.js';
 
 /**
- * 捕获需要的 `rxdb_change` 列
+ * 捕获需要的 `rx_change` 列
  *
  * @remarks
  * 刻意不收 `AiaoRxChange` 实体实例：`switchBranch` / `mergeChanges` 两个挂载点手上是还没落库的
@@ -40,7 +40,7 @@ import { captureCrudWrite } from './write-entry.js';
  * 就多一个「单元里为什么有这个字段」要回答。
  */
 export interface ChangeCaptureSource {
-  /** `rxdb_change.id`；尚未落库的变更传 `null` */
+  /** `rx_change.id`；尚未落库的变更传 `null` */
   readonly id: number | null;
   /** 变更种类，来自 `IAiaoRxChange.type` */
   readonly type: 'INSERT' | 'UPDATE' | 'DELETE';
@@ -57,7 +57,7 @@ export interface ChangeCaptureSource {
   /** 逆向补丁 */
   readonly inversePatch: Record<string, unknown> | null;
   /**
-   * 变更记在哪条分支名下，来自 `rxdb_change.branchId`；从 actions 里拼出来、还没落库的变更没有
+   * 变更记在哪条分支名下，来自 `rx_change.branchId`；从 actions 里拼出来、还没落库的变更没有
    *
    * @remarks
    * 捕获拿它核对「这条变更确实记在本实例的当前分支上」（US-314 B1.4）。
@@ -65,7 +65,7 @@ export interface ChangeCaptureSource {
   readonly branchId?: string;
 }
 
-/** `rxdb_change.type` 到工作树单元操作的映射。 */
+/** `rx_change.type` 到工作树单元操作的映射。 */
 const OPERATION_OF: Readonly<Record<ChangeCaptureSource['type'], WorkingTreeEntryOperation>> = {
   INSERT: 'insert',
   UPDATE: 'update',
@@ -474,7 +474,7 @@ const createBatchPort = (context: BatchPortContext): WorkingTreeCapturePort => {
     },
 
     // 不收 `entryCountDelta`：同一份增量紧接着就由 `bumpWorkingTreeRevision` 加进
-    // `rxdb_working_tree_state.entryCount`（`captureCrudWrite` 里两句挨着调）。这里再加一次，
+    // `rx_working_tree_state.entryCount`（`captureCrudWrite` 里两句挨着调）。这里再加一次，
     // 计数就是实际条目数的两倍——而它是 `status()` 判「有没有未提交变更」的那一列。
     async persistEntry(row: WorkingTreeEntryRow | undefined): Promise<void> {
       const repository = executor.getRepository(WorkingTreeEntry);

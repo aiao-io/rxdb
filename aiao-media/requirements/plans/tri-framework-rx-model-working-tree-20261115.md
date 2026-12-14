@@ -15,7 +15,7 @@
 | Entity Detail         | ✅ `EntityDetailComponent` | ✅ `EntityDetail` | ✅ `EntityDetail` | 框架组件命名按平台约定变化          |
 | Entity Dialog         | ✅                         | ✅                | ✅                | 三端均导出                          |
 | Entity Form           | ✅ `EntityFormComponent`   | ✅ `EntityForm`   | ✅ `EntityForm`   | 框架组件命名按平台约定变化          |
-| Entity List           | ✅ `EntityListComponent`   | ✅ `EntityList`   | ✅ `EntityList`   | Angular 页面使用 `rxdb-entity-list` |
+| Entity List           | ✅ `EntityListComponent`   | ✅ `EntityList`   | ✅ `EntityList`   | Angular 页面使用 `rx-entity-list` |
 | Entity Table          | ✅                         | ✅                | ✅                | 三端均导出                          |
 | Query Builder         | ✅                         | ✅                | ✅                | 三端均导出                          |
 | `useWorkingTree`      | ✅                         | ✅                | ✅                | 三端统一入口名，返回平台资源        |

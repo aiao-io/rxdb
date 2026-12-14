@@ -10,7 +10,7 @@ const changed = (postgres: boolean): string =>
 
 const sqliteMaintenance = (sql: ReachSql): string[] => {
   const table = sql.dialect.table('bom_line_occurrence');
-  const remove = `SELECT RAISE(ABORT, 'rxdb:bom_cycle:depth_limit') WHERE EXISTS (${deletionDepthExceededSql(sql)}); ${deleteReachSql(sql)}`;
+  const remove = `SELECT RAISE(ABORT, 'rx:bom_cycle:depth_limit') WHERE EXISTS (${deletionDepthExceededSql(sql)}); ${deleteReachSql(sql)}`;
   return [
     ...sqliteTrigger(table, 'bom_reach_insert', 'AFTER INSERT', insertReachSql(sql), `NEW."flowDirection" = 'consume'`),
     ...sqliteTrigger(table, 'bom_reach_delete', 'AFTER DELETE', remove, `OLD."flowDirection" = 'consume'`),
@@ -28,7 +28,7 @@ const pgMaintenance = (sql: ReachSql): string[] => {
   const occurrence = getEntityMetadata(BomLineOccurrence);
   const body = `  IF TG_OP = 'UPDATE' AND NOT (${changed(true)}) THEN RETURN NEW; END IF;
   IF TG_OP <> 'INSERT' THEN
-    IF EXISTS (${deletionDepthExceededSql(sql)}) THEN RAISE EXCEPTION 'rxdb:bom_cycle:depth_limit'; END IF;
+    IF EXISTS (${deletionDepthExceededSql(sql)}) THEN RAISE EXCEPTION 'rx:bom_cycle:depth_limit'; END IF;
     ${deleteReachSql(sql)}
   END IF;
   IF TG_OP <> 'DELETE' THEN ${insertReachSql(sql)} END IF;`;

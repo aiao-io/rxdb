@@ -270,7 +270,7 @@ describe('createTauriHostTransport', () => {
    * `error.code === 'host_unavailable'` 分支永远走不到。
    */
   it('turns an invoke rejection into host_unavailable and keeps the original cause', async () => {
-    const failure = new Error('Command rxdb_desktop_request not found');
+    const failure = new Error('Command rx_desktop_request not found');
     const invoke = vi.fn().mockRejectedValue(failure);
     const transport = createTauriHostTransport({ invoke, listen: createListen().listen, target: 'main' });
 

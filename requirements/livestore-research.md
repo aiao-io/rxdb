@@ -176,7 +176,7 @@ RFC 只是提案通道，接受后并入对应节点；文档站从这棵树派�
 const now = new Date().toISOString();
 ```
 
-服务端 [`rxdb_insert_changes`](../docker/sql/04-rx-utils-functions.sql) 原样落库、拉取时原样读回，[`LWWConflictResolver`](../packages/rx/src/sync-contract/LWWConflictResolver.ts)
+服务端 [`rx_insert_changes`](../docker/sql/04-rx-utils-functions.sql) 原样落库、拉取时原样读回，[`LWWConflictResolver`](../packages/rx/src/sync-contract/LWWConflictResolver.ts)
 于是在比较「本机的写入时刻」与「另一台设备的推送时刻」：两个时钟、两种语义。
 
 **推断**（未跑用例）：离线较久的设备推送时，可能凭推送时间覆盖别人更晚的编辑；
@@ -204,7 +204,7 @@ B 拉取后被判负，title 变成 A 那条更早的编辑。owner 选第二项
 
 **源码实证**：拉取游标是远端 change id。[`pullChanges`](../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts) 注明「使用 id 而非 createdAt 作为游标」，
 [`RepositorySyncStatus`](../packages/rx-plugin-sync/src/get-repository-sync-status.ts) 保存 `lastPullRemoteChangeId`；
-远端 `rxdb_change.id` 是 `serial`（[系统表](../docker/sql/01-rx-system-tables.sql)）。
+远端 `rx_change.id` 是 `serial`（[系统表](../docker/sql/01-rx-system-tables.sql)）。
 
 **推断**（未跑用例）：远端库重建后 id 从头计数，旧客户端的游标可能大于新库的全部 id，拉取静默返回空，本地也看不到错误。
 
@@ -213,7 +213,7 @@ B 拉取后被判负，title 变成 A 那条更早的编辑。owner 选第二项
 
 **结果**：推断成立。旧客户端的游标越过远端全部 id 后，拉取返回 `pulled: 0`、推送照常执行，没有任何错误。按 owner 的选择实现：
 
-- 远端：单行表 `rxdb_backend` 与 `rxdb_backend_id()`；库重建时随表重建换新值，`TRUNCATE rxdb_change` 时由触发器换新值；生产权限收回客户端写权限；
+- 远端：单行表 `rx_backend` 与 `rx_backend_id()`；库重建时随表重建换新值，`TRUNCATE rx_change` 时由触发器换新值；生产权限收回客户端写权限；
 - 本地：`AiaoRxSync.remoteBackendId`，系统 schema 8 → 9；交换数据的入口先比对，旧记录就地绑定，新记录创建时带上已核实的身份；
   拉回的每一轮与推送回执落库之前再比对一次，分支物化把身份与截止 id 一起冻进意图（首次物化时本地还没有同步记录）；
 - 不匹配：停止同步，抛 `RemoteBackendMismatchError` 并写进 `SyncState.lastError`，本地数据不动；应用显式调 `syncManager.rebindRemoteBackend()`，

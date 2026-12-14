@@ -73,7 +73,7 @@ const insertLateTodo = async (adapter: AiaoRxAdapterPGlite, title: string): Prom
 
 const readChangeBranchIds = async (adapter: AiaoRxAdapterPGlite, id: string): Promise<string[]> => {
   const result = await adapter.internalQuery<{ branchId: string }>(
-    `SELECT "branchId" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1`,
+    `SELECT "branchId" FROM "rx"."rx_change" WHERE "entityId" = $1`,
     [encodeAiaoRxChangeEntityId(id)]
   );
   return result.rows.map(row => row.branchId);
@@ -89,7 +89,7 @@ describe('createTables 补建的表，变更触发器挂在哪条分支上', () 
     await adapter.createTables([PglLateTodo]);
 
     // 断言落在**触发器自己写下的那一格**上，而不是触发器 DDL 的文本：这条链路的故障形态是
-    // 「变更被记到一条当前并不在的分支名下」，只有读回 rxdb_change 才能证伪它。
+    // 「变更被记到一条当前并不在的分支名下」，只有读回 rx_change 才能证伪它。
     // PG 侧没有 sqlite 那样的每事务自愈（`#run_transaction` → `switch_transaction_id`），
     // 触发器只在建表 / `switch_branch` / 系统迁移三处重建，这里错了就一直错到下次切分支。
     expect(await readChangeBranchIds(adapter, await insertLateTodo(adapter, 'on feature'))).toEqual([branchId]);
@@ -103,10 +103,10 @@ describe('createTables 补建的表，变更触发器挂在哪条分支上', () 
     expect(await readChangeBranchIds(adapter, await insertLateTodo(adapter, 'on main'))).toEqual([MAIN_BRANCH_ID]);
   });
 
-  it('连 rxdb_branch 都还没有的旧库上，补建照样要能跑完', async () => {
-    // `system-schema-migration.spec.ts` 里那条升级用例正是这个形态：只有 rxdb_migration 与
-    // rxdb_change 两张表；日志列按当前模式准备，只验证分支表缺失。补建时去读当前分支
-    // 必须先问「读得到吗」——直接读就是在这里报 `relation "rx"."rxdb_branch" does not exist`，
+  it('连 rx_branch 都还没有的旧库上，补建照样要能跑完', async () => {
+    // `system-schema-migration.spec.ts` 里那条升级用例正是这个形态：只有 rx_migration 与
+    // rx_change 两张表；日志列按当前模式准备，只验证分支表缺失。补建时去读当前分支
+    // 必须先问「读得到吗」——直接读就是在这里报 `relation "rx"."rx_branch" does not exist`，
     // 把一条本来能跑完的升级路径堵死在建表上。
     const rx = {
       config: { dbName: `pglite-late-table-legacy-${++databaseIndex}`, entities: [AiaoRxChange, AiaoRxMigration] },
@@ -118,9 +118,9 @@ describe('createTables 补建的表，变更触发器挂在哪条分支上', () 
     const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
     adapters.add(adapter);
     await adapter.connect();
-    await adapter.internalQuery('CREATE SCHEMA IF NOT EXISTS "rxdb"');
+    await adapter.internalQuery('CREATE SCHEMA IF NOT EXISTS "rx"');
     await adapter.internalQuery(`
-      CREATE TABLE "rxdb"."rxdb_change" (
+      CREATE TABLE "rx"."rx_change" (
         "id" serial PRIMARY KEY,
         "type" varchar NOT NULL,
         "namespace" varchar NOT NULL,

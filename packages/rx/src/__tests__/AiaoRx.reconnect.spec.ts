@@ -17,7 +17,7 @@ let databaseSequence = 0;
 const createDatabase = (created: IAiaoRxAdapter[] = []): AiaoRx => {
   databaseSequence += 1;
   const database = new AiaoRx({
-    dbName: `rxdb-reconnect-${databaseSequence}`,
+    dbName: `rx-reconnect-${databaseSequence}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -44,7 +44,7 @@ afterEach(async () => {
  * 断连后重连的可用性契约。
  *
  * `#shutdown()` 会销毁插件、versionManager 与网关，却不复位任何初始化状态：
- * `#rxdb_initialized` 仍是 `true`，`#gateway` 仍指向已销毁的实例，事务游标停在断连那一刻。
+ * `#rx_initialized` 仍是 `true`，`#gateway` 仍指向已销毁的实例，事务游标停在断连那一刻。
  * 于是重连时 `init()` 静默早退 —— 得到的是一个「连上了但什么都不工作」的壳。
  */
 describe('AiaoRX 断连后重连', () => {

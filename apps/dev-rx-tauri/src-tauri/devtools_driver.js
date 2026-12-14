@@ -106,10 +106,10 @@
   /**
    * host 未提交写入留在盘上的临时文件后缀。
    *
-   * 与 Rust 侧 `write_begin` 的 `.{write_id}.rxdb-tmp` 一致，且 `list_path` 不过滤点开头的
+   * 与 Rust 侧 `write_begin` 的 `.{write_id}.rx-tmp` 一致，且 `list_path` 不过滤点开头的
    * 名字、`decodePhysicalName` 对它是恒等映射——所以经 `files.list` 就能把它数出来。
    */
-  const TEMP_SUFFIX = '.rxdb-tmp';
+  const TEMP_SUFFIX = '.rx-tmp';
   /** 往返载荷的字节数。 */
   const PAYLOAD_BYTES = 700;
   /**
@@ -144,7 +144,7 @@
   // 键不存在 → 真实档。走查路线只按 `providerSource` 分叉；`snapshotScenario` 只额外消费
   // 一个值——expired 档的时钟推进信号（见 walkSnapshot）。场景与 VFS 强制的其余语义都
   // 已经定型在装配好的 provider 集合上。
-  const tierConfig = window.__aiaoRxdbDevToolsDriverConfig__;
+  const tierConfig = window.__aiaoRxDevToolsDriverConfig__;
   const providerSource =
     tierConfig && typeof tierConfig.providerSource === 'string' ? tierConfig.providerSource : 'real';
   const snapshotScenario =
@@ -730,7 +730,7 @@
    * `transfer.ts` 的 `cancel()` 与 `complete()` 不同——**它不等 `entry.writes`**。而
    * `deferredSink.discard()` 在句柄还没开出来时是空操作（`await opened?.discard()`）。
    * 于是「CHUNK 紧跟着 CANCEL」有一段真实的竞态：取消可能赶在 host 建出临时文件之前跑完，
-   * 那次写入随后照样落地，留下一个再没人会去清的 `.rxdb-tmp`。
+   * 那次写入随后照样落地，留下一个再没人会去清的 `.rx-tmp`。
    *
    * 先等它**出现**把这段竞态消掉：临时文件既然已经在盘上，host 的 `write_begin` 就已经答过，
    * 而同一条 IPC 通道保序——那条应答一定早于我这次 `files.list` 的应答回到页面，
@@ -953,7 +953,7 @@
     // 冲突缺陷从这条用例底下溜过去。删除的结果刻意不看——只读档下它本来就会被拒。
     //
     // 这一步在**同一个进程里**不会再撞上自己：回收之后重开的调试窗口不再带驱动
-    // （见 `lib.rs` 的 `rxdb_devtools_recycle_window`），一个进程因此只跑一代，而这一代
+    // （见 `lib.rs` 的 `rx_devtools_recycle_window`），一个进程因此只跑一代，而这一代
     // 整个跑在 `waitForNative()` 的等待里——回收、刷新、退出都插不进删与建之间。
     // 那条缝曾经是真的：它让盘上没有目录而报告里写着 `createDirectory: 'ok'`。
     await request('files', 'delete', { path: KEPT_DIR });
@@ -1092,13 +1092,13 @@
    *
    * 起初这是为了躲开第二代驱动：它的准备步骤会把 `KEPT_DIR` 整个删掉，字节产物放进去的话
    * 随时可能被连目录一起删走。那条竞态现在从源头没了（重开的调试窗口不再带驱动，见
-   * `lib.rs` 的 `rxdb_devtools_recycle_window`），但落点仍留在根上：`KEPT_DIR` **存在与否**
+   * `lib.rs` 的 `rx_devtools_recycle_window`），但落点仍留在根上：`KEPT_DIR` **存在与否**
    * 本身就是 AC#15 的判据，往它里面写东西等于给那条判据缠上「而且里面有什么」这层
    * 与它无关的耦合。
    *
    * # 取消为什么排在两次成功上传之前
    *
-   * 它要盯着存储根里的 `.rxdb-tmp` 出现再消失，而并发的提交会在同一个目录里造出同后缀的
+   * 它要盯着存储根里的 `.rx-tmp` 出现再消失，而并发的提交会在同一个目录里造出同后缀的
    * 临时产物——排在后面的话判据会被别人的临时文件污染。
    */
   async function driveBytes() {

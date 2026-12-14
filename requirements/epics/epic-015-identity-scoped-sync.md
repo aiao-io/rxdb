@@ -14,7 +14,7 @@ owner: jimmy
 
 ## 为什么单列一个 Epic
 
-[US-225](../stories/adapter/US-225-supabase-sync-protocol-access-baseline.md) 收口 anon 与分支写入之后，Supabase 日志同步已经支持按 `rxdb_caller_buckets()` 隔离带 bucket 的日志与实时通知，但未分区旧日志仍对全部 authenticated 可读。`SyncType.Filter` 的过滤条件由客户端传、不构成授权，账号切换后的本机数据清理、按行不可见即不存在、完整三端身份绑定仍需按身份授权方案继续推进，不属于 epic-004 的单点加固，也不属于 epic-006 / epic-014 的提交图能力。
+[US-225](../stories/adapter/US-225-supabase-sync-protocol-access-baseline.md) 收口 anon 与分支写入之后，Supabase 日志同步已经支持按 `rx_caller_buckets()` 隔离带 bucket 的日志与实时通知，但未分区旧日志仍对全部 authenticated 可读。`SyncType.Filter` 的过滤条件由客户端传、不构成授权，账号切换后的本机数据清理、按行不可见即不存在、完整三端身份绑定仍需按身份授权方案继续推进，不属于 epic-004 的单点加固，也不属于 epic-006 / epic-014 的提交图能力。
 
 ## 立项
 
@@ -29,14 +29,14 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 - **读授权按分区裁决。** 数据按授权边界分区（公开区、每个租户或团队一个区，需要时每人一个区）。区由服务端算（业务表的生成列），谁能读哪些区由 RLS 裁决。owner 确认权限是租户、团队、项目这类分区式的，且登录用户需要离线可用、可写的完整同步。
 - **授权与筛选分开。** 实体同步规则（`remote.filter()`）只在能读的区里挑行，客户端改规则扩大不了授权。
 - **正文由业务表裁决。** 分区日志只记哪个区的哪一行变了，不存行内容；正文在拉取时按调用者身份从业务表读，业务表的 RLS 与列权限照常生效。依据见 [US-033 的试验记录](../stories/core/US-033-bucket-log-spike.md)。
-- **权限沿用成员现有的六项权限。** 六项是 admin-template 协作模型的 `read / edit / comment / review / merge / manage`（`git show origin/admin-template:rxdb-admin-template/packages/collaboration/src/model.ts`）。行级策略直接读成员权限：read 对应 SELECT，edit 对应增删改。不引入 GitHub 式 read / write / maintain / admin 四级角色。
-- **租户内分管理员与员工。** 管理员 = `read + edit + manage`，员工 = `read`，是权限集合的两个预设，不是固定角色。权限存在成员表，不放 JWT；写策略、远端变更历史的可见性与 `rxdb_caller_grants()` 出自同一个成员权限函数。员工看不到远端变更历史；员工能看到成本价，因为列权限按数据库角色授予，分不出员工与管理员（[US-234](../stories/adapter/US-234-supabase-tenant-member-permissions.md)）。
+- **权限沿用成员现有的六项权限。** 六项是 admin-template 协作模型的 `read / edit / comment / review / merge / manage`（`git show origin/admin-template:rx-admin-template/packages/collaboration/src/model.ts`）。行级策略直接读成员权限：read 对应 SELECT，edit 对应增删改。不引入 GitHub 式 read / write / maintain / admin 四级角色。
+- **租户内分管理员与员工。** 管理员 = `read + edit + manage`，员工 = `read`，是权限集合的两个预设，不是固定角色。权限存在成员表，不放 JWT；写策略、远端变更历史的可见性与 `rx_caller_grants()` 出自同一个成员权限函数。员工看不到远端变更历史；员工能看到成本价，因为列权限按数据库角色授予，分不出员工与管理员（[US-234](../stories/adapter/US-234-supabase-tenant-member-permissions.md)）。
 - **本地按作用域判定只是快速失败。** 实体声明行的作用域与增删改所需的权限，越权在本地公开写入口当场拒绝，三端界面按行显隐；安全边界仍只在 RLS（[US-029](../stories/core/US-029-rbac-owner-role-permission.md)）。
 - **公开数据给 anon，不靠匿名账号。** 公开区对 anon 可读，未登录用户直接以 anon 身份同步；匿名登录只留给演示推送一类场景。
 
 ### 同步协议
 
-- **分区日志与旧日志同表、按区隔离。** 分区实体的变更照样记进 `rxdb_change`，带上 `bucket` 列；读取与实时频道按 `rxdb_caller_buckets()` 放行，未分区的旧日志保持 [US-225](../stories/adapter/US-225-supabase-sync-protocol-access-baseline.md) 的授权。试验时定的是单独成表，实现改成了加列，以 [US-033](../stories/core/US-033-identity-scoped-read-sync.md) 与参考 SQL 为准。
+- **分区日志与旧日志同表、按区隔离。** 分区实体的变更照样记进 `rx_change`，带上 `bucket` 列；读取与实时频道按 `rx_caller_buckets()` 放行，未分区的旧日志保持 [US-225](../stories/adapter/US-225-supabase-sync-protocol-access-baseline.md) 的授权。试验时定的是单独成表，实现改成了加列，以 [US-033](../stories/core/US-033-identity-scoped-read-sync.md) 与参考 SQL 为准。
 - **变更历史与同步日志分开。** 同步日志（含分区日志）不带正文的规则不变；完整前后快照、操作者与来源只进独立的历史表，覆盖所有登记同步的表，只对当前能编辑该行的成员经受控 RPC 按列权限开放（[US-229](../stories/adapter/US-229-supabase-change-history.md)）。
 - **一行换区时旧区只记移除。** 换租户、公开改私有时，旧区的成员只收到「移除」，新区收到一条写入。
 - **公开数据也走分区同步，按实体同步规则只取一部分。** 登录用户与 anon 都能订阅公开区，但只同步实体规则选中的行（例如关注的分类、近期的、收藏的），这部分离线可用；不做公开数据的全量下载。
@@ -108,7 +108,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 
 | 论断                             | 证据                                                                                                                                                                      |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 日志拉取不经业务表 RLS           | [`rxdb_pull_changes`](../../docker/sql/02-rx-sync-functions.sql) 读的是 `rxdb_change` 本身，业务表的策略管不到日志里的 `beforeData` / `afterData`                         |
+| 日志拉取不经业务表 RLS           | [`rx_pull_changes`](../../docker/sql/02-rx-sync-functions.sql) 读的是 `rx_change` 本身，业务表的策略管不到日志里的 `beforeData` / `afterData`                         |
 | filter 只缩小范围，不是授权      | 同一函数的 `p_filter` 由客户端传、可以不传；`OR NOT change."snapshotComplete"` 让快照不完整的日志直接放行                                                                 |
 | 失去读权限的行留在本机           | 增量拉取只写入新变更，没有「此行对你已不可见」的移除信号                                                                                                                  |
 | 游标不分身份                     | [`sync-record-utils.ts`](../../packages/rx/src/sync-contract/sync-record-utils.ts) 的 ``const syncId = `${namespace}:${entity}:${branchId}`;``                            |

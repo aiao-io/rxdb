@@ -297,9 +297,9 @@ describe('generator_entity_js_file', () => {
   });
 
   it('serializes template interpolation payloads as inert metadata strings', async () => {
-    const payload = '${globalThis.__rxdbGeneratorInjected = true}';
-    const globalState = globalThis as typeof globalThis & { __rxdbGeneratorInjected?: boolean };
-    delete globalState.__rxdbGeneratorInjected;
+    const payload = '${globalThis.__rxGeneratorInjected = true}';
+    const globalState = globalThis as typeof globalThis & { __rxGeneratorInjected?: boolean };
+    delete globalState.__rxGeneratorInjected;
 
     const generator = new AiaoRxClientGenerator();
     generator.addEntity({
@@ -336,7 +336,7 @@ describe('generator_entity_js_file', () => {
       };
     };
 
-    expect(globalState.__rxdbGeneratorInjected).toBeUndefined();
+    expect(globalState.__rxGeneratorInjected).toBeUndefined();
     expect(module.capturedMetadata.displayName).toBe(payload);
     expect(module.capturedMetadata.features['x.y']).toBe(payload);
   });

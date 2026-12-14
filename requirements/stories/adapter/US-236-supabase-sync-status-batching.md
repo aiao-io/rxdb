@@ -34,9 +34,9 @@ INVEST 检查清单:
 | 阶段         | 请求数 | 内容                                                                                                                            |
 | ------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | 连接与页面   | 7      | RLS 自检、caller buckets、caller grants、页面自己的查询                                                                         |
-| 待拉数第一轮 | 53     | 17 个仓库逐个串行：`rxdb_backend_id` → `rxdb_entity_sync_info` → `rxdb_change?…limit=1`（分区实体再问 caller buckets 与快照点） |
+| 待拉数第一轮 | 53     | 17 个仓库逐个串行：`rx_backend_id` → `rx_entity_sync_info` → `rx_change?…limit=1`（分区实体再问 caller buckets 与快照点） |
 | 待拉数第二轮 | 53     | 原样再来一遍                                                                                                                    |
-| 点拉取       | 26     | 16 个并发的 `rxdb_entity_sync_info`、一个批量日志查询、分区拉取                                                                 |
+| 点拉取       | 26     | 16 个并发的 `rx_entity_sync_info`、一个批量日志查询、分区拉取                                                                 |
 
 四个原因叠在一起：
 
@@ -51,7 +51,7 @@ INVEST 检查清单:
 
 ### In Scope
 
-- 参考 SQL 加两个批量函数：`rxdb_entity_sync_infos(p_entities)` 一次答完多个实体的登记信息，`rxdb_pending_change_counts(p_probes, p_branch_ids)` 一次数清多个仓库的待拉数；生产权限脚本授权，SQL 回归覆盖 anon 与 authenticated。
+- 参考 SQL 加两个批量函数：`rx_entity_sync_infos(p_entities)` 一次答完多个实体的登记信息，`rx_pending_change_counts(p_probes, p_branch_ids)` 一次数清多个仓库的待拉数；生产权限脚本授权，SQL 回归覆盖 anon 与 authenticated。
 - Supabase 适配器实现 `getEntitySyncInfos`、`countPendingChanges`；一次建出的一批频道都有了订阅结局才请求一次重算，之后单个频道重新加入时单独请求。
 - 同步插件：状态统计一轮只核一次远端身份、问一次登记信息与可读分区，把要数的拼成探针一次交给远端；适配器不支持批量时逐个问，最多同时问 4 个。
 - `pull()` 一轮只问一次登记信息，按区与按条件拉取的仓库带着答案进逐仓拉取；系统表不进批量拉取。
@@ -69,7 +69,7 @@ INVEST 检查清单:
 
 | #   | 前置条件                                                   | 操作                                        | 预期结果                                                                                                                                             | 状态 |
 | --- | ---------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 登录身份，远端支持批量 RPC                                 | 打开商品页，等 Realtime 订阅上              | 状态统计只有 `rxdb_backend_id`、`rxdb_entity_sync_infos`、`rxdb_caller_buckets`、`rxdb_pending_change_counts` 各一个，不随仓库数增加，只统计一轮     | ✅   |
+| 1   | 登录身份，远端支持批量 RPC                                 | 打开商品页，等 Realtime 订阅上              | 状态统计只有 `rx_backend_id`、`rx_entity_sync_infos`、`rx_caller_buckets`、`rx_pending_change_counts` 各一个，不随仓库数增加，只统计一轮     | ✅   |
 | 2   | 统一频道加两个分区频道                                     | 三个频道依次订阅上；之后一个频道重新加入    | 三个都有结局时请求一次重算；有频道失败时为订阅上的那几个请求一次；都失败不请求；之后重新加入的频道单独请求一次                                       | ✅   |
 | 3   | 未分区、只拉、分区（含快照没拉完、被撤销）、本库推过的仓库 | 一轮批量统计与逐仓 `checkRepositoryUpdates` | 每个仓库的待拉数相同；徽标总数等于各仓库之和                                                                                                         | ✅   |
 | 4   | 系统表跟随库级 `SyncType.Full`                             | 状态统计；`pull()`                          | 状态里照样列出系统表，待拉为 0，不为它们问远端；批量拉取不为它们建同步记录、不进请求                                                                 | ✅   |

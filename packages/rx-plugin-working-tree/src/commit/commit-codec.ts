@@ -50,7 +50,7 @@
  * ## 调用顺序：断言必须跑在算指纹之前
  *
  * `computeCommitContentFingerprint` 会把每个单元的内容（含加密列的值）压进一个 SHA-256。
- * 若先算指纹再校验，一个明文落进加密列的错误提交会在 `rxdb_commit.contentFingerprint`
+ * 若先算指纹再校验，一个明文落进加密列的错误提交会在 `rx_commit.contentFingerprint`
  * 上留下一个对该明文的确证——拿到库但没有密钥的人可以拿它做确认预言机。所以本断言收的是
  * {@link CommitChangeUnitContent}（**不含** `fingerprint`），从签名上就允许在指纹存在之前调用。
  *
@@ -113,7 +113,7 @@ export type CommitEncryptedAtRestReason =
   | 'missing_recognizer';
 
 /**
- * 一行 `rxdb_commit_change_set` 中参与还原的那九列。
+ * 一行 `rx_commit_change_set` 中参与还原的那九列。
  *
  * @remarks
  * 收成 `Pick` 而不是整个 {@link CommitChangeSet}：还原只需要这九列，收窄入参让
@@ -238,7 +238,7 @@ export const assertCommitUnitsEncryptedAtRest = (
 };
 
 /**
- * 把一行 `rxdb_commit_change_set` 还原成变更单元内容。
+ * 把一行 `rx_commit_change_set` 还原成变更单元内容。
  *
  * @param context - 元数据解析上下文；本函数不判定 at-rest，因此不需要判定器
  * @param row - 落库行的九列

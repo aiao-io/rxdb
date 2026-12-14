@@ -206,7 +206,7 @@ for (const backend of BACKENDS) {
         )
       );
       expect(raw.ok).toBe(false);
-      expect(String((raw as { error: Error }).error.message)).toContain('rxdb:bom_decimal_format:componentScrap');
+      expect(String((raw as { error: Error }).error.message)).toContain('rx:bom_decimal_format:componentScrap');
     });
   });
 }

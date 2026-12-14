@@ -115,14 +115,14 @@ describe('AUDIT repro', () => {
     const hook = h.updateHookCallbacks[0];
     if (!hook) throw new Error('no hook');
 
-    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rxdb$rxdb_change', 1n);
+    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rx$rx_change', 1n);
     // 监听器抛错不再从 setTimeout 回调逃逸
     await vi.advanceTimersByTimeAsync(2);
     expect(seen).toEqual([[1n]]);
     expect(consoleError).toHaveBeenCalledTimes(1);
 
     // 新事件到来 -> 重新调度 -> 只派发新事件，1n 已随上一批出队
-    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rxdb$rxdb_change', 2n);
+    hook(SQLiteChangeType.SQLITE_INSERT, 'main', 'rx$rx_change', 2n);
     await vi.advanceTimersByTimeAsync(2);
 
     expect(seen).toEqual([[1n], [2n]]);

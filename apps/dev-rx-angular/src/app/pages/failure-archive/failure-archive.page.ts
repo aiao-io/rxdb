@@ -14,7 +14,7 @@ type ImportState =
  * e2e 失败现场归档的导入页（US-909 阶段 B，AC#7）。
  *
  * @remarks
- * 选择失败用例附件里的 `rxdb-failure-archive` → 读 manifest 显示原库名 →「导入并打开」恢复成同名本地库，写覆盖键后
+ * 选择失败用例附件里的 `rx-failure-archive` → 读 manifest 显示原库名 →「导入并打开」恢复成同名本地库，写覆盖键后
  * 整页重载打开它。状态见 `git show 2e820521:specs/004-us-909-failure-data-archive/data-model.md` §6：`data-phase` 为
  * `idle` / `parsed` / `importing` / `error`。目标里已有同名库时（`target_not_empty` / `target_busy`）提供「打开该库」。
  *

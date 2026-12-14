@@ -55,7 +55,7 @@ pnpm i
 
 ### 集成测试
 
-端到端集成示例已迁入三个独立仓库 [rxdb-todo-react](https://github.com/aiao-io/rx-todo-react) / [rxdb-todo-vue](https://github.com/aiao-io/rx-todo-vue) / [rxdb-todo-angular](https://github.com/aiao-io/rx-todo-angular)，均可在 StackBlitz 一键打开；Taro 微信小程序示例已迁入 [apps/dev-rx-miniprogram](./apps/dev-rx-miniprogram)
+端到端集成示例已迁入三个独立仓库 [rx-todo-react](https://github.com/aiao-io/rx-todo-react) / [rx-todo-vue](https://github.com/aiao-io/rx-todo-vue) / [rx-todo-angular](https://github.com/aiao-io/rx-todo-angular)，均可在 StackBlitz 一键打开；Taro 微信小程序示例已迁入 [apps/dev-rx-miniprogram](./apps/dev-rx-miniprogram)
 
 ### 单元测试
 

@@ -35,11 +35,11 @@ interface Projection {
 const table = (backend: Backend, Entity: EntityType): string =>
   backend === 'sqlite' ? sqliteTableOf(Entity) : pgTableOf(Entity);
 
-const publishError = (detail: string): string => `rxdb:bom_publish_validation:联产:${detail}`;
+const publishError = (detail: string): string => `rx:bom_publish_validation:联产:${detail}`;
 const fieldError = (field: string): string =>
   field === 'jointCostShare' ?
-    `rxdb:bom_decimal_format:${field}:produce 联产输出字段违约`
-  : `rxdb:bom_write_protocol:${field}:produce 联产输出字段违约`;
+    `rx:bom_decimal_format:${field}:produce 联产输出字段违约`
+  : `rx:bom_write_protocol:${field}:produce 联产输出字段违约`;
 
 const shareValid = (backend: Backend): string =>
   backend === 'sqlite' ?
@@ -269,7 +269,7 @@ export const buildSqliteCoproductDdl = (metadata: EntityMetadata): string[] => {
       tableRef,
       'bom_header_coproduct_immutable',
       'BEFORE UPDATE',
-      `SELECT RAISE(ABORT, 'rxdb:bom_write_protocol:bom_header:已发布头 jointCostShare 不可改');`,
+      `SELECT RAISE(ABORT, 'rx:bom_write_protocol:bom_header:已发布头 jointCostShare 不可改');`,
       `OLD."state" = 'released' AND NEW."jointCostShare" IS NOT OLD."jointCostShare"`
     )
   );
@@ -301,7 +301,7 @@ export const buildPgCoproductDdl = (metadata: EntityMetadata): string[] => {
       'bom_header__coproduct_immutable',
       'BEFORE UPDATE',
       `IF OLD."state" = 'released' AND NEW."jointCostShare" IS DISTINCT FROM OLD."jointCostShare" THEN ` +
-        `RAISE EXCEPTION 'rxdb:bom_write_protocol:bom_header:已发布头 jointCostShare 不可改'; END IF;`
+        `RAISE EXCEPTION 'rx:bom_write_protocol:bom_header:已发布头 jointCostShare 不可改'; END IF;`
     )
   );
   return statements;

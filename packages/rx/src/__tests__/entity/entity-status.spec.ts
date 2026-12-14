@@ -1183,7 +1183,7 @@ describe('EntityStatus', () => {
       const relatedStatus = new EntityStatus(rx, { target: related });
       setProxyTarget(relatedStatus, related);
       // 为关联实体附加状态，供 getEntityStatus 使用。
-      Object.defineProperty(related, Symbol.for('rxdb_entity_status'), {
+      Object.defineProperty(related, Symbol.for('rx_entity_status'), {
         value: relatedStatus,
         writable: false,
         enumerable: false
@@ -1216,7 +1216,7 @@ describe('EntityStatus', () => {
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
       const relatedStatus = new EntityStatus(rx, { target: related });
       setProxyTarget(relatedStatus, related);
-      Object.defineProperty(related, Symbol.for('rxdb_entity_status'), {
+      Object.defineProperty(related, Symbol.for('rx_entity_status'), {
         value: relatedStatus,
         writable: false,
         enumerable: false
@@ -1250,7 +1250,7 @@ describe('EntityStatus', () => {
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
       const relatedStatus = new EntityStatus(rx, { target: related });
       setProxyTarget(relatedStatus, related);
-      Object.defineProperty(related, Symbol.for('rxdb_entity_status'), {
+      Object.defineProperty(related, Symbol.for('rx_entity_status'), {
         value: relatedStatus,
         writable: false,
         enumerable: false
@@ -1321,7 +1321,7 @@ describe('EntityStatus', () => {
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
       const relatedStatus = new EntityStatus(rx, { target: related });
       setProxyTarget(relatedStatus, related);
-      Object.defineProperty(related, Symbol.for('rxdb_entity_status'), {
+      Object.defineProperty(related, Symbol.for('rx_entity_status'), {
         value: relatedStatus,
         writable: false,
         enumerable: false
@@ -1454,7 +1454,7 @@ describe('EntityStatus', () => {
       expect(keys).not.toContain('_remote');
       expect(keys).not.toContain('_removed');
       expect(keys).not.toContain('patches$');
-      expect(keys).not.toContain('rxdb');
+      expect(keys).not.toContain('rx');
     });
 
     it('should make internal properties non-configurable', () => {

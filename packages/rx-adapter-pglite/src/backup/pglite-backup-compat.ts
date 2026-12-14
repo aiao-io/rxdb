@@ -8,15 +8,14 @@ import {
   getAiaoRxSystemVersionState,
   getEntityMetadata,
   RX_CHANGE_CODEC_VERSION,
-  RX_CHANGE_CODEC_WATERMARK_PREFIX,
   RX_SYSTEM_SCHEMA_VERSION,
-  RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   WorktreeTableSet,
   type AiaoRxBackupCompatibility,
   type AiaoRxSystemVersionState
 } from '@aiao/rx';
 import { PGlite, type Results } from '@electric-sql/pglite';
 import { ADAPTER_NAME, type PGliteClientOptions } from '../pglite.interface.js';
+import { LEGACY_MIGRATION_TABLE_REFERENCE, upgradeLegacyMigrationNames } from '../system/legacy_system_names.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
 /** 归档里记录的引擎名。 */
@@ -100,37 +99,49 @@ export const probePGliteEngineInfo = (): Promise<PGliteEngineInfo> => {
 };
 
 /**
+ * 读迁移表的全部行名，按现名口径给出。
+ *
+ * @param db - 已就绪的 PGlite 或等价的查询入口
+ * @returns 行名；旧名库的行名已换成现名前缀（旧引导指纹不计入）
+ *
+ * @remarks
+ * 旧归档（`@aiao/rxdb` 0.0.28 及开发分支上的 8 / 9）恢复出来的是**旧名库**：迁移表叫 `rxdb.rxdb_migration`，行名是
+ * `__rxdb_…`，要等恢复之后首次 `connect()` 才改成现名。恢复后的核对跑在那之前，所以先探：现名迁移表在就读现名表——
+ * 升级过的库旁边还留着旧名墓碑表，那里只有两行水位、没有身份绑定，读它会把一个绑定了身份的库看成未绑定；
+ * 只有旧名表时才读旧名表，并把行名换成现名口径交给核心核对。两张都不在时照旧读现名表，让查询报错，
+ * 由调用方归为损坏的归档。
+ */
+const readMigrationNamesOfEitherLayout = async (db: PGliteQueryable): Promise<string[]> => {
+  const currentTable = getTableNameByMetadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN);
+  const probe = await db.query<{ current: boolean; legacy: boolean }>(
+    `SELECT to_regclass($1::text) IS NOT NULL AS "current", to_regclass($2::text) IS NOT NULL AS "legacy"`,
+    [currentTable, LEGACY_MIGRATION_TABLE_REFERENCE]
+  );
+  const [layout] = probe.rows;
+  const legacyOnly = layout !== undefined && !layout.current && layout.legacy;
+  const table = legacyOnly ? LEGACY_MIGRATION_TABLE_REFERENCE : currentTable;
+  const result = await db.query<{ name: string }>(`SELECT "name" FROM ${table}`);
+  const names = result.rows.map(row => row.name);
+  return legacyOnly ? upgradeLegacyMigrationNames(names) : names;
+};
+
+/**
  * 读库里的系统表结构 / 变更编码水位。
  *
  * @param db - 已就绪的 PGlite 或客户端
- * @returns 水位
+ * @returns 水位；旧名库（恢复出来、尚未升级）按旧名迁移表读
  */
-export const readPGliteSystemVersionState = async (db: PGliteQueryable): Promise<AiaoRxSystemVersionState> => {
-  const migrationTable = getTableNameByMetadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN);
-  const result = await db.query<{ name: string }>(
-    `SELECT "name" FROM ${migrationTable}
-     WHERE left("name", $1::integer) = $2::text OR left("name", $3::integer) = $4::text`,
-    [
-      RX_SYSTEM_SCHEMA_WATERMARK_PREFIX.length,
-      RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-      RX_CHANGE_CODEC_WATERMARK_PREFIX.length,
-      RX_CHANGE_CODEC_WATERMARK_PREFIX
-    ]
-  );
-  return getAiaoRxSystemVersionState(result.rows.map(row => row.name));
-};
+export const readPGliteSystemVersionState = async (db: PGliteQueryable): Promise<AiaoRxSystemVersionState> =>
+  getAiaoRxSystemVersionState(await readMigrationNamesOfEitherLayout(db));
 
 /**
  * 读库里迁移表的全部行名：恢复时交给核心核对身份绑定（US-040）。迁移表只有几行。
  *
  * @param db - 已在恢复出的数据目录上启动的 PGlite 或等价的查询入口
- * @returns `rxdb_migration."name"` 全列
+ * @returns `rx_migration."name"` 全列；旧名库读 `rxdb_migration` 并换成现名口径
  */
-export const readPGliteMigrationNames = async (db: PGliteQueryable): Promise<string[]> => {
-  const migrationTable = getTableNameByMetadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN);
-  const result = await db.query<{ name: string }>(`SELECT "name" FROM ${migrationTable}`);
-  return result.rows.map(row => row.name);
-};
+export const readPGliteMigrationNames = (db: PGliteQueryable): Promise<string[]> =>
+  readMigrationNamesOfEitherLayout(db);
 
 /**
  * 按规范化后的 `dataDir` 判定存储后端。

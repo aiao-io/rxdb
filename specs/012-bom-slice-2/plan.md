@@ -23,7 +23,7 @@
 - `effective_from` 非空（已有）；
 - `effective_from >= 发布当日`，发布当日 = 存储层 UTC 日期（SQLite `date('now')`、PG `(now() AT TIME ZONE 'UTC')::date`）；
 - 例外：行的 `history_batch_no` 指向**开启态**批次时跳过（子查询查 `bom_history_batch.state`）；
-- 消息 `rxdb:bom_publish_validation:item_revision:追溯生效被拒绝（effective_from 早于发布当日）`。
+- 消息 `rx:bom_publish_validation:item_revision:追溯生效被拒绝（effective_from 早于发布当日）`。
 
 ### 3. 判环触发器（`backend/bom-trigger-ddl.ts` 扩展）
 
@@ -39,15 +39,15 @@
   WHERE h."bom_type" = :scope_type AND h."org_id" = :scope_org
   ```
 - 递归 CTE（两后端同一形状，`WITH RECURSIVE` 是标准 SQL）：从 `child_item_id` 出发沿并集边找 `parent_item_id`；`depth` 硬上限 `BOM_CYCLE_DEPTH_LIMIT = 128`；`path` 列以物料 id 用 `>` 串起（PG `path::text` 由 `array` 构造）。
-- 判定三态：找到父物料 → `RAISE` `rxdb:bom_cycle:<path>`（自环在 depth 0 命中，路径 = 单个物料，AC#2）；未找到且触深度上限 → `RAISE` 深度错误（不静默通过，AC#3）；未找到且耗尽 → 放行。
+- 判定三态：找到父物料 → `RAISE` `rx:bom_cycle:<path>`（自环在 depth 0 命中，路径 = 单个物料，AC#2）；未找到且触深度上限 → `RAISE` 深度错误（不静默通过，AC#3）；未找到且耗尽 → 放行。
 - SQLite 形态：`BEFORE INSERT/UPDATE` 触发器内 `SELECT RAISE(ABORT, ...) FROM (<递归 CTE>) WHERE ... LIMIT 1`；PG 形态：plpgsql 函数内执行 CTE，`DO $$` 块装触发器（第 1 步先例）。
 
 ### 4. 错误家族扩展（`types.ts`）
 
-- `BomCycleError extends BomError { path: string[] }`；归一前缀 `rxdb:bom_cycle:`（路径按 `>` 拆）。
+- `BomCycleError extends BomError { path: string[] }`；归一前缀 `rx:bom_cycle:`（路径按 `>` 拆）。
 - `BomResolutionError extends BomError { field?: string }`——解析 API 违约（缺 `as_of_date` 等）。
 - `BomSyncUnsupportedError extends BomError`——BOM 实体声明同步（AC#12）。
-- `BomDepthLimitError`？不必要——深度上限错误也是 `rxdb:bom_cycle:` 前缀带 depth 信息，归一为 BomCycleError（path 空、附 detail）。
+- `BomDepthLimitError`？不必要——深度上限错误也是 `rx:bom_cycle:` 前缀带 depth 信息，归一为 BomCycleError（path 空、附 detail）。
 
 ### 5. 解析器（`src/resolve/`）
 
@@ -73,9 +73,9 @@
 ### 7. 插件接线（`plugin.ts`）
 
 - 后端解析：`http` / `supabase` → `BomBackendCapabilityError`（「该适配器无写入期环约束」点名，AC#6）。
-- 同步检查：对每个已注册 BOM 实体经 `rxdb.entitySync` 解析生效策略，非 `None` → `BomSyncUnsupportedError`（AC#12）。
+- 同步检查：对每个已注册 BOM 实体经 `rx.entitySync` 解析生效策略，非 `None` → `BomSyncUnsupportedError`（AC#12）。
 - 触发器 DDL：追加判环触发器与批次表触发器（沿用第 1 步的 DDL 下发循环）。
-- `declare module`：`rxdb.bom` 上暴露 `resolveBom` / `expandBom` / `whereUsed` / `loadHistory` / `cycleConstraintDdlForRemotePg`。
+- `declare module`：`rx.bom` 上暴露 `resolveBom` / `expandBom` / `whereUsed` / `loadHistory` / `cycleConstraintDdlForRemotePg`。
 
 ### 8. 测试矩阵（TDD）
 

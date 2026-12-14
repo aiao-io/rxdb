@@ -1,4 +1,4 @@
-# Data Model: Supabase-first 后台与 RxDB 同步架构
+# Data Model: Supabase-first 后台与 AiaoRX 同步架构
 
 ## 1. AdminSession
 
@@ -38,7 +38,7 @@
 
 ## 3. SyncCheckpoint
 
-由 RxDB sync plugin 和 Supabase adapter 管理，不直接作为 Admin UI 业务对象：
+由 AiaoRX sync plugin 和 Supabase adapter 管理，不直接作为 Admin UI 业务对象：
 
 - remote backend identity；
 - pull cursor；
@@ -47,7 +47,7 @@
 - last successful sync timestamp；
 - paused/error state。
 
-远端基础设施：`rxdb_change`、`rxdb_branch`、`rxdb_backend`。
+远端基础设施：`rx_change`、`rx_branch`、`rx_backend`。
 
 ## 4. ConfigBranch
 
@@ -61,11 +61,11 @@
 | `createdBy`    | UUID        | 创建者          |
 | `createdAt`    | timestamp   | 不可变          |
 
-可映射到现有 `rxdb_branch` 元数据，但领域表需保存 workspace 和权限上下文。
+可映射到现有 `rx_branch` 元数据，但领域表需保存 workspace 和权限上下文。
 
 ## 5. MediaConfigCommit
 
-领域级提交投影，不是 RxDB 内部 `Commit` 的直接镜像。
+领域级提交投影，不是 AiaoRX 内部 `Commit` 的直接镜像。
 
 | 字段                 | 类型           | 约束                                                |
 | -------------------- | -------------- | --------------------------------------------------- |

@@ -46,7 +46,7 @@ let running: DesktopPgliteTestHost | undefined;
 const deliveryErrors: unknown[] = [];
 
 const startHost = (): DesktopPgliteTestHost => {
-  const workspace = mkdtempSync(join(tmpdir(), 'rxdb-desktop-pg-suite-'));
+  const workspace = mkdtempSync(join(tmpdir(), 'rx-desktop-pg-suite-'));
   const listeners = new Set<(message: unknown) => void>();
   const host = createElectronPgliteHost({
     createRuntime: async dataDirectoryName => new PGlite(join(workspace, dataDirectoryName)),

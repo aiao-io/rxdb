@@ -124,7 +124,7 @@ function createAiaoRxMock(entities: EntityType[] = []): AiaoRx {
 // 只匹配序幕那次**读**。写宽了会连 switchBranch 合法的分支表 UPDATE 一起吞掉 ——
 // 既让「事务中执行分支切换 SQL」断言不到目标，也让「失败时包装错误」因替身不再抛错而
 // 以错误的理由通过。
-const BRANCH_TABLE_PATTERN = /^SELECT [^;]*FROM "rxdb\$rxdb_branch"/;
+const BRANCH_TABLE_PATTERN = /^SELECT [^;]*FROM "rx\$rx_branch"/;
 const branchRow = (sql: string) => ({
   sql,
   rowsAffected: 0,
@@ -556,7 +556,7 @@ describe('AiaoRxAdapterSqliteBase', () => {
 
       await expect(adapter.getAiaoRxChangeSequence()).resolves.toBe(42);
       await expect(adapter.getAiaoRxChangeSequence()).resolves.toBe(0);
-      expect(client.execute).toHaveBeenCalledWith(expect.stringContaining('sqlite_sequence'), ['rxdb$rxdb_change']);
+      expect(client.execute).toHaveBeenCalledWith(expect.stringContaining('sqlite_sequence'), ['rx$rx_change']);
     });
 
     it('setAiaoRxChangeSequence 依序执行 DELETE 与 INSERT', async () => {
@@ -568,10 +568,10 @@ describe('AiaoRxAdapterSqliteBase', () => {
       expect(client.execute).toHaveBeenNthCalledWith(1, 'BEGIN;');
       expect(client.execute).toHaveBeenNthCalledWith(2, 'PRAGMA defer_foreign_keys = ON;');
       expect(client.execute).toHaveBeenNthCalledWith(3, 'DELETE FROM sqlite_sequence WHERE name = ?', [
-        'rxdb$rxdb_change'
+        'rx$rx_change'
       ]);
       expect(client.execute).toHaveBeenNthCalledWith(4, 'INSERT INTO sqlite_sequence(name, seq) VALUES(?, ?)', [
-        'rxdb$rxdb_change',
+        'rx$rx_change',
         42
       ]);
       expect(client.execute).toHaveBeenNthCalledWith(5, '\nCOMMIT;');
@@ -887,7 +887,7 @@ describe('AiaoRxAdapterSqliteBase', () => {
         expect(entityListener).toHaveBeenCalledWith(event);
         // 只断言**事务 SQL**：BEGIN listener 抛在派发 BEGIN 那一步，事务的任何语句都不该落库。
         // 不能断言 `executedSqls(client)` 整体为空 —— 版本管理的活分支查询
-        // （`SELECT ... FROM "rxdb$rxdb_branch" WHERE "activated" = 1`）与本事务无关，
+        // （`SELECT ... FROM "rx$rx_branch" WHERE "activated" = 1`）与本事务无关，
         // 它落进观察窗口的时刻取决于就绪门的微任务时序（C1 之后早一个 tick），断言它等于
         // 把无关查询的调度时序锁死在测试里。
         expect(executedSqls(client).filter(sql => /BEGIN|COMMIT|ROLLBACK|PRAGMA/.test(sql))).toEqual([]);
@@ -1493,7 +1493,7 @@ describe('AiaoRxAdapterSqliteBase', () => {
 
   // QueryCache 的回填是「把远端副本抄进本地表」，不是本地变更。可 `upsertMany` /
   // `deleteByIds` 是裸 SQL，表上的 AFTER INSERT/UPDATE/DELETE 触发器照样开火，
-  // 于是每次拉取都往 rxdb_change 里堆一批「本地改动」。在 querycache 不可回推的年代这批行
+  // 于是每次拉取都往 rx_change 里堆一批「本地改动」。在 querycache 不可回推的年代这批行
   // 只是垃圾；一旦离线写要靠这张表当出站队列，它就变成 pull → log → push → pull 的回声环。
   describe('QueryCache 回填不得产生 changelog 行', () => {
     const createOrderedClient = () => {
@@ -1574,7 +1574,7 @@ describe('AiaoRxAdapterSqliteBase', () => {
     });
   });
 
-  // 摘掉触发器的代价：变更行原本是实时查询**唯一**的通知来源（触发器 → `rxdb_change`
+  // 摘掉触发器的代价：变更行原本是实时查询**唯一**的通知来源（触发器 → `rx_change`
   // → `handle_rx_change` → `EntityLocal*Event` → `QueryManager` 增量合并）。不补上
   // 这段通知，QueryCache 的缓存写就成了一次静默写：库里对了，屏幕上不动 —— 删掉的行
   // 还挂在列表里，直到用户刷新页面才消失。
@@ -2079,7 +2079,7 @@ describe('AiaoRxAdapterSqliteBase', () => {
 
       expect(adapter.encryption.isLocked).toBe(false);
       await expect(firstValueFrom(adapter.encryption.lockChange$)).resolves.toBe(false);
-      const insertSql = executedSqls(client).find(sql => sql.startsWith('INSERT OR FAIL INTO rxdb_db_keyring'));
+      const insertSql = executedSqls(client).find(sql => sql.startsWith('INSERT OR FAIL INTO rx_db_keyring'));
       expect(insertSql).toBeDefined();
 
       adapter.encryption.lock();
@@ -2126,14 +2126,14 @@ describe('AiaoRxAdapterSqliteBase', () => {
       expect(prepare).toHaveBeenCalledWith({ executor: expect.anything(), targetBranchId: 'feature' });
       const sqls = transactionSqls(client);
       expect(sqls[0]).toContain('BEGIN');
-      expect(sqls.some(sql => sql.includes('"rxdb$rxdb_branch"') && sql.includes(`'feature'`))).toBe(true);
+      expect(sqls.some(sql => sql.includes('"rx$rx_branch"') && sql.includes(`'feature'`))).toBe(true);
       expect(sqls.at(-1)).toContain('COMMIT');
     });
 
     it('switchBranch 失败时包装错误信息', async () => {
       const client = createClient({
         execute: vi.fn(async (sql: string) => {
-          if (sql.includes('rxdb$rxdb_branch')) throw new Error('branch update boom');
+          if (sql.includes('rx$rx_branch')) throw new Error('branch update boom');
           return okResult(sql);
         })
       });

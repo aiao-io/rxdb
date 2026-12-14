@@ -12,12 +12,15 @@
 //!
 //! ```ignore
 //! tauri::Builder::default()
-//!     .invoke_handler(tauri::generate_handler![aiao_rx_tauri::commands::rxdb_desktop_request])
+//!     .invoke_handler(tauri::generate_handler![aiao_rx_tauri::commands::rx_desktop_request])
 //!     .setup(|app| {
 //!         let dir = app.path().app_data_dir()?;
 //!         // 第三个参数是允许敲这个 host 的窗口 label：应用自有命令不过 capability
 //!         // 门禁，所以「谁有资格开库」只能在这里点名，且没有「不配置即全放行」。
-//!         app.manage(aiao_rx_tauri::commands::DesktopHost::new(app.handle(), dir, &["main"]));
+//!         // 构造会先把改名前的目录布局升级成现名；新旧两代都有数据时返回 Err，应用不启动。
+//!         let host = aiao_rx_tauri::commands::DesktopHost::new(app.handle(), dir, &["main"])
+//!             .map_err(|error| error.to_string())?;
+//!         app.manage(host);
 //!         Ok(())
 //!     })
 //! ```
@@ -45,7 +48,7 @@
 //! 也不引入 `sql` / `fs` 插件权限——这正是 AC#1 要的「未授予额外 shell 或全文件系统权限」。
 //!
 //! 这也是本 crate **不做成 Tauri 插件**的全部理由。插件的命令带 `plugin:` 前缀，恰好落进
-//! capability 门禁：宿主应用从此必须显式授予 `rxdb:allow-request`，AC#1 的论证就从
+//! capability 门禁：宿主应用从此必须显式授予 `rx:allow-request`，AC#1 的论证就从
 //! 「根本没有可授的东西」退化成「授予面收敛到两个命令」。换来的只是把上面那段接入代码
 //! 缩成一行 `.plugin(...)`——用一条结构性的安全性质换几行样板，不划算。
 

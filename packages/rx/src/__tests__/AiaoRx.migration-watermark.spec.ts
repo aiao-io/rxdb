@@ -30,9 +30,9 @@ import { createMockAdapter, type MockLocalAdapter, stubAdapterRepository } from 
 
 /** 假贡献方的唯一一张系统表；存在的意义只是「建表那一批里有一行不是核心写的」。 */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'WatermarkProbeState',
-  tableName: 'rxdb_watermark_probe_state',
+  tableName: 'rx_watermark_probe_state',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [{ name: 'branchId', type: PropertyType.string }]
@@ -96,7 +96,7 @@ let databaseSequence = 0;
 const createDatabase = (migrations: AiaoRxOptions['migrations']): { database: AiaoRx; adapter: MockLocalAdapter } => {
   databaseSequence += 1;
   const database = new AiaoRx({
-    dbName: `rxdb-watermark-${databaseSequence}`,
+    dbName: `rx-watermark-${databaseSequence}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None },
     migrations
@@ -167,7 +167,7 @@ describe('迁移水位线', () => {
       PROBE_CLAIM_ROW,
       'init-schema'
     ]);
-    expect(created[3]?.name).toMatch(/^__rxdb_bootstrap__/);
+    expect(created[3]?.name).toMatch(/^__rx_bootstrap__/);
 
     await first.disconnectAll();
 
@@ -274,19 +274,19 @@ describe('首装原子提交（RXD-051）', () => {
     // 按 label 而不是 `EntityClass.name` 比对：`@Entity()` 装饰器返回的是匿名子类，
     // `.name` 一律是空串，全部相等的断言只会永远为真。
     const initialEntityClasses: readonly [label: string, EntityClass: new () => object][] = [
-      ['RxDBBranch', AiaoRxBranch],
+      ['AiaoRxBranch', AiaoRxBranch],
       ['WatermarkProbeState', WatermarkProbeState],
-      ['RxDBMigration', AiaoRxMigration]
+      ['AiaoRxMigration', AiaoRxMigration]
     ];
     const classNameOf = (entity: object): string | undefined =>
       initialEntityClasses.find(([, EntityClass]) => entity instanceof EntityClass)?.[0];
     expect(initialEntities.map(classNameOf)).toEqual([
-      'RxDBBranch',
+      'AiaoRxBranch',
       'WatermarkProbeState',
-      'RxDBMigration',
-      'RxDBMigration',
-      'RxDBMigration',
-      'RxDBMigration'
+      'AiaoRxMigration',
+      'AiaoRxMigration',
+      'AiaoRxMigration',
+      'AiaoRxMigration'
     ]);
     // `activeKey` 与 `activated` 必须同写：可空唯一列只管得住非 NULL 的行，漏写这一处
     // 就等于让新库的 main 从第一天起不受「至多一个 active」约束，且不报任何错。
@@ -299,7 +299,7 @@ describe('首装原子提交（RXD-051）', () => {
       expect.objectContaining({ name: PROBE_MIGRATION_NAME, executedAt: expect.any(Date) }),
       expect.objectContaining({ name: PROBE_CLAIM_ROW, executedAt: expect.any(Date) }),
       expect.objectContaining({ name: 'init-schema', executedAt: expect.any(Date) }),
-      expect.objectContaining({ name: expect.stringMatching(/^__rxdb_bootstrap__/), executedAt: expect.any(Date) })
+      expect.objectContaining({ name: expect.stringMatching(/^__rx_bootstrap__/), executedAt: expect.any(Date) })
     ]);
     expect(adapter.transaction).not.toHaveBeenCalled();
   });
@@ -379,7 +379,7 @@ describe('迁移占坑与唯一约束（RXD-036）', () => {
       find: vi.fn(async () => []),
       create: vi.fn(async (record: AiaoRxMigration) => {
         // 引导指纹行排在迁移执行之后写，不进本用例编排的顺序
-        if (record.name.startsWith('__rxdb_bootstrap__')) return record;
+        if (record.name.startsWith('__rx_bootstrap__')) return record;
         order.push('claim');
         return record;
       })
@@ -400,7 +400,7 @@ describe('迁移占坑与唯一约束（RXD-036）', () => {
       .mockResolvedValueOnce([])
       .mockResolvedValue([{ name: 'add-column' }]);
     const create = vi.fn(async () => {
-      throw new Error('UNIQUE constraint failed: rxdb_migration.name');
+      throw new Error('UNIQUE constraint failed: rx_migration.name');
     });
 
     const { database } = createExistingDatabase(migrations, { find, create });
@@ -421,7 +421,7 @@ describe('迁移占坑与唯一约束（RXD-036）', () => {
       // 每次重读都还说「没人跑过」，但每次认领执行权都被抢先 —— 活锁必须报出来
       find: vi.fn(async () => []),
       create: vi.fn(async () => {
-        throw new Error('UNIQUE constraint failed: rxdb_migration.name');
+        throw new Error('UNIQUE constraint failed: rx_migration.name');
       })
     });
 

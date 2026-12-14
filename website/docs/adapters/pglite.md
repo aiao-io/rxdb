@@ -44,12 +44,14 @@ const rx = new AiaoRx({
 });
 
 rx.adapter('pglite', async db => {
-  const pg = await PGlite.create({ dataDir: `idb://rxdb-${db.dbName}` });
+  const pg = await PGlite.create({ dataDir: `idb://rx-${db.dbName}` });
   return new AiaoRxAdapterPGlite(db, pg);
 });
 
 await rx.connect('pglite');
 ```
+
+> `dataDir` 的前缀由你的应用决定，库既不读也不改它。**已有应用保持原来的值**（例如 `idb://rxdb-${db.dbName}`）——改了前缀，应用就指向一个空库。
 
 ### 内存模式
 
@@ -60,7 +62,7 @@ const pg = await PGlite.create(); // 不指定 dataDir
 ### OPFS 模式（实验性）
 
 ```typescript
-const pg = await PGlite.create({ dataDir: `opfs://rxdb-${db.dbName}` });
+const pg = await PGlite.create({ dataDir: `opfs://rx-${db.dbName}` });
 ```
 
 ## 配置
@@ -277,7 +279,7 @@ let pgliteInstance: PGlite;
 rx.adapter('pglite', async db => {
   if (!pgliteInstance) {
     pgliteInstance = await PGlite.create({
-      dataDir: `idb://rxdb-${db.dbName}`
+      dataDir: `idb://rx-${db.dbName}`
     });
   }
   return new AiaoRxAdapterPGlite(db, pgliteInstance);
@@ -385,7 +387,7 @@ const pgliteAiaoRx = new AiaoRx({
 
 pgliteAiaoRx.adapter('pglite', async db => {
   const pg = await PGlite.create({
-    dataDir: `idb://rxdb-${db.dbName}`
+    dataDir: `idb://rx-${db.dbName}`
   });
   return new AiaoRxAdapterPGlite(db, pg);
 });
@@ -441,7 +443,7 @@ async function initDatabase() {
   // 注册 PGlite 适配器
   rx.adapter('pglite', async db => {
     const pg = await PGlite.create({
-      dataDir: `idb://rxdb-${db.dbName}`,
+      dataDir: `idb://rx-${db.dbName}`,
       debug: process.env.NODE_ENV === 'development'
     });
 

@@ -7,10 +7,10 @@
 ## 补齐的验收用例
 
 - **AC#3**：真栈「同一个用户刷新令牌之后照常同步」。会话令牌换成同一个 `sub`、签名与过期时间都不同的新令牌，推送与拉取照常；本地同步插件的绑定只有 A 一条，迁移表里以 A 的身份键结尾的水位行只有一条。
-- **AC#4**：真栈新增「在线与离线」用例。在线：B 的会话先连上远端（`connect('supabase')` 走一遍 RLS 自检与实时订阅），`callerIdentity()` 报的就是 B；离线：远端指向本机不监听的 `http://127.0.0.1:9`。两次 `connect('wa-sqlite')` 都抛 `RxDBIdentityMismatchError`，仓储读在 500 ms 内没有交出行。A 再打开时行还在；对照：同一个读在 500 ms 内拿到 A 的行。实现已在，首跑即绿。
+- **AC#4**：真栈新增「在线与离线」用例。在线：B 的会话先连上远端（`connect('supabase')` 走一遍 RLS 自检与实时订阅），`callerIdentity()` 报的就是 B；离线：远端指向本机不监听的 `http://127.0.0.1:9`。两次 `connect('wa-sqlite')` 都抛 `AiaoRxIdentityMismatchError`，仓储读在 500 ms 内没有交出行。A 再打开时行还在；对照：同一个读在 500 ms 内拿到 A 的行。实现已在，首跑即绿。
 - **AC#5**：真栈新增用例。库名按 anon 算、库绑定 anon；登录用户仍打开这个库被拒；改按登录用户算库名之后推送与拉取照常。首跑即绿。
-- **AC#7**：真栈用例先红。A 的拉取在 `pullChanges` 返回之后被闸住；`destroy()` 完成、B 的库打开、闸放开之后，A 的拉取既不成功也不失败，一直悬着（它在等一个已经断开的本地适配器）。修复：`getLocalSystemRepositories` / `getRemoteSystemRepositories` 接受「这一轮连接结束」的信号，同步插件在 `destroy()` 时发出。之后在途的拉取以 `RxDBError` 结束，B 的库与重开的 A 的库都没有那一行，A 的拉取游标没有推进。
-- **AC#8**：变异：去掉 `RxDB.#recordIdentityBinding` 在唯一键冲突之后的重读重试（直接抛出），「两个身份同时第一次打开本功能之前建的库」下的两条竞争用例转红；恢复后转绿。
+- **AC#7**：真栈用例先红。A 的拉取在 `pullChanges` 返回之后被闸住；`destroy()` 完成、B 的库打开、闸放开之后，A 的拉取既不成功也不失败，一直悬着（它在等一个已经断开的本地适配器）。修复：`getLocalSystemRepositories` / `getRemoteSystemRepositories` 接受「这一轮连接结束」的信号，同步插件在 `destroy()` 时发出。之后在途的拉取以 `AiaoRxError` 结束，B 的库与重开的 A 的库都没有那一行，A 的拉取游标没有推进。
+- **AC#8**：变异：去掉 `AiaoRx.#recordIdentityBinding` 在唯一键冲突之后的重读重试（直接抛出），「两个身份同时第一次打开本功能之前建的库」下的两条竞争用例转红；恢复后转绿。
 - **AC#10**：e2e 新增「两个浏览器上下文各自打开按会话身份算出的库」。测试进程按会话里的用户 id 与项目 URL 的 origin 独立算出期望的库名：两个上下文的名字不同，各自的 OPFS 与 IndexedDB 里出现自己的名字，不出现对方的。
 
 ## 运行结果

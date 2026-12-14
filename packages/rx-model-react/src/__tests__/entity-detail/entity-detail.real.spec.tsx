@@ -325,7 +325,7 @@ describe('EntityDetail（真实组件）', () => {
     ['Promise', (db: AiaoRx) => Promise.resolve(db)],
     ['工厂', (db: AiaoRx) => () => db]
   ] as const)(
-    '异步 rxdb source（%s）首帧未就绪：到货后补建草稿，保存落库而非退化为 emit-only',
+    '异步 rx source（%s）首帧未就绪：到货后补建草稿，保存落库而非退化为 emit-only',
     async (_kind, toSource) => {
       const asyncDb = createInMemoryAiaoRx([AsyncDraftGroup as unknown as EntityType]);
       await asyncDb.connect(IN_MEMORY_ADAPTER_NAME);

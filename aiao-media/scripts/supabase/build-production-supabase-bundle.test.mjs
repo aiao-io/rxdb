@@ -13,6 +13,7 @@ import {
   schemaMarker,
   schemaVersion
 } from './build-production-supabase-bundle.mjs';
+import { renameSchemaVersion, toLegacySystemNames } from './legacy-system-names.mjs';
 
 const application = resolve(import.meta.dirname, '../..');
 const repositoryRoot = resolve(application, '..');
@@ -75,7 +76,7 @@ test('production bundle is deterministic, excludes development probe, and keeps 
     const first = await buildProductionBundle(join(directory, 'first.sql'));
     const second = await buildProductionBundle(join(directory, 'second.sql'));
     assert.equal(first.sql, second.sql);
-    assert.equal(first.sources.length, 32);
+    assert.equal(first.sources.length, 33);
     assert.deepEqual(
       first.sources.map(source => source.relativePath),
       productionSources
@@ -264,12 +265,18 @@ test('已有站点必须由原管理员接入，不能用安装向导添加新�
   }
 });
 
+/**
+ * 停在某个 schema 的已部署库。schema 30 之前的库在 030 改名之前一直是 rxdb_* 旧名：
+ * 平台 SQL 与产品迁移都按旧名执行，与这些库在线上的真实形态一致（030 不跑，它是改名本身）。
+ */
 async function historicalProject(version) {
   const db = await supabaseProject();
+  const legacyNames = version < renameSchemaVersion;
   for (const relativePath of productionSources) {
     const number = Number(/\/(\d{3})-[^/]+\.sql$/.exec(relativePath)?.[1] ?? 0);
     if (relativePath.startsWith('aiao-media/') && number > version) continue;
-    await db.exec(await readFile(resolve(repositoryRoot, relativePath), 'utf8'));
+    const sql = await readFile(resolve(repositoryRoot, relativePath), 'utf8');
+    await db.exec(legacyNames ? toLegacySystemNames(sql) : sql);
   }
   await db.exec(`COMMENT ON SCHEMA media_private IS 'aiao-media schema ${version}';`);
   return db;
@@ -280,15 +287,16 @@ test('生产增量包只含单事务与源摘要，先校验版本再执行迁�
     ['installation', 10, 11],
     ['credits', 11, 13],
     ['image-lifecycle', 13, 16],
-    ['supabase-first-admin-rxdb', 16, 21],
+    ['supabase-first-admin-rx', 16, 21],
     ['admin-account-profile', 21, 22],
-    ['config-rxdb-sync', 22, 23],
+    ['config-rx-sync', 22, 23],
     ['platform-configuration', 23, 24],
     ['template-publication', 24, 25],
     ['template-attribution', 25, 26],
     ['template-release-audit', 26, 27],
     ['partial-platform-configuration', 27, 28],
-    ['platform-capability', 28, 29]
+    ['platform-capability', 28, 29],
+    ['rx-rename', 29, 30]
   ]) {
     const bundle = await productionUpgrade(name);
     assert.equal(bundle.fromVersion, fromVersion);
@@ -386,7 +394,7 @@ test('已有 schema 16 可执行 16 到 21 的 Supabase-first 增量并保证配
       actor,
       crypto.randomUUID()
     ]);
-    await apply(db, (await productionUpgrade('supabase-first-admin-rxdb')).sql);
+    await apply(db, (await productionUpgrade('supabase-first-admin-rx')).sql);
     assert.equal(await schemaComment(db), 'aiao-media schema 21');
     await db.query('INSERT INTO public.media_admin_memberships(user_id) VALUES ($1)', [actor]);
     await db.exec('SET ROLE authenticated');
@@ -833,7 +841,7 @@ test('已有 schema 22 可升级配置同步：旧投影迁入 AiaoRx 形状的�
         'd'.repeat(64)
       ]
     );
-    const upgrade = await productionUpgrade('config-rxdb-sync');
+    const upgrade = await productionUpgrade('config-rx-sync');
     await apply(db, upgrade.sql);
     await apply(db, upgrade.sql);
     assert.equal(await schemaComment(db), 'aiao-media schema 23');
@@ -1290,11 +1298,11 @@ test('新安装库中两个普通账号各自只同步本工作区的媒体记�
       ]);
       assert.equal(ownRecords.rows.length, 1);
       const changes = await db.query(
-        `SELECT "entityId" AS id FROM public.rxdb_change
+        `SELECT "entityId" AS id FROM public.rx_change
          WHERE namespace='public' AND entity='MediaSyncRecord' AND "branchId"='main'`
       );
       assert.deepEqual(changes.rows, ownRecords.rows);
-      const pending = await db.query("SELECT public.rxdb_pending_change_counts($1, ARRAY['main']) AS counts", [probe]);
+      const pending = await db.query("SELECT public.rx_pending_change_counts($1, ARRAY['main']) AS counts", [probe]);
       assert.deepEqual(pending.rows[0].counts, [1]);
     }
   } finally {
@@ -1314,7 +1322,7 @@ test('配置实体表按工作区授权，变更日志只向本工作区管理�
     const visibleChanges = async () =>
       (
         await db.query(
-          `SELECT type, "entityId" FROM public.rxdb_change WHERE namespace='public' AND entity='MediaPromptTemplate' ORDER BY id`
+          `SELECT type, "entityId" FROM public.rx_change WHERE namespace='public' AND entity='MediaPromptTemplate' ORDER BY id`
         )
       ).rows;
     await actAs(db, owner.userId);
@@ -1527,5 +1535,156 @@ test('单条 RPC 接受合法的配音、音乐、视频参数，保留每条独
     );
   } finally {
     await db.close();
+  }
+});
+
+/** 平台改名段：030 与平台参考 SQL 的升级脚本各带一份，必须逐字节相同 */
+const renameSegment = sql => {
+  const start = sql.indexOf('-- >>> rx-rename-upgrade segment');
+  const end = sql.indexOf('-- <<< rx-rename-upgrade segment');
+  assert.ok(start >= 0 && end > start, 'rename segment markers are missing');
+  return sql.slice(start, end);
+};
+
+test('030 的改名段与平台的 rx-rename-upgrade.sql 逐字节相同', async () => {
+  const product = await readFile(resolve(application, 'infra/supabase/migrations/030-rx-rename.sql'), 'utf8');
+  const platform = await readFile(resolve(repositoryRoot, 'docker/sql/production/rx-rename-upgrade.sql'), 'utf8');
+  assert.equal(renameSegment(product), renameSegment(platform));
+});
+
+test('schema 30 之前的升级包按改名前的旧名生成，改名包与新装包用新名', async () => {
+  const configSync = await productionUpgrade('config-rx-sync');
+  assert.match(configSync.sql, /public\.rxdb_enable_sync_for_table\('media_prompt_templates'/);
+  assert.match(configSync.sql, /CREATE OR REPLACE TRIGGER rxdb_timestamp_trigger/);
+  assert.doesNotMatch(configSync.sql, /public\.rx_/);
+  const imageLifecycle = await productionUpgrade('image-lifecycle');
+  assert.match(imageLifecycle.sql, /FROM public\.rxdb_change/);
+  assert.doesNotMatch(imageLifecycle.sql, /public\.rx_change/);
+
+  const rename = await productionUpgrade('rx-rename');
+  assert.deepEqual(
+    rename.sources.map(source => source.relativePath),
+    [
+      'aiao-media/infra/supabase/migrations/030-rx-rename.sql',
+      'docker/sql/production/rx-sync-access-upgrade.sql',
+      'docker/sql/02-rx-sync-functions.sql',
+      'docker/sql/04-rx-utils-functions.sql',
+      'docker/sql/production/rx-change-grants.sql',
+      'aiao-media/infra/supabase/migrations/003-rx-product-permissions.sql'
+    ]
+  );
+  assert.match(rename.sql, /CREATE OR REPLACE FUNCTION public\.rx_enable_sync_for_branch/);
+  assert.equal(schemaVersion, 30);
+});
+
+/**
+ * 平台与产品对象的目录快照：名字、权限、RLS、策略、触发器、约束与函数定义，用来比对升级库与新装库。
+ * 权限项按文本排序再比：授权与收回的先后不同，aclitem 数组的顺序就不同，权限本身一样
+ */
+async function platformCatalog(db) {
+  const query = async sql => (await db.query(sql)).rows;
+  const sortedAcl = column => `(SELECT string_agg(item, ',' ORDER BY item) FROM unnest(${column}::text[]) AS item)`;
+  return {
+    relations: await query(
+      `SELECT n.nspname || '.' || c.relname AS name, c.relkind, ${sortedAcl('c.relacl')} AS acl, c.relrowsecurity, c.relforcerowsecurity
+       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname IN ('public', 'media_private') AND c.relkind IN ('r', 'p', 'v', 'S', 'i') ORDER BY 1`
+    ),
+    constraints: await query(
+      `SELECT conrelid::regclass::text AS relation, conname, contype FROM pg_constraint
+       WHERE connamespace = 'public'::regnamespace ORDER BY 1, 2`
+    ),
+    policies: await query(
+      `SELECT schemaname || '.' || tablename AS relation, policyname, permissive, roles::text, qual, with_check
+       FROM pg_policies WHERE schemaname IN ('public', 'media_private', 'realtime', 'storage') ORDER BY 1, 2`
+    ),
+    triggers: await query(
+      `SELECT tgrelid::regclass::text AS relation, tgname, tgfoid::regprocedure::text AS function
+       FROM pg_trigger WHERE NOT tgisinternal ORDER BY 1, 2`
+    ),
+    functions: await query(
+      `SELECT p.oid::regprocedure::text AS signature, md5(p.prosrc) AS body, ${sortedAcl('p.proacl')} AS acl, p.prosecdef,
+              p.proconfig::text AS config
+       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname IN ('public', 'media_private') ORDER BY 1`
+    )
+  };
+}
+
+test('已有 schema 29 的旧名库经 rx-rename 升到 30：旧名全无，数据与产品授权保留，目录与新装库一致，重放无副作用', async () => {
+  const db = await historicalProject(29);
+  const fresh = await supabaseProject();
+  const directory = await mkdtemp(join(tmpdir(), 'aiao-media-rx-rename-'));
+  try {
+    const { userId, workspaceId } = await seedAdmin(db, { admin: false });
+    await actAs(db, userId);
+    const draft = JSON.stringify({
+      version: 1,
+      state: { document: { type: 'doc', content: [{ type: 'paragraph' }] }, fields: [], values: {} }
+    });
+    await db.query(
+      `INSERT INTO public.media_sync_records ("workspaceId", "sourceId", kind, payload) VALUES ($1, 'main', 'draft', $2)`,
+      [workspaceId, draft]
+    );
+    await db.exec('RESET ROLE');
+    const changeLog = `SELECT id, entity, "entityId", type FROM public.%s ORDER BY id`;
+    const legacyChanges = (await db.query(changeLog.replace('%s', 'rxdb_change'))).rows;
+    assert.equal(legacyChanges.length, 1);
+    const records = (await db.query('SELECT * FROM public.media_sync_records ORDER BY id')).rows;
+
+    const { sql } = await productionUpgrade('rx-rename');
+    await apply(db, sql);
+    assert.equal(await schemaComment(db), 'aiao-media schema 30');
+
+    assert.deepEqual(
+      (
+        await db.query(
+          `SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname LIKE '%rxdb\\_%'
+           UNION ALL SELECT proname FROM pg_proc WHERE proname LIKE 'rxdb\\_%'
+           UNION ALL SELECT tgname FROM pg_trigger WHERE tgname LIKE '%rxdb\\_%'
+           UNION ALL SELECT polname FROM pg_policy WHERE polname LIKE 'rxdb\\_%'`
+        )
+      ).rows,
+      []
+    );
+    assert.deepEqual((await db.query(changeLog.replace('%s', 'rx_change'))).rows, legacyChanges);
+    assert.deepEqual((await db.query('SELECT * FROM public.media_sync_records ORDER BY id')).rows, records);
+
+    // 产品覆盖与按名引用日志表的产品函数都跟上了新名
+    const enableBranch = (
+      await db.query(
+        `SELECT prosecdef, prosrc FROM pg_proc WHERE oid = 'public.rx_enable_sync_for_branch(jsonb)'::regprocedure`
+      )
+    ).rows[0];
+    assert.equal(enableBranch.prosecdef, false);
+    assert.match(enableBranch.prosrc, /media_private\.account_enabled\(\)/);
+    const deleteReview = (
+      await db.query(`SELECT prosrc FROM pg_proc WHERE oid = 'media_private.image_delete_review(uuid)'::regprocedure`)
+    ).rows[0].prosrc;
+    assert.match(deleteReview, /FROM public\.rx_change WHERE/);
+    assert.doesNotMatch(deleteReview, /rxdb/);
+
+    // 同步触发器照常写进新名的日志
+    await actAs(db, userId);
+    await db.query(
+      `INSERT INTO public.media_sync_records ("workspaceId", "sourceId", kind, payload) VALUES ($1, 'second', 'draft', $2)`,
+      [workspaceId, draft]
+    );
+    await db.exec('RESET ROLE');
+    assert.equal((await db.query('SELECT count(*)::int AS count FROM public.rx_change')).rows[0].count, 2);
+
+    // 升级之后的目录与新装库一致：同样的对象、名字、权限、策略、触发器与函数定义
+    await apply(fresh, (await buildProductionBundle(join(directory, 'bootstrap.sql'))).sql);
+    assert.deepEqual(await platformCatalog(db), await platformCatalog(fresh));
+
+    // 同版本允许重放：改名段是空操作，其余是幂等的重放
+    const settled = await platformCatalog(db);
+    await apply(db, sql);
+    assert.equal(await schemaComment(db), 'aiao-media schema 30');
+    assert.deepEqual(await platformCatalog(db), settled);
+  } finally {
+    await db.close();
+    await fresh.close();
+    await rm(directory, { recursive: true, force: true });
   }
 });

@@ -48,7 +48,7 @@ const createIdentityHarness = (identity: ScopedSyncIdentity, existing?: AiaoRxSy
       return callback(executor);
     }
   );
-  // 核心按身份写 rxdb_migration 水位行的入口；行为本体在核心的 identity-binding.connect.spec.ts
+  // 核心按身份写 rx_migration 水位行的入口；行为本体在核心的 identity-binding.connect.spec.ts
   const bindIdentity = vi.fn<(executor: unknown, identity: ScopedSyncIdentity) => Promise<void>>(async () => undefined);
   const sm = {
     rx: {

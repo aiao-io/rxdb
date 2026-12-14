@@ -275,7 +275,7 @@ export function runLifecycleSuite(options: EncryptedSuiteOptions): void {
 
     describe('undo/redo on encrypted columns (FR-006 / FR-008)', () => {
       // 单独启用变更跟踪的实体（规范的 `EncryptedUser` fixture 设置为 `log: false`
-      // 以保持 CRUD 套件精简，这样会禁用 `rxdb_change` 触发器，导致 undo/redo 对它无效）。
+      // 以保持 CRUD 套件精简，这样会禁用 `rx_change` 触发器，导致 undo/redo 对它无效）。
       @Entity({
         name: 'EncryptedHistoryUser',
         tableName: 'encrypted_history_user',

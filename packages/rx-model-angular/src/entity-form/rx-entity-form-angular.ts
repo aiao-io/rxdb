@@ -317,7 +317,7 @@ let nextFormId = 0;
 export class EntityFormComponent {
   readonly #modelBinding = useModelI18n();
   #lastInputData: EntityFormData | undefined;
-  protected readonly formId = `rxdb-entity-form-${nextFormId++}`;
+  protected readonly formId = `rx-entity-form-${nextFormId++}`;
   /** 日期字段的显示方式（纯日期 / 纯时间 / 日期时间） */
   protected readonly dateFieldDisplay = dateFieldDisplay;
   protected readonly errorMessages = computed(

@@ -198,29 +198,29 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     await shell.start();
     await shell.startEmpty();
     expect(shell.state.phase).toBe('board');
-    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rxdb-board-restore-0');
-    expect(world.dbs.get('rxdb-board-restore-0')?.boards).toBe(0);
+    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rx-board-restore-0');
+    expect(world.dbs.get('rx-board-restore-0')?.boards).toBe(0);
 
     const seeded = createShell(createWorld());
     await seeded.start();
     await seeded.startSeed();
-    expect(seeded.state.rx?.config.dbName).toBe('rxdb-board-restore-0@0_1');
+    expect(seeded.state.rx?.config.dbName).toBe('rx-board-restore-0@0_1');
   });
 
   it('有活动位置：启动直接打开活动库；活动位置被别的页面改写时本页重载', async () => {
     const world = createWorld();
-    world.storage.set(ACTIVE_DB_KEY, 'rxdb-board-restore-3');
-    world.dbs.set('rxdb-board-restore-3', { boards: 1, incomplete: false });
+    world.storage.set(ACTIVE_DB_KEY, 'rx-board-restore-3');
+    world.dbs.set('rx-board-restore-3', { boards: 1, incomplete: false });
     const shell = createShell(world);
     await shell.start();
     expect(shell.state.phase).toBe('board');
-    expect(world.connected.has('rxdb-board-restore-3')).toBe(true);
+    expect(world.connected.has('rx-board-restore-3')).toBe(true);
 
     world.emitStorage(RESTORING_MARKER_KEY, '1');
-    world.emitStorage(ACTIVE_DB_KEY, 'rxdb-board-restore-3');
+    world.emitStorage(ACTIVE_DB_KEY, 'rx-board-restore-3');
     world.emitStorage(ACTIVE_DB_KEY, null);
     expect(world.reload).not.toHaveBeenCalled();
-    world.emitStorage(ACTIVE_DB_KEY, 'rxdb-board-restore-4');
+    world.emitStorage(ACTIVE_DB_KEY, 'rx-board-restore-4');
     expect(world.reload).toHaveBeenCalledOnce();
     expect(shell.state.phase).toBe('loading');
   });
@@ -273,7 +273,7 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     await settled();
     shell.settleConfirm(true);
     await confirmed;
-    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rxdb-board-restore-1');
+    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rx-board-restore-1');
     expect(first.disconnectAll).toHaveBeenCalled();
 
     // 第三次：restore-0 仍在库里，回绕时也要避开它
@@ -281,19 +281,19 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     await settled();
     shell.settleConfirm(true);
     await again;
-    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rxdb-board-restore-2');
+    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rx-board-restore-2');
   });
 
   it('演示数据只进新库；宿主不提供种子时没有演示入口；失败时释放并删除本次新建的库', async () => {
     // 库名列表过时，选中了原本就有看板的库：拒绝装载，也不能当成新库删掉
     const world = createWorld();
-    world.dbs.set('rxdb-board-restore-0', { boards: 1, incomplete: false });
+    world.dbs.set('rx-board-restore-0', { boards: 1, incomplete: false });
     const nonEmpty = createShell(world, { runtime: { ...world.runtime, listDatabases: async () => [] } });
     await nonEmpty.start();
     await nonEmpty.startSeed();
     expect(nonEmpty.state.phase).toBe('startup');
     expect(nonEmpty.state.error).toBe('演示数据只能装进新库');
-    expect(world.dbs.get('rxdb-board-restore-0')?.boards).toBe(1);
+    expect(world.dbs.get('rx-board-restore-0')?.boards).toBe(1);
 
     const failingSeed = createWorld();
     const seedFails = createShell(failingSeed, {
@@ -313,12 +313,12 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     expect(bare.state.error).toBe('宿主没有提供演示数据');
 
     const broken = createWorld();
-    broken.failConnect.add('rxdb-board-restore-0');
-    broken.failDisconnect.add('rxdb-board-restore-0');
+    broken.failConnect.add('rx-board-restore-0');
+    broken.failDisconnect.add('rx-board-restore-0');
     const shell = createShell(broken);
     await shell.start();
     await shell.startEmpty();
-    expect(shell.state.error).toBe('连接 rxdb-board-restore-0 失败；看板连接释放失败：断开 rxdb-board-restore-0 失败');
+    expect(shell.state.error).toBe('连接 rx-board-restore-0 失败；看板连接释放失败：断开 rx-board-restore-0 失败');
   });
 
   it('从备份恢复：已有看板先确认；恢复到新库名、写待切换记录后整页重载', async () => {
@@ -338,11 +338,11 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     await settled();
     shell.settleConfirm(true);
     await restoring;
-    expect(world.dbs.get('rxdb-board-restore-1')?.boards).toBe(5);
-    expect(world.storage.get(PENDING_SWITCH_KEY)).toBe('rxdb-board-restore-1');
-    expect(world.storage.get(RESTORE_TARGET_KEY)).toBe('rxdb-board-restore-1');
+    expect(world.dbs.get('rx-board-restore-1')?.boards).toBe(5);
+    expect(world.storage.get(PENDING_SWITCH_KEY)).toBe('rx-board-restore-1');
+    expect(world.storage.get(RESTORE_TARGET_KEY)).toBe('rx-board-restore-1');
     expect(world.storage.get(RESTORING_MARKER_KEY)).toBe('1');
-    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rxdb-board-restore-0');
+    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rx-board-restore-0');
     expect(shell.state.phase).toBe('restoring');
     expect(shell.state.restore).toMatchObject({ state: 'switching', restoringMarker: true, pendingSwitch: true });
     expect(world.reload).toHaveBeenCalledOnce();
@@ -352,7 +352,7 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     await reopened.start();
     expect(reopened.state.phase).toBe('board');
     expect(reopened.state.restore.state).toBe('restored');
-    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rxdb-board-restore-1');
+    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rx-board-restore-1');
     for (const key of [PENDING_SWITCH_KEY, RESTORE_TARGET_KEY, RESTORING_MARKER_KEY]) {
       expect(world.storage.has(key)).toBe(false);
     }
@@ -364,7 +364,7 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     await shell.start();
     await shell.restoreFromFile(archiveOf('archive:1'));
     expect(shell.state.confirm).toBeNull();
-    expect(world.storage.get(PENDING_SWITCH_KEY)).toBe('rxdb-board-restore-0');
+    expect(world.storage.get(PENDING_SWITCH_KEY)).toBe('rx-board-restore-0');
 
     const active = createWorld();
     const opened = createShell(active);
@@ -377,8 +377,8 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     expect(opened.state.phase).toBe('board');
     expect(opened.state.error).toBe('归档已损坏');
     expect(opened.state.restore.failure).toEqual({ kind: 'restore_failed', reason: '归档已损坏' });
-    expect(active.storage.get(ACTIVE_DB_KEY)).toBe('rxdb-board-restore-0');
-    expect([...active.dbs.keys()]).toEqual(['rxdb-board-restore-0']);
+    expect(active.storage.get(ACTIVE_DB_KEY)).toBe('rx-board-restore-0');
+    expect([...active.dbs.keys()]).toEqual(['rx-board-restore-0']);
     expect(active.storage.has(RESTORING_MARKER_KEY)).toBe(false);
   });
 
@@ -395,34 +395,34 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     };
     await shell.restoreFromFile(archiveOf('broken'));
     expect(shell.state.error).toBe('归档已损坏；恢复目标清理失败：列库失败，可重新打开页面重试清理');
-    expect(world.storage.get(RESTORE_TARGET_KEY)).toBe('rxdb-board-restore-0');
+    expect(world.storage.get(RESTORE_TARGET_KEY)).toBe('rx-board-restore-0');
     expect(world.storage.has(RESTORING_MARKER_KEY)).toBe(false);
   });
 
   it('重载后待切换库已丢失：报读回失败、清除待切换记录并继续打开原库', async () => {
     const world = createWorld();
-    world.storage.set(ACTIVE_DB_KEY, 'rxdb-board-restore-0');
-    world.dbs.set('rxdb-board-restore-0', { boards: 1, incomplete: false });
-    world.storage.set(PENDING_SWITCH_KEY, 'rxdb-board-missing');
-    world.storage.set(RESTORE_TARGET_KEY, 'rxdb-board-missing');
+    world.storage.set(ACTIVE_DB_KEY, 'rx-board-restore-0');
+    world.dbs.set('rx-board-restore-0', { boards: 1, incomplete: false });
+    world.storage.set(PENDING_SWITCH_KEY, 'rx-board-missing');
+    world.storage.set(RESTORE_TARGET_KEY, 'rx-board-missing');
     world.storage.set(RESTORING_MARKER_KEY, '1');
     const shell = createShell(world);
     await shell.start();
     expect(shell.state.phase).toBe('board');
     expect(shell.state.error).toBe('恢复读回失败：恢复目标存储已不存在');
     expect(shell.state.restore.failure?.kind).toBe('readback_failed');
-    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rxdb-board-restore-0');
+    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rx-board-restore-0');
     expect(world.storage.has(PENDING_SWITCH_KEY)).toBe(false);
-    expect(world.dbs.has('rxdb-board-missing')).toBe(false);
+    expect(world.dbs.has('rx-board-missing')).toBe(false);
   });
 
   it('读回失败且清理失败：保留待切换记录（重开时重试），没有活动库时回到启动选择', async () => {
     const world = createWorld();
-    world.storage.set(PENDING_SWITCH_KEY, 'rxdb-board-restore-0');
-    world.storage.set(RESTORE_TARGET_KEY, 'rxdb-board-restore-0');
-    world.dbs.set('rxdb-board-restore-0', { boards: 1, incomplete: false });
-    world.failConnect.add('rxdb-board-restore-0');
-    world.failDisconnect.add('rxdb-board-restore-0');
+    world.storage.set(PENDING_SWITCH_KEY, 'rx-board-restore-0');
+    world.storage.set(RESTORE_TARGET_KEY, 'rx-board-restore-0');
+    world.dbs.set('rx-board-restore-0', { boards: 1, incomplete: false });
+    world.failConnect.add('rx-board-restore-0');
+    world.failDisconnect.add('rx-board-restore-0');
     const listDatabases = world.runtime.listDatabases;
     let calls = 0;
     world.runtime.listDatabases = async () => {
@@ -433,48 +433,48 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     await shell.start();
     expect(shell.state.phase).toBe('startup');
     expect(shell.state.error).toBe(
-      '恢复读回失败：连接 rxdb-board-restore-0 失败；恢复目标断开失败：断开 rxdb-board-restore-0 失败；' +
+      '恢复读回失败：连接 rx-board-restore-0 失败；恢复目标断开失败：断开 rx-board-restore-0 失败；' +
         '恢复目标清理失败：列库失败，可重新打开页面重试清理'
     );
-    expect(world.storage.get(PENDING_SWITCH_KEY)).toBe('rxdb-board-restore-0');
+    expect(world.storage.get(PENDING_SWITCH_KEY)).toBe('rx-board-restore-0');
   });
 
   it('中断的恢复：重开时清理没做完的目标，完整的孤儿库整库删除，活动库不动', async () => {
     const world = createWorld();
-    world.storage.set(ACTIVE_DB_KEY, 'rxdb-board-restore-0');
-    world.dbs.set('rxdb-board-restore-0', { boards: 1, incomplete: false });
-    world.dbs.set('rxdb-board-restore-1', { boards: 0, incomplete: true });
-    world.storage.set(RESTORE_TARGET_KEY, 'rxdb-board-restore-1');
+    world.storage.set(ACTIVE_DB_KEY, 'rx-board-restore-0');
+    world.dbs.set('rx-board-restore-0', { boards: 1, incomplete: false });
+    world.dbs.set('rx-board-restore-1', { boards: 0, incomplete: true });
+    world.storage.set(RESTORE_TARGET_KEY, 'rx-board-restore-1');
     world.storage.set(RESTORING_MARKER_KEY, '1');
     await createShell(world).start();
-    expect([...world.dbs.keys()]).toEqual(['rxdb-board-restore-0']);
+    expect([...world.dbs.keys()]).toEqual(['rx-board-restore-0']);
 
-    world.dbs.set('rxdb-board-restore-2', { boards: 3, incomplete: false });
-    world.storage.set(RESTORE_TARGET_KEY, 'rxdb-board-restore-2');
+    world.dbs.set('rx-board-restore-2', { boards: 3, incomplete: false });
+    world.storage.set(RESTORE_TARGET_KEY, 'rx-board-restore-2');
     const shell = createShell(world);
     await shell.start();
-    expect([...world.dbs.keys()]).toEqual(['rxdb-board-restore-0']);
+    expect([...world.dbs.keys()]).toEqual(['rx-board-restore-0']);
     expect(shell.state.error).toBeNull();
 
     // 目标记录指向活动库：不清理
-    world.storage.set(RESTORE_TARGET_KEY, 'rxdb-board-restore-0');
+    world.storage.set(RESTORE_TARGET_KEY, 'rx-board-restore-0');
     await createShell(world).start();
-    expect(world.dbs.has('rxdb-board-restore-0')).toBe(true);
+    expect(world.dbs.has('rx-board-restore-0')).toBe(true);
     expect(world.storage.has(RESTORE_TARGET_KEY)).toBe(false);
   });
 
   it('清理失败：照常打开活动库并提示，目标记录留着、恢复中标记清除', async () => {
     const world = createWorld();
-    world.storage.set(ACTIVE_DB_KEY, 'rxdb-board-restore-0');
-    world.dbs.set('rxdb-board-restore-0', { boards: 1, incomplete: false });
-    world.storage.set(RESTORE_TARGET_KEY, 'rxdb-board-failed-target');
+    world.storage.set(ACTIVE_DB_KEY, 'rx-board-restore-0');
+    world.dbs.set('rx-board-restore-0', { boards: 1, incomplete: false });
+    world.storage.set(RESTORE_TARGET_KEY, 'rx-board-failed-target');
     world.storage.set(RESTORING_MARKER_KEY, '1');
     world.listFailure = new Error('模拟清理读取失败');
     const shell = createShell(world);
     await shell.start();
     expect(shell.state.phase).toBe('board');
     expect(shell.state.error).toBe('恢复目标清理失败：模拟清理读取失败，可重新打开页面重试清理');
-    expect(world.storage.get(RESTORE_TARGET_KEY)).toBe('rxdb-board-failed-target');
+    expect(world.storage.get(RESTORE_TARGET_KEY)).toBe('rx-board-failed-target');
     expect(world.storage.has(RESTORING_MARKER_KEY)).toBe(false);
 
     // 恢复前的残留清理失败：不启动恢复
@@ -503,19 +503,19 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     const shell = createShell(world);
     await shell.start();
     await shell.startEmpty();
-    world.failDisconnect.add('rxdb-board-restore-0');
+    world.failDisconnect.add('rx-board-restore-0');
     const reset = shell.resetDemo();
     await settled();
     shell.settleConfirm(true);
     await reset;
-    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rxdb-board-restore-1');
-    expect(shell.state.error).toBe('看板连接释放失败：断开 rxdb-board-restore-0 失败');
+    expect(world.storage.get(ACTIVE_DB_KEY)).toBe('rx-board-restore-1');
+    expect(shell.state.error).toBe('看板连接释放失败：断开 rx-board-restore-0 失败');
 
-    world.failConnect.add('rxdb-board-restore-1');
+    world.failConnect.add('rx-board-restore-1');
     const reopened = createShell(world);
     await reopened.start();
     expect(reopened.state.phase).toBe('startup');
-    expect(reopened.state.error).toBe('连接 rxdb-board-restore-1 失败');
+    expect(reopened.state.error).toBe('连接 rx-board-restore-1 失败');
   });
 
   it('导出备份：归档完整生成后交给下载；没有打开的看板或适配器不支持备份时报错', async () => {
@@ -526,7 +526,7 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     await shell.startSeed();
     await shell.downloadBackup();
     const [archive, fileName] = world.download.mock.calls[0];
-    expect(fileName).toBe('board-backup-rxdb-board-restore-0@0_1.rxdb');
+    expect(fileName).toBe('board-backup-rx-board-restore-0@0_1.rx');
     expect(await archive.text()).toBe('archive:2');
 
     world.backupMethods = false;
@@ -551,7 +551,7 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
 
     // StrictMode 双挂载：启动还没连上就拆除，连上的库随即断开
     const late = createWorld();
-    late.storage.set(ACTIVE_DB_KEY, 'rxdb-board-restore-0');
+    late.storage.set(ACTIVE_DB_KEY, 'rx-board-restore-0');
     const unmounted = createShell(late);
     const starting = unmounted.start();
     await unmounted.destroy();
@@ -585,7 +585,7 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
       }
     });
     vi.stubGlobal('indexedDB', {
-      databases: async () => [{ name: 'rxdb-board-restore-0@0_1.sqlite.db' }, { name: '' }, {}]
+      databases: async () => [{ name: 'rx-board-restore-0@0_1.sqlite.db' }, { name: '' }, {}]
     });
     vi.stubGlobal('window', {
       addEventListener: (type: string, listener: (event: unknown) => void) => windowListeners.set(type, listener),
@@ -607,7 +607,7 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
       await expect(runtime.withLock(async () => 'ok', false)).rejects.toThrow('另一页面正在准备或恢复看板');
       expect(await runtime.withLock(async () => 'waited', true)).toBe('waited');
 
-      expect(await runtime.listDatabases()).toEqual(['rxdb-board-restore-0']);
+      expect(await runtime.listDatabases()).toEqual(['rx-board-restore-0']);
 
       const seen: unknown[] = [];
       const unwatch = runtime.watchStorage((key, value) => seen.push([key, value]));
@@ -619,8 +619,8 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
 
       runtime.reload();
       expect(reload).toHaveBeenCalledOnce();
-      runtime.download(new Blob(['x']), 'board.rxdb');
-      expect(anchor.download).toBe('board.rxdb');
+      runtime.download(new Blob(['x']), 'board.rx');
+      expect(anchor.download).toBe('board.rx');
       expect(click).toHaveBeenCalledOnce();
       vi.advanceTimersByTime(1000);
       expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:board');

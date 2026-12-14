@@ -11,7 +11,7 @@
  * 发放点只有一个（{@link allocateBranchGeneration}），所以它留在这一行的属主模块里。
  * 让 `create_branch` 自己读出来加一再写回，等于把单调性的保证摊给每一个调用方。
  *
- * **没有第二份 active branch ID。** 当前分支的唯一真相仍是 `rxdb_branch.activated`
+ * **没有第二份 active branch ID。** 当前分支的唯一真相仍是 `rx_branch.activated`
  * （`system/branch.ts`）。往这张表上再挂一个 `activeBranchId` 看起来非常合理——
  * 切分支时反正要写这一行——代价是两份真相从此各自漂移，而漂移之后没有任何一方
  * 能证明自己是对的。

@@ -49,13 +49,13 @@ import {
  *
  * 提供 `useBoard()`：看板领域数据（板 / 列 / 任务 / 标签 / 撤销计数）桥接为
  * React state，动作走核心包领域服务。命名与 Angular / Vue 绑定层一致（`useBoard`）。
- * 板选择与恢复中状态由绑定自持（当前板记本地 `rxdb-board-last-board`）。
+ * 板选择与恢复中状态由绑定自持（当前板记本地 `rx-board-last-board`）。
  *
  * @packageDocumentation
  */
 
 /** 上一次打开板的本地记录键。 */
-export const LAST_BOARD_KEY = 'rxdb-board-last-board';
+export const LAST_BOARD_KEY = 'rx-board-last-board';
 
 /** 本地记录存储：记住上次打开的板（默认 localStorage，测试注入内存表）。 */
 export interface UseBoardStorage {

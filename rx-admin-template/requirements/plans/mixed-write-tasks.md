@@ -73,24 +73,24 @@ flowchart LR
 2. Admin 的全部产品迁移。
 3. 本计划新增的迁移：分区函数、订单表与订单命令、公开投影与发布触发器、投影视图加固，以及用户端的购物车表、订单副本、下单与取消两条命令。
 
-首次安装只面向空库：四份平台脚本在同一个事务里执行，安装集核对通过之前不发布。01 的末尾除了对 `public` 里已有的表整库授权，还关掉 `rxdb_change`、`rxdb_branch`、`rxdb_backend` 的行级安全（脚本标明只给测试环境），由紧随其后的生产权限脚本收回；放在一个事务里，这段宽松的状态不会被别的连接看到。已有数据的库不再执行 01。只装了产品迁移的库不原地补装，安装步骤判定出来就停止并提示从零重建：产品没有存量部署（D-31）。
+首次安装只面向空库：四份平台脚本在同一个事务里执行，安装集核对通过之前不发布。01 的末尾除了对 `public` 里已有的表整库授权，还关掉 `rx_change`、`rx_branch`、`rx_backend` 的行级安全（脚本标明只给测试环境），由紧随其后的生产权限脚本收回；放在一个事务里，这段宽松的状态不会被别的连接看到。已有数据的库不再执行 01。只装了产品迁移的库不原地补装，安装步骤判定出来就停止并提示从零重建：产品没有存量部署（D-31）。
 
 部署、本地开发、全栈用例的一次性栈与协作包的集成用例共用一份安装清单。集成用例今天在临时库上装完 Realtime 就直接跑产品迁移；本计划的迁移要调用平台的登记函数，不经清单先装平台 SQL 的话这些用例在迁移这一步就失败。
 
-授权只有一个来源。Admin 的授权函数迁移已经按平台的扩展方式覆盖了 [`rxdb_caller_grants()`](../../supabase/migrations/202611290001_rxdb_caller_grants.sql)，平台的 `rxdb_caller_scopes()` 读它。工作台库的本机判定、订单库的本机判定、订单命令与购物车的写策略因此读同一份成员权限。库里只有 Admin 一个部署方，适配器不需要改。用户端的购物车要求授权函数另交出调用者自己的个人分区（平台默认的授权函数本来就交出它，Admin 的覆盖把它去掉了）；函数只有一处定义，直接改那个迁移文件，不另起迁移覆盖。
+授权只有一个来源。Admin 的授权函数迁移已经按平台的扩展方式覆盖了 [`rx_caller_grants()`](../../supabase/migrations/202611290001_rx_caller_grants.sql)，平台的 `rx_caller_scopes()` 读它。工作台库的本机判定、订单库的本机判定、订单命令与购物车的写策略因此读同一份成员权限。库里只有 Admin 一个部署方，适配器不需要改。用户端的购物车要求授权函数另交出调用者自己的个人分区（平台默认的授权函数本来就交出它，Admin 的覆盖把它去掉了）；函数只有一处定义，直接改那个迁移文件，不另起迁移覆盖。
 
-分区同理。新增的迁移覆盖平台的 [`rxdb_caller_buckets()`](../../../docker/sql/02-rx-sync-functions.sql)，让登录用户读得到自己可读的工作台，分区键就是作用域键。函数必须用 plpgsql 并让访客先返回：写成 SQL 函数时，访客会因为无权执行授权函数直接得到 401，用户端随之读不出任何东西。
+分区同理。新增的迁移覆盖平台的 [`rx_caller_buckets()`](../../../docker/sql/02-rx-sync-functions.sql)，让登录用户读得到自己可读的工作台，分区键就是作用域键。函数必须用 plpgsql 并让访客先返回：写成 SQL 函数时，访客会因为无权执行授权函数直接得到 401，用户端随之读不出任何东西。
 
 升级平台 SQL 时要紧接着跑 Admin 迁移。重跑 04 会把授权函数换回平台默认，成员随即失去团队授权，订单命令被拒；Admin 迁移全量重跑一遍之后恢复。中间对工作台数据只会少权限，不会多权限。升级不重跑 01：平台[生产权限脚本](../../../docker/sql/production/rx-change-grants.sql)的头注写明，01 末尾的整库授权会放宽 `public` 里已有的表，升级改用平台给的增量脚本，与 02、04、生产权限脚本放进同一个事务。每次发布，流水线第 1 步都经 [`applyMigrations()`](../../packages/collaboration/src/server/migrate.ts) 全量重跑迁移（部署期的一次性命令，命令入口自己不迁移；本地开发的准备脚本与全栈用例的测试服务起栈时同样全量重跑），所以两个覆盖都要写在产品迁移里。
 
-全量重跑带来两条对迁移的要求。其一，迁移按文件逐个提交，后面的迁移收紧过的定义不能被前面的旧文件在重跑时换回去再提交：ADMIN-US-280 收紧读取判定时，旧迁移里的定义要同批改掉。其二，登记同步不是无操作：平台的 `rxdb_enable_sync_for_table()` 每次调用都更新登记时间，并把这个实体已有的日志整批更新一遍。产品迁移登记同步表时先看登记是否已与预期一致，一致就跳过。
+全量重跑带来两条对迁移的要求。其一，迁移按文件逐个提交，后面的迁移收紧过的定义不能被前面的旧文件在重跑时换回去再提交：ADMIN-US-280 收紧读取判定时，旧迁移里的定义要同批改掉。其二，登记同步不是无操作：平台的 `rx_enable_sync_for_table()` 每次调用都更新登记时间，并把这个实体已有的日志整批更新一遍。产品迁移登记同步表时先看登记是否已与预期一致，一致就跳过。
 
 ### 订单：服务端优先
 
 订单与订单项是两张登记了同步的业务表，一对多，按工作台分区，表与分区对照 demo 的订单。写入不照 demo 直写，按 [D-37](../decisions.md#d-37本地优先订单服务端优先本机可离线) 只经服务端命令：
 
-- **客户端只读。** 订单表与订单项表对登录角色只有读策略，读按 `rxdb_caller_buckets()`；客户端没有任何写入路径。订单必须分区：平台对未分区日志的读策略是任何登录账号（[生产权限脚本](../../../docker/sql/production/rx-change-grants.sql)），而 Admin 的登录在 [`AuthSession.sendCode()`](../../packages/collaboration/src/client/session.ts) 里以 `shouldCreateUser: true` 允许任何邮箱注册。
-- **写入是命令。** 建单（连同订单项）、改单、删除成员建的订单，确认、完成、取消与写处理备注，清理已取消的用户订单，各是一个数据库函数：定义者权限，只授给登录角色，经 PostgREST 调用，与用户端的下单、取消同一个做法。命令按 `rxdb_caller_grants()` 判 `edit`（清理要 `manage`），在普通事务里执行，同步触发器照常记日志。一个命令整体生效或整体被拒：建单时一条订单项不合规，整张不生成。
+- **客户端只读。** 订单表与订单项表对登录角色只有读策略，读按 `rx_caller_buckets()`；客户端没有任何写入路径。订单必须分区：平台对未分区日志的读策略是任何登录账号（[生产权限脚本](../../../docker/sql/production/rx-change-grants.sql)），而 Admin 的登录在 [`AuthSession.sendCode()`](../../packages/collaboration/src/client/session.ts) 里以 `shouldCreateUser: true` 允许任何邮箱注册。
+- **写入是命令。** 建单（连同订单项）、改单、删除成员建的订单，确认、完成、取消与写处理备注，清理已取消的用户订单，各是一个数据库函数：定义者权限，只授给登录角色，经 PostgREST 调用，与用户端的下单、取消同一个做法。命令按 `rx_caller_grants()` 判 `edit`（清理要 `manage`），在普通事务里执行，同步触发器照常记日志。一个命令整体生效或整体被拒：建单时一条订单项不合规，整张不生成。
 - **幂等键与发起人。** 每个操作在本机记下时就有幂等键与发起人（建库的身份）。服务端按幂等键去重，重发返回原回执；只接受发起人就是调用者的操作：换了账号，旧账号记下的操作不会以新账号生效，删除也一样。直写时要在共用的 Supabase 客户端里按库核对主体才挡得住的删除，在这里由服务端一次挡住。
 - **并发。** 状态变更按状态机裁决；改单与删除带着所基于的版本，服务端上的订单已经变了就被拒、写明已被他人修改，不静默覆盖。
 - **订单项与所属订单同属一个工作台**，由数据库保证：订单以工作台标识加记录标识为唯一键，订单项以同工作台的复合外键指向它并级联删除，工作台归属不能修改。
@@ -120,7 +120,7 @@ flowchart LR
 
 - 非成员读不到成本价：公开投影没有这一列。
 - 工作台的标识不对外：公开投影没有工作台标识，访客拿到的行、快照、日志、通知里都没有。
-- 内部商品探不到：它不在任何同步表里，平台的存在性探针 [`rxdb_existing_ids`](../../../docker/sql/04-rx-utils-functions.sql) 对一条已改成内部的商品回答「不存在」。
+- 内部商品探不到：它不在任何同步表里，平台的存在性探针 [`rx_existing_ids`](../../../docker/sql/04-rx-utils-functions.sql) 对一条已改成内部的商品回答「不存在」。
 - 撤下有痕迹：公开过又撤下的商品，`public` 分区的日志保留它公开期间的事件与一条移除事件，只有记录标识，没有内容。同步过的访客副本靠这条移除事件删掉本机的行，所以不承诺连痕迹都消失；对外分不出它是改为内部还是被删除。从未公开过的商品没有任何痕迹。离线的访客在下一次成功同步之前仍看得到撤下之前的内容。
 
 其余设计点：
@@ -167,7 +167,7 @@ flowchart LR
 
 ### 与订单的锁耦合
 
-平台用一把全库咨询锁保证日志 id 顺序等于提交顺序（[`rxdb_change_serialize_append()`](../../../docker/sql/02-rx-sync-functions.sql)），写日志的事务从写第一条日志到提交这一段互相排队。发布公开商品的合并因此会挡住订单命令，直到合并提交；反过来，订单一侧的长事务也会让这样的合并等待。合并在事务末尾才写主干，正常窗口很短；只改内部商品、或只改公开商品成本价的合并不写公开投影，不参与排队。用户端的购物车推送、下单与取消同样写日志，同样排队；它们的事务都很短，下单在这把锁之内校验商品（见上文「下单」）。这把锁的后续验证与优化见[路线图](../roadmap.md#后续验证与优化日志游标与全库锁)。
+平台用一把全库咨询锁保证日志 id 顺序等于提交顺序（[`rx_change_serialize_append()`](../../../docker/sql/02-rx-sync-functions.sql)），写日志的事务从写第一条日志到提交这一段互相排队。发布公开商品的合并因此会挡住订单命令，直到合并提交；反过来，订单一侧的长事务也会让这样的合并等待。合并在事务末尾才写主干，正常窗口很短；只改内部商品、或只改公开商品成本价的合并不写公开投影，不参与排队。用户端的购物车推送、下单与取消同样写日志，同样排队；它们的事务都很短，下单在这把锁之内校验商品（见上文「下单」）。这把锁的后续验证与优化见[路线图](../roadmap.md#后续验证与优化日志游标与全库锁)。
 
 ## 普通用户的行为与串联用例
 
@@ -301,24 +301,24 @@ flowchart LR
 5. 投影的更新是无条件的，公开商品只改成本价也会写公开日志。落地只在名称、分类、售价变化时写（ADMIN-US-282 AC#9）。
 6. 触发器在新行不是商品时直接返回，同一个 ID 的记录从商品变成别的实体时投影留下残行（推断，ADMIN-US-282 技术笔记）。
 7. 删除策略只判 `edit`，写入人的检查管不到删除。D-37 之后订单不接受客户端写入，删除也是命令，由服务端核对发起人（ADMIN-US-284 AC#17）。
-8. 两处 `rxdb_enable_sync_for_table()` 每次执行都调用，会把已有日志整批更新一遍。落地经登记的辅助步骤，已登记且一致时跳过（ADMIN-US-281 AC#14）。
+8. 两处 `rx_enable_sync_for_table()` 每次执行都调用，会把已有日志整批更新一遍。落地经登记的辅助步骤，已登记且一致时跳过（ADMIN-US-281 AC#14）。
 
 第 3～8 项是 2026-12-12 设计评审对照原型与平台脚本读出来的，没有在栈上复现，见[验证记录](mixed-write-verification.md#设计评审补充的没有在栈上复现的)。
 
 ```sql
 BEGIN;
 
--- A. 分区来源。Admin 是这个库唯一的部署方，按平台的扩展方式覆盖 rxdb_caller_buckets()：
---    登录用户读得到 public、自己的 user 区，以及自己可读的工作台（分区键就是作用域键，与 rxdb_caller_grants() 同口径）。
---    必须是 plpgsql 且访客先返回：rxdb_caller_grants() 不给访客执行权，写成 SQL 函数访客会直接得到 401
-CREATE OR REPLACE FUNCTION public.rxdb_caller_buckets()
+-- A. 分区来源。Admin 是这个库唯一的部署方，按平台的扩展方式覆盖 rx_caller_buckets()：
+--    登录用户读得到 public、自己的 user 区，以及自己可读的工作台（分区键就是作用域键，与 rx_caller_grants() 同口径）。
+--    必须是 plpgsql 且访客先返回：rx_caller_grants() 不给访客执行权，写成 SQL 函数访客会直接得到 401
+CREATE OR REPLACE FUNCTION public.rx_caller_buckets()
 RETURNS text[] LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
   IF auth.uid() IS NULL THEN
     RETURN ARRAY['public']::text[];
   END IF;
   RETURN ARRAY['public', 'user:' || auth.uid()::text]::text[] || ARRAY(
-    SELECT g.scope FROM public.rxdb_caller_grants() AS g WHERE 'read' = ANY(g.permissions) ORDER BY 1
+    SELECT g.scope FROM public.rx_caller_grants() AS g WHERE 'read' = ANY(g.permissions) ORDER BY 1
   );
 END
 $$;
@@ -335,32 +335,32 @@ CREATE TABLE IF NOT EXISTS public.direct_orders (
   "updatedAt" timestamptz(3) NOT NULL DEFAULT now(),
   "createdBy" varchar,
   "updatedBy" varchar,
-  rxdb_bucket text GENERATED ALWAYS AS ('team:' || "teamId" || ':app:' || "appId") STORED
+  rx_bucket text GENERATED ALWAYS AS ('team:' || "teamId" || ':app:' || "appId") STORED
 );
 ALTER TABLE public.direct_orders ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS direct_orders_read ON public.direct_orders;
 CREATE POLICY direct_orders_read ON public.direct_orders FOR SELECT TO authenticated
-  USING (rxdb_bucket = ANY ((SELECT public.rxdb_caller_buckets())::text[]));
+  USING (rx_bucket = ANY ((SELECT public.rx_caller_buckets())::text[]));
 -- 写：调用者在这个工作台有 edit；写后的行必须记在调用者自己名下（换号时旧账号排队的写入不会以新账号落库）
 DROP POLICY IF EXISTS direct_orders_insert ON public.direct_orders;
 CREATE POLICY direct_orders_insert ON public.direct_orders FOR INSERT TO authenticated
   WITH CHECK (
-    rxdb_bucket = ANY ((SELECT public.rxdb_caller_scopes('edit'))::text[])
+    rx_bucket = ANY ((SELECT public.rx_caller_scopes('edit'))::text[])
     AND "updatedBy" = (SELECT auth.uid())::text
   );
 DROP POLICY IF EXISTS direct_orders_update ON public.direct_orders;
 CREATE POLICY direct_orders_update ON public.direct_orders FOR UPDATE TO authenticated
-  USING (rxdb_bucket = ANY ((SELECT public.rxdb_caller_scopes('edit'))::text[]))
+  USING (rx_bucket = ANY ((SELECT public.rx_caller_scopes('edit'))::text[]))
   WITH CHECK (
-    rxdb_bucket = ANY ((SELECT public.rxdb_caller_scopes('edit'))::text[])
+    rx_bucket = ANY ((SELECT public.rx_caller_scopes('edit'))::text[])
     AND "updatedBy" = (SELECT auth.uid())::text
   );
 DROP POLICY IF EXISTS direct_orders_delete ON public.direct_orders;
 CREATE POLICY direct_orders_delete ON public.direct_orders FOR DELETE TO authenticated
-  USING (rxdb_bucket = ANY ((SELECT public.rxdb_caller_scopes('edit'))::text[]));
+  USING (rx_bucket = ANY ((SELECT public.rx_caller_scopes('edit'))::text[]));
 REVOKE ALL ON public.direct_orders FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.direct_orders TO authenticated;
-SELECT public.rxdb_enable_sync_for_table('direct_orders', 'public', 'DirectOrder');
+SELECT public.rx_enable_sync_for_table('direct_orders', 'public', 'DirectOrder');
 
 -- C. 商品的公开投影：只有公开商品的公开字段，所有人可读（含访客），经平台的分区日志同步（public 区）。
 --    内部商品与成本价不出工作台：成员在工作台里读主干
@@ -373,14 +373,14 @@ CREATE TABLE IF NOT EXISTS public.published_catalog_items (
   "updatedAt" timestamptz(3) NOT NULL DEFAULT now(),
   "createdBy" varchar,
   "updatedBy" varchar,
-  rxdb_bucket text GENERATED ALWAYS AS ('public') STORED
+  rx_bucket text GENERATED ALWAYS AS ('public') STORED
 );
 ALTER TABLE public.published_catalog_items ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS published_catalog_items_read ON public.published_catalog_items;
 CREATE POLICY published_catalog_items_read ON public.published_catalog_items FOR SELECT USING (true);
 REVOKE ALL ON public.published_catalog_items FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.published_catalog_items TO anon, authenticated;
-SELECT public.rxdb_enable_sync_for_table('published_catalog_items', 'public', 'PublishedCatalogItem');
+SELECT public.rx_enable_sync_for_table('published_catalog_items', 'public', 'PublishedCatalogItem');
 
 -- 发布触发器：与合并同一个事务
 CREATE OR REPLACE FUNCTION admin_private.publish_catalog_item()

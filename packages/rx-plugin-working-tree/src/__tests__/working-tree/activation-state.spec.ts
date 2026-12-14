@@ -53,7 +53,7 @@ import {
 
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-activation-state-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-activation-state-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -157,7 +157,7 @@ describe('连接时读取（FR-052）', () => {
     expect(info).toEqual({ activationRevision: 4, branchGenerationSeq: 9 });
   });
 
-  it('返回值里没有 active branch ID——当前分支的唯一真相仍是 rxdb_branch.activated', async () => {
+  it('返回值里没有 active branch ID——当前分支的唯一真相仍是 rx_branch.activated', async () => {
     const scene = createScene();
     seedActivation(scene, { activationRevision: 1, branchGenerationSeq: 1 });
 

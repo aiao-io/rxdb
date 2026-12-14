@@ -5,7 +5,7 @@
  * 跨次运行结果完全一致，方便 benchmark 对比。
  */
 
-const TECH_TERMS = ['typescript', 'rxjs', 'sqlite', 'fts5', 'angular', 'react', 'vue', 'rxdb'];
+const TECH_TERMS = ['typescript', 'rxjs', 'sqlite', 'fts5', 'angular', 'react', 'vue', 'rx'];
 const LIFE_TERMS = ['coffee', 'reading', 'cooking', 'gardening'];
 const TRAVEL_TERMS = ['kyoto', 'paris', 'iceland', 'patagonia'];
 

@@ -312,7 +312,7 @@ describe('transfer state machine', () => {
     const cancellation = table.cancel({ transferId: TRANSFER_ID });
     await macrotask();
     // COMPLETE 的对称面，代价却不同：过早的 cancelled 让清理跑在一个**尚未打开**的句柄上，
-    // 于是它什么都没删，而在途那次 write 随后才把临时文件创建出来——一个没有主人的 .rxdb-tmp。
+    // 于是它什么都没删，而在途那次 write 随后才把临时文件创建出来——一个没有主人的 .rx-tmp。
     expect(settled).toEqual([]);
 
     slow.open();

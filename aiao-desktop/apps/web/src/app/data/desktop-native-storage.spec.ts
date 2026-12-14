@@ -61,7 +61,7 @@ describe('安装版原生存储', () => {
         expect(native.invoke.mock.calls.map(([command]) => command)).toEqual([
           'desktop_workspace_metadata',
           'desktop_workspace_path',
-          'rxdb_desktop_request'
+          'rx_desktop_request'
         ]);
         expect(checkOPFSAvailable).not.toHaveBeenCalled();
       } finally {
@@ -196,7 +196,7 @@ describe('安装版原生存储', () => {
         if (result) throw new Error(result);
         return result;
       }
-      if (!args || command !== 'rxdb_desktop_request') throw new Error(`Unexpected command: ${command}`);
+      if (!args || command !== 'rx_desktop_request') throw new Error(`Unexpected command: ${command}`);
       const { kind, path, chunk } = args.payload;
       stages.push({ kind, ...(path && { path }), ...(chunk !== undefined && { chunk }) });
       if (kind === 'file.open')

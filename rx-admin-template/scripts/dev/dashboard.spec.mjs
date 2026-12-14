@@ -25,7 +25,7 @@ const secrets = {
   ADMIN_SERVICE_PASSWORD: 'service-password-value',
   ADMIN_BOOTSTRAP_KEY: 'bootstrap-key-value'
 };
-const values = dashboardValues({ secrets, workspaceRoot: '/work/rxdb product', branch: 'admin-template' });
+const values = dashboardValues({ secrets, workspaceRoot: '/work/rx product', branch: 'admin-template' });
 
 /** 在随机端口启动服务；测试结束时连同保活连接一起关掉。 */
 async function listen(t, server) {
@@ -79,7 +79,7 @@ describe('开发导航页', () => {
       'AIAO_DEV_OPEN=false pnpm nx dev rx-admin-template'
     ])
       assert.ok(html.includes(`data-copy="${command}"`), command);
-    assert.ok(html.includes('href="vscode://file/work/rxdb%20product/rx-admin-template/README.md"'));
+    assert.ok(html.includes('href="vscode://file/work/rx%20product/rx-admin-template/README.md"'));
     assert.doesNotMatch(html, /\{\{.*?\}\}/);
   });
 

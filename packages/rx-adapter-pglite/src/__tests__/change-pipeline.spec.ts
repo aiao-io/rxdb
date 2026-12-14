@@ -68,7 +68,7 @@ describe('flushPendingChangePipeline', () => {
   it('generation 变化后必须再经过一轮 idle barrier', async () => {
     // 第一轮冲刷期间又登记了一条变更：generation 推进，这一轮就不算空闲，必须再走一轮。
     client.flushPendingNotifications.mockImplementationOnce(async () => {
-      trackChangeHandler(host, changeEvent('rxdb_change'));
+      trackChangeHandler(host, changeEvent('rx_change'));
       return false;
     });
 

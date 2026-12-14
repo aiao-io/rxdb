@@ -68,7 +68,7 @@ afterEach(async () => {
 
 /** 一个新的数据根目录，上面起一个子进程 host。 */
 const forkOnNewRoot = (): { readonly root: string; readonly host: ForkedBackupHost } => {
-  const root = mkdtempSync(join(tmpdir(), 'rxdb-electron-pg-kill-'));
+  const root = mkdtempSync(join(tmpdir(), 'rx-electron-pg-kill-'));
   roots.push(root);
   const host = forkBackupHost(root);
   forked.push(host);

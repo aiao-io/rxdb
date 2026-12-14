@@ -66,7 +66,7 @@
 - [x] T024 [P] [US4] 在 `apps/dev-rx-angular/src/` 接入同 fixture 的 BOM 消费页，`apps/dev-rx-angular-e2e/src/bom-view.spec.ts` 调用共享 AC#2～#12 场景，含实际 kernel ECN 发布。
 - [x] T025 [P] [US4] 在 `apps/dev-rx-react/src/` 接入等价消费页，`apps/dev-rx-react-e2e/src/bom-view.spec.ts` 运行相同共享场景与业务断言。
 - [x] T026 [P] [US4] 在 `apps/dev-rx-vue/src/` 接入等价消费页，`apps/dev-rx-vue-e2e/src/bom-view.spec.ts` 运行相同共享场景与业务断言。
-- [x] T027 [US4] 主会话统一验证三个 `apps/dev-rxdb-*-e2e/src/bom-view.spec.ts`：AC#1 汇总对称性、AC#2 真实引用、独立折叠、四字段编辑、候选/拒绝、四状态、视觉语义及 WCAG 2.1 AA 键盘/焦点/标签；任一端缺失保持未完成。
+- [x] T027 [US4] 主会话统一验证三个 `apps/dev-rx-*-e2e/src/bom-view.spec.ts`：AC#1 汇总对称性、AC#2 真实引用、独立折叠、四字段编辑、候选/拒绝、四状态、视觉语义及 WCAG 2.1 AA 键盘/焦点/标签；任一端缺失保持未完成。
 
 ## Phase 8: 性能、文档与门禁
 

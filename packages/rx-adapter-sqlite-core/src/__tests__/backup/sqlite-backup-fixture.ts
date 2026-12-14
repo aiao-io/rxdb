@@ -497,7 +497,7 @@ export interface ChangeRow {
  * @returns 按 id 排序的历史
  */
 export const readChanges = async (adapter: AiaoRxAdapterSqliteBase): Promise<ChangeRow[]> =>
-  rowsOf(await adapter.query('SELECT id, type, entity, entityId, patch FROM "rxdb$rxdb_change" ORDER BY id')).map(
+  rowsOf(await adapter.query('SELECT id, type, entity, entityId, patch FROM "rx$rx_change" ORDER BY id')).map(
     ([id, type, entity, entityId, patch]) => ({
       id: Number(id),
       type: String(type),
@@ -519,7 +519,7 @@ export const readObjects = async (adapter: AiaoRxAdapterSqliteBase): Promise<str
 // ─── 目标存储 ────────────────────────────────────────────────────────────────
 
 /** 恢复用的「进行中」标记表名；与产品代码的常量同值，这里写字面量，改名时套件会先红。 */
-const RESTORE_MARKER_TABLE = 'rxdb$restore_in_progress';
+const RESTORE_MARKER_TABLE = 'rx$restore_in_progress';
 
 /** 持久化目标里留下了什么。 */
 export interface PersistentTargetState {

@@ -360,7 +360,7 @@ test('事务体末尾自报意图的物化屏障照样逐条核对：键、符�
   };
   const barrier = (options = {}) =>
     [
-      'export const takeOverBranchSwitchWithMaterialization = async (rxdb, source, context) => {',
+      'export const takeOverBranchSwitchWithMaterialization = async (rx, source, context) => {',
       '  await adapter.transaction(async executor => {',
       '    await commitBranchMaterialization(rx.entityManager, executor, options);',
       declaration({ file: row.file, symbol: row.symbol, intent: row.intent, ...options }),
@@ -715,13 +715,13 @@ test('isScannedSourcePath 排除 dist / out-tsc / __tests__ / suite / spec', () 
   const excluded = [
     'rx/dist/repository/QueryCacheRepository.js',
     'rx/dist/repository/QueryCacheRepository.ts',
-    'rxdb/out-tsc/vitest/version/merge-branch.ts',
+    'rx/out-tsc/vitest/version/merge-branch.ts',
     'rx/src/__tests__/working-tree/entry-fold.spec.ts',
     'rx/src/__tests__/working-tree/fixtures/probe.ts',
     'rx/src/working-tree/testing/commit.suite.ts',
     'rx-plugin-history/src/merge-branch.spec.ts',
     'rx/src/index.d.ts',
-    'rxdb/node_modules/dep/index.ts'
+    'rx/node_modules/dep/index.ts'
   ];
   assert.deepEqual(excluded.filter(isScannedSourcePath), []);
   assert.ok(isScannedSourcePath('rx-plugin-history/src/merge-branch.ts'));

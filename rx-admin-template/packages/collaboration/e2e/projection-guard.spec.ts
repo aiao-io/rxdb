@@ -31,7 +31,7 @@ function psql(sql: string): Promise<string> {
     const child = spawn('docker', [
       'exec',
       '-i',
-      `rxdb-supabase-db-${id}`,
+      `rx-supabase-db-${id}`,
       'psql',
       ...['-X', '-q', '-tA', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres']
     ]);
@@ -165,7 +165,7 @@ test('ADMIN-US-279 AC#1～AC#3：误授权之后，只读成员与访客经 Post
     }
     expect(await members()).toEqual(membersBefore);
     expect(await memberAudits()).toEqual(auditsBefore);
-    const grants = await rest(viewer.token, 'rpc/rxdb_caller_grants');
+    const grants = await rest(viewer.token, 'rpc/rx_caller_grants');
     expect(grants.body).toEqual([{ scope: `team:${teamId}:app:${appId}`, permissions: ['read'] }]);
 
     // AC#2：每个 admin_* 视图，只读成员与访客各发插入、更新、删除

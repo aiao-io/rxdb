@@ -353,7 +353,7 @@ export class EntityStatus<T extends EntityType> implements IEntityStatus<T> {
       '_remote',
       '_removed',
       'patches$',
-      'rxdb',
+      'rx',
       'tableSet'
     ].forEach(key =>
       Object.defineProperty(this, key, {

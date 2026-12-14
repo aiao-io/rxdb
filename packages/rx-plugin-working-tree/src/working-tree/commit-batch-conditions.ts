@@ -48,7 +48,7 @@ const readMatches = async (
     return { field, column: quoteSqlIdentifier(property.columnName), type: sqlTypes.get(property.type) ?? 'TEXT' };
   });
   const columns = fields.map(field => field.column);
-  let ordinal = '"__rxdb_ord"';
+  let ordinal = '"__rx_ord"';
   while (columns.includes(ordinal)) ordinal = quoteSqlIdentifier(`_${ordinal.slice(1, -1)}`);
   const values = rows.map((row, index) => {
     const cells = fields.map(({ field, type }) => `CAST(${scalarOf(row[field])} AS ${type})`);

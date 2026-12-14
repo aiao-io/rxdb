@@ -24,9 +24,9 @@ export type CommitBranchRefStatus = 'ok' | 'corrupted_read_only';
  * - {@link CommitBranchRef.generation} **不可变且不复用**，专治 ABA。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'CommitBranchRef',
-  tableName: 'rxdb_commit_branch_ref',
+  tableName: 'rx_commit_branch_ref',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [
@@ -65,7 +65,7 @@ export type CommitBranchRefStatus = 'ok' | 'corrupted_read_only';
     {
       name: 'branch',
       kind: RelationKind.MANY_TO_ONE,
-      mappedEntity: 'RxDBBranch',
+      mappedEntity: 'AiaoRxBranch',
       mappedProperty: 'commitBranchRef',
       onDelete: OnDeleteAction.CASCADE
     }

@@ -234,7 +234,7 @@ ASR 的可复制、可下载文本结果。
 | `createdAt`          | ISO timestamp | 结果创建时间                                   |
 | `updatedAt`          | ISO timestamp | 最近一次本机状态变化                           |
 
-索引为 `jobId` 唯一。删除顺序为先推进 `deleting`，再删除记录，最后刷新任务和作品库索引。文本保存失败只重试 RxDB 事务，不重发 ASR。
+索引为 `jobId` 唯一。删除顺序为先推进 `deleting`，再删除记录，最后刷新任务和作品库索引。文本保存失败只重试 AiaoRX 事务，不重发 ASR。
 
 ## 10. LocalGenerationSubmissionJournal
 

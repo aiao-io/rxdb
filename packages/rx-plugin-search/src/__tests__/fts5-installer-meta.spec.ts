@@ -131,16 +131,16 @@ describe('computeFtsSchemaSignature', () => {
     it('indexTextForFts 的切法未变（变了就必须同时 bump 分词标识）', () => {
       expect([
         indexTextForFts('全文搜索'),
-        indexTextForFts('rxdb搜索'),
+        indexTextForFts('rx搜索'),
         indexTextForFts('搜索guide'),
         indexTextForFts('第3章'),
-        indexTextForFts('rxdb 全文搜索 guide')
+        indexTextForFts('rx 全文搜索 guide')
       ]).toEqual([
         '全 文 搜 索 全文 文搜 搜索',
-        'rxdb 搜 索 搜索',
+        'rx 搜 索 搜索',
         '搜 索 搜索 guide',
         '第 3 章',
-        'rxdb 全 文 搜 索 全文 文搜 搜索 guide'
+        'rx 全 文 搜 索 全文 文搜 搜索 guide'
       ]);
     });
 

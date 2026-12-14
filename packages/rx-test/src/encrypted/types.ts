@@ -118,7 +118,7 @@ export interface EncryptedAdapterFactory {
    * 每次调用**必须**返回一个 **fresh / empty / isolated** 的库：
    *
    * - **fresh** —— 不是上一次调用返回的那一个（含 keyring 与 version session 状态）；
-   * - **empty** —— 传入的每个实体表、以及 `rxdb_change` / 分支表都没有历史遗留行；
+   * - **empty** —— 传入的每个实体表、以及 `rx_change` / 分支表都没有历史遗留行；
    * - **isolated** —— 同进程内并发存在的其它 adapter 看不到它写的数据。
    *
    * 这不是「建议」而是套件成立的**前提**：套件里大量断言是绝对值而非增量

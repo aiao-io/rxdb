@@ -8,8 +8,8 @@ AiaoRX Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。
 
 - ✅ **完整 CRUD** — 通过 `SupabaseRepository` 封装 PostgREST
 - ✅ **批量操作** — `saveMany` / `removeMany`（非事务）、`mutations`（RPC 事务）
-- ✅ **事务支持** — 基于 PostgreSQL RPC `rxdb_mutations` 的原子写入
-- ✅ **实时订阅** — 监听 `rxdb_change` 表的 INSERT，自动派发远程事件（带指数退避重连）
+- ✅ **事务支持** — 基于 PostgreSQL RPC `rx_mutations` 的原子写入
+- ✅ **实时订阅** — 监听 `rx_change` 表的 INSERT，自动派发远程事件（带指数退避重连）
 - ✅ **双向同步** — `pullChanges` / `mergeChanges` / `pullChangesBatch` 配合 AiaoRX VersionManager
 - ✅ **树形结构** — `SupabaseTreeRepository`（按层 `select` 逐级展开，不依赖任何数据库函数）
 - ✅ **RLS 自检** — 连接时校验目标表是否开启行级安全（可配 `warn` / `throw`）
@@ -147,7 +147,7 @@ await rx.syncManager.syncRepository('public', 'Todo');
 - `client?: SupabaseClient` — 复用已有客户端，优先级高于 URL+Key
 - `rlsCheck?: boolean | SupabaseRlsCheckOptions` — 连接时 RLS 自检；`false` 关闭，对象可配 `rpcName` / `failureMode` / `tables`
 
-`rlsCheck` 默认行为：调用 RPC `rxdb_check_rls` 检查实体表是否启用 RLS，未启用时 **告警但不阻断**（`failureMode: 'warn'`）。设为 `'throw'` 可在生产环境强制阻断未开启 RLS 的连接。
+`rlsCheck` 默认行为：调用 RPC `rx_check_rls` 检查实体表是否启用 RLS，未启用时 **告警但不阻断**（`failureMode: 'warn'`）。设为 `'throw'` 可在生产环境强制阻断未开启 RLS 的连接。
 
 ```typescript
 const adapter = new AiaoRxAdapterSupabase(rx, {
@@ -158,16 +158,16 @@ const adapter = new AiaoRxAdapterSupabase(rx, {
 
 严格模式下，目标表不存在、RLS 未启用、RPC 响应遗漏目标表、检查 RPC 缺失或检查请求失败都会拒绝 `connect()`，且不会启动 Realtime；后续重试会重新执行检查。该检查只确认目标表已启用 RLS，不验证 policy 内容、认证 claims、tenant ownership 或表级 grants，这些仍需在服务端独立审计。
 
-`rxdb_mutations`、`rxdb_batch_upsert`、`rxdb_batch_update_rows`、`rxdb_batch_update` 和 `rxdb_batch_delete` 均以 `SECURITY INVOKER` 执行。调用角色必须拥有目标 schema 的 `USAGE`、目标表所需的 DML 权限及相关 sequence 权限；显式写入受该角色的 RLS policy 约束。仅授予 RPC 的 `EXECUTE` 权限不会绕过目标表权限或 RLS，也不要求目标表设置 `FORCE ROW LEVEL SECURITY`。外键级联可能删除调用方不可见的子行，其日志边界见下方[级联删除](#级联删除)。
+`rx_mutations`、`rx_batch_upsert`、`rx_batch_update_rows`、`rx_batch_update` 和 `rx_batch_delete` 均以 `SECURITY INVOKER` 执行。调用角色必须拥有目标 schema 的 `USAGE`、目标表所需的 DML 权限及相关 sequence 权限；显式写入受该角色的 RLS policy 约束。仅授予 RPC 的 `EXECUTE` 权限不会绕过目标表权限或 RLS，也不要求目标表设置 `FORCE ROW LEVEL SECURITY`。外键级联可能删除调用方不可见的子行，其日志边界见下方[级联删除](#级联删除)。
 
 ## 数据库 Schema
 
 适配器依赖两张系统表（**snake_case 表名，camelCase 列名加引号**），完整脚本见 [docker/sql/](https://github.com/aiao-io/rx/tree/main/docker/sql)。
 
-### `rxdb_change`（变更记录）
+### `rx_change`（变更记录）
 
 ```sql
-CREATE TABLE public.rxdb_change (
+CREATE TABLE public.rx_change (
   id            serial PRIMARY KEY,
   namespace     varchar NOT NULL DEFAULT 'public',
   entity        varchar NOT NULL,
@@ -183,17 +183,17 @@ CREATE TABLE public.rxdb_change (
   "updatedAt"   timestamptz(3) NOT NULL DEFAULT now()
 );
 
-CREATE UNIQUE INDEX idx_rxdb_change_local_id_client_id
-ON public.rxdb_change("clientId", "localId")
+CREATE UNIQUE INDEX idx_rx_change_local_id_client_id
+ON public.rx_change("clientId", "localId")
 WHERE "clientId" IS NOT NULL AND "localId" IS NOT NULL;
 ```
 
 `clientId + localId` 是本地 push 到远端的幂等键。从尚无此索引的旧库升级时，须按系统表迁移执行 `docker/sql/01-rx-system-tables.sql`；它为每个重复键保留最早的远端 change、删除后续重复记录，再建立部分唯一索引。本次函数升级还须将 02 与 04 放在同一数据库事务内执行，见下方[级联删除](#级联删除)及[迁移说明](https://rx.aiao.io/docs/migration/supabase-update-push)。
 
-### `rxdb_branch`（分支元数据）
+### `rx_branch`（分支元数据）
 
 ```sql
-CREATE TABLE public.rxdb_branch (
+CREATE TABLE public.rx_branch (
   id            varchar PRIMARY KEY,
   activated     boolean DEFAULT false,
   "fromChangeId" integer,
@@ -210,15 +210,15 @@ CREATE TABLE public.rxdb_branch (
 
 - **非主键字段的物理列名就是属性名**（camelCase 加引号，如 `"updatedBy"`、外键 `"parentId"`）。属性与关系上声明的 `columnName` 只对本地适配器生效，Supabase 远端的读、写、过滤、排序与树查询都按属性名访问列。
 - **主键例外**：`id` 属性的 `columnName` 对直接访问业务表的路径生效——单实体 `create` / `update` / `remove`、`find` / `count`、树查询、`removeMany` 以及 QueryCache 的 `fetchMetadata` / `findByIds`。
-- **批量直写只支持默认的 `id` 主键列**：`saveMany` 与 `mutations` 的载荷以 `id` 键定位行（`rxdb_mutations` 一族为 `ON CONFLICT (id)`），遇到自定义主键列时在发出任何请求前抛 `SupabaseConfigError`。
+- **批量直写只支持默认的 `id` 主键列**：`saveMany` 与 `mutations` 的载荷以 `id` 键定位行（`rx_mutations` 一族为 `ON CONFLICT (id)`），遇到自定义主键列时在发出任何请求前抛 `SupabaseConfigError`。
 - **同步协议绑定业务表的 `id` 列**：变更日志触发器记录 `NEW.id`，`mergeChanges` 推送也以 `id` 键定位行，都不读实体主键的 `columnName`。参与同步的远端表主键列必须叫 `id`；只做同步、不经本适配器直接读写的实体，可以只在本地改主键列名——本地适配器（SQLite 系与 PGlite）的变更日志、拉取回填与版本切换都按本地的主键物理列定位行。
 
-> 实时通知不经 `postgres_changes`：`rxdb_change` 不在 `supabase_realtime` publication 里，日志落库后由触发器 `rxdb_change_broadcast` 经 `realtime.send` 广播只带元数据的提醒。未分区旧日志使用私有频道 `rxdb:changes`，分区日志使用 `rxdb:changes:bucket:<bucket>`，接收权由生产权限脚本里 `realtime.messages` 的策略按 authenticated 与 caller buckets 决定。
+> 实时通知不经 `postgres_changes`：`rx_change` 不在 `supabase_realtime` publication 里，日志落库后由触发器 `rx_change_broadcast` 经 `realtime.send` 广播只带元数据的提醒。未分区旧日志使用私有频道 `rx:changes`，分区日志使用 `rx:changes:bucket:<bucket>`，接收权由生产权限脚本里 `realtime.messages` 的策略按 authenticated 与 caller buckets 决定。
 >
 > 生产部署在 01～04 之后执行 `docker/sql/production/rx-change-grants.sql`：anon 默认只能读取分区日志的 `public` 区，authenticated 按 caller buckets 读取，通用拉取与推送仍需已登录身份。非 main 分支由首个写入者认领、只有所有者能写，详见[生产部署](https://rx.aiao.io/docs/adapters/supabase#日志同步只对已登录身份开放)。
-> 同步事务依赖 RPC：`rxdb_mutations`（内部调用 `rxdb_batch_upsert`、`rxdb_batch_update_rows`、`rxdb_batch_delete`、`rxdb_existing_ids`）、`rxdb_check_rls`、`rxdb_enable_sync_for_branch`、`rxdb_backend_id`。`rxdb_batch_update` 保留原有整数计数返回值。
+> 同步事务依赖 RPC：`rx_mutations`（内部调用 `rx_batch_upsert`、`rx_batch_update_rows`、`rx_batch_delete`、`rx_existing_ids`）、`rx_check_rls`、`rx_enable_sync_for_branch`、`rx_backend_id`。`rx_batch_update` 保留原有整数计数返回值。
 >
-> `rxdb_backend_id` 读单行表 `rxdb_backend` 里的远端身份：库重建或 `TRUNCATE rxdb_change` 后换新值，同步插件发现它变了就停止同步并报 `RemoteBackendMismatchError`。已有部署的升级步骤见[迁移说明](https://rx.aiao.io/docs/migration/supabase-remote-backend)。
+> `rx_backend_id` 读单行表 `rx_backend` 里的远端身份：库重建或 `TRUNCATE rx_change` 后换新值，同步插件发现它变了就停止同步并报 `RemoteBackendMismatchError`。已有部署的升级步骤见[迁移说明](https://rx.aiao.io/docs/migration/supabase-remote-backend)。
 > 树查询**不依赖任何数据库函数**：`SupabaseTreeRepository` 按层发 `select`（每层一次 `in('parentId', ...)`）逐级展开，
 > 因此深树会产生与深度成正比的往返次数。
 
@@ -317,25 +317,25 @@ class SupabaseTreeRepository<T> extends SupabaseRepository<T> {
 
 普通单实体修改的 `save()` 经 `EntityManager.update` → `SupabaseRepository.update`，使用 PostgREST 普通 UPDATE；只有需要批量图变更时才走 `mutations()`。现有 `EntityManager.save` 返回原实体，未合并批量 RPC 的返回行；本次只保证 `mutations()` 的返回值，不承诺 `save()` 自动覆盖服务器字段。
 
-返回完整行要求直写角色具备相应列的 SELECT 权限，修改后的行也需满足 SELECT 策略。推送及原 `rxdb_batch_update` 计数入口继续执行不带 RETURNING 的 UPDATE，保留原有权限与可见性语义；不会因本次返回值需求追加全列 SELECT 或修改后行可见性要求。
+返回完整行要求直写角色具备相应列的 SELECT 权限，修改后的行也需满足 SELECT 策略。推送及原 `rx_batch_update` 计数入口继续执行不带 RETURNING 的 UPDATE，保留原有权限与可见性语义；不会因本次返回值需求追加全列 SELECT 或修改后行可见性要求。
 
 ### Push（`mergeChanges`）
 
 1. 收集本地未推送变更（`remoteId = null`）
 2. 变更压缩：`INSERT→UPDATE*` → `INSERT`；`INSERT→DELETE` → 丢弃；`UPDATE*→DELETE` → `DELETE`
-3. 调用 RPC `rxdb_mutations`，在单事务内写 `rxdb_change` + 实体表（`p_skip_sync=true`，触发器捕获实际删除，RPC 先写源日志再写隐式级联 DELETE），参数见下表
+3. 调用 RPC `rx_mutations`，在单事务内写 `rx_change` + 实体表（`p_skip_sync=true`，触发器捕获实际删除，RPC 先写源日志再写隐式级联 DELETE），参数见下表
 4. 返回 `maxChangeId` 与 `changeIdMapping`（localId → remoteId）
 5. 相同 `(clientId, localId)` 重试时返回首次提交的 remoteId，不重复写 change，也不重复执行实体副作用
 6. 全部远端批次成功后，在一个本地事务内同时保存 mapping 和推送水位；本地事务失败时可重试整个未确认批次
 
-`rxdb_mutations` 参数（实体表按 `p_upserts` → `p_updates` → `p_deletes` 顺序执行；非 main 分支三个写数组为空，只写变更记录）：
+`rx_mutations` 参数（实体表按 `p_upserts` → `p_updates` → `p_deletes` 顺序执行；非 main 分支三个写数组为空，只写变更记录）：
 
 | 参数          | 形状                                               | 落库方式                                                                                   |
 | ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `p_upserts`   | `[{ table, schema, data: [{ id, ...全部列 }] }]`   | 新增实体：`INSERT … ON CONFLICT (id) DO UPDATE`                                            |
 | `p_updates`   | `[{ table, schema, data: [{ id, ...修改的列 }] }]` | 修改实体：普通 `UPDATE`，只改出现的列，未出现的列保持原值                                  |
 | `p_deletes`   | `[{ table, schema, ids: [...] }]`                  | 删除实体                                                                                   |
-| `p_changes`   | `AiaoRxChange[]`                                   | 写入 `rxdb_change`；`(clientId, localId)` 重复时整批实体操作跳过                           |
+| `p_changes`   | `AiaoRxChange[]`                                   | 写入 `rx_change`；`(clientId, localId)` 重复时整批实体操作跳过                           |
 | `p_skip_sync` | `boolean`                                          | `true` 时显式变更使用 `p_changes`，触发器捕获实际删除，RPC 在源日志之后统一写入隐式 DELETE |
 
 推送返回对象含 `upserted`（新增行）/ `updated`（修改计数）/ `deleted` / `changes` / `max_change_id` / `change_id_mapping`；直写事务的 `upserted` 另包含修改的服务器行，推送不返回这些修改行。
@@ -363,12 +363,12 @@ class SupabaseTreeRepository<T> extends SupabaseRepository<T> {
 
 1. 以 `id > sinceId` 为游标查询远程变更（用 id 而非时间戳，避免同毫秒重复）
 2. 按 `INSERT/UPDATE/DELETE` 应用到本地实体表
-3. 写入本地 `rxdb_change` 并标记 `remoteId`，避免回推
+3. 写入本地 `rx_change` 并标记 `remoteId`，避免回推
 4. 更新水位线
 
 ### Realtime
 
-订阅私有频道（未分区旧日志为 `rxdb:changes`，分区日志为 `rxdb:changes:bucket:<bucket>`，订阅前先 `realtime.setAuth()`；令牌不属于已登录身份时不订阅，登录后再 `connect()` 开启），按 `clientId` 过滤掉自身变更，派发只带 `id` 的 `EntityRemote{Created,Updated,Removed}Event`——通知不带行内容，同步插件据此累计可拉取条数，数据以订阅者自己的身份拉取；通道异常按指数退避（500ms→5s）重连。
+订阅私有频道（未分区旧日志为 `rx:changes`，分区日志为 `rx:changes:bucket:<bucket>`，订阅前先 `realtime.setAuth()`；令牌不属于已登录身份时不订阅，登录后再 `connect()` 开启），按 `clientId` 过滤掉自身变更，派发只带 `id` 的 `EntityRemote{Created,Updated,Removed}Event`——通知不带行内容，同步插件据此累计可拉取条数，数据以订阅者自己的身份拉取；通道异常按指数退避（500ms→5s）重连。
 
 ## 测试
 

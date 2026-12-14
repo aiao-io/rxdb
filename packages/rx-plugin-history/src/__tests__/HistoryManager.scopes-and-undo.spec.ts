@@ -612,10 +612,10 @@ describe('历史流、作用域与撤销重做执行', () => {
       const changes = [
         createChange(3, { entityId: 'inserted' as UUID, type: 'INSERT' }),
         createChange(2, {
-          entity: 'RxDBChange',
+          entity: 'AiaoRxChange',
           entityId: '2' as UUID,
           inversePatch: { value: 1 },
-          namespace: 'rxdb',
+          namespace: 'rx',
           patch: { value: 2 },
           type: 'UPDATE'
         }),
@@ -638,14 +638,14 @@ describe('历史流、作用域与撤销重做执行', () => {
       // 与全部触发器倒回旧分支（见 SwitchBranchOptions.branchId）。
       expect(undoCall.branchId).toBeUndefined();
       expect(undoCall.actions.updateAiaoRxChangeSequence).toBe(103);
-      expect(undoCall.actions.updates.get('rxdb:RxDBChange:3')?.patch).toEqual(
+      expect(undoCall.actions.updates.get('rx:AiaoRxChange:3')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: 101, revertChangedAt: expect.any(Date) })
       );
-      expect(undoCall.actions.updates.get('rxdb:RxDBChange:2')?.patch).toEqual(
+      expect(undoCall.actions.updates.get('rx:AiaoRxChange:2')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: 102 })
       );
       expect(undoCall.actions.updates.get(getAiaoRxChangeKey(changes[1]))?.patch).toEqual({ value: 1 });
-      expect(undoCall.actions.updates.get('rxdb:RxDBChange:1')?.patch).toEqual(
+      expect(undoCall.actions.updates.get('rx:AiaoRxChange:1')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: 103 })
       );
       await expect(firstValueFrom(harness.historyManager.redoCount$)).resolves.toBe(3);
@@ -654,14 +654,14 @@ describe('历史流、作用域与撤销重做执行', () => {
 
       expect(harness.switchBranch).toHaveBeenCalledTimes(2);
       const redoCall = harness.switchBranch.mock.calls[1][0] as SwitchBranchInput;
-      expect(redoCall.actions.updates.get('rxdb:RxDBChange:1')?.patch).toEqual(
+      expect(redoCall.actions.updates.get('rx:AiaoRxChange:1')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: null })
       );
-      expect(redoCall.actions.updates.get('rxdb:RxDBChange:2')?.patch).toEqual(
+      expect(redoCall.actions.updates.get('rx:AiaoRxChange:2')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: null })
       );
       expect(redoCall.actions.updates.get(getAiaoRxChangeKey(changes[1]))?.patch).toEqual({ value: 2 });
-      expect(redoCall.actions.updates.get('rxdb:RxDBChange:3')?.patch).toEqual(
+      expect(redoCall.actions.updates.get('rx:AiaoRxChange:3')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: null })
       );
       await expect(firstValueFrom(harness.historyManager.redoCount$)).resolves.toBe(0);
@@ -763,8 +763,8 @@ describe('历史流、作用域与撤销重做执行', () => {
       await harness.historyManager.history().undo();
 
       const call = harness.switchBranch.mock.calls[0][0] as SwitchBranchInput;
-      expect(call.actions.updates.has('rxdb:RxDBChange:2')).toBe(true);
-      expect(call.actions.updates.has('rxdb:RxDBChange:1')).toBe(true);
+      expect(call.actions.updates.has('rx:AiaoRxChange:2')).toBe(true);
+      expect(call.actions.updates.has('rx:AiaoRxChange:1')).toBe(true);
     });
 
     it('reverts the whole transaction from a scope listing both repositories（US-316）', async () => {
@@ -774,8 +774,8 @@ describe('历史流、作用域与撤销重做执行', () => {
       await harness.historyManager.history([User, Post]).undo();
 
       const call = harness.switchBranch.mock.calls[0][0] as SwitchBranchInput;
-      expect(call.actions.updates.has('rxdb:RxDBChange:2')).toBe(true);
-      expect(call.actions.updates.has('rxdb:RxDBChange:1')).toBe(true);
+      expect(call.actions.updates.has('rx:AiaoRxChange:2')).toBe(true);
+      expect(call.actions.updates.has('rx:AiaoRxChange:1')).toBe(true);
     });
 
     it('applies a transaction that stays inside the scope', async () => {
@@ -788,8 +788,8 @@ describe('历史流、作用域与撤销重做执行', () => {
       await harness.historyManager.history(USER_SCOPE).undo();
 
       const call = harness.switchBranch.mock.calls[0][0] as SwitchBranchInput;
-      expect(call.actions.updates.has('rxdb:RxDBChange:2')).toBe(true);
-      expect(call.actions.updates.has('rxdb:RxDBChange:1')).toBe(true);
+      expect(call.actions.updates.has('rx:AiaoRxChange:2')).toBe(true);
+      expect(call.actions.updates.has('rx:AiaoRxChange:1')).toBe(true);
     });
 
     it('rejects before applying anything when a later step crosses the scope', async () => {
@@ -955,8 +955,8 @@ describe('历史流、作用域与撤销重做执行', () => {
       await vi.waitFor(() => expect(harness.switchBranch).toHaveBeenCalledTimes(1));
       expect(harness.historyManager.isExecutingUndoRedo()).toBe(true);
       const input = harness.switchBranch.mock.calls[0][0] as SwitchBranchInput;
-      const firstPatch = input.actions.updates.get('rxdb:RxDBChange:2');
-      const secondPatch = input.actions.updates.get('rxdb:RxDBChange:1');
+      const firstPatch = input.actions.updates.get('rx:AiaoRxChange:2');
+      const secondPatch = input.actions.updates.get('rx:AiaoRxChange:1');
       const redoInvalidatedAt = firstPatch?.patch?.redoInvalidatedAt;
       expect(redoInvalidatedAt).toBeInstanceOf(Date);
       expect(secondPatch?.patch?.redoInvalidatedAt).toBe(redoInvalidatedAt);

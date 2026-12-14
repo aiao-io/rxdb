@@ -2,7 +2,7 @@
  * @fileoverview Supabase `mergeChanges` 的 RPC 参数构建
  *
  * 从 {@link AiaoRxAdapterSupabase} 抽出的纯函数：把 SwitchVersionActions / 原始变更
- * 翻译为 `rxdb_mutations` RPC 所需的 `p_upserts` / `p_updates` / `p_deletes` / `p_changes` 载荷。
+ * 翻译为 `rx_mutations` RPC 所需的 `p_upserts` / `p_updates` / `p_deletes` / `p_changes` 载荷。
  */
 
 import { MAIN_BRANCH_ID, parseAiaoRxChangeKey, type IAiaoRxChange, type SwitchVersionActions } from '@aiao/rx';
@@ -47,7 +47,7 @@ function to_table_payloads<T>(grouped: Map<string, T>): Array<{ table: string; s
 }
 
 /**
- * 构建 `rxdb_mutations` RPC 的载荷。
+ * 构建 `rx_mutations` RPC 的载荷。
  *
  * 新增实体进 `p_upserts`（带 `createdBy` / `updatedBy`），修改进 `p_updates`（只含 id + 修改的列 +
  * `updatedBy`，不带 `createdBy`），删除进 `p_deletes`；非 main 分支三个写数组都为空。

@@ -395,7 +395,7 @@ test.describe('Working Tree 页面功能', () => {
   test('有内容的库不自动启用：手动点击启用仍可用', async ({ page }) => {
     // 用 localStorage 键跳过启动时的自动启用：这样先写内容、再进面板时，
     // 库是「有内容但未启用」——自动初始化的规则对它有内容这一点必须让路。
-    await page.addInitScript(() => window.localStorage.setItem('rxdb-e2e-skip-working-tree-auto-enable', '1'));
+    await page.addInitScript(() => window.localStorage.setItem('rx-e2e-skip-working-tree-auto-enable', '1'));
     await resetE2eState(page);
     await page.goto('/todo', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('todo-title-input')).toBeVisible({ timeout: 20000 });
@@ -436,7 +436,7 @@ test.describe('草稿缓存不收工作树系统表（US-311）', () => {
       keys.some(key => key.split(':')[1] === 'Todo'),
       '对照草稿没有落盘'
     ).toBe(true);
-    expect(keys.filter(key => key.startsWith('rxdb:'))).toEqual([]);
+    expect(keys.filter(key => key.startsWith('rx:'))).toEqual([]);
   });
 });
 

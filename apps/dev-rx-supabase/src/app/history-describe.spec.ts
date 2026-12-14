@@ -28,7 +28,7 @@ describe('describeChange / describeHistoryItem', () => {
   });
 
   it('没登记的实体原样用实体名', () => {
-    expect(describeChange(change('UPDATE', 'RxDBBranch'))).toBe('修改RxDBBranch');
+    expect(describeChange(change('UPDATE', 'AiaoRxBranch'))).toBe('修改AiaoRxBranch');
   });
 });
 

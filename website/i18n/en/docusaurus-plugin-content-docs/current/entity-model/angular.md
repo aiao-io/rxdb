@@ -53,7 +53,7 @@ Main inputs:
 
 ## Entity detail
 
-`EntityDetailComponent` (selector `rxdb-entity-detail`): tabbed detail with a basic form plus relation tables. In create mode, when `metadata` is passed (via the DIALOG_DATA / direct input channel), a draft entity is generated in memory first and persisted only on save; with route inputs only (`namespace` + `name`) no draft is created and the save is handed to the caller through `(formSubmitted)`.
+`EntityDetailComponent` (selector `rx-entity-detail`): tabbed detail with a basic form plus relation tables. In create mode, when `metadata` is passed (via the DIALOG_DATA / direct input channel), a draft entity is generated in memory first and persisted only on save; with route inputs only (`namespace` + `name`) no draft is created and the save is handed to the caller through `(formSubmitted)`.
 
 ```typescript
 import { EntityDetailComponent, type EntityFormData } from '@aiao/rx-model-angular';
@@ -62,7 +62,7 @@ import { EntityDetailComponent, type EntityFormData } from '@aiao/rx-model-angul
   selector: 'app-entity-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EntityDetailComponent],
-  template: ` <rxdb-entity-detail
+  template: ` <rx-entity-detail
     class="block h-full"
     [entityId]="entityId()"
     [name]="name()"
@@ -100,10 +100,10 @@ While the edit target is not ready (loading by `entityId` or failed to load), th
 
 ## Entity form
 
-`EntityFormComponent` (selector `rxdb-entity-form`): renders input controls for all field types by mode — create / edit / view, with all fields read-only in view mode.
+`EntityFormComponent` (selector `rx-entity-form`): renders input controls for all field types by mode — create / edit / view, with all fields read-only in view mode.
 
 ```html
-<rxdb-entity-form
+<rx-entity-form
   (fieldChanged)="onFieldChanged($event)"
   (formCancelled)="onFormCancelled()"
   (formSubmitted)="onFormSubmitted($event)"

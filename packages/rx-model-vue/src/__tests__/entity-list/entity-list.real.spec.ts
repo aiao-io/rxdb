@@ -858,7 +858,7 @@ describe('EntityList（真实组件）', () => {
     });
 
     it('AC#3 / AC#6：只读行以查看方式打开（无保存入口、字段只读），没有删除入口；点关闭后焦点回到该行', async () => {
-      const { child } = await renderList({ namespace: 'rxdb', name: 'RxDBBranch', attachTo: document.body });
+      const { child } = await renderList({ namespace: 'rx', name: 'AiaoRxBranch', attachTo: document.body });
       await vi.waitFor(() => expect(tableOf(child).records.length).toBeGreaterThan(0));
       const record = tableOf(child).records[0]!;
       expect(record['_readonly']).toBe(true);
@@ -1288,7 +1288,7 @@ describe('EntityList（真实组件）', () => {
   });
 
   it('系统表整表只读：不提供新增，每一行都标 _readonly', async () => {
-    const { wrapper, component } = await renderList({ namespace: 'rxdb', name: 'RxDBBranch' });
+    const { wrapper, component } = await renderList({ namespace: 'rx', name: 'AiaoRxBranch' });
     await FLUSH();
 
     expect(component.isCreateBlocked).toBe(true);
@@ -2123,7 +2123,7 @@ describe('EntityList（真实组件）', () => {
   });
 
   it('只读行（系统表）view-action 以 view 模式打开详情：字段只读、无保存入口', async () => {
-    const { wrapper, component } = await renderList({ namespace: 'rxdb', name: 'RxDBBranch' });
+    const { wrapper, component } = await renderList({ namespace: 'rx', name: 'AiaoRxBranch' });
     await FLUSH();
     const record = component.tableRecords[0]!;
     expect(record['_readonly']).toBe(true);

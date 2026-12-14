@@ -2,7 +2,7 @@
   "packages": [
     {
       "name": "@aiao/rx",
-      "description": "rxdb fixture",
+      "description": "rx fixture",
       "role": "core",
       "hosts": ["node"],
       "slots": [],

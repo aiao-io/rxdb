@@ -14,7 +14,7 @@ const request = globalThis.fetch;
 let beforeMutation;
 globalThis.fetch = async (resource, init) => {
   const url = new URL(resource instanceof Request ? resource.url : resource);
-  if (beforeMutation && url.pathname === '/rest/v1/rpc/rxdb_mutations') {
+  if (beforeMutation && url.pathname === '/rest/v1/rpc/rx_mutations') {
     if (input.committed) {
       const response = await request(resource, init);
       assert.ok(response.ok, '服务端必须已提交');

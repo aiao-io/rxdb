@@ -4,14 +4,14 @@
 -- 在参考夹具 catalog_items 与公开视图 catalog_items_public（docker/sql/03-business-tables.sql 第 13 节）之上补：
 --   1. 租户与成员：demo_tenants、demo_tenant_members（带成员权限）
 --   2. caller buckets：平台默认的 public 与 user:<uid> 之外，按成员关系补 tenant:<租户 id>
---   3. 成员权限（US-234）：rxdb_caller_grants() 按成员行补 tenant:<租户 id>；管理员 = read + edit + manage，员工 = read。
---      商品的写策略、远端变更历史的可见性都经 rxdb_caller_scopes 读它，三处同口径
+--   3. 成员权限（US-234）：rx_caller_grants() 按成员行补 tenant:<租户 id>；管理员 = read + edit + manage，员工 = read。
+--      商品的写策略、远端变更历史的可见性都经 rx_caller_scopes 读它，三处同口径
 --   4. 成员管理：自助加入只拿到 read，演示账号加入自己的默认租户时由服务端授予管理员；改权限与退出只经 RPC，
 --      两者守同一个「至少留一个管理员」
 --   5. 演示数据：两个租户、四个分类的公开商品与内部商品
 -- 由 docker/init-db.sh 与 CI 的 .github/actions/supabase 在 01～04 之后、生产权限脚本之前加载；幂等，
 -- 重复执行不覆盖已经改过的演示数据（成员权限也一样；要恢复初始商品见文末的 demo_catalog_reset）。
--- 重新执行 04 会把 rxdb_caller_grants 与 rxdb_caller_can_edit 恢复成平台默认：之后要再加载一次本文件与生产权限脚本。
+-- 重新执行 04 会把 rx_caller_grants 与 rx_caller_can_edit 恢复成平台默认：之后要再加载一次本文件与生产权限脚本。
 --
 -- 演示专用、不是生产写法：用户可以自己加入或退出任意租户，用来一键模拟「管理员调整了成员关系」。
 -- 真实应用由管理员或服务端维护成员表，客户端不能写；成员判断按 website/docs/adapters/supabase.md
@@ -47,7 +47,7 @@ VALUES ('xinghe', 'alice@example.com'), ('jiguang', 'bob@example.com')
 ON CONFLICT (tenant_id) DO UPDATE SET email = EXCLUDED.email;
 
 -- 成员关系：每个登录身份只看得到自己的成员行。
--- anon 也有 SELECT：rxdb_caller_buckets() / rxdb_caller_grants() 以调用者身份查本表，anon 执行它们时同样要过权限检查（RLS 下零行）
+-- anon 也有 SELECT：rx_caller_buckets() / rx_caller_grants() 以调用者身份查本表，anon 执行它们时同样要过权限检查（RLS 下零行）
 CREATE TABLE IF NOT EXISTS public.demo_tenant_members (
   user_id uuid NOT NULL DEFAULT auth.uid(),
   tenant_id varchar NOT NULL REFERENCES public.demo_tenants (id) ON DELETE CASCADE,
@@ -120,7 +120,7 @@ GRANT SELECT ON public.demo_tenant_members TO anon, authenticated;
 GRANT INSERT (tenant_id) ON public.demo_tenant_members TO authenticated;
 
 -- 调用者能读的区：public、自己的 user 区，加上所在租户的区。员工照样读得到本租户的区，没有成员行的身份与平台默认完全一致
-CREATE OR REPLACE FUNCTION public.rxdb_caller_buckets()
+CREATE OR REPLACE FUNCTION public.rx_caller_buckets()
 RETURNS text[]
 LANGUAGE sql
 STABLE
@@ -139,8 +139,8 @@ AS $$
 $$;
 
 -- 调用者在各作用域上的权限（US-234）：平台默认的 user 区，加上每个成员行的 tenant:<租户 id> 与它的权限。
--- 下面的写策略、rxdb_caller_can_edit 与两个成员 RPC 都经 rxdb_caller_scopes 读它
-CREATE OR REPLACE FUNCTION public.rxdb_caller_grants()
+-- 下面的写策略、rx_caller_can_edit 与两个成员 RPC 都经 rx_caller_scopes 读它
+CREATE OR REPLACE FUNCTION public.rx_caller_grants()
 RETURNS TABLE (scope text, permissions text[])
 LANGUAGE sql
 STABLE
@@ -161,22 +161,22 @@ $$;
 DROP POLICY IF EXISTS catalog_items_member_insert ON public.catalog_items;
 CREATE POLICY catalog_items_member_insert ON public.catalog_items
   FOR INSERT TO authenticated
-  WITH CHECK (('tenant:' || "tenantId") = ANY((SELECT public.rxdb_caller_scopes('edit'))::text[]));
+  WITH CHECK (('tenant:' || "tenantId") = ANY((SELECT public.rx_caller_scopes('edit'))::text[]));
 DROP POLICY IF EXISTS catalog_items_member_update ON public.catalog_items;
 CREATE POLICY catalog_items_member_update ON public.catalog_items
   FOR UPDATE TO authenticated
-  USING (('tenant:' || "tenantId") = ANY((SELECT public.rxdb_caller_scopes('edit'))::text[]))
-  WITH CHECK (('tenant:' || "tenantId") = ANY((SELECT public.rxdb_caller_scopes('edit'))::text[]));
+  USING (('tenant:' || "tenantId") = ANY((SELECT public.rx_caller_scopes('edit'))::text[]))
+  WITH CHECK (('tenant:' || "tenantId") = ANY((SELECT public.rx_caller_scopes('edit'))::text[]));
 DROP POLICY IF EXISTS catalog_items_member_delete ON public.catalog_items;
 CREATE POLICY catalog_items_member_delete ON public.catalog_items
   FOR DELETE TO authenticated
-  USING (('tenant:' || "tenantId") = ANY((SELECT public.rxdb_caller_scopes('edit'))::text[]));
+  USING (('tenant:' || "tenantId") = ANY((SELECT public.rx_caller_scopes('edit'))::text[]));
 
 -- 远端变更历史的可见性（US-229）：商品的历史只对它所属租户里有 edit 的成员开放，与上面三条写策略同一口径
 -- （按 tenantId，不看可见范围：公开商品的修改照样只给本租户能编辑的成员看）。员工看不到。其他实体交回平台默认。
 -- 历史按每条记录时的行判定，商品换了租户之后，改动前的历史只对旧租户的成员可见；换租户那一条的前像
--- 也按旧租户判（rxdb_entity_history 分开判两侧），新租户的成员只拿到改动后的一侧
-CREATE OR REPLACE FUNCTION public.rxdb_caller_can_edit(p_namespace text, p_entity text, p_row jsonb)
+-- 也按旧租户判（rx_entity_history 分开判两侧），新租户的成员只拿到改动后的一侧
+CREATE OR REPLACE FUNCTION public.rx_caller_can_edit(p_namespace text, p_entity text, p_row jsonb)
 RETURNS boolean
 LANGUAGE sql
 STABLE
@@ -185,12 +185,12 @@ SET search_path = pg_catalog, pg_temp
 AS $$
     SELECT CASE
         WHEN p_namespace = 'public' AND p_entity = 'CatalogItem' THEN
-            ('tenant:' || (p_row->>'tenantId')) = ANY(public.rxdb_caller_scopes('edit'))
-        ELSE public.rxdb_caller_can_edit_default(p_namespace, p_entity, p_row)
+            ('tenant:' || (p_row->>'tenantId')) = ANY(public.rx_caller_scopes('edit'))
+        ELSE public.rx_caller_can_edit_default(p_namespace, p_entity, p_row)
     END
 $$;
 
-REVOKE ALL ON FUNCTION public.rxdb_caller_can_edit(text, text, jsonb) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.rx_caller_can_edit(text, text, jsonb) FROM PUBLIC, anon, authenticated;
 
 -- 租户至少留一个管理员（US-234）：p_user_id 失去 manage 之后（降权或退出），租户里还要有别的管理员。
 -- 改权限与退出共用；调用方先锁租户行，同一租户的这两种操作排队执行，同时互相降权、同时退出都不会一个都不剩
@@ -225,7 +225,7 @@ SET search_path = pg_catalog, pg_temp
 AS $$
 BEGIN
   PERFORM 1 FROM public.demo_tenants AS tenant WHERE tenant.id = p_tenant_id FOR UPDATE;
-  IF NOT (('tenant:' || p_tenant_id) = ANY(public.rxdb_caller_scopes('manage'))) THEN
+  IF NOT (('tenant:' || p_tenant_id) = ANY(public.rx_caller_scopes('manage'))) THEN
     RAISE EXCEPTION '只有租户 % 的管理员才能调整成员权限', p_tenant_id USING ERRCODE = 'insufficient_privilege';
   END IF;
 
@@ -275,7 +275,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog, pg_temp
 AS $$
 BEGIN
-  IF NOT (('tenant:' || p_tenant_id) = ANY(public.rxdb_caller_scopes('manage'))) THEN
+  IF NOT (('tenant:' || p_tenant_id) = ANY(public.rx_caller_scopes('manage'))) THEN
     RAISE EXCEPTION '只有租户 % 的管理员才能查看成员列表', p_tenant_id USING ERRCODE = 'insufficient_privilege';
   END IF;
   RETURN QUERY

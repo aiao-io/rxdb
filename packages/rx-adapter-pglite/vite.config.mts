@@ -18,8 +18,11 @@ export default defineConfig(() => {
     process.env.RX_PGLITE_TEST_FILE === undefined ?
       ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}']
     : [process.env.RX_PGLITE_TEST_FILE];
-  // system schema migration 用例直接操作磁盘库文件，只在 Node 模式下跑。
-  const testExclude = nodeTestMode ? [] : ['src/__tests__/system-schema-migration.spec.ts'];
+  // system schema migration 与旧名升级用例直接操作磁盘库文件（断开再重开），只在 Node 模式下跑。
+  const testExclude =
+    nodeTestMode ? [] : (
+      ['src/__tests__/system-schema-migration.spec.ts', 'src/__tests__/legacy-system-names-upgrade.spec.ts']
+    );
 
   return {
     root: import.meta.dirname,

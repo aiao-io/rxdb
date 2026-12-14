@@ -38,7 +38,7 @@
 - 发生项 INSERT 挂 draft ECN，且所属行 `ecnInId` 为空 / 已发布 / 等于本 ECN（AC#26 ① 不跨草稿引用）；`ecnOutId` 打标记 / 清标记按上节；其余 UPDATE（含改 qty、换子件）拒绝（AC#14/#22）。
 - 位号 / 分摊行 / 组成员：INSERT/DELETE 仅当所属发生项 `ecnInId` 挂 draft ECN（成员 INSERT 另查组的 `ecnInId` 归属，AC#26）；组 INSERT 挂 draft ECN；组 UPDATE 全拒。
 - `bom_header` 的 UPDATE 仍只有 `draft → released`（已有）；头字段改值全拒（AC#22 已有 `sqlitePublishTransitionTrigger` 之外的头列守卫——若缺 `costLotQty` 等列守卫则本步补全）。
-- 错误码沿用 `BomWriteProtocolError`（`rxdb:bom_write_protocol:…`）。
+- 错误码沿用 `BomWriteProtocolError`（`rx:bom_write_protocol:…`）。
 
 ### D3. 解析可见性（US-508 AC#12/#16）
 

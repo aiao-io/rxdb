@@ -67,7 +67,7 @@ const toVersionedDomainEntityInput =
  * @returns 业务实体，顺序照旧
  *
  * @remarks
- * `rx.config.entities` 已经被 `SchemaManager.init()` 补过系统表，照单全收会让 `rxdb_branch` / `rxdb_change`
+ * `rx.config.entities` 已经被 `SchemaManager.init()` 补过系统表，照单全收会让 `rx_branch` / `rx_change`
  * 这些表落进版本化域。导入判「这条分支是不是空的」时逐张数业务表，也要的是这一份。
  */
 export const businessEntitiesOf = (entities: readonly EntityType[]): EntityType[] =>

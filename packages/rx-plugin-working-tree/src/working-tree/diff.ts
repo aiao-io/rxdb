@@ -66,7 +66,7 @@ export interface WorkingTreeDiffOptions {
  * 九个字段与 `CommitChangeSet` 的九列逐一对齐——提交时这批单元原样变成变更集，
  * 两边的字段集对不上就意味着「我看到的」与「我提交的」不是同一批数据。
  *
- * **不带 `sourceChangeId`。** 它只诊断，且指向的 `rxdb_change` 行会被删分支级联、
+ * **不带 `sourceChangeId`。** 它只诊断，且指向的 `rx_change` 行会被删分支级联、
  * 压缩合并与失效清理带走；摊进 diff 等于邀请调用方拿它当重放数据来源。
  * 也不带 `id` 与 `fingerprint`：前者是分页游标的内部载体（见 {@link WorkingTreeDiff.nextCursor}），
  * 后者是折叠判定用的，两者都不是「这次改了什么」的一部分。

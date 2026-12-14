@@ -152,7 +152,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
     if (todoIds.length === 0) return;
     const serviceRole = getSupabaseServiceRoleClient();
     await serviceRole.from('todos').delete().in('id', todoIds);
-    await serviceRole.from('rxdb_change').delete().in('entityId', todoIds);
+    await serviceRole.from('rx_change').delete().in('entityId', todoIds);
   });
 
   it('适配器按会话令牌报告调用者：就是令牌里的用户', async () => {

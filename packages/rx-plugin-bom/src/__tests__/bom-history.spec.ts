@@ -85,7 +85,7 @@ for (const backend of BACKENDS) {
         )
       );
       expect(publish.ok).toBe(false);
-      expect(String((publish as { error: Error }).error.message)).toContain('rxdb:bom_publish_validation');
+      expect(String((publish as { error: Error }).error.message)).toContain('rx:bom_publish_validation');
 
       // 经仓储门面发布同一条修订：存储层的拒绝归一为 BomPublishValidationError
       const revisions = adapter.rx.entityManager.getRepository(BomItemRevision);
@@ -193,12 +193,12 @@ for (const backend of BACKENDS) {
         )
       );
       expect(badUpdate.ok).toBe(false);
-      expect(String((badUpdate as { error: Error }).error.message)).toContain('rxdb:bom_write_protocol');
+      expect(String((badUpdate as { error: Error }).error.message)).toContain('rx:bom_write_protocol');
       const badDelete = await settled(
         adapter.rawQuery(`DELETE FROM ${tableRef(backend, 'bom_history_batch')} WHERE "batchNo" = '${batchNo}'`)
       );
       expect(badDelete.ok).toBe(false);
-      expect(String((badDelete as { error: Error }).error.message)).toContain('rxdb:bom_write_protocol');
+      expect(String((badDelete as { error: Error }).error.message)).toContain('rx:bom_write_protocol');
     });
 
     it('追溯发布错误归一为 BomPublishValidationError（插件 API 路径）', async () => {

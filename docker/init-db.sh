@@ -75,9 +75,9 @@ until [ "$(compose exec -T db psql -U postgres -d postgres -tAc \
 done
 
 # 生产权限脚本必须最后加载：01 / 03 的 `GRANT ALL ON ALL TABLES IN SCHEMA public` 会把
-# rxdb_change 的写权限放宽回去，排在它们之后收紧才作数。开发库因此与生产同口径，
-# 测试对 rxdb_change 的预置与清理走 service_role（见 rx-adapter-supabase 的 test-utils.ts）。
-psql_file production/rx-change-grants.sql 'Tightening rxdb_change grants...'
+# rx_change 的写权限放宽回去，排在它们之后收紧才作数。开发库因此与生产同口径，
+# 测试对 rx_change 的预置与清理走 service_role（见 rx-adapter-supabase 的 test-utils.ts）。
+psql_file production/rx-change-grants.sql 'Tightening rx_change grants...'
 
 echo "✅ Database initialization complete!"
 echo ""

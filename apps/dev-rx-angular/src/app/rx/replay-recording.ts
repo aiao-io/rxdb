@@ -7,7 +7,7 @@ import { DEMO_ADAPTER_NAME, mainThreadIdbOptions } from './demo-rx-config';
 // 事件流写进独立的录制库，不进被录的应用库——工作树、同步、失败现场归档都看不见它。
 
 /**
- * 挂在 `window.__rxdbReplay` 上的页内测试 API：e2e 用它直接驱动录制。
+ * 挂在 `window.__rxReplay` 上的页内测试 API：e2e 用它直接驱动录制。
  */
 export interface ReplayDemoApi {
   readonly replay: ReplayManager;
@@ -19,7 +19,7 @@ export interface ReplayDemoApi {
 
 declare global {
   interface Window {
-    __rxdbReplay?: ReplayDemoApi;
+    __rxReplay?: ReplayDemoApi;
   }
 }
 
@@ -66,7 +66,7 @@ export function createReplayRecordingDb(dbName: string, baseHref: string, entiti
 }
 
 /**
- * 给应用库装上录制插件（录制库 = `<dbName>-replay`），等插件装进连接纪元后挂 `window.__rxdbReplay` 并兑现
+ * 给应用库装上录制插件（录制库 = `<dbName>-replay`），等插件装进连接纪元后挂 `window.__rxReplay` 并兑现
  * {@link replayDemoReady}。
  *
  * @remarks
@@ -97,7 +97,7 @@ export async function installReplay(
     throw error;
   }
   const api: ReplayDemoApi = { replay: db.replay, dbName: options.dbName, recordingDbName };
-  window.__rxdbReplay = api;
+  window.__rxReplay = api;
   ready.resolve(api);
   return db.replay;
 }

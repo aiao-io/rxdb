@@ -13,11 +13,11 @@ export const REPLAY_CUSTOM_EVENT_TYPE = 5;
 /** 本插件写进录像的三种标记 tag。 */
 export const REPLAY_MARKER_TAGS = {
   /** 录制中工作树写入了一个新 commit。 */
-  commit: 'rxdb-replay:commit',
+  commit: 'rx-replay:commit',
   /** 会话因超限停止；之后不再有事件。 */
-  truncated: 'rxdb-replay:truncated',
+  truncated: 'rx-replay:truncated',
   /** 刷新续录时只拿到最小暂存，刷新前最后一段事件丢了。 */
-  gap: 'rxdb-replay:gap'
+  gap: 'rx-replay:gap'
 } as const;
 
 /** 会话被截断的原因：单会话超限或录制库总量超限。 */
@@ -25,9 +25,9 @@ export type ReplayTruncatedCode = 'session_limit' | 'store_limit';
 
 /** 各标记 tag 对应的 payload 形状。 */
 export interface ReplayMarkerPayloads {
-  readonly 'rxdb-replay:commit': { readonly commitId: string; readonly branchId: string };
-  readonly 'rxdb-replay:truncated': { readonly code: ReplayTruncatedCode; readonly limitBytes: number };
-  readonly 'rxdb-replay:gap': { readonly reason: 'stash_unavailable' };
+  readonly 'rx-replay:commit': { readonly commitId: string; readonly branchId: string };
+  readonly 'rx-replay:truncated': { readonly code: ReplayTruncatedCode; readonly limitBytes: number };
+  readonly 'rx-replay:gap': { readonly reason: 'stash_unavailable' };
 }
 
 /** 本插件的标记 tag。 */
@@ -43,12 +43,12 @@ type PayloadGuard = (payload: Record<string, unknown>) => boolean;
 const isNonEmptyString = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
 
 const PAYLOAD_GUARDS: Record<ReplayMarkerTag, PayloadGuard> = {
-  'rxdb-replay:commit': payload => isNonEmptyString(payload['commitId']) && isNonEmptyString(payload['branchId']),
-  'rxdb-replay:truncated': payload =>
+  'rx-replay:commit': payload => isNonEmptyString(payload['commitId']) && isNonEmptyString(payload['branchId']),
+  'rx-replay:truncated': payload =>
     (payload['code'] === 'session_limit' || payload['code'] === 'store_limit') &&
     Number.isSafeInteger(payload['limitBytes']) &&
     (payload['limitBytes'] as number) > 0,
-  'rxdb-replay:gap': payload => payload['reason'] === 'stash_unavailable'
+  'rx-replay:gap': payload => payload['reason'] === 'stash_unavailable'
 };
 
 const isMarkerTag = (tag: unknown): tag is ReplayMarkerTag =>

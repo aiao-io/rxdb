@@ -93,7 +93,7 @@ export interface DevToolsNativeProbeResult {
   /** 取消之后再去下载那个路径的结果码；必须是 `resource_not_found`。 */
   readonly cancelledFile?: string;
   /**
-   * 全部动作跑完时，存储根里还剩几个 host 的未提交临时文件（`.rxdb-tmp`）。
+   * 全部动作跑完时，存储根里还剩几个 host 的未提交临时文件（`.rx-tmp`）。
    *
    * @remarks
    * 经 wire 数而不是让 e2e 事后读盘，理由与 {@link cancelledFile} 同源：AC#10 问的是
@@ -224,7 +224,7 @@ export interface DevToolsHandshakeWatcher {
    *
    * 这一条曾经是**必须**的：探针为 AC#4 把调试窗口关掉再以同 label 重开，而重开的那扇窗
    * 带着同一份注入脚本，于是一个进程里驱动跑两代。那份注入现在停了（`lib.rs` 的
-   * `rxdb_devtools_recycle_window` 重开时不再带驱动，理由是第二代会把 e2e 要核对的目录
+   * `rx_devtools_recycle_window` 重开时不再带驱动，理由是第二代会把 e2e 要核对的目录
    * 删在半路），一个进程因此只跑一代。规则留着不动：它写的是「哪一条观察算数」，
    * 而那与「现在恰好只有一条」是两件事。
    *

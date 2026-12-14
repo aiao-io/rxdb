@@ -6,7 +6,7 @@ Local-first 图片创作应用：发现灵感 → Tiptap 编辑提示词 → 使
 
 默认 Angular 入口已切换到本地版本，无需登录、业务 API、PostgreSQL 或 Supabase。应用数据使用 AiaoRX / SQLite / IndexedDB，原图使用 storage plugin / OPFS；可选 Supabase 注册/登录和会话恢复已实现；账号绑定、原生 AiaoRX 多副本同步和业务后台已在真实本地服务接线验证。旧账号命名空间保留，不会自动删除或合并。当前优先桌面能力与跨用户业务后台，移动端验收暂缓；绑定和后台方案见[实施计划](../../requirements/plans/README.md)。
 
-迁入来源与兼容验证见[迁移验收](../../requirements/plans/rxdb-import-verification.md)。应用需求在本目录内独立维护，平台需求仍位于仓库根。
+迁入来源与兼容验证见[迁移验收](../../requirements/plans/rx-import-verification.md)。应用需求在本目录内独立维护，平台需求仍位于仓库根。
 
 当前平台免费，平台图片服务、积分购买和计费后台已移除，`/api/platform/*` 返回 404；未来提供收费功能时再评审。桌面安装版与统一平台账号同步的实现及未验边界见[产品交付计划](../../requirements/plans/product-completion-20261030.md)。本地安装说明见 [Tauri](../desktop/src-tauri/README.md)，平台配置见[服务部署](../../deploy/supabase/platform-services.md)。
 
@@ -201,7 +201,7 @@ pnpm nx run aiao-media:deploy --skipRemoteCache
 
 ## 旧构建升级验收
 
-用已冻结的 RxDB 0.0.26 旧构建目录执行：
+用已冻结的 AiaoRX 0.0.26 旧构建目录执行：
 
 ```sh
 AIAO_MEDIA_BASELINE=/absolute/path/to/previous/browser pnpm nx run aiao-media-e2e:upgrade-e2e

@@ -1,7 +1,7 @@
 /**
  * @fileoverview `CommitChangeSet` 实体定义（data-model.md §2.4）
  *
- * 提交的**不可变恢复数据**：完整复制 patch / inversePatch，不引用 `rxdb_change`。
+ * 提交的**不可变恢复数据**：完整复制 patch / inversePatch，不引用 `rx_change`。
  */
 
 import { Entity, PropertyType, RelationKind, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
@@ -12,14 +12,14 @@ import { Commit } from './commit.entity.js';
  *
  * @remarks
  * - 与 {@link Commit} **同一事务**写入；只追加。
- * - **不存 `rxdb_change.id` 外键**：change 行会被「删分支级联 / 压缩合并 / 回滚标记 / 失效标记」
+ * - **不存 `rx_change.id` 外键**：change 行会被「删分支级联 / 压缩合并 / 回滚标记 / 失效标记」
  *   四条既有路径删除或失效，引用等于把 commit 的可恢复性挂在一张会被清理的表上。
  *   这一条由 conformance 套件的静态断言守住（data-model.md §3）。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'CommitChangeSet',
-  tableName: 'rxdb_commit_change_set',
+  tableName: 'rx_commit_change_set',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [

@@ -124,7 +124,7 @@ describe('PGliteRepositoryBase unit edges', () => {
     expect((result[0] as { completed: boolean }).completed).toBe(false);
   });
 
-  it('hydrates RxDBChange typed values before creating the entity ref', async () => {
+  it('hydrates AiaoRxChange typed values before creating the entity ref', async () => {
     const entityId = 9_007_199_254_740_993n;
     const rx = new AiaoRx({
       dbName: `repo-base-change-codec-${Date.now()}`,

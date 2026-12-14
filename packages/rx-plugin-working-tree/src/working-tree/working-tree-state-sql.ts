@@ -1,5 +1,5 @@
 /**
- * @fileoverview `rxdb_working_tree_state` 的四种状态转移语句（data-model.md §2.6、§5；导入那一条是 US-319 加的）。
+ * @fileoverview `rx_working_tree_state` 的四种状态转移语句（data-model.md §2.6、§5；导入那一条是 US-319 加的）。
  *
  * @remarks
  * 两件事在这里被钉死：
@@ -165,7 +165,7 @@ export interface WorkingTreeRestoreTransition {
  * @returns 单条 SQL
  *
  * @remarks
- * 与另外两条的区别在 WHERE，不在 SET：commit 的 CAS 打在 `rxdb_commit_branch_ref` 的
+ * 与另外两条的区别在 WHERE，不在 SET：commit 的 CAS 打在 `rx_commit_branch_ref` 的
  * `headRevision` 上，discard 在丢弃前已经用 `findCommitConflict` 比过一轮且**不改** HEAD，
  * 而 restore 既不推进 HEAD、又要在写入条目之前独占工作树，于是 `workingTreeRevision`
  * 是它唯一能用的锚点——谓词里少这一条，两个并发 restore 会各自把自己的条目叠进同一棵

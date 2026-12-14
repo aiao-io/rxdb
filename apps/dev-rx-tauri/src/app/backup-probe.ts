@@ -4,7 +4,7 @@
  * @remarks
  * Tauri 的窗口里没有 CDP，e2e 摸不到 renderer 的任何全局——Electron 那边「探针把整份归档交回测试进程」
  * 的做法在这里无路可走。于是归档经 Rust 侧自检命令逐块写读一个由 e2e 指定、落在应用数据目录之外的文件
- * （`src-tauri/src/selfcheck.rs` 的 `rxdb_selfcheck_backup_archive_*`），结论随自检报告一起落盘。
+ * （`src-tauri/src/selfcheck.rs` 的 `rx_selfcheck_backup_archive_*`），结论随自检报告一起落盘。
  *
  * 两个方向都逐块走：备份时 sink 的每一次 `write` 就是一次追加，恢复时 source 的每一次 `pull` 就是一次
  * 按偏移读取。一次交出整份归档就把 AC#9 的「流」验成了一块 `ArrayBuffer`。

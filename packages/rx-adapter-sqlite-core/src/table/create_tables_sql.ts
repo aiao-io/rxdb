@@ -17,7 +17,7 @@ import { generate_table_trigger_sql } from './trigger_sql.js';
  * @param tableSet 建在哪一套业务表里，触发器也挂在这一套上
  * @param EntityTypes 实体类型数组
  * @param branchId 新表触发器要写入变更历史的分支 id——**必填**。本函数只负责拼 SQL 字符串，
- * 没有事务执行器可用于查询，也不该在这里自己猜：新库首次建表时 `rxdb_branch` 表往往还没有
+ * 没有事务执行器可用于查询，也不该在这里自己猜：新库首次建表时 `rx_branch` 表往往还没有
  * 行（甚至还没建出来），「当前活动分支」这个概念此刻根本读不出来。调用方
  * （{@link AiaoRxAdapterSqliteBase.createTables}）手里有事务执行器，必须先读出真实值——哪怕
  * 结论就是 main——再传进来，而不是让本函数替它悄悄决定写哪条分支。

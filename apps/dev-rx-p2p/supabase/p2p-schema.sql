@@ -1,6 +1,6 @@
 -- dev-rx-p2p 的服务端结构：设备登记与清单表（US-704 认证合同）。
 --
--- 依赖 docker/sql/01～02 的 rxdb 系统表与同步函数；可重复执行。
+-- 依赖 docker/sql/01～02 的 rx 系统表与同步函数；可重复执行。
 -- PostgREST 必须暴露 p2p schema：本地栈见 docker/docker-compose.ci.yml 的 PGRST_DB_SCHEMAS，
 -- 托管项目在 Supabase 控制台 API 设置的 Exposed schemas 里加上 p2p。
 
@@ -116,7 +116,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON p2p.p2p_file_manifest TO authenticated;
 
 DO $$
 BEGIN
-  PERFORM public.rxdb_enable_sync_for_table('p2p_file_manifest', 'p2p', 'P2PFileManifest');
+  PERFORM public.rx_enable_sync_for_table('p2p_file_manifest', 'p2p', 'P2PFileManifest');
 END $$;
 
 -- ============================================
@@ -296,7 +296,7 @@ CREATE POLICY envelope_delete ON p2p.p2p_fallback_envelope
 GRANT SELECT, INSERT, UPDATE, DELETE ON p2p.p2p_fallback_envelope TO authenticated;
 
 -- 信封不经过同步实体：上传方直写、下载方直读（RLS），保留时间戳触发器、撤掉变更日志触发器。
-DROP TRIGGER IF EXISTS rxdb_sync_trigger ON p2p.p2p_fallback_envelope;
+DROP TRIGGER IF EXISTS rx_sync_trigger ON p2p.p2p_fallback_envelope;
 
 GRANT SELECT, DELETE ON p2p.p2p_fallback_envelope TO service_role;
 

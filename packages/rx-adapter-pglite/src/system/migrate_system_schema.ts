@@ -79,7 +79,7 @@ const ensureAdditionalColumns = async (
 };
 
 /**
- * 在既有库上补出 `rxdb_branch.activeKey` 与它那条唯一索引，并把基数收敛到「至多一个 active」。
+ * 在既有库上补出 `rx_branch.activeKey` 与它那条唯一索引，并把基数收敛到「至多一个 active」。
  *
  * @param tx - 迁移那个事务
  * @param branchMetadata - `AiaoRxBranch` 的元数据
@@ -92,7 +92,7 @@ const ensureAdditionalColumns = async (
  * 顺序是被两条**相反**的约束夹出来的，不是风格：**先建索引、后回填**。
  *
  * 反过来不行——Postgres 在关系上有未触发的 AFTER 触发器事件时直接拒绝 `CREATE INDEX`
- * （`cannot CREATE INDEX ... because it has pending trigger events`），而 `rxdb_branch`
+ * （`cannot CREATE INDEX ... because it has pending trigger events`），而 `rx_branch`
  * 带着变更日志触发器，回填那两条 UPDATE 正好会把事件排进队列。
  *
  * 先建索引之所以安全，是因为列要么是这一步刚加的（整列 NULL），要么是随建表语句一起来的
@@ -110,11 +110,11 @@ const ensureAdditionalColumns = async (
  *
  * 两条语句都必须在库态已经正确时**一行都不写**。本步骤不只跑在旧库上：水位线是
  * `migrateSystemSchema()` 最后才写的，所以新库第一次 connect() 同样会走完这里。
- * `rxdb_branch` 挂着 `pg_notify` 触发器，把同一个值原样写回去一样会 NOTIFY，异步派发成一条
+ * `rx_branch` 挂着 `pg_notify` 触发器，把同一个值原样写回去一样会 NOTIFY，异步派发成一条
  * `inversePatch: {}` 的裸 `AiaoRxBranch` UPDATE 事件混进调用方的事件流——而且没有任何东西会报错。
  *
  * **零 active 且库里连 `main` 行都没有时，这里什么都不建。** 迁移 0004 的不变量是「新库与
- * 升级库逐字段相同」——一个分支行必须连带 `rxdb_commit_branch_ref` 与 `rxdb_working_tree_state`
+ * 升级库逐字段相同」——一个分支行必须连带 `rx_commit_branch_ref` 与 `rx_working_tree_state`
  * 两行（见 `commit/branch-commit-rows.ts`），而这里是裸 SQL，造不出那两行。凭空插一行
  * `main` 等于亲手制造一个原本不存在的不一致；这种库交给实体层的 `resolve_current_branch`
  * 去建，它走的是能连带写全的那条路。空表本身不违反「至多一个」，索引照建不误。
@@ -281,7 +281,7 @@ const rebuildWorktreeTableSetTriggers = async (
  */
 export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Promise<void> {
   const client = await host.getClient();
-  host.suppressedChangeTables.add('rxdb_migration');
+  host.suppressedChangeTables.add('rx_migration');
   try {
     await host.queue.addTask(async () => {
       const outcome = await client.transaction<SystemMigrationOutcome>(async tx => {
@@ -390,7 +390,7 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
           }
         }
 
-        // RXD-036：给 rxdb_migration."name" 补唯一索引 —— 它是「同一条迁移只跑一次」的仲裁者。
+        // RXD-036：给 rx_migration."name" 补唯一索引 —— 它是「同一条迁移只跑一次」的仲裁者。
         // 老库在旧实现下可能已经存了重名行（并发实例各写一条），不先去重，建索引这一步会直接失败
         // 并把整个升级卡死。保留最小 id 的那条：它是最先落库的，`executedAt` 也最接近真实执行时刻。
         const nameProperty = migrationMetadata.properties.find(property => property.name === 'name');
@@ -425,6 +425,6 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
       }
     });
   } finally {
-    host.suppressedChangeTables.delete('rxdb_migration');
+    host.suppressedChangeTables.delete('rx_migration');
   }
 }

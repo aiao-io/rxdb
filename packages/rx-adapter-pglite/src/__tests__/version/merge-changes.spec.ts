@@ -137,7 +137,7 @@ describe('mergeChanges', () => {
   });
 
   describe('触发器控制', () => {
-    it('默认会生成 RxDBChange 记录', async () => {
+    it('默认会生成 AiaoRxChange 记录', async () => {
       const todoId = uuid();
       const actions: SwitchVersionActions = {
         deletes: new Map(),
@@ -154,7 +154,7 @@ describe('mergeChanges', () => {
       expect(changes.some((c: AiaoRxChange) => c.entityId === todoId)).toBe(true);
     });
 
-    it('disableTriggers=true 不会生成 RxDBChange 记录', async () => {
+    it('disableTriggers=true 不会生成 AiaoRxChange 记录', async () => {
       // 清空之前的 changes
       await cleanup_db(adapter);
 

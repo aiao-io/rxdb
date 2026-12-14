@@ -29,7 +29,7 @@ const createAiaoRxMock = (entities: EntityType[]): AiaoRx =>
     schemaManager: { getEntityTypeByTableName: vi.fn(), getEntityMetadata: vi.fn(), getEntityType: vi.fn() }
   }) as unknown as AiaoRx;
 
-const BRANCH_READ_PATTERN = /^SELECT [^;]*FROM "rxdb\$rxdb_branch"/;
+const BRANCH_READ_PATTERN = /^SELECT [^;]*FROM "rx\$rx_branch"/;
 
 const okResult = (sql: string, results: SqliteSuccessResult['results'] = []): SqliteSuccessResult => ({
   sql,

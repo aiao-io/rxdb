@@ -56,7 +56,7 @@
 
 ## Phase 1: 共享 Kernel 与公共合同
 
-- `rxdb.bom.watchView(input): Observable<BomViewSnapshot>` 提供数据投影；`BomRepository` 复用同名或内部代理派生查询。
+- `rx.bom.watchView(input): Observable<BomViewSnapshot>` 提供数据投影；`BomRepository` 复用同名或内部代理派生查询。
 - `createBomView(db, input): BomViewHandle`共享管理`state$`、`setInput`、`refresh`、`toggle(path)`、`loadOccurrence(id)`、`saveOccurrence(patch)`、`calculate()`与`destroy`。快照节点与保存输入已随spike收敛到`view-types.ts`和公共契约。
 - `BomViewInput` 使用既有 `ResolutionContext`、`ResolveTarget`、`PlannedQuantity`、`ExpansionBudgets`，并带可选公式参数 `params`。不从全局单例推断 db，不复制解析轴。
 - 未解析浏览从结构/解析 kernel 获取候选，不能以完整数量展开成功为前提；完整数量、成本与导出消费通过共享完整性检查拒绝未解析。既有 `explodeBom` 保留正常行及 manifest 的兼容语义，具体完整消费入口在 spike 中定稿。
@@ -95,8 +95,8 @@ packages/rx-plugin-bom-{angular,react,vue}/
   src/__tests__/*.spec.*
   README.md
 
-apps/dev-rxdb-{angular,react,vue}/src/  # 可复用组件的同场景消费页
-apps/dev-rxdb-{angular,react,vue}-e2e/src/bom-view.spec.ts
+apps/dev-rx-{angular,react,vue}/src/  # 可复用组件的同场景消费页
+apps/dev-rx-{angular,react,vue}-e2e/src/bom-view.spec.ts
 modules/e2e-parity/bom-view-parity.mjs
 modules/e2e-parity/bom-view-parity.d.mts
 benchmarks/bom.bench.ts

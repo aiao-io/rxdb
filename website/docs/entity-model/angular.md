@@ -68,7 +68,7 @@ export default class EntityListPage {
 
 ## 实体详情
 
-`EntityDetailComponent`（selector `rxdb-entity-detail`）：Tab 式详情，基础表单 + 关系表格。create 模式下，传了 `metadata`（DIALOG_DATA / 直接输入通道）时先在内存中生成草稿实体，保存时才落库；只给路由输入（`namespace` + `name`）时不建草稿，保存经 `(formSubmitted)` 交给调用方。
+`EntityDetailComponent`（selector `rx-entity-detail`）：Tab 式详情，基础表单 + 关系表格。create 模式下，传了 `metadata`（DIALOG_DATA / 直接输入通道）时先在内存中生成草稿实体，保存时才落库；只给路由输入（`namespace` + `name`）时不建草稿，保存经 `(formSubmitted)` 交给调用方。
 
 ```typescript
 import { EntityDetailComponent, type EntityFormData } from '@aiao/rx-model-angular';
@@ -77,7 +77,7 @@ import { EntityDetailComponent, type EntityFormData } from '@aiao/rx-model-angul
   selector: 'app-entity-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EntityDetailComponent],
-  template: ` <rxdb-entity-detail
+  template: ` <rx-entity-detail
     class="block h-full"
     [entityId]="entityId()"
     [name]="name()"
@@ -116,10 +116,10 @@ export default class EntityDetailPage {
 
 ## 实体表单
 
-`EntityFormComponent`（selector `rxdb-entity-form`）：按模式渲染全部字段类型的输入控件，create / edit / view 三模式，view 模式全部字段只读。
+`EntityFormComponent`（selector `rx-entity-form`）：按模式渲染全部字段类型的输入控件，create / edit / view 三模式，view 模式全部字段只读。
 
 ```html
-<rxdb-entity-form
+<rx-entity-form
   (fieldChanged)="onFieldChanged($event)"
   (formCancelled)="onFormCancelled()"
   (formSubmitted)="onFormSubmitted($event)"

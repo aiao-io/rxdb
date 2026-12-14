@@ -3,7 +3,7 @@
  *
  * @remarks
  * 成员权限存在 `demo_tenant_members.permissions`：管理员 `read + edit + manage`，员工 `read`。商品的三条写策略、
- * 远端变更历史的可见性与 `rxdb_caller_grants()` 都经 `rxdb_caller_scopes` 读同一份授权（`catalog-demo.sql`），
+ * 远端变更历史的可见性与 `rx_caller_grants()` 都经 `rx_caller_scopes` 读同一份授权（`catalog-demo.sql`），
  * 用例以普通 authenticated 身份经 REST、RPC 与推送验收，不用 mock。
  *
  * 商品声明了同口径的作用域与所需权限（阶段 B）：公开写入口按 Supabase 适配器读回的授权快照在本机先判一次，
@@ -110,7 +110,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
   }
 
   async function grantsOf(remote: SupabaseClient): Promise<Grant[]> {
-    const { data, error } = await remote.rpc('rxdb_caller_grants');
+    const { data, error } = await remote.rpc('rx_caller_grants');
     expect(error).toBeNull();
     return data as Grant[];
   }
@@ -137,8 +137,8 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
   async function remoteTrail(id: string) {
     const [item, logs, history] = await Promise.all([
       service.from('catalog_items').select('name, price, cost, visibility, "tenantId"').eq('id', id).maybeSingle(),
-      service.from('rxdb_change').select('id', { count: 'exact', head: true }).eq('entityId', id),
-      service.from('rxdb_change_history').select('id', { count: 'exact', head: true }).eq('entityId', id)
+      service.from('rx_change').select('id', { count: 'exact', head: true }).eq('entityId', id),
+      service.from('rx_change_history').select('id', { count: 'exact', head: true }).eq('entityId', id)
     ]);
     expect([item.error, logs.error, history.error]).toEqual([null, null, null]);
     return { item: item.data, logs: logs.count, history: history.count };
@@ -219,9 +219,9 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
     const tenants = [tenant, otherTenant];
     const { error: itemError } = await service.from('catalog_items').delete().in('tenantId', tenants);
     expect(itemError).toBeNull();
-    const { error: logError } = await service.from('rxdb_change').delete().in('entityId', entityIds);
+    const { error: logError } = await service.from('rx_change').delete().in('entityId', entityIds);
     expect(logError).toBeNull();
-    const { error: historyError } = await service.from('rxdb_change_history').delete().in('entityId', entityIds);
+    const { error: historyError } = await service.from('rx_change_history').delete().in('entityId', entityIds);
     expect(historyError).toBeNull();
     const { error: memberError } = await service.from('demo_tenant_members').delete().in('tenant_id', tenants);
     expect(memberError).toBeNull();
@@ -437,7 +437,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
   it('AC#6：员工与非成员读本租户商品的远端变更历史得零条、不报错，管理员读得到；anon 没有执行权', async () => {
     const [item] = await seed(row('history', 'tenant'));
     const history = (remote: SupabaseClient) =>
-      remote.rpc('rxdb_entity_history', { p_namespace: 'public', p_entity: 'CatalogItem', p_entity_id: item.id });
+      remote.rpc('rx_entity_history', { p_namespace: 'public', p_entity: 'CatalogItem', p_entity_id: item.id });
 
     expect(await history(client(staff))).toMatchObject({ error: null, data: [] });
     expect(await history(client(outsider))).toMatchObject({ error: null, data: [] });

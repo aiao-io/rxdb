@@ -81,7 +81,7 @@ INVEST 检查清单:
 | 2   | AC#1 已推送；Bob 在另一个浏览器登录      | 点拉取                             | Bob 看到同一客户、订单与两条订单项                                         | ✅   |
 | 3   | AC#2 完成                                | Alice 删除订单并推送，Bob 拉取     | 远端订单项被级联删除；Bob 本地的订单与订单项都消失                         | ✅   |
 | 4   | Bob 已在远端删除某个客户，Alice 尚未拉取 | Alice 给这个客户新建订单并推送     | 被拒清单显示这条订单，原因是依赖，指向被删的客户；Alice 本地按 US-218 对齐 | ✅   |
-| 5   | 访客（未登录）打开订单页                 | 新建订单                           | 只存本地，不发 `rxdb_mutations` 请求                                       | ✅   |
+| 5   | 访客（未登录）打开订单页                 | 新建订单                           | 只存本地，不发 `rx_mutations` 请求                                       | ✅   |
 | 6   | `orders-demo.sql` 已加载                 | 运行 demo 的 RLS 自检              | 新表都开了 RLS，anon 没有表权限                                            | ✅   |
 
 ### 阶段 B：多对多
@@ -106,8 +106,8 @@ INVEST 检查清单:
 | AC       | 证据                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | #1～#4   | 远端 e2e [orders-sync.spec.ts](../../../apps/dev-rx-supabase-e2e/src/orders-sync.spec.ts)「AC#1～#4」，Alice 与 Bob 各一个浏览器上下文：Alice 新建客户、订单与两条订单项并推送，推上去 4 条、被拒清单为空、待推归零；Bob 拉取后看到同一位客户、挂在他卡片里的订单与两条订单项，金额一致（US-235 起订单页按关系嵌套展示）；Alice 删订单并推送，Bob 拉取后订单与订单项都消失、客户还在；Bob 删客户并推送，Alice 不拉取就给这位客户新建订单并推送：被拒 1 条，被拒清单里是 DemoOrder「依赖未满足（23503）」，页面指出是哪位客户，Alice 本机的这张订单撤掉，拉取之后客户也消失。实体按子在前注册，由 [order-entities.spec.ts](../../../apps/dev-rx-supabase/src/app/orders/order-entities.spec.ts) 断言 `ORDER_ENTITIES` 的顺序 |
-| #5       | 同一文件「AC#5」：访客新建客户、订单与订单项，推送与拉取不可用，重新打开页面后数据还在，全程没有 `rxdb_mutations` 请求；[demo-sync-overrides.spec.ts](../../../apps/dev-rx-supabase/src/app/demo-sync-overrides.spec.ts) 断言访客的 Todo 与订单演示的五个实体（含分类、证件）是 `None` + local，登录身份不覆盖                                                                                                                                                                                                                                                                                                                                                                                                              |
-| #6       | [supabase-rls-check.spec.ts](../../../apps/dev-rx-supabase/src/app/supabase-rls-check.spec.ts)：demo 的 RLS 自检含订单演示的全部表；真栈 [orders-demo-access.spec.ts](../../../packages/rx-adapter-supabase/src/__tests__/orders-demo-access.spec.ts)：`rxdb_check_rls`（自检同一个 RPC）报六张表（含分类、中间表与证件）都开了 RLS，anon 直接读得到 `42501`，已登录身份可读。临时给 anon 授 `SELECT` 时这条用例变红                                                                                                                                                                                                                                                                                                        |
+| #5       | 同一文件「AC#5」：访客新建客户、订单与订单项，推送与拉取不可用，重新打开页面后数据还在，全程没有 `rx_mutations` 请求；[demo-sync-overrides.spec.ts](../../../apps/dev-rx-supabase/src/app/demo-sync-overrides.spec.ts) 断言访客的 Todo 与订单演示的五个实体（含分类、证件）是 `None` + local，登录身份不覆盖                                                                                                                                                                                                                                                                                                                                                                                                              |
+| #6       | [supabase-rls-check.spec.ts](../../../apps/dev-rx-supabase/src/app/supabase-rls-check.spec.ts)：demo 的 RLS 自检含订单演示的全部表；真栈 [orders-demo-access.spec.ts](../../../packages/rx-adapter-supabase/src/__tests__/orders-demo-access.spec.ts)：`rx_check_rls`（自检同一个 RPC）报六张表（含分类、中间表与证件）都开了 RLS，anon 直接读得到 `42501`，已登录身份可读。临时给 anon 授 `SELECT` 时这条用例变红                                                                                                                                                                                                                                                                                                        |
 | #7～#9   | 同一 e2e 文件「AC#7～#9」：Alice 新建三个分类，给订单项挂两个并推送，Bob 拉取后这条订单项显示两个分类；Alice 摘掉一个并推送，Bob 只剩一个；两人都不拉取、给同一条订单项挂同一个分类并各自推送，Bob 的推送是「推上去 1 条」、被拒清单为空，拉取之后两边都只有这一个关联。远端只落一行由 US-228 的真栈用例 `many-to-many-sync.spec.ts` 断言                                                                                                                                                                                                                                                                                                                                                                                   |
 | #10～#11 | 同一 e2e 文件「AC#10～#11」：Alice 新建客户时填上证件号码，客户与证件同一批新建、互相引用，推送是「推上去 2 条」、被拒清单为空、待推归零；Bob 拉取后这位客户一行显示同一个证件号（页面只在客户指向的证件也指回这位客户时显示，见 `idCardOf`）。Alice 删掉证件并推送，被拒清单为空；Bob 拉取后两边的客户都还在、都是「无证件」。远端行与延迟列补写由 US-038 的真栈用例 `fk-cycle-sync.spec.ts` 断言                                                                                                                                                                                                                                                                                                                          |
 | 页面     | [orders.page.spec.ts](../../../apps/dev-rx-supabase/src/app/orders/orders.page.spec.ts)（列表、本机新建与外键、校验、删除、推拉轮次、依赖被拒的提示、访客、纯本地模式、分类，以及阶段 C 的证件显示、同批新建与删除证件）与 [orders-interactions.spec.ts](../../../apps/dev-rx-supabase/src/app/orders/orders-interactions.spec.ts)                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -119,13 +119,13 @@ INVEST 检查清单:
 - **表与实体命名**：`DemoCustomer` / `demo_customers`、`DemoOrder` / `demo_orders`、`DemoOrderItem` / `demo_order_items`、`DemoCategory` / `demo_categories`、`DemoIdCard` / `demo_id_cards`。中间表名由排序后的实体名拼成，为 `DemoCategory_DemoOrderItem`，SQL 里要加引号。
 - **一对一**：`DemoCustomer.idCard` 可空并声明 `onDelete: SET_NULL`，`DemoIdCard.owner` 非空并声明 `onDelete: CASCADE`，与远端 DDL 一致。
 - **RLS**：策略也覆盖 UPDATE，US-038 的延迟列补写需要它。anon 不开表权限：生产授权已收回 anon 的推送与未分区日志读取，访客这些实体只存本地。
-- **登记同步**：`rxdb_enable_sync_for_table` 会顺带装上 `updatedAt` 触发器，不用另写。
+- **登记同步**：`rx_enable_sync_for_table` 会顺带装上 `updatedAt` 触发器，不用另写。
 - **e2e**：
   - 把 `switchIdentity` 从 `catalog-sync.spec.ts` 抽到共享支持文件；
   - 单号、名称每轮唯一，结束时删除创建的客户来清理（订单与订单项随之级联删除）；
-  - AC#5 拦截 `rpc/rxdb_mutations` 断言请求数为 0；
+  - AC#5 拦截 `rpc/rx_mutations` 断言请求数为 0；
   - 推送完成以远端可见为准，不只数请求数。
-- **共用栈**：这个栈也给适配器测试用，跑适配器测试会清掉 `rxdb_change`；演示表的数据不受影响，但同步日志可能被清掉，e2e 不依赖库里已有的数据。
+- **共用栈**：这个栈也给适配器测试用，跑适配器测试会清掉 `rx_change`；演示表的数据不受影响，但同步日志可能被清掉，e2e 不依赖库里已有的数据。
 
 ### 阶段 A 的实现记录
 
@@ -137,7 +137,7 @@ INVEST 检查清单:
 
 ### 阶段 B 的实现记录
 
-- **分类不预置**：未分区实体的拉取只读日志，适配器测试清掉 `rxdb_change` 之后预置的分类就再也拉不到新客户端；分类改由页面新建（与客户同一口径），e2e 每轮建自己的分类、结束时删掉。
+- **分类不预置**：未分区实体的拉取只读日志，适配器测试清掉 `rx_change` 之后预置的分类就再也拉不到新客户端；分类改由页面新建（与客户同一口径），e2e 每轮建自己的分类、结束时删掉。
 - **中间表**：`"DemoCategory_DemoOrderItem"` 按 US-228 的契约建表（`id` 唯一、两端外键作主键并 `ON DELETE CASCADE`），开 RLS 与授权同其他演示表，登记同步；RLS 自检按表名加上它（中间表实体在 `init()` 时才生成）。
 - **访客**：两端（订单项、分类）都在 `VISITOR_LOCAL_ONLY_ENTITIES` 里，中间表按 US-228 跟随两端只存本地，由 `demo-sync-overrides.spec.ts` 断言。
 - **页面**：订单项上列出挂着的分类（`categories$`），× 摘掉、下拉选一个挂上；可选项只列还没挂上的分类。挂上、摘掉都写本机并保存这条订单项。

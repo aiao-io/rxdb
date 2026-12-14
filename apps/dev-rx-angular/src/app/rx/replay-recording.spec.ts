@@ -13,14 +13,14 @@ const createAppDb = (dbName: string) =>
 
 afterEach(() => {
   window.localStorage.clear();
-  delete window.__rxdbReplay;
+  delete window.__rxReplay;
   vi.restoreAllMocks();
 });
 
 describe('录制开关（US-909 阶段 C demo）', () => {
   it('默认关；写 1 才算开，关掉即删键', () => {
     const storage = window.localStorage;
-    expect(REPLAY_ENABLED_KEY).toBe('rxdb-demo-replay-enabled');
+    expect(REPLAY_ENABLED_KEY).toBe('rx-demo-replay-enabled');
     expect(isReplayEnabled(storage)).toBe(false);
 
     setReplayEnabled(storage, true);
@@ -77,7 +77,7 @@ describe('录制库与插件安装', () => {
     const replay = await installReplay(db, { dbName: 'demo', baseHref: BASE_HREF });
 
     expect(replay).toBe(db.replay);
-    expect(window.__rxdbReplay).toEqual({ replay, dbName: 'demo', recordingDbName: 'demo-replay' });
+    expect(window.__rxReplay).toEqual({ replay, dbName: 'demo', recordingDbName: 'demo-replay' });
     const [plugin] = db.getPlugins('replay');
     expect(plugin).toBeInstanceOf(AiaoRxPluginReplay);
     const recordingDb = await (plugin as AiaoRxPluginReplay).options.createRecordingDb(REPLAY_ENTITIES);
@@ -93,10 +93,10 @@ describe('录制库与插件安装', () => {
     await Promise.resolve();
 
     expect(connect).toHaveBeenCalledWith('sqlite-wasm');
-    expect(window.__rxdbReplay).toBeUndefined();
+    expect(window.__rxReplay).toBeUndefined();
     connected.resolve(ADAPTER);
     await installing;
-    expect(window.__rxdbReplay?.replay).toBe(db.replay);
+    expect(window.__rxReplay?.replay).toBe(db.replay);
   });
 
   it('installReplay：connect() 失败时拒绝、replayDemoReady 随之拒绝（/replay 页显示错误），不挂页内测试 API', async () => {
@@ -107,7 +107,7 @@ describe('录制库与插件安装', () => {
 
     await expect(fresh.installReplay(db, { dbName: 'demo', baseHref: BASE_HREF })).rejects.toThrow('boom');
     await expect(fresh.replayDemoReady).rejects.toThrow('boom');
-    expect(window.__rxdbReplay).toBeUndefined();
+    expect(window.__rxReplay).toBeUndefined();
   });
 
   it('installReplay 重复调用返回同一门面、不重复 use()', async () => {

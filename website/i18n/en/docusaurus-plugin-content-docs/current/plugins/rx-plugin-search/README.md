@@ -256,7 +256,7 @@ Manual recovery path:
 -- Migration record name = fts5__<table>__v1__<install|backfill>__<signature>;
 -- the signature is a JSON [tokenizer version, [[field, isArray]...]] (array fields are 1)
 DROP TABLE IF EXISTS _fts_article;
-DELETE FROM rxdb_migration WHERE name IN (
+DELETE FROM rx_migration WHERE name IN (
   'fts5__article__v1__install__["unicode61+cjk-unigram-bigram-v3",[["body",0],["status",0],["tags",1],["title",0]]]',
   'fts5__article__v1__backfill__["unicode61+cjk-unigram-bigram-v3",[["body",0],["status",0],["tags",1],["title",0]]]'
 );
@@ -300,7 +300,7 @@ Other fields (such as `IntegerProperty` or an unmarked `string`) **do not partic
 
 ```typescript
 // Globally exclude comments; this call only searches Article
-db.search('rxdb', { collections: ['Article'] });
+db.search('rx', { collections: ['Article'] });
 ```
 
 A collection without any mounted `searchable` field does not expose `collection.search()`; calling `(collection as any).search` yields `undefined`, usable as a capability probe.

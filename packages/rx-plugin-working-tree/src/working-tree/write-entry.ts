@@ -66,7 +66,7 @@ export interface CapturedWrite {
 }
 
 /**
- * 折叠之后落盘的那一行（`rxdb_working_tree_entry` 的可变部分）
+ * 折叠之后落盘的那一行（`rx_working_tree_entry` 的可变部分）
  *
  * @remarks
  * 不含 `id` / `branch` / `createdAt` / `updatedAt`：那四个字段由存储层与唯一约束决定，
@@ -212,7 +212,7 @@ function toRow(write: CapturedWrite): WorkingTreeEntryRow {
  *
  * @remarks
  * **纯函数**：不改 `existing`、不改 `write`，同样输入折两次结果相同。调用方拿到 `entry` 直接落盘，
- * 拿到 `entryCountDelta` 累加进 `rxdb_working_tree_state.entryCount`——**必须在同一事务内**，
+ * 拿到 `entryCountDelta` 累加进 `rx_working_tree_state.entryCount`——**必须在同一事务内**，
  * 否则崩溃后冗余列与行数就此分家。
  *
  * 四条规则：

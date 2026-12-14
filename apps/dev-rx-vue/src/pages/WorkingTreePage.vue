@@ -128,7 +128,7 @@ const toast = ref<{ type: 'success' | 'error'; message: string } | null>(null);
 const notice = ref<string | null>(null);
 const restoreSession = ref<WorkingTreeRestoreSessionInfo | null>(null);
 const firstVisibleMs = ref<number | null>(null);
-/** 仓库选择器的开合（工具栏最左的 rxdb-demo 下拉）。 */
+/** 仓库选择器的开合（工具栏最左的 rx-demo 下拉）。 */
 const repoMenuOpen = ref(false);
 /** 最近一次本地读取的时刻。 */
 const lastFetchedAt = ref<number | null>(null);
@@ -1106,7 +1106,7 @@ function clampAsideWidth(width: number): number {
             <FolderGit2 :size="18" />
             <span class="min-w-0 flex-1 text-left">
               <small>Current Repository</small>
-              <strong>rxdb-demo</strong>
+              <strong>rx-demo</strong>
             </span>
             <ChevronDown :size="14" />
           </button>
@@ -1139,7 +1139,7 @@ function clampAsideWidth(width: number): number {
                 type="button"
               >
                 <FolderGit2 :size="14" />
-                <span class="min-w-0 flex-1 truncate text-left">rxdb-demo</span>
+                <span class="min-w-0 flex-1 truncate text-left">rx-demo</span>
                 <Check
                   class="ml-auto shrink-0 text-[var(--gd-accent)]"
                   :size="13"

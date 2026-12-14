@@ -14,13 +14,13 @@ const IMPORT_TIMEOUT = 60_000;
 
 const snapshot = (page: Page): Promise<DemoDbSnapshot> =>
   page.evaluate(async () => {
-    const api = window.__rxdbFailureArchive;
-    if (!api) throw new Error('window.__rxdbFailureArchive is not installed');
+    const api = window.__rxFailureArchive;
+    if (!api) throw new Error('window.__rxFailureArchive is not installed');
     return api.snapshot();
   });
 
 const archiveBody = (testInfo: TestInfo): Buffer => {
-  const [archive] = testInfo.attachments.filter(attachment => attachment.name === 'rxdb-failure-archive');
+  const [archive] = testInfo.attachments.filter(attachment => attachment.name === 'rx-failure-archive');
   if (!archive?.body) throw new Error('archive attachment has no body');
   return archive.body;
 };
@@ -47,7 +47,7 @@ const chooseArchive = async (page: Page, archive: Buffer): Promise<void> => {
   const view = page.getByTestId('failure-archive-page');
   await expect(view).toHaveAttribute('data-phase', 'idle', { timeout: 20000 });
   await page.getByTestId('failure-archive-file').setInputFiles({
-    name: 'rxdb-failure-archive.bin',
+    name: 'rx-failure-archive.bin',
     mimeType: 'application/octet-stream',
     buffer: archive
   });

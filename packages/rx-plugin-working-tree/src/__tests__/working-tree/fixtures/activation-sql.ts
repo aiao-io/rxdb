@@ -83,7 +83,7 @@ export const isActivationUpdate = (sql: string): boolean =>
  *
  * @remarks
  * 表名用 `\b` 词边界匹配而不是 `includes`：替身的 `tableRef()` 只加引号，真实后端却是
- * `"rx"."rxdb_working_tree_activation"`（PGlite）或 `"rxdb$rxdb_working_tree_activation"`
+ * `"rx"."rx_working_tree_activation"`（PGlite）或 `"rx$rx_working_tree_activation"`
  * （SQLite 家族），三种形态都要认得出来，同时又不能把别的表连带认进来。
  */
 export const activationUpdatesOf = (statements: readonly string[]): string[] =>

@@ -1,12 +1,12 @@
-# Feature Specification: Supabase-first 后台与 RxDB 同步架构
+# Feature Specification: Supabase-first 后台与 AiaoRX 同步架构
 
-**Feature Branch**: `013-supabase-rxdb-backend`
+**Feature Branch**: `013-supabase-rx-backend`
 
 **Created**: 2026-11-15
 
 **Status**: Draft
 
-**Input**: User description: "开始实施 Supabase-first 后台架构：普通业务表和 RPC 直连 Supabase；Auth Admin API、封禁用户和 service role 操作经过 Edge Function；后台服务使用 RxDB 同步；后台配置使用 rxdb-model 显示和编辑；配置通过 RxDB 分支与提交逻辑同步；研究并验证 Supabase PGMQ 队列。"
+**Input**: User description: "开始实施 Supabase-first 后台架构：普通业务表和 RPC 直连 Supabase；Auth Admin API、封禁用户和 service role 操作经过 Edge Function；后台服务使用 AiaoRX 同步；后台配置使用 rx-model 显示和编辑；配置通过 AiaoRX 分支与提交逻辑同步；研究并验证 Supabase PGMQ 队列。"
 
 ## User Scenarios & Testing
 
@@ -31,7 +31,7 @@
 
 **Why this priority**: 后台服务必须和前端使用同一套数据模型和同步语义，否则配置和任务会形成第二套状态系统，无法可靠处理离线、重启和冲突。
 
-**Independent Test**: 启动两个独立 RxDB 节点，分别从前端和后台修改同一组业务实体，制造断网、重启和并发冲突，确认已确认的变更不丢失、不重复应用，权限错误可以被观察和恢复。
+**Independent Test**: 启动两个独立 AiaoRX 节点，分别从前端和后台修改同一组业务实体，制造断网、重启和并发冲突，确认已确认的变更不丢失、不重复应用，权限错误可以被观察和恢复。
 
 **Acceptance Scenarios**:
 
@@ -115,7 +115,7 @@
 - **FR-014**: 系统 MUST 以幂等方式应用同一配置提交，配置、审计和提交状态不能因为重试产生重复副作用。
 - **FR-015**: 系统 MUST 提供 PGMQ PoC，验证事务入队、重复投递、可见性窗口、重试、长任务、结果保留、消费者重启和双区域运行。
 - **FR-016**: 系统 MUST 在 PGMQ PoC 未通过时保留当前 Durable Object 任务实现和回退路径。
-- **FR-017**: 系统 MUST 不把完整 RxDB 内部系统表直接当作普通业务同步契约；需要完整提交图时，必须单独定义兼容协议。
+- **FR-017**: 系统 MUST 不把完整 AiaoRX 内部系统表直接当作普通业务同步契约；需要完整提交图时，必须单独定义兼容协议。
 
 ### Key Entities
 
@@ -143,11 +143,11 @@
 
 ## Assumptions
 
-- 现有 Supabase Auth、业务表、RLS、Storage、RxDB Supabase adapter、sync plugin 和 working-tree 能力继续作为迁移基础。
+- 现有 Supabase Auth、业务表、RLS、Storage、AiaoRX Supabase adapter、sync plugin 和 working-tree 能力继续作为迁移基础。
 - Web 图片 Storage 直连已经完成，不在本次实施中重新设计上传协议。
-- Admin 当前 Angular 产品优先接入 `rxdb-model-angular`；公共实体模型仍需保持 React/Vue 可复用。
+- Admin 当前 Angular 产品优先接入 `rx-model-angular`；公共实体模型仍需保持 React/Vue 可复用。
 - 后台服务使用专用普通平台身份或普通 JWT；平台级特权统一调用受保护的后台操作。
-- 配置提交的第一版本采用领域级 projection，不直接同步 RxDB 内部 `Commit` 和 `CommitChangeSet` 系统实体。
+- 配置提交的第一版本采用领域级 projection，不直接同步 AiaoRX 内部 `Commit` 和 `CommitChangeSet` 系统实体。
 - PGMQ 只先做隔离 PoC；在 PoC 通过并完成迁移评审前，Durable Object 仍是生产任务实现。
 - 用户要求继续沿用现有积分、任务状态、结果 Storage、审计和双区域数据隔离约束。
 - 本次实施优先完成 P1 基础能力，再按依赖进入 P2 配置工作流和 P3 PGMQ 评估。

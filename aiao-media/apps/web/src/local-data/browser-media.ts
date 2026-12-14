@@ -602,7 +602,7 @@ export class LocalMediaStore {
   }
   static async open(userId: string): Promise<LocalMediaStore> {
     const { aiaoRxPluginStorage } = await import('@aiao/rx-plugin-storage');
-    if ('__aiaoRxdbDesktopHost__' in globalThis || 'aiaoDesktop' in globalThis)
+    if ('__aiaoRxDesktopHost__' in globalThis || 'aiaoDesktop' in globalThis)
       throw new LocalMediaError('unavailable', '当前图片 MVP 仅支持 Web；桌面数据未打开或迁移。');
     if (
       !uuid.test(userId) ||

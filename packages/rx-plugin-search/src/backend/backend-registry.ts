@@ -51,7 +51,7 @@ export interface SearchBackendDescriptor {
  * 全部登记项。
  *
  * SQLite 家族里 `sqlite-wasm` / `sqlite` / `sqliteai` 能放行，是因为 CJK 索引依赖的
- * 自定义函数 `rxdb_fts_bigram` 注册在共享基类里（`Oo1ClientBase` 覆盖 `sqlite` + `sqliteai`，
+ * 自定义函数 `rx_fts_bigram` 注册在共享基类里（`Oo1ClientBase` 覆盖 `sqlite` + `sqliteai`，
  * `SqliteClient` 覆盖 `sqlite-wasm`），而不是各适配器各写一份。`wa-sqlite` 的注册函数
  * 虽也落在 `WaSqliteClientBase`，但其 npm 预编译 wasm 未编入 FTS5 模块，登记为
  * `unverified`（见下）。

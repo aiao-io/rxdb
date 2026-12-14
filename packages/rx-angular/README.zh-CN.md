@@ -137,12 +137,12 @@ list.refresh(); // 丢弃已加载页面，从头刷新（宿主销毁后是 no-
 
 ### OnPush 下的实时变更检测
 
-实体是原地可变的类实例，引用不变，OnPush 视图看不到它们的字段变化。`rxdbChangeDetector`
+实体是原地可变的类实例，引用不变，OnPush 视图看不到它们的字段变化。`rxChangeDetector`
 把实体的 `patches$` 接上 `markForCheck`：
 
 ```html
-<div [rxdbChangeDetector]="entity"></div>
-<div [debounceTime]="200" [rxdbChangeDetector]="entity"></div>
+<div [rxChangeDetector]="entity"></div>
+<div [debounceTime]="200" [rxChangeDetector]="entity"></div>
 ```
 
 `debounceTime` 与 `auditTime` 单位是毫秒，同时设置时**串联**生效（顺序 `debounceTime → auditTime`），

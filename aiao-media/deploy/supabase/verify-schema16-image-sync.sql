@@ -1,4 +1,5 @@
 -- MEDIA-US-305。升级成功后在同一 Supabase SQL Editor 运行，返回一行。
+-- 校验的是 schema 16 一次性升级之后的库，平台对象仍是改名前的 rxdb_* 旧名（030-rx-rename.sql 之前），这里刻意保留旧名。
 WITH client_functions(signature) AS (
   VALUES ('public.rxdb_backend_id()'), ('public.rxdb_caller_buckets()'),
          ('public.rxdb_entity_sync_info(text,text)'), ('public.rxdb_entity_sync_infos(jsonb)'),

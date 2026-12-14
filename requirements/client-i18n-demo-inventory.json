@@ -4645,7 +4645,7 @@
   },
   {
     "key": "demo.angular.1a19ddbbac",
-    "value": "点击按钮触发 `rxdb.storage.fetch(opfsPath, &#123; url &#125;)`。",
+    "value": "点击按钮触发 `rx.storage.fetch(opfsPath, &#123; url &#125;)`。",
     "symbol": "template.text",
     "file": "apps/dev-rx-angular/src/app/pages/remote-cache/remote-cache.page.html",
     "line": 28,
@@ -7120,7 +7120,7 @@
   },
   {
     "key": "demo.angular.c45115978a",
-    "value": "rxdb-demo",
+    "value": "rx-demo",
     "symbol": "template.text",
     "file": "apps/dev-rx-angular/src/app/pages/working-tree/working-tree.page.html",
     "line": 25,
@@ -15652,7 +15652,7 @@
   },
   {
     "key": "demo.react.c45115978a",
-    "value": "rxdb-demo",
+    "value": "rx-demo",
     "symbol": "WorkingTreePage",
     "file": "apps/dev-rx-react/src/app/pages/working-tree/index.tsx",
     "line": 1199,
@@ -18244,7 +18244,7 @@
   },
   {
     "key": "demo.vue.0fb3fb5b96",
-    "value": "点击按钮触发 `rxdb.storage.fetch(opfsPath, { url })`。",
+    "value": "点击按钮触发 `rx.storage.fetch(opfsPath, { url })`。",
     "symbol": "template.text",
     "file": "apps/dev-rx-vue/src/pages/RemoteCachePage.vue",
     "line": 226,
@@ -19216,7 +19216,7 @@
   },
   {
     "key": "demo.vue.c45115978a",
-    "value": "rxdb-demo",
+    "value": "rx-demo",
     "symbol": "template.text",
     "file": "apps/dev-rx-vue/src/pages/WorkingTreePage.vue",
     "line": 1109,

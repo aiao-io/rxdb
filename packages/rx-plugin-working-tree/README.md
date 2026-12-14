@@ -130,7 +130,7 @@ function acceptUpload(body: { readonly commits: readonly unknown[] }) {
 
 ## 未认领能力守卫
 
-`enable()` 过的库会在 `rxdb_migration` 里留下一行能力水位（`__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`）。
+`enable()` 过的库会在 `rx_migration` 里留下一行能力水位（`__rx_capability__:workingTree:1:@aiao/rx-plugin-working-tree`）。
 **没装本包的客户端再打开这个库时，核心拒绝连接**并把该装的包名原样报出来：
 
 ```

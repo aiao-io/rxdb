@@ -70,7 +70,7 @@ function ShellStartup({ state, controller, onRestoreFile }: ShellPartProps): Rea
           <input
             ref={fileRef}
             type='file'
-            accept='.rxdb'
+            accept='.rx'
             hidden
             aria-label={boardT('shell.startup.fileLabel')}
             onChange={onRestoreFile}
@@ -116,7 +116,7 @@ function ShellBoard({ state, controller, onRestoreFile }: ShellPartProps): React
         <input
           ref={fileRef}
           type='file'
-          accept='.rxdb'
+          accept='.rx'
           hidden
           aria-label={boardT('shell.bar.fileLabel')}
           onChange={onRestoreFile}

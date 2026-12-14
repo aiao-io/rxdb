@@ -38,7 +38,7 @@ let dataDir: string;
 
 beforeEach(async () => {
   rrweb.current = fakeRrweb();
-  dataDir = await mkdtemp(path.join(tmpdir(), 'rxdb-replay-resume-'));
+  dataDir = await mkdtemp(path.join(tmpdir(), 'rx-replay-resume-'));
 });
 
 afterEach(async () => {

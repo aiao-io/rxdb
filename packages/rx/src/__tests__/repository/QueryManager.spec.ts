@@ -108,7 +108,7 @@ describe('QueryManager', () => {
   });
 
   describe('构造函数', () => {
-    it('应使用 rxdb、EntityType 和 repository 初始化', () => {
+    it('应使用 rx、EntityType 和 repository 初始化', () => {
       expect(queryManager).toBeDefined();
       expect(mockAiaoRx.addEventListener).toHaveBeenCalled();
     });

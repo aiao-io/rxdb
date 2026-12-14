@@ -52,7 +52,7 @@ it('销毁数据库应释放它认领的可写检出位锁', async () => {
   const worktree = await db.workingTree.checkouts.add('feature');
   await db.destroy();
   const locks = await navigator.locks.query();
-  expect(locks.held?.map(lock => lock.name)).not.toContain(`rxdb-worktree:${db.config.dbName}:${worktree.id}`);
+  expect(locks.held?.map(lock => lock.name)).not.toContain(`rx-worktree:${db.config.dbName}:${worktree.id}`);
   await expect(db.workingTree.checkouts.mount(worktree.id)).rejects.toThrow('已销毁');
 });
 
@@ -112,7 +112,7 @@ it('换挂先入队时，切分支不能继续修改原来的主检出位', asyn
     reason: expect.objectContaining({ message: expect.stringContaining('表集已改变') })
   });
   expect(executingSuffix).toBeUndefined();
-  const active = await adapter.internalQuery<{ id: string }>('SELECT id FROM rxdb.rxdb_branch WHERE activated = true');
+  const active = await adapter.internalQuery<{ id: string }>('SELECT id FROM rx.rx_branch WHERE activated = true');
   expect(active.rows.map(row => row.id)).toEqual(['main']);
 });
 
@@ -158,13 +158,13 @@ it('销毁等待影子表事务结束，期间仍持有认领锁', async () => {
   await closing.promise;
   try {
     const locks = await navigator.locks.query();
-    expect(locks.held?.map(lock => lock.name)).toContain(`rxdb-worktree:${db.config.dbName}:${checkout.id}`);
+    expect(locks.held?.map(lock => lock.name)).toContain(`rx-worktree:${db.config.dbName}:${checkout.id}`);
   } finally {
     release.resolve();
     await Promise.all([writing, destroying]);
   }
   const locks = await navigator.locks.query();
-  expect(locks.held?.map(lock => lock.name)).not.toContain(`rxdb-worktree:${db.config.dbName}:${checkout.id}`);
+  expect(locks.held?.map(lock => lock.name)).not.toContain(`rx-worktree:${db.config.dbName}:${checkout.id}`);
 });
 
 it('更新提交被延迟外键拒绝后，修复字段即可重试', async () => {

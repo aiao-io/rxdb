@@ -108,14 +108,14 @@ Tauri 的 [`rust/Cargo.toml`](../../../packages/rx-adapter-tauri/rust/Cargo.toml
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------ |
 | CHECK（阶段 A）                       | `AiaoRxCheckViolationError`                                                                                       | SQLSTATE `23514`                  | 原生 `CHECK constraint failed: <约束名>`                           |
 | 条件唯一（阶段 B）                    | 不新增类，与现有唯一冲突同一口径（[`isUniqueConstraintViolation`](../../../packages/rx/src/system/migration.ts)） | SQLSTATE `23505`                  | 原生 `UNIQUE constraint failed`                                    |
-| 区间排他（阶段 C）                    | `AiaoRxExclusionViolationError`                                                                                   | SQLSTATE `23P01`                  | 触发器 `RAISE(ABORT, 'rxdb:exclusion_violation:<约束名>:' \|\| …)` |
+| 区间排他（阶段 C）                    | `AiaoRxExclusionViolationError`                                                                                   | SQLSTATE `23P01`                  | 触发器 `RAISE(ABORT, 'rx:exclusion_violation:<约束名>:' \|\| …)` |
 | 已有表约束漂移（`init()`，阶段 A 起） | `AiaoRxConstraintDriftError`                                                                                      | 查 `pg_constraint` / `pg_indexes` | 查 `sqlite_master`                                                 |
 
 约束名由元数据确定性生成，适配器凭它反查实体与列；冲突值取自适配器自己发出的那一行（原生 CHECK 消息不带值），
-已有冲突区间取自 PG 的 `DETAIL` 或触发器消息。直连 SQL 拿不到错误类，只拿到原生消息或 `rxdb:` 前缀消息。
+已有冲突区间取自 PG 的 `DETAIL` 或触发器消息。直连 SQL 拿不到错误类，只拿到原生消息或 `rx:` 前缀消息。
 AC#1 / #4 的「消息骨架一致」指归一后的类与字段一致，不要求两后端原生文本相同。
 
-插件自有触发器沿用同一前缀格式 `rxdb:<kind>:<detail>`（PG 侧 `RAISE EXCEPTION` 用同一文本），错误类归插件：
+插件自有触发器沿用同一前缀格式 `rx:<kind>:<detail>`（PG 侧 `RAISE EXCEPTION` 用同一文本），错误类归插件：
 环 → `BomCycleError`（[US-509](../domain/US-509-bom-dag-cycle-detection.md)），发布转移聚合 → `BomPublishValidationError`、
 已发布头协议外写入 → `BomWriteProtocolError`（[US-507](../domain/US-507-bom-graph-skeleton.md) AC#5 / #10、
 [US-515](../domain/US-515-bom-change-management.md)）。

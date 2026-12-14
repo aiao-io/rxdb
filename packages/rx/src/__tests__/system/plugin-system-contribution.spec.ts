@@ -33,9 +33,9 @@ import { AiaoRxMigration } from '../../system/migration.js';
 import { getSystemEntityNames, isSystemEntity, SYSTEM_ENTITIES } from '../../system/system-entities.js';
 
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'ProbeCapabilityState',
-  tableName: 'rxdb_probe_capability_state',
+  tableName: 'rx_probe_capability_state',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
   properties: [{ name: 'branchId', type: PropertyType.string }]
@@ -45,16 +45,16 @@ class ProbeCapabilityState extends EntityBase {
 }
 
 /**
- * 接入方**自己的**实体，身份与探针的系统表逐字撞上（`rxdb:ProbeCapabilityState`）。
+ * 接入方**自己的**实体，身份与探针的系统表逐字撞上（`rx:ProbeCapabilityState`）。
  *
  * @remarks
- * `namespace` 默认是 `public`，撞上 `rxdb:` 下的保留身份要接入方显式写出来——不是日常路径，
+ * `namespace` 默认是 `public`，撞上 `rx:` 下的保留身份要接入方显式写出来——不是日常路径，
  * 但它是合法的实体声明，本库没有任何一处校验 `namespace` 不许填 `rx`。
  * 它存在是为了把「按身份判系统表」与「按本实例的清单判系统表」这两种口径的差别逼出来：
  * 前者认得进程里**任何一个**库登记过的身份，于是这张表会被当成系统表而跳过建表。
  */
 @Entity({
-  namespace: 'rxdb',
+  namespace: 'rx',
   name: 'ProbeCapabilityState',
   tableName: 'user_owned_probe_state',
   log: false,
@@ -360,7 +360,7 @@ describe('系统贡献不跨实例污染', () => {
   });
 
   it('既有库：接入方实体的身份撞上别的库登记过的系统表，照样要建出来', async () => {
-    // 别的库把 `rxdb:ProbeCapabilityState` 推进了模块级登记簿——这一行是污染源。
+    // 别的库把 `rx:ProbeCapabilityState` 推进了模块级登记簿——这一行是污染源。
     createDatabase(new TestLocalAdapter(false)).use(probePlugin);
 
     // 本实例没装探针，它只有自己那张同名表，且这张表在库里还不存在。

@@ -5,7 +5,7 @@
 ## Phase 1：冻结最小声明与失败证据
 
 - [x] T001 主会话复核用户全量 BOM 待办驱动、US-030 D/US-519 #3/#7 与 constitution；确认原 `ext` 字符串物理合同和当前分支边界。
-- [x] T002 检查现有实例级元数据通道，冻结唯一存储声明入口、JSON 文本源标识、generatedColumns/表达式/method/dialects 形状、托管命名与目录规范化；记录为何需要或无需 `RxDBOptions.entityStorage`，禁止改类共享 Map。
+- [x] T002 检查现有实例级元数据通道，冻结唯一存储声明入口、JSON 文本源标识、generatedColumns/表达式/method/dialects 形状、托管命名与目录规范化；记录为何需要或无需 `AiaoRxOptions.entityStorage`，禁止改类共享 Map。
 - [x] T003 先写核心元数据失败回归：继承覆盖、命名冲突、标量类型、任意 SQL/关系/生成列依赖/加密源/日期提升拒绝、方法与方言组合、旧声明完全兼容；主会话确认功能红。
 - [x] T004 先写两端可执行 DDL/目录回归：生成值与派生列只读、表达式索引、PG GIN/标量 GiST、SQLite 不支持方法显式失败、同名替换与缺失/多余漂移；确认真实红，不只检查 SQL 文本。
 

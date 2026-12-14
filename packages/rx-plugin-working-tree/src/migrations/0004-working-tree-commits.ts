@@ -6,7 +6,7 @@
  * 10 张表的初始行分散成多条迁移，就没有任何一处能保证「要么全有要么全无」。
  *
  * 它随本包走、经 `AiaoRxSystemContribution.createMigrations()` 交给核心，与核心自带的
- * 系统迁移并进**同一条**链、同一张 `rxdb_migration`、同一把锁。名字里的 `0004-` 是发布时
+ * 系统迁移并进**同一条**链、同一张 `rx_migration`、同一把锁。名字里的 `0004-` 是发布时
  * 就钉死的历史编号（那时这条迁移还长在核心里），不是本包自己的序号——见
  * {@link WORKING_TREE_COMMITS_MIGRATION_NAME}。
  */
@@ -32,7 +32,7 @@ import { createWorkingTreeActivationRow } from '../working-tree/activation-state
  * 本条迁移的名字，与文件名一致
  *
  * @remarks
- * 它同时是 `rxdb_migration."name"` 唯一索引上的仲裁键——多实例同时启动时，
+ * 它同时是 `rx_migration."name"` 唯一索引上的仲裁键——多实例同时启动时，
  * 认领这条 INSERT 的唯一赢家才执行 `up()`（见 `migration-runner.ts`）。
  * 因此这个字符串一旦发布就**永不能改**：改名等于在既有库上再跑一遍。
  */
@@ -107,7 +107,7 @@ export function createWorkingTreeCommitsInitialRows(
  *
  * **全有或全无**：整段只发一次 `saveMany`，任何一行失败都让错误穿出 `up()`。
  * 吞掉它的代价不是少几行数据——`runMigrations` 靠抛出来回滚整个引导事务，连同认领记录一起撤掉；
- * 吞掉则认领行留在 `rxdb_migration` 里，下次启动直接跳过本条，初始行**永远**补不上，且无任何报错。
+ * 吞掉则认领行留在 `rx_migration` 里，下次启动直接跳过本条，初始行**永远**补不上，且无任何报错。
  */
 export function createWorkingTreeCommitsMigration(entityManager: EntityManager): MigrationType {
   return {

@@ -11,8 +11,8 @@
  * 依赖边，`run-many` 当场拒跑），要么把本插件那些表的知识泄进核心分支逻辑。`remove_branch` 那一侧
  * 只多一句「在自己那个事务里调一遍贡献」，形参与它调 `writeBranchRows` 时逐字同形。
  *
- * **不指望外键级联替它做这件事。** 六张表里 `rxdb_working_tree_materialization_stage` 上
- * **没有**指向 `rxdb_branch` 的关系（它只有一个普通的 `targetBranchId` 列加一条索引），级联对它
+ * **不指望外键级联替它做这件事。** 六张表里 `rx_working_tree_materialization_stage` 上
+ * **没有**指向 `rx_branch` 的关系（它只有一个普通的 `targetBranchId` 列加一条索引），级联对它
  * 天然无效；而剩下五张表即使配了 `ON DELETE CASCADE`，那条保证也摊在六个后端各自的
  * `PRAGMA foreign_keys` 与建表路径上。一半靠约束、一半靠代码的清理等于两套要互相盯着的机制，
  * 而 `remove_branch` 早已给出过答案——它对 `AiaoRxChange` 就是显式删的，尽管那张表同样挂着级联。
@@ -23,7 +23,7 @@
  *    自己收尾」这种写法恰好只漏它。漏下来的是一条 `status='staged'`、指着一个已经不存在的
  *    `targetBranchId` 的 staging：同名重建之后，那条 staging 的目标 id 与新分支逐字相同，
  *    FR-044 的物化屏障会拿它当成「上一次分页崩溃留下的现场」接着往下走。
- * 2. **顺手把不可变 commit 也删了**。`rxdb_commit` 上根本没有 `branchId` 列（可达性走 ref），
+ * 2. **顺手把不可变 commit 也删了**。`rx_commit` 上根本没有 `branchId` 列（可达性走 ref），
  *    所以「删干净这条分支」一旦被理解成「删掉它能看见的一切」，被删的就是别的分支也指着的节点。
  * 3. **把 `branchGenerationSeq` 退回去**。删一条分支就让单调源减一看起来非常合理——号又空出来了。
  *    代价正是 §2.5 要治的 ABA：同名重建拿回同一个代际，持旧 `(branchId, headRevision)` 的调用方
@@ -93,7 +93,7 @@ const LEGACY_OPERATION_ID = deriveCommitOperationId({
 /** 一个挂了 mock 适配器、已 `init()` 的宿主；本插件的系统表由它贡献，必须早于 `init()` 进 `use()`。 */
 function createDatabase(): { database: AiaoRx; plugin: AiaoRxPluginWorkingTree } {
   const database = new AiaoRx({
-    dbName: `rxdb-remove-branch-aba-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-remove-branch-aba-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -370,7 +370,7 @@ describe('removeBranch() 原子删除该分支全部可变状态（FR-044）', (
 
     await scene.remove();
 
-    // `rxdb_working_tree_materialization_stage` 只有一个普通的 `targetBranchId` 列。
+    // `rx_working_tree_materialization_stage` 只有一个普通的 `targetBranchId` 列。
     // 漏下来的那条 `status='staged'` 会在同名重建之后被物化屏障当成「上一次分页崩溃的现场」
     // 接着往下走——它的目标 id 与新分支逐字相同。
     expect(scene.stagesOf(REMOVED_BRANCH_ID)).toEqual([]);
@@ -405,7 +405,7 @@ describe('removeBranch() 原子删除该分支全部可变状态（FR-044）', (
     expect(scene.activation.activationRevision).toBe(2);
   });
 
-  it('不碰 `rxdb_branch` 那一行——删分支行是调用方的事', async () => {
+  it('不碰 `rx_branch` 那一行——删分支行是调用方的事', async () => {
     const scene = createScene();
 
     await scene.remove();
@@ -424,7 +424,7 @@ describe('不可变 commit 与它的变更单元保留（FR-044）', () => {
 
     await scene.remove();
 
-    // `rxdb_commit` 上根本没有 `branchId` 列（可达性走 ref），所以「删干净这条分支」
+    // `rx_commit` 上根本没有 `branchId` 列（可达性走 ref），所以「删干净这条分支」
     // 一旦被理解成「删掉它能看见的一切」，被删的就是别的分支也可能指着的节点。
     expect((scene.probe.rowsOf(Commit) as Commit[]).map(row => row.id).sort()).toEqual(
       [KEPT_HEAD_COMMIT_ID, REMOVED_HEAD_COMMIT_ID].sort()

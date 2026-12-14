@@ -27,7 +27,7 @@ export const DESKTOP_HOST_CHANGE_CHANNEL = 'desktop-sqlite:change';
  * 适配器就是按这个名字去 `globalThis` 上找桥接的。两者的一致性由
  * `desktop-sqlite-bridge.spec.ts` 钉住，而不是靠人记得。
  */
-export const DESKTOP_HOST_BRIDGE_KEY = '__aiaoRxdbDesktopHost__';
+export const DESKTOP_HOST_BRIDGE_KEY = '__aiaoRxDesktopHost__';
 
 /**
  * preload 暴露给 renderer 的桌面 SQLite 传输层。
@@ -66,7 +66,7 @@ export interface ElectronAPI {
  * 页内因此拿到 `undefined` 并沿用 `@aiao/rx-devtools` 的库默认档
  * —— 而不是拿到一份「看起来是配置、其实是默认值」的对象。
  */
-export const DEVTOOLS_RUNTIME_CONFIG_KEY = '__aiaoRxdbDevToolsConfig__';
+export const DEVTOOLS_RUNTIME_CONFIG_KEY = '__aiaoRxDevToolsConfig__';
 
 /**
  * 本次运行的 DevTools 授权配置，由主进程经启动参数带进来。

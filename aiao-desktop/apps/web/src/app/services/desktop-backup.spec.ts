@@ -72,7 +72,7 @@ function setup(native = false) {
       await writer.close();
     }),
     internalQuery: vi.fn(async (sql: string) => {
-      expect(sql).toContain('rxdb$rxdb_change');
+      expect(sql).toContain('rx$rx_change');
       order.push('change-log-cleanup');
       return { results: [] };
     })
@@ -225,7 +225,7 @@ describe('桌面完整备份服务', () => {
     const internalQuery = vi.mocked(adapter.internalQuery);
     expect(internalQuery).toHaveBeenCalledTimes(1);
     const [sql, bindings] = internalQuery.mock.calls[0] as unknown as [string, (string | number)[]];
-    expect(sql).toBe(`DELETE FROM "rxdb$rxdb_change" WHERE "entityId" IN (?, ?)`);
+    expect(sql).toBe(`DELETE FROM "rx$rx_change" WHERE "entityId" IN (?, ?)`);
     expect(bindings).toHaveLength(2);
     expect(bindings[0]).toBe('pref-pairing');
     expect(String(bindings[1])).toContain('pref-pairing');

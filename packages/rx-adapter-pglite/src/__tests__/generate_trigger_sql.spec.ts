@@ -86,11 +86,11 @@ describe('generate_trigger_sql', () => {
     expect(sql).not.toContain("'main'");
   });
 
-  it('should insert into RxDBChange table', () => {
+  it('should insert into AiaoRxChange table', () => {
     const sql = generate_trigger_sql(metadata, { tableSet: WorktreeTableSet.MAIN, branchId: 'main' });
 
-    // AiaoRxChange 的 tableName 为 'rxdb_change'。
-    expect(sql).toContain('"rxdb"."rxdb_change"');
+    // AiaoRxChange 的 tableName 为 'rx_change'。
+    expect(sql).toContain('"rx"."rx_change"');
     expect(sql).toContain('namespace');
     expect(sql).toContain('entity');
     expect(sql).toContain('type');

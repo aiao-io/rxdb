@@ -55,7 +55,7 @@ import { createMockAdapter } from '../fixtures/test-db-setup.js';
 /** 一个没 `init()` 过的宿主；`use()` 与读 `system` 都不需要连接。 */
 const createDatabase = (): AiaoRx => {
   const database = new AiaoRx({
-    dbName: `rxdb-system-entities-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-system-entities-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -81,18 +81,18 @@ const CONTRIBUTED: readonly EntityType[] = new AiaoRxPluginWorkingTree(createDat
  * 一个复制粘贴残留的 `tableName` 会一路活到真实数据库里。
  */
 const EXPECTED_ORDER: readonly (readonly [EntityType, string])[] = [
-  [CommitCapabilityState, 'rxdb_commit_capability'],
-  [WorkingTreeActivationState, 'rxdb_working_tree_activation'],
-  [Commit, 'rxdb_commit'],
-  [CommitChangeSet, 'rxdb_commit_change_set'],
-  [CommitBranchRef, 'rxdb_commit_branch_ref'],
-  [WorkingTreeState, 'rxdb_working_tree_state'],
-  [WorkingTreeEntry, 'rxdb_working_tree_entry'],
-  [WorkingTreeRestoreSession, 'rxdb_working_tree_restore_session'],
-  [WorkingTreeMaterializationStage, 'rxdb_working_tree_materialization_stage'],
-  [WorkingTreeMaterializationPage, 'rxdb_working_tree_materialization_page'],
-  [Worktree, 'rxdb_worktree'],
-  [CommitForkPoint, 'rxdb_commit_fork_point']
+  [CommitCapabilityState, 'rx_commit_capability'],
+  [WorkingTreeActivationState, 'rx_working_tree_activation'],
+  [Commit, 'rx_commit'],
+  [CommitChangeSet, 'rx_commit_change_set'],
+  [CommitBranchRef, 'rx_commit_branch_ref'],
+  [WorkingTreeState, 'rx_working_tree_state'],
+  [WorkingTreeEntry, 'rx_working_tree_entry'],
+  [WorkingTreeRestoreSession, 'rx_working_tree_restore_session'],
+  [WorkingTreeMaterializationStage, 'rx_working_tree_materialization_stage'],
+  [WorkingTreeMaterializationPage, 'rx_working_tree_materialization_page'],
+  [Worktree, 'rx_worktree'],
+  [CommitForkPoint, 'rx_commit_fork_point']
 ];
 
 describe('工作树与提交系统表登记', () => {
@@ -113,11 +113,11 @@ describe('工作树与提交系统表登记', () => {
     }
   });
 
-  it('12 个类一律 namespace=rxdb、log=false，且表名与 data-model.md §1 一致', () => {
+  it('12 个类一律 namespace=rx、log=false，且表名与 data-model.md §1 一致', () => {
     for (const [EntityClass, tableName] of EXPECTED_ORDER) {
       const metadata = getEntityMetadata(EntityClass);
       expect({ namespace: metadata.namespace, tableName: metadata.tableName, log: metadata.log }).toEqual({
-        namespace: 'rxdb',
+        namespace: 'rx',
         tableName,
         log: false
       });

@@ -39,17 +39,17 @@ const healthyRuntimeRows: unknown[][] = [
   [
     'trigger',
     '_fts_public$article_ai',
-    `CREATE TRIGGER "_fts_public$article_ai" AFTER INSERT ON "public$article" BEGIN INSERT INTO "_fts_public$article" VALUES (rxdb_fts_bigram(NEW."title"), rxdb_fts_bigram(NEW."tags")); END`
+    `CREATE TRIGGER "_fts_public$article_ai" AFTER INSERT ON "public$article" BEGIN INSERT INTO "_fts_public$article" VALUES (rx_fts_bigram(NEW."title"), rx_fts_bigram(NEW."tags")); END`
   ],
   [
     'trigger',
     '_fts_public$article_ad',
-    `CREATE TRIGGER "_fts_public$article_ad" AFTER DELETE ON "public$article" BEGIN INSERT INTO "_fts_public$article" VALUES (rxdb_fts_bigram(OLD."title"), rxdb_fts_bigram(OLD."tags")); END`
+    `CREATE TRIGGER "_fts_public$article_ad" AFTER DELETE ON "public$article" BEGIN INSERT INTO "_fts_public$article" VALUES (rx_fts_bigram(OLD."title"), rx_fts_bigram(OLD."tags")); END`
   ],
   [
     'trigger',
     '_fts_public$article_au',
-    `CREATE TRIGGER "_fts_public$article_au" AFTER UPDATE ON "public$article" BEGIN INSERT INTO "_fts_public$article" VALUES (NEW."title", NEW."tags", rxdb_fts_bigram(NEW."title")); END`
+    `CREATE TRIGGER "_fts_public$article_au" AFTER UPDATE ON "public$article" BEGIN INSERT INTO "_fts_public$article" VALUES (NEW."title", NEW."tags", rx_fts_bigram(NEW."title")); END`
   ]
 ];
 
@@ -223,11 +223,11 @@ describe('installFtsForEntity (T030)', () => {
     expect(sql).toContain('INSERT INTO "_fts_public$article"(rowid, "title", "tags")');
     // 不再使用 INSERT OR IGNORE：去重由 reset SQL 保证
     expect(sql).not.toContain('INSERT OR IGNORE');
-    // 写入 FTS 前统一套 rxdb_fts_bigram：必须与 trigger 的 valueWrapper 完全一致，
+    // 写入 FTS 前统一套 rx_fts_bigram：必须与 trigger 的 valueWrapper 完全一致，
     // 否则 backfill 的存量与 trigger 的增量分词方式不同，查询只能命中其中一半
-    expect(sql).toContain('SELECT src.rowid, rxdb_fts_bigram(src."title"),');
+    expect(sql).toContain('SELECT src.rowid, rx_fts_bigram(src."title"),');
     expect(sql).toContain(
-      'rxdb_fts_bigram(COALESCE((SELECT group_concat(value, char(10)) FROM json_each(src."tags")), \'\'))'
+      'rx_fts_bigram(COALESCE((SELECT group_concat(value, char(10)) FROM json_each(src."tags")), \'\'))'
     );
     expect(sql).toContain('FROM "public$article" AS src');
   });
@@ -243,7 +243,7 @@ describe('installFtsForEntity (T030)', () => {
     const sql = buildBackfillSql(plan);
     expect(sql).not.toContain('json_each');
     expect(sql).toContain(
-      'SELECT src.rowid, rxdb_fts_bigram(src."title"), rxdb_fts_bigram(src."body") FROM "public$article" AS src'
+      'SELECT src.rowid, rx_fts_bigram(src."title"), rx_fts_bigram(src."body") FROM "public$article" AS src'
     );
   });
 });

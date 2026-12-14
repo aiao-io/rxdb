@@ -55,7 +55,7 @@ INVEST 检查清单:
   `rx-data` 同级；目录名纳入既有「不与 Chromium 在 userData 下自用的目录重名」名单断言
   （`desktop-sqlite-bridge.spec.ts`）
 - 文件消息作为桌面 host 协议内的新消息类型走既有 `request` / `subscribe` 通道，**不新增
-  preload 方法** —— US-207 的「`__aiaoRxdbDesktopHost__` 暴露面恰为 request / subscribe」
+  preload 方法** —— US-207 的「`__aiaoRxDesktopHost__` 暴露面恰为 request / subscribe」
   e2e 断言保持成立（口径限于该全局：preload 另暴露 demo 用的 `electron` 全局
   （platform / versions / runDemo），不属于桌面 host 桥，不在断言范围内）
 - host 侧对 renderer 传入路径二次校验（renderer 不可信）：名称模式校验沿用

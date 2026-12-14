@@ -106,8 +106,8 @@ describe('query-compiler.compile', () => {
 
     // CJK token 走 bigram 编译（索引侧同样以 bigram 写入），ASCII token 维持「精确 OR 前缀」
     it('中英混合 → AND 组合', () => {
-      const c = compile('rxdb 全文');
-      expect(c?.match).toBe('("rxdb" OR "rxdb"*) AND "全文"');
+      const c = compile('rx 全文');
+      expect(c?.match).toBe('("rx" OR "rx"*) AND "全文"');
     });
 
     // unicode61 把整段中文切成一个 token，中缀查询 100% 零召回并退化为全表扫描；

@@ -43,7 +43,7 @@ describe('可写检出位上的图（US-314 B2.1）', () => {
   /** 手写持有键、经适配器槽位建一套表（不装工作树插件，与 sqlite-core 的表集套件同一种做法） */
   const openTableSet = async (set: WorktreeTableSet): Promise<void> => {
     await adapter.internalQuery(
-      `INSERT INTO "rxdb$rxdb_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES (?,0,?,NULL,1,0)`,
+      `INSERT INTO "rx$rx_branch" (id,activated,activeKey,fromChangeId,local,remote) VALUES (?,0,?,NULL,1,0)`,
       [heldBranch, set.holderKey]
     );
     await adapter.transaction(

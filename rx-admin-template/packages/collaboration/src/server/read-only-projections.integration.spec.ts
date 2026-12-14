@@ -311,7 +311,7 @@ describe('ADMIN-US-279 read-only projections after a mistaken bulk grant', () =>
       [own.teamId, own.appId]
     );
     expect(audit.rows[0].count).toBe(0);
-    const grants = await read<{ permissions: string[] }>(reader, 'SELECT permissions FROM public.rxdb_caller_grants()');
+    const grants = await read<{ permissions: string[] }>(reader, 'SELECT permissions FROM public.rx_caller_grants()');
     expect(grants.map(row => row.permissions)).toEqual([['read']]);
   });
 

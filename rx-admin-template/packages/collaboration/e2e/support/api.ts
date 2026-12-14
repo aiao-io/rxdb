@@ -268,7 +268,7 @@ export async function mainRecords(page: Page, fixture: StackKeys, workspace: Wor
 }
 
 /**
- * 让授权来源的读取（`rxdb_caller_grants()`）返回 503，其余读取照常：用 CDP 的 Fetch 域拦截，Service Worker 发出的读取也拦得到。
+ * 让授权来源的读取（`rx_caller_grants()`）返回 503，其余读取照常：用 CDP 的 Fetch 域拦截，Service Worker 发出的读取也拦得到。
  * @returns 放开拦截的函数
  */
 export async function failGrants(page: Page): Promise<() => Promise<void>> {
@@ -288,7 +288,7 @@ export async function failGrants(page: Page): Promise<() => Promise<void>> {
       });
     else void cdp.send('Fetch.continueRequest', { requestId: event.requestId });
   });
-  await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*/rest/v1/rpc/rxdb_caller_grants*' }] });
+  await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*/rest/v1/rpc/rx_caller_grants*' }] });
   return async () => {
     failing = false;
     await cdp.send('Fetch.disable');

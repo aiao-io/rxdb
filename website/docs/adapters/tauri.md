@@ -35,14 +35,14 @@ npm install @aiao/rx-adapter-tauri
 `aiao-rx-tauri` 是**普通 crate，不是 Tauri 插件**，命令因此由应用自己 `generate_handler!` 注册：
 
 ```rust
-use aiao_rxdb_tauri::commands::{rxdb_desktop_request, DesktopHost};
+use aiao_rx_tauri::commands::{rx_desktop_request, DesktopHost};
 use tauri::Manager;
 
 tauri::Builder::default()
-    .invoke_handler(tauri::generate_handler![rxdb_desktop_request])
+    .invoke_handler(tauri::generate_handler![rx_desktop_request])
     .setup(|app| {
         let dir = app.path().app_data_dir()?;
-        // 第三个参数是窗口白名单：只有这些 label 的窗口调得动 rxdb_desktop_request。
+        // 第三个参数是窗口白名单：只有这些 label 的窗口调得动 rx_desktop_request。
         app.manage(DesktopHost::new(app.handle(), dir, &["main"]));
         Ok(())
     })
@@ -70,7 +70,7 @@ tauri::Builder::default()
 - **白名单没有默认值、也不可省略**。应用自有命令对每一个 webview 开放，会话归属只挡得住「用别人的 sessionId」，挡不住「自己开一个新会话」——不点名 owner，任何一扇窗口（调试窗口、将来某个忘了排除的窗口）都能自行打开应用作用域的库。未列入白名单的窗口发来的请求会得到一条普通应答 `{ kind: "error", code: "permission_denied" }`。
 - **做成普通 crate 而不是插件是刻意的**：`generate_handler!` 注册的应用自定义命令**不受 capability 门禁约束**（只有 `core:` / `plugin:` 前缀的命令才是），于是接上桌面数据库**不需要**给应用授予任何插件权限，`capabilities/default.json` 全程零改动。做成插件的话命令会带上 `plugin:` 前缀，恰好落进门禁。
 - **变更事件那一半仍然要过门禁**：`listen` 是 `core:event:listen`，用它的窗口需要 `core:event:default`（`core:default` 已经含了它，脚手架生成的 `default.json` 因此开箱可用）。真正会踩到的是自己裁过权限的窗口——那时 `invoke` 通、库开得起来、查询也读得到数据，只是再也收不到变更事件，界面停在第一次查询的结果上，不报任何错。
-- 命令名与事件名由本包的两个常量钉住（`TAURI_DESKTOP_REQUEST_COMMAND` / `TAURI_DESKTOP_CHANGE_EVENT`），改名两边就对不上。变更事件按 `sessionId` 回送，事件名为 `rxdb-desktop-change`。
+- 命令名与事件名由本包的两个常量钉住（`TAURI_DESKTOP_REQUEST_COMMAND` / `TAURI_DESKTOP_CHANGE_EVENT`），改名两边就对不上。变更事件按 `sessionId` 回送，事件名为 `rx-desktop-change`。
 
 ## WebView 侧：像用别的适配器一样用
 

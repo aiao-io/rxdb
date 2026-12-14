@@ -13,7 +13,7 @@
  *  - `fts5__<table>__v1__install__<signature>`  表创建 + trigger
  *  - `fts5__<table>__v1__backfill__<signature>` 回填
  *  - 下次启动时若查到同 `<table>` 的 install 迁移但签名不同 → 抛 {@link SearchSchemaMismatchError}
- *  - 好处：无需额外 schema，复用现有 `rxdb_migration` 表，迁移表自身也对 user migration 透明
+ *  - 好处：无需额外 schema，复用现有 `rx_migration` 表，迁移表自身也对 user migration 透明
  *
  * 本模块的 SQL 执行通过 {@link RuntimeSqlExecutor} 依赖注入，迁移读写通过
  * {@link MigrationRecordStore} 抽象，便于 Node vitest 用 mock 驱动完整分支覆盖；
@@ -135,7 +135,7 @@ const hasHealthyRuntimeObjects = (plan: FtsInstallPlan, objects: ReadonlyMap<str
 
   const source = normalizeSql(quote_sql_identifier(table));
   const ftsName = normalizeSql(quote_sql_identifier(fts));
-  const fieldTokens = plan.fields.flatMap(field => [normalizeSql(quote_sql_identifier(field.name)), 'rxdb_fts_bigram']);
+  const fieldTokens = plan.fields.flatMap(field => [normalizeSql(quote_sql_identifier(field.name)), 'rx_fts_bigram']);
   const triggerRequirements = [
     [`${fts}_ai`, `after insert on ${source}`],
     [`${fts}_ad`, `after delete on ${source}`],

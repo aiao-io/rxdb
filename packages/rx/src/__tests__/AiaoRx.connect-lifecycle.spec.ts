@@ -24,7 +24,7 @@ let databaseSequence = 0;
 const createDatabase = (overrides: DatabaseOverrides = {}): AiaoRx => {
   databaseSequence += 1;
   const database = new AiaoRx({
-    dbName: `rxdb-connect-lifecycle-${databaseSequence}`,
+    dbName: `rx-connect-lifecycle-${databaseSequence}`,
     entities: [],
     sync: overrides.sync ?? {
       local: { adapter: 'local' },
@@ -63,7 +63,7 @@ afterEach(async () => {
  * 就是 `if (!migrations || migrations.length === 0) return;`：空链**一次读都不发**。
  *
  * 于是重试那条用例不能就这么把插件名删掉了事：系统那一次 `runMigrations` 会整个消失，
- * `rxdb_migration` 的读次数从 6 掉到 4，而它要守的恰恰是「系统迁移与接入方迁移是**两条
+ * `rx_migration` 的读次数从 6 掉到 4，而它要守的恰恰是「系统迁移与接入方迁移是**两条
  * 独立的** `runMigrations`，中间隔着 `migrateSystemSchema()` / `completeBootstrap()`，
  * 不能合并成一次读」。断言改成 4 不会报错，只会让这条用例从此不再看着那个接缝。
  *
@@ -165,7 +165,7 @@ describe('AiaoRX 连接、迁移与插件生命周期', () => {
   it('single-instance mode does not require BroadcastChannel', () => {
     vi.stubGlobal('BroadcastChannel', undefined);
     const database = new AiaoRx({
-      dbName: 'rxdb-single-instance',
+      dbName: 'rx-single-instance',
       entities: [],
       multiInstance: false,
       sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -231,7 +231,7 @@ describe('AiaoRX 连接、迁移与插件生命周期', () => {
 
     expect(adapterFactory).toHaveBeenCalledTimes(1);
     expect(vi.mocked(adapter.connect)).toHaveBeenCalledTimes(2);
-    // 每次 connect 读三次 rxdb_migration。后两次是两条独立的 runMigrations（系统迁移与接入方
+    // 每次 connect 读三次 rx_migration。后两次是两条独立的 runMigrations（系统迁移与接入方
     // 迁移中间隔着 migrateSystemSchema() / completeBootstrap()，不能合并成一次读）；第一次是
     // 「未认领能力守卫」——它要在**任何写之前**判定这个库该不该由本进程打开，因此宁可多读一次，
     // 也不把它折进 runMigrations 里换成「靠行文顺序维持」的保证。
@@ -250,7 +250,7 @@ describe('AiaoRX 连接、迁移与插件生命周期', () => {
       RETRY_PROBE_CLAIM_ROW,
       RETRY_PROBE_MIGRATION_NAME,
       'z-retry',
-      expect.stringMatching(/^__rxdb_bootstrap__/)
+      expect.stringMatching(/^__rx_bootstrap__/)
     ]);
     expect(vi.mocked(adapter.createTables)).not.toHaveBeenCalled();
     expect(consoleError).toHaveBeenCalledWith('Migration failed: z-retry', migrationFailure);
@@ -306,7 +306,7 @@ describe('AiaoRX 连接、迁移与插件生命周期', () => {
     database.init();
     // C2 起迁移仓库由 executor.getRepository() 提供；取不到仓库时的错误由适配器抛出，
     // 契约是**不得被吞掉**——connect() 必须带着原因失败，而不是静默跳过迁移
-    const repositoryFailure = new Error('Repository for RxDBMigration is not registered');
+    const repositoryFailure = new Error('Repository for AiaoRxMigration is not registered');
     const defaultGetRepository = adapter.getRepository.getMockImplementation();
     // 只对 AiaoRxMigration 抛：getRepository 是通用入口，全局抛会让无关代码路径产生
     // 未捕获拒绝并污染同文件的其他用例

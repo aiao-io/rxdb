@@ -5,7 +5,7 @@
 ## 前置条件
 
 - Node、pnpm 和仓库依赖已安装。
-- 当前工作区为 `/Users/jimmy/Documents/aiao/rxdb-2`。
+- 当前工作区为 `/Users/jimmy/Documents/aiao/rx-2`。
 - 本地 fixture 使用固定端口，不能与另一个检出目录并行启动。
 - ASR fixture 准备一段目录允许的音频，TTS、音乐和视频 fixture 准备对应的最小结果样本。
 - 本地 Supabase 和 Cloudflare 依赖按 `aiao-media` 的现有脚本启动。
@@ -59,14 +59,14 @@ pnpm nx run aiao-media:typecheck
 pnpm nx run aiao-media:lint
 ```
 
-本机浏览器测试必须覆盖真实 RxDB、wa-sqlite、IndexedDB 和 OPFS。
+本机浏览器测试必须覆盖真实 AiaoRX、wa-sqlite、IndexedDB 和 OPFS。
 
 - TTS 和音乐保存真实音频 MIME、字节数、时长、摘要和 operation。
 - 视频保存并校验真实 MIME、字节数、尺寸和时长。
 - ASR 保存语言、自动识别标记、文本摘要和文本下载。
 - `saving`、`ready`、`deleting`、`broken` 状态在关闭、重开和损坏恢复后保持一致。
 - 保存失败重试只写本机，不调用上游和不产生积分流水。
-- 删除中断恢复后文件、RxDB 记录和作品库索引最终一致。
+- 删除中断恢复后文件、AiaoRX 记录和作品库索引最终一致。
 - 现有图片路由、图片备份、图片同步和图片任务恢复回归通过。
 
 ## 4. Fixture 产品 E2E
@@ -97,7 +97,7 @@ pnpm nx run aiao-media:supabase-migrate
 pnpm nx run aiao-media:credits-local-test
 pnpm nx run aiao-media:product-test
 pnpm nx run aiao-media-e2e:product-e2e
-pnpm nx run aiao-media:backend-rxdb-local-test
+pnpm nx run aiao-media:backend-rx-local-test
 ```
 
 该层证明本地 Auth、RLS、积分、任务 API 和本机交付可以组合工作。受控 provider fixture 不能关闭正式供应商验收。

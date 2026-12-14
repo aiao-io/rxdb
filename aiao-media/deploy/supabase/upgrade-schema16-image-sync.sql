@@ -1,5 +1,7 @@
 -- MEDIA-US-305。用于已有 aiao-media schema 16 的首次升级。请在正式项目 SQL Editor 整段运行。
 -- 若前置检查或加锁失败，本事务全部回滚。已有对象由管理员核对后处理。
+-- 停在 schema 16 的库里平台对象还是改名前的 rxdb_* 旧名，本脚本按旧名断言与建对象，刻意不改成新名；
+-- 跑完之后按安装页的顺序升到 29，再执行 030（rx-rename）把旧名改成新名，见 deploy/supabase/platform-services.md。
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL search_path = pg_catalog, pg_temp;

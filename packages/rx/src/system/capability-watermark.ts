@@ -9,11 +9,11 @@
  * 这件事没有任何编译期形态——缺的是一个包，不是一个符号。所以它必须在连接时按数据实测，
  * 而数据就是这里的水位行。
  *
- * **复用 `rxdb_migration` 表**而不是新开一张：能力认领与迁移水位是同一类事实
+ * **复用 `rx_migration` 表**而不是新开一张：能力认领与迁移水位是同一类事实
  * （「这个库上已经发生过什么」），共用那条唯一索引就直接得到了幂等与并发仲裁；
  * 新开表则要自己再造一遍，还得先有一次迁移才能把表建出来——而守卫恰恰要在迁移之前跑。
  *
- * 行名形如 `__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`。
+ * 行名形如 `__rx_capability__:workingTree:1:@aiao/rx-plugin-working-tree`。
  * 第三段是**包说明符**，由插件自己写进去；守卫据此产出可直接执行的报错
  * （`pnpm add <包名>`），于是第三方插件不需要核心认识它就能给出一样有用的提示。
  */
@@ -25,7 +25,7 @@
  * 与 `RX_SYSTEM_SCHEMA_WATERMARK_PREFIX` / `RX_CHANGE_CODEC_WATERMARK_PREFIX` 互不重叠，
  * 因此 `readWatermarkVersion()` 读不到这些行、`runMigrations()` 的已执行名字集合也不会与它们撞名。
  */
-export const RX_CAPABILITY_WATERMARK_PREFIX = '__rxdb_capability__:' as const;
+export const RX_CAPABILITY_WATERMARK_PREFIX = '__rx_capability__:' as const;
 
 /** 一次能力认领：谁（`packageSpecifier`）在这个库上启用了哪个能力（`capability`）的哪一版。 */
 export interface AiaoRxCapabilityClaim {
@@ -67,7 +67,7 @@ export class UnclaimedAiaoRxCapabilityError extends Error {
  * 把一次能力认领编码成迁移行名
  *
  * @param claim - 能力、版本与包说明符
- * @returns `rxdb_migration."name"` 的行名
+ * @returns `rx_migration."name"` 的行名
  */
 export function capabilityWatermarkName(claim: AiaoRxCapabilityClaim): string {
   return `${RX_CAPABILITY_WATERMARK_PREFIX}${claim.capability}:${claim.version}:${claim.packageSpecifier}`;
@@ -76,7 +76,7 @@ export function capabilityWatermarkName(claim: AiaoRxCapabilityClaim): string {
 /**
  * 从迁移行名里读回能力认领
  *
- * @param name - `rxdb_migration."name"` 的一行
+ * @param name - `rx_migration."name"` 的一行
  * @returns 不带能力前缀时为 `undefined`
  * @throws {@link MalformedAiaoRxCapabilityWatermarkError} 带前缀但三段读不出来时
  *
@@ -113,7 +113,7 @@ export function parseCapabilityWatermark(name: string): AiaoRxCapabilityClaim | 
 /**
  * 未认领能力守卫
  *
- * @param migrationNames - 库里 `rxdb_migration` 的全部行名
+ * @param migrationNames - 库里 `rx_migration` 的全部行名
  * @param claimedCapabilities - 本进程已注册的能力名
  * @throws {@link UnclaimedAiaoRxCapabilityError} 存在无人认领的能力时
  *

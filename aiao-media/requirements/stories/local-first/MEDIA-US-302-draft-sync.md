@@ -12,7 +12,7 @@ dependsOn: [MEDIA-US-201, MEDIA-US-301]
 capabilities:
   - ref: rx:US-203
     integration: verified
-tags: [rxdb, sync, conflict, supabase]
+tags: [rx, sync, conflict, supabase]
 ---
 
 # 用户故事：多端草稿同步与冲突处理
@@ -78,7 +78,7 @@ tags: [rxdb, sync, conflict, supabase]
 - [现有本地存储与稳定工作区](../../../apps/web/src/local-data/browser-media.ts)
 - [结构化草稿](../../../apps/web/src/local-data/studio-draft.ts)
 - [原生复制接线](../../../apps/web/src/local-data/product-sync-store.ts)、[私有投影](../../../apps/web/src/local-data/product-projection.ts)、[首次绑定控制器](../../../apps/web/src/app/product-workspace.ts)
-- [产品 schema/RLS](../../../infra/supabase/migrations/002-product-workspaces.sql)、[同步权限](../../../infra/supabase/migrations/003-rxdb-product-permissions.sql)
+- [产品 schema/RLS](../../../infra/supabase/migrations/002-product-workspaces.sql)、[同步权限](../../../infra/supabase/migrations/003-rx-product-permissions.sql)
 
 ## References
 

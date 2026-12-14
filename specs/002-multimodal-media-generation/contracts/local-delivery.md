@@ -4,7 +4,7 @@
 
 TTS、音乐和视频继续使用 `LocalMediaStore` 的音视频资产入口。
 
-- RxDB 表：`local_media_asset`
+- AiaoRX 表：`local_media_asset`
 - OPFS 文件名：`audio-<jobId>.<format>` 或 `video-<jobId>.<format>`
 - 阶段：`saving | ready | deleting | broken`
 - 唯一键：`kind + jobId`
@@ -17,11 +17,11 @@ TTS、音乐和视频继续使用 `LocalMediaStore` 的音视频资产入口。
 
 新增 `LocalTranscript`。
 
-- RxDB 表：`local_transcript`
+- AiaoRX 表：`local_transcript`
 - 唯一键：`jobId`
 - 字段包含 request、model、language、detectedLanguage、text、digest、bytes、stage、createdAt 和 updatedAt
 - 文本以 UTF-8 语义保存，不创建虚假的音频文件或 MIME
-- 保存失败只重试 RxDB 事务，删除失败继续保留 `deleting` 状态供恢复
+- 保存失败只重试 AiaoRX 事务，删除失败继续保留 `deleting` 状态供恢复
 
 ## Submission journal
 

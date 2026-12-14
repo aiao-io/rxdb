@@ -7,15 +7,15 @@ import { commit, openHistory, waitForAutoEnabled, writeTodo } from './working-tr
  * @fileoverview 会话录制回放（US-909 阶段 C）的 demo 闭环：AC#10～14、AC#16（research D11）。
  *
  * @remarks
- * 录制默认关；每个用例在首次加载前写开关键。录制经页内测试 API `window.__rxdbReplay`（仿阶段 B）直接驱动，
+ * 录制默认关；每个用例在首次加载前写开关键。录制经页内测试 API `window.__rxReplay`（仿阶段 B）直接驱动，
  * 回放与 commit 标记走 `/replay` 页上的 `<ao-replayer>`。
  *
  * `readEvents()` 不暴露 `seq`：AC#11 的「`seq` 连续」改为断言事件数与会话 `eventCount` 一致、时间戳不倒退、
  * 刷新最多留下一条 `gap` 标记（库层的 `seq` 连续性由 `resume.spec.ts` 覆盖）。
  */
 
-const REPLAY_ENABLED_KEY = 'rxdb-demo-replay-enabled';
-const MARKER_TAG = { commit: 'rxdb-replay:commit', gap: 'rxdb-replay:gap' } as const;
+const REPLAY_ENABLED_KEY = 'rx-demo-replay-enabled';
+const MARKER_TAG = { commit: 'rx-replay:commit', gap: 'rx-replay:gap' } as const;
 // rrweb EventType：FullSnapshot = 2，Custom = 5
 const FULL_SNAPSHOT = 2;
 const CUSTOM = 5;
@@ -54,7 +54,7 @@ interface ReplayDemoApi {
 
 declare global {
   interface Window {
-    __rxdbReplay?: ReplayDemoApi;
+    __rxReplay?: ReplayDemoApi;
   }
 }
 
@@ -65,20 +65,20 @@ const enableReplay = async (page: Page): Promise<void> => {
 
 /** 等 setup 把录制插件装好（它在 `db.init()` 之后异步加载）。 */
 const waitForReplay = async (page: Page): Promise<void> => {
-  await page.waitForFunction(() => window.__rxdbReplay?.dbName !== undefined, undefined, { timeout: 30000 });
+  await page.waitForFunction(() => window.__rxReplay?.dbName !== undefined, undefined, { timeout: 30000 });
 };
 
 const startRecording = (page: Page): Promise<string> =>
   page.evaluate(() => {
-    const api = window.__rxdbReplay;
-    if (!api) throw new Error('window.__rxdbReplay is not installed');
+    const api = window.__rxReplay;
+    if (!api) throw new Error('window.__rxReplay is not installed');
     return api.replay.start();
   });
 
 const stopRecording = (page: Page): Promise<void> =>
   page.evaluate(() => {
-    const api = window.__rxdbReplay;
-    if (!api) throw new Error('window.__rxdbReplay is not installed');
+    const api = window.__rxReplay;
+    if (!api) throw new Error('window.__rxReplay is not installed');
     return api.replay.stop();
   });
 
@@ -87,8 +87,8 @@ const waitForRecording = (page: Page, sessionId: string): Promise<void> =>
   page.evaluate(
     id =>
       new Promise<void>((resolve, reject) => {
-        const api = window.__rxdbReplay;
-        if (!api) throw new Error('window.__rxdbReplay is not installed');
+        const api = window.__rxReplay;
+        if (!api) throw new Error('window.__rxReplay is not installed');
         const timer = window.setTimeout(() => reject(new Error(`session ${id} did not resume recording`)), 20000);
         const subscription = api.replay.state$.subscribe(state => {
           if (state.kind !== 'recording' || state.sessionId !== id) return;
@@ -102,22 +102,22 @@ const waitForRecording = (page: Page, sessionId: string): Promise<void> =>
 
 const readSessions = (page: Page): Promise<ReplaySession[]> =>
   page.evaluate(() => {
-    const api = window.__rxdbReplay;
-    if (!api) throw new Error('window.__rxdbReplay is not installed');
+    const api = window.__rxReplay;
+    if (!api) throw new Error('window.__rxReplay is not installed');
     return api.replay.listSessions();
   });
 
 const readEvents = (page: Page, sessionId: string): Promise<ReplayEvent[]> =>
   page.evaluate(id => {
-    const api = window.__rxdbReplay;
-    if (!api) throw new Error('window.__rxdbReplay is not installed');
+    const api = window.__rxReplay;
+    if (!api) throw new Error('window.__rxReplay is not installed');
     return api.replay.readEvents(id);
   }, sessionId);
 
 const readMarkers = (page: Page, sessionId: string): Promise<ReplayCommitMarker[]> =>
   page.evaluate(id => {
-    const api = window.__rxdbReplay;
-    if (!api) throw new Error('window.__rxdbReplay is not installed');
+    const api = window.__rxReplay;
+    if (!api) throw new Error('window.__rxReplay is not installed');
     return api.replay.listCommitMarkers(id);
   }, sessionId);
 

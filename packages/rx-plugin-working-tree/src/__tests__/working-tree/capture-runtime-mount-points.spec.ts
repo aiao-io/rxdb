@@ -20,7 +20,7 @@
  *    `mergeChanges` / `switchBranch` 是批量重写业务投影，放行未登记的调用就等于给绕过捕获留门。
  *    把两者统一成任何一边，都会有一半的行为悄悄反转。
  * 3. **挂载点 2 / 3 的捕获源是 `actions`，不是变更日志。** 这两个原语带 `disableTriggers`，为真时
- *    压根不写 `rxdb_change`，而 FR-046 要求此时**仍然**产生 `origin='remote_sync'` 的单元。
+ *    压根不写 `rx_change`，而 FR-046 要求此时**仍然**产生 `origin='remote_sync'` 的单元。
  *    照抄挂载点 1 的「读增量」实现能编译、能跑、在 `disableTriggers` 为假的用例里还全绿——
  *    只有显式传 `true` 的用例能把它分辨出来。
  * 4. **拒绝必须在 `next()` 之前。** 挂载点 3 未登记时一行业务数据都不许改，挂载点 4 则要在
@@ -88,7 +88,7 @@ const BRANCH_ID = 'branch-main';
 /** 只为拿一个真的 {@link EntityManager}——单元行要靠它 `instantiate()` 出来。 */
 function createEntityManager(): EntityManager {
   const database = new AiaoRx({
-    dbName: `rxdb-capture-runtime-${Math.random().toString(36).slice(2)}`,
+    dbName: `rx-capture-runtime-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -110,7 +110,7 @@ const entityManager = createEntityManager();
  * `targetClassOf` 真的问了域，还是把「不是系统表就是版本化表」写死了。
  *
  * 命名空间与 {@link CaptureScene.appendChange} 播的变更行一致（都是 `app`）。真机上
- * `rxdb_change.namespace` 就是从实体元数据写下去的，而域也是从同一份元数据建的——两边
+ * `rx_change.namespace` 就是从实体元数据写下去的，而域也是从同一份元数据建的——两边
  * 对不上的布景等于在测一个生产里不存在的形态，还会把命名空间限定的判定测成永远不命中。
  */
 const DOMAIN = buildVersionedDomain([
@@ -118,7 +118,7 @@ const DOMAIN = buildVersionedDomain([
   { entityName: 'ProductCache', namespace: 'app', physicalTableNames: ['productcache'], syncType: SyncType.QueryCache }
 ]);
 
-/** 一条 `rxdb_change` 行的可变部分；其余列捕获用不上。 */
+/** 一条 `rx_change` 行的可变部分；其余列捕获用不上。 */
 interface ChangeSeed {
   readonly id: number;
   readonly type?: 'INSERT' | 'UPDATE' | 'DELETE';
@@ -141,7 +141,7 @@ interface CaptureScene {
   readonly facade: WorkingTreeWriteHost;
   /** 可当作 `declareTrustedWrite` 作用域键、同时充当未拦截五原语的安装宿主替身 */
   readonly target: WorkingTreeCaptureMountTarget & RawWritePrimitives;
-  /** 模拟触发器：往 `rxdb_change` 追加一行 */
+  /** 模拟触发器：往 `rx_change` 追加一行 */
   appendChange(seed: ChangeSeed): void;
   entries(): WorkingTreeEntry[];
   workingTreeRevision(): number;
@@ -207,8 +207,8 @@ function scene(newUnitId: () => string = () => 'unit-fixed', tableSet?: Worktree
     runtime: new WorkingTreeCaptureRuntime({
       entityManager,
       domain: DOMAIN,
-      systemEntityNames: new Set(['RxDBChange', 'RxDBBranch', 'RxDBSync']),
-      systemEntityIdentities: new Set(['rxdb:RxDBChange', 'rxdb:RxDBBranch', 'rxdb:RxDBSync']),
+      systemEntityNames: new Set(['AiaoRxChange', 'AiaoRxBranch', 'AiaoRxSync']),
+      systemEntityIdentities: new Set(['rx:AiaoRxChange', 'rx:AiaoRxBranch', 'rx:AiaoRxSync']),
       newUnitId
     }),
     appendChange(seed) {
@@ -392,7 +392,7 @@ describe('挂载点 1：transaction —— 事务增量即捕获源', () => {
     const seen: { transactionLog?: boolean } = {};
 
     await stage.runtime.interceptTransaction(stage.host, transactionNext(stage.probe, seen), async () => {
-      stage.appendChange({ id: 1, namespace: 'rxdb', entity: 'RxDBSync', entityId: 's1' });
+      stage.appendChange({ id: 1, namespace: 'rx', entity: 'AiaoRxSync', entityId: 's1' });
       stage.appendChange({ id: 2, entity: 'ProductCache', entityId: 'c1' });
     });
 
@@ -833,7 +833,7 @@ describe('挂载点 4：upsertMany / deleteByIds 的门禁', () => {
     const stage = scene();
     const sentinel = passthrough();
 
-    expect(stage.runtime.interceptBulkWrite(stage.host, () => sentinel, 'RxDBChange', 'delete_by_ids')).toBe(sentinel);
+    expect(stage.runtime.interceptBulkWrite(stage.host, () => sentinel, 'AiaoRxChange', 'delete_by_ids')).toBe(sentinel);
   });
 });
 
@@ -980,7 +980,7 @@ describe('createWorkingTreeCaptureRuntime —— 按实体登记造域', () => {
 });
 
 /**
- * 一个**业务**实体，名字正好撞上 epic-006 的系统表 `rxdb:Commit`。
+ * 一个**业务**实体，名字正好撞上 epic-006 的系统表 `rx:Commit`。
  *
  * @remarks
  * `Commit` / `WorkingTreeState` 这类名字在接入方的领域模型里完全合法——系统表把它们占住的是
@@ -1012,7 +1012,7 @@ describe('系统实体的判定域 —— 按身份而不是裸名，且不进�
 
   it('系统实体被挡在版本化域外 —— 建域的实体数组里本来就有它们', () => {
     // `SchemaManager.init()` 已经把系统表塞进 `config.entities`，而运行时是从那个数组建域的。
-    // 不摘出去的话，`rxdb_working_tree_entry` 这类表会落进 `versionedTables`，
+    // 不摘出去的话，`rx_working_tree_entry` 这类表会落进 `versionedTables`，
     // 于是 raw 四步门禁把库自己的簿记写拦成第 3 步——与其余 4 个挂载点的判定正相反。
     const runtime = createWorkingTreeCaptureRuntime(
       logicalOnlyAdapter,
@@ -1054,7 +1054,7 @@ describe('系统实体的判定域 —— 按身份而不是裸名，且不进�
     );
 
     expect(runtime.targetClassOf('WorkingTreeEntry')).toBe('system');
-    expect(runtime.targetClassOf('WorkingTreeEntry', 'rxdb')).toBe('system');
+    expect(runtime.targetClassOf('WorkingTreeEntry', 'rx')).toBe('system');
     // 对照组：既不在域里、也不是系统表的名字默认 versioned（「四类之外一律版本化」）。
     expect(runtime.targetClassOf('NeverRegisteredEntity')).toBe('versioned');
   });

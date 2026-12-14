@@ -202,7 +202,7 @@ describe('检出位的并发写与连接隔离', () => {
       todo.id
     ]);
     const changes = await adapter.internalQuery<{ id: number }>(
-      'SELECT "id" FROM "rxdb"."rxdb_change" WHERE "branchId" = $1 AND "type" = $2 ORDER BY "id" DESC LIMIT 1',
+      'SELECT "id" FROM "rx"."rx_change" WHERE "branchId" = $1 AND "type" = $2 ORDER BY "id" DESC LIMIT 1',
       ['held', 'UPDATE']
     );
     await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
@@ -220,7 +220,7 @@ describe('检出位的并发写与连接隔离', () => {
       await handle_rx_change(adapter, {
         type: PGliteChangeType.INSERT,
         dbName: rx.config.dbName,
-        tableName: 'rxdb_change',
+        tableName: 'rx_change',
         rowIds: [changes.rows[0].id],
         recordAt: new Date()
       });

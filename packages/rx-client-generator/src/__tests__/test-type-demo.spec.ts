@@ -438,7 +438,7 @@ describe('AiaoRxClientGenerator', () => {
       declare type TypeDemoOrderByField = "id" | "createdAt" | "updatedAt" | "createdBy" | "updatedBy" | "uuid" | "string" | "number" | "integer" | "boolean" | "date" | "enum" | "stringArray" | "numberArray" | "keyValue" | "json" | "multilineText" | "richText" | "url" | "email" | "phone" | "code" | "color" | "currency" | "percentage" | "rating" | "duration" | "dateOnly" | "timeOnly" | "tags";
 
       /**
-       * rxdb
+       * rx
        */
       declare module "@aiao/rx" {
         /**

@@ -118,7 +118,7 @@ capabilities: [rx:US-012, rx:US-319, rx:US-313]
 **启动期校验**
 
 - 协作包新增一个与框架无关的纯函数（建议 `src/channel-entities.ts`，不放 `client/`：生成命令与服务端测试也要用），由 ADMIN-US-242 在 `src/space-features.ts` 导出的声明校验入口一并调用，三端只调一个入口。入参是注册的全部实体，依次检查：记录字段取值类型在 `schema.ts` 的 `supportedValueTypes` 之内（引用同一份常量，不另抄一份）；记录字段与单值关联的 `encrypted` 为 false；单值关联的目标实体也在注册清单里。任一项不满足抛配置错误，消息含「命名空间/实体名」、字段与原因；含不支持的字段类型时写明这类实体本轮不能进工作台，不提供把它降级为只在本机的出路（AC#2）。
-- 调用点放在注册清单的导出处：三端 `entities/workbench-entities.ts` 导出 `ENTITIES` 之前先调用校验——校验要同时拿到实体元数据与配置，`app-config.ts` 不导入实体，而这个文件两样都能拿到。本机库（`rxdb/setup_rxdb.ts`，下线之前）与工作台副本（`rx/team-database.ts`）都从它取清单，所以不论先打开哪一个库，校验都已在建库之前执行。三端各一份同名用例，与 ADMIN-US-242 在 `app-config.spec.ts` 里的声明正负例放在一起，用夹具实体断言 AC#2 的前三种错误与「没有创建数据库实例」。坏配置进不了发布产物，所以 AC#2 的证据是三端单测加协作包单测，不是浏览器用例。
+- 调用点放在注册清单的导出处：三端 `entities/workbench-entities.ts` 导出 `ENTITIES` 之前先调用校验——校验要同时拿到实体元数据与配置，`app-config.ts` 不导入实体，而这个文件两样都能拿到。本机库（`rx/setup_rx.ts`，下线之前）与工作台副本（`rx/team-database.ts`）都从它取清单，所以不论先打开哪一个库，校验都已在建库之前执行。三端各一份同名用例，与 ADMIN-US-242 在 `app-config.spec.ts` 里的声明正负例放在一起，用夹具实体断言 AC#2 的前三种错误与「没有创建数据库实例」。坏配置进不了发布产物，所以 AC#2 的证据是三端单测加协作包单测，不是浏览器用例。
 - 三端没有统一的配置错误页。本故事只要求错误在建库之前抛出、在控制台与测试里可读，应用不带着错误配置继续运行；不新增错误页。
 
 **清单的生成与门禁**
@@ -166,7 +166,7 @@ capabilities: [rx:US-012, rx:US-319, rx:US-313]
 **本机库的结构升级**
 
 - 新增实体：平台在连接已有库时补建缺失的实体表，AC#8 里甲的设备走这条路径。
-- 给已有实体加字段不在本轮：平台不会自动加列，要靠 `AiaoRxOptions.migrations`，`teamDatabaseOptions()` 今天不接收迁移脚本，本机库（`setup_rxdb.ts`）也没有传，启用版本能力的库加列之后切分支与导入也没有验收。清单门禁拦下这类变更；平台的加列能力验证通过后另立故事。
+- 给已有实体加字段不在本轮：平台不会自动加列，要靠 `AiaoRxOptions.migrations`，`teamDatabaseOptions()` 今天不接收迁移脚本，本机库（`setup_rx.ts`）也没有传，启用版本能力的库加列之后切分支与导入也没有验收。清单门禁拦下这类变更；平台的加列能力验证通过后另立故事。
 - 启用了版本能力的库在加表之后切分支、导入、放弃修改是否正常，没有验收；ADMIN-US-226 不在十项验证里做，划给本故事。本故事开工的第一步先验证「加表」，通过才继续。
 
 **工作树（[ADMIN-US-260](ADMIN-US-260-worktree-parallel-editing-management.md)）**
@@ -185,7 +185,7 @@ capabilities: [rx:US-012, rx:US-319, rx:US-313]
 - `rx-admin-template/apps/react/src/app/app-config.spec.ts`（Angular、Vue 同名）—— 启动校验的三端同名正负例
 - `rx-admin-template/apps/react/src/app/entities/workbench-entities.ts`、`rx-admin-template/apps/angular/src/app/entities/workbench-entities.ts`、`rx-admin-template/apps/vue/src/app/entities/workbench-entities.ts` —— 删去 `COLLABORATION_ENTITIES`，工作台副本直接用注册清单；导出之前先调用启动校验
 - `rx-admin-template/apps/react/src/app/entities/schema-manifest.spec.ts`（Angular、Vue 同名）—— 增加指纹表与「内容变了编号必须提高」的断言
-- `rx-admin-template/apps/react/src/app/rxdb/setup_rxdb.ts`（Angular、Vue 同名）—— 注册清单经导出处取用，保证建库之前已校验
+- `rx-admin-template/apps/react/src/app/rx/setup_rx.ts`（Angular、Vue 同名）—— 注册清单经导出处取用，保证建库之前已校验
 - `rx-admin-template/apps/react/src/app/rx/team-database.ts`（Angular、Vue 同名）—— 改用注册清单；按内核状态以只读方式打开
 - `rx-admin-template/apps/react/src/app/entities/collaboration-labels.ts`（Angular、Vue 同名）—— 补项目与里程碑的协作界面标签
 - `rx-admin-template/schema/collaboration-schema.json` —— 并入 planning，编号提高

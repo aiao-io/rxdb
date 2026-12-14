@@ -59,7 +59,7 @@ export function sqliteRepositorySuite(factory: AdapterFactory) {
       }
     });
 
-    it('RxDBChange should be created', async () => {
+    it('AiaoRxChange should be created', async () => {
       // 每次写入都等变更通知落地：本套件后面几条用例给 `adapter.query` 装了 spy，
       // 迟到的后台补数据查询会被算进它们头上（见 settle_change_notifications）。
       const todo = new Todo();

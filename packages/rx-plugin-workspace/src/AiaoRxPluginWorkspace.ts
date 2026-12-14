@@ -59,7 +59,7 @@ const ENTITY_EVENT_TYPES = [ENTITY_LOCAL_NEW_EVENT, ENTITY_LOCAL_REMOVE_EVENT, E
  * @returns 键恰为 `${namespace}:${entity}:${data.id}` 时交出 `namespace` / `entity`，否则 `undefined`
  *
  * @remarks
- * 键尾按记录里的 `id` 整段比对，不按 `:` 切：系统表的主键可以带冒号（`rxdb:RxDBSync:public:Todo:main`）。
+ * 键尾按记录里的 `id` 整段比对，不按 `:` 切：系统表的主键可以带冒号（`rx:AiaoRxSync:public:Todo:main`）。
  * 对不上的记录可能只是撞了形，留给解码登记成坏记录，不当作可删的存量。
  */
 const selfConsistentIdentity = (key: unknown, data: unknown): { namespace: string; entity: string } | undefined => {

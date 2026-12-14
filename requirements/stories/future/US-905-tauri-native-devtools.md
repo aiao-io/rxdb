@@ -192,7 +192,7 @@ AC 表的「状态」列是唯一口径：17 条 AC 全部 ✅。
   （`TRANSFER_CANCEL` 排空在途写入、`pagehide → filesystem.dispose()`）覆盖 AC#14 的资源释放。
 - **AC#11**（1001+ 快照走查）：`devtools-window-transport.spec.ts` 新增真实存储根播种 1001 个小文件的 process-level
   走查——首页 ok → 翻页至 complete → 记录数 ≥ 1001（默认页大小 100 意味着至少 11 页），双开 expired 与越界 pageSize
-  同码复核；播种不经 wire、不撞 `.rxdb-tmp` 过滤与 32 MiB 字节上限。
+  同码复核；播种不经 wire、不撞 `.rx-tmp` 过滤与 32 MiB 字节上限。
 - **AC#16**（conformance 架构对齐）：Tauri 半边与 Electron 同构——`tauri-conformance.spec.ts` 以薄 transport 驱动 +
   共享 fake 端点跑同一套 control-plane / data-plane suite，「真实 host 半边」由 `devtools-window-transport.spec.ts`
   的 wire 走查承担。不把整套 conformance 断言搬到真实窗口复跑（故事 Out-of-Scope 明确不做）。

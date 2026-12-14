@@ -1,7 +1,7 @@
 /**
  * RLS 自检查哪些表：只查经远端同步的表
  *
- * 同步插件等贡献的系统表（rxdb_migration、rxdb_sync、rxdb_sync_bucket_progress……）是纯本地簿记，
+ * 同步插件等贡献的系统表（rx_migration、rx_sync、rx_sync_bucket_progress……）是纯本地簿记，
  * 远端根本没有；只存本地的业务实体也一样。把它们拿去远端查，默认模式下每次连接都误报，
  * `failureMode: 'throw'` 时连接直接失败（US-036 AC#4 暴露）。
  *
@@ -76,8 +76,8 @@ describe('resolveRlsCheckTables', () => {
     const entities = [...rx.systemEntities, Todo, LocalDraft, PublicCatalogItem];
 
     expect(resolveRlsCheckTables([], entities, rx.entitySync)).toEqual([
-      { schema: 'public', table: 'rxdb_change' },
-      { schema: 'public', table: 'rxdb_branch' },
+      { schema: 'public', table: 'rx_change' },
+      { schema: 'public', table: 'rx_branch' },
       { schema: 'public', table: 'todos' },
       { schema: 'public', table: 'catalog_items_public' }
     ]);
@@ -88,8 +88,8 @@ describe('resolveRlsCheckTables', () => {
     const rx = createDatabase(entities);
 
     expect(resolveRlsCheckTables([], [...rx.systemEntities, ...entities], rx.entitySync)).toEqual([
-      { schema: 'public', table: 'rxdb_change' },
-      { schema: 'public', table: 'rxdb_branch' },
+      { schema: 'public', table: 'rx_change' },
+      { schema: 'public', table: 'rx_branch' },
       { schema: 'public', table: 'todos' },
       { schema: 'public', table: 'placeholder_record' }
     ]);

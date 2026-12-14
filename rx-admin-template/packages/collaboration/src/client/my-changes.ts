@@ -1551,9 +1551,9 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
 
 /** 左栏宽度的范围与本机记忆的键（照 GitHub Desktop 的侧栏拖宽；只是本机的偏好，读写失败时用默认宽度）。 */
 const asideWidths = { min: 240, max: 560, initial: 320, step: 16 } as const;
-const asideKey = 'rxdb-admin.my-changes.aside';
+const asideKey = 'rx-admin.my-changes.aside';
 /** 「隐藏相同项」在本机的记忆键（只是本机的偏好，读写失败时用默认值：不隐藏；清单的视图记在 `my-changes-list.ts`）。 */
-const hideSameKey = 'rxdb-admin.my-changes.hide-same';
+const hideSameKey = 'rx-admin.my-changes.hide-same';
 
 function storedHideSame(): boolean {
   try {

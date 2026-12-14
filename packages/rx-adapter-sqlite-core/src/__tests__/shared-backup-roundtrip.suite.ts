@@ -3,7 +3,7 @@
  *
  * @remarks
  * 同步类型为 None 的本地库没有远端可推拉；「适用的同步操作」在这里落到同步所依赖的本地状态：
- * `rxdb_change` 历史逐行一致、恢复本身不追加历史、恢复后的新写入接着原序列记账。
+ * `rx_change` 历史逐行一致、恢复本身不追加历史、恢复后的新写入接着原序列记账。
  */
 import { AiaoRxIdentityMismatchError, RX_BACKUP_FORMAT, type AiaoRxIdentity } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
