@@ -48,6 +48,14 @@ const result = (sql: string, rows: SQLiteCompatibleType[][] = [], rowsAffected =
 
 const ADD_COLUMN_PATTERN = /^ALTER TABLE "([^"]+)" ADD COLUMN "([^"]+)"/;
 
+/**
+ * 模拟 `migrateSystemSchema()` 面对的库：水位停在旧版本（6 / 7 / 8），表与水位行**已经是现名**。
+ *
+ * @remarks
+ * 现名在这里是对的，不是改名遗漏：连接引导先跑 `upgradeLegacySystemNames()` 把改名之前的旧名库就地改成现名，
+ * 之后才轮到 `migrateSystemSchema()` 补列、重建触发器、写水位，它永远只见到现名。旧名库本身的形状与升级
+ * 见 `system/legacy-system-upgrade.spec.ts` 与 `shared-legacy-upgrade.suite.ts`。
+ */
 const createMigrationClient = (
   initialWatermarks: Iterable<string> = [],
   initialColumns: Iterable<string> = []

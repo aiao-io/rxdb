@@ -1546,26 +1546,29 @@ const renameSegment = sql => {
   return sql.slice(start, end);
 };
 
+/** 改名前平台对象名的前缀：旧名库与按旧名生成的升级包里用它 */
+const LEGACY_PREFIX = 'rxdb_';
+
 test('030 的改名段与平台的 rx-rename-upgrade.sql 逐字节相同', async () => {
-  const product = await readFile(resolve(application, 'infra/supabase/migrations/030-rx-rename.sql'), 'utf8');
+  const product = await readFile(resolve(application, 'infra/supabase/migrations/030-rx-rename-upgrade.sql'), 'utf8');
   const platform = await readFile(resolve(repositoryRoot, 'docker/sql/production/rx-rename-upgrade.sql'), 'utf8');
   assert.equal(renameSegment(product), renameSegment(platform));
 });
 
 test('schema 30 之前的升级包按改名前的旧名生成，改名包与新装包用新名', async () => {
   const configSync = await productionUpgrade('config-rx-sync');
-  assert.match(configSync.sql, /public\.rxdb_enable_sync_for_table\('media_prompt_templates'/);
-  assert.match(configSync.sql, /CREATE OR REPLACE TRIGGER rxdb_timestamp_trigger/);
+  assert.ok(configSync.sql.includes(toLegacySystemNames("public.rx_enable_sync_for_table('media_prompt_templates'")));
+  assert.ok(configSync.sql.includes(toLegacySystemNames('CREATE OR REPLACE TRIGGER rx_timestamp_trigger')));
   assert.doesNotMatch(configSync.sql, /public\.rx_/);
   const imageLifecycle = await productionUpgrade('image-lifecycle');
-  assert.match(imageLifecycle.sql, /FROM public\.rxdb_change/);
+  assert.ok(imageLifecycle.sql.includes(toLegacySystemNames('FROM public.rx_change')));
   assert.doesNotMatch(imageLifecycle.sql, /public\.rx_change/);
 
   const rename = await productionUpgrade('rx-rename');
   assert.deepEqual(
     rename.sources.map(source => source.relativePath),
     [
-      'aiao-media/infra/supabase/migrations/030-rx-rename.sql',
+      'aiao-media/infra/supabase/migrations/030-rx-rename-upgrade.sql',
       'docker/sql/production/rx-sync-access-upgrade.sql',
       'docker/sql/02-rx-sync-functions.sql',
       'docker/sql/04-rx-utils-functions.sql',
@@ -1628,7 +1631,7 @@ test('已有 schema 29 的旧名库经 rx-rename 升到 30：旧名全无，数�
     );
     await db.exec('RESET ROLE');
     const changeLog = `SELECT id, entity, "entityId", type FROM public.%s ORDER BY id`;
-    const legacyChanges = (await db.query(changeLog.replace('%s', 'rxdb_change'))).rows;
+    const legacyChanges = (await db.query(changeLog.replace('%s', `${LEGACY_PREFIX}change`))).rows;
     assert.equal(legacyChanges.length, 1);
     const records = (await db.query('SELECT * FROM public.media_sync_records ORDER BY id')).rows;
 
@@ -1636,13 +1639,15 @@ test('已有 schema 29 的旧名库经 rx-rename 升到 30：旧名全无，数�
     await apply(db, sql);
     assert.equal(await schemaComment(db), 'aiao-media schema 30');
 
+    // 旧名对象一个不剩：表、序列、索引、函数、触发器、策略
+    const legacyLike = LEGACY_PREFIX.replace('_', '\\_');
     assert.deepEqual(
       (
         await db.query(
-          `SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname LIKE '%rxdb\\_%'
-           UNION ALL SELECT proname FROM pg_proc WHERE proname LIKE 'rxdb\\_%'
-           UNION ALL SELECT tgname FROM pg_trigger WHERE tgname LIKE '%rxdb\\_%'
-           UNION ALL SELECT polname FROM pg_policy WHERE polname LIKE 'rxdb\\_%'`
+          `SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname LIKE '%${legacyLike}%'
+           UNION ALL SELECT proname FROM pg_proc WHERE proname LIKE '${legacyLike}%'
+           UNION ALL SELECT tgname FROM pg_trigger WHERE tgname LIKE '%${legacyLike}%'
+           UNION ALL SELECT polname FROM pg_policy WHERE polname LIKE '${legacyLike}%'`
         )
       ).rows,
       []
@@ -1662,7 +1667,7 @@ test('已有 schema 29 的旧名库经 rx-rename 升到 30：旧名全无，数�
       await db.query(`SELECT prosrc FROM pg_proc WHERE oid = 'media_private.image_delete_review(uuid)'::regprocedure`)
     ).rows[0].prosrc;
     assert.match(deleteReview, /FROM public\.rx_change WHERE/);
-    assert.doesNotMatch(deleteReview, /rxdb/);
+    assert.ok(!deleteReview.includes(LEGACY_PREFIX));
 
     // 同步触发器照常写进新名的日志
     await actAs(db, userId);

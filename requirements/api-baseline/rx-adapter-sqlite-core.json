@@ -6,6 +6,22 @@
         "kind": "type"
       },
       {
+        "name": "AiaoRxAdapterSqliteBase",
+        "kind": "both"
+      },
+      {
+        "name": "AiaoRxAdapterSqliteError",
+        "kind": "both"
+      },
+      {
+        "name": "aiaoRxColumnTypeToSqliteType",
+        "kind": "value"
+      },
+      {
+        "name": "AiaoRxQueryCacheRowContractError",
+        "kind": "both"
+      },
+      {
         "name": "assertLoadOptionsTransferable",
         "kind": "value"
       },
@@ -162,6 +178,10 @@
         "kind": "value"
       },
       {
+        "name": "FTS_BIGRAM_SQL_FUNCTION_NAMES",
+        "kind": "value"
+      },
+      {
         "name": "FtsField",
         "kind": "type"
       },
@@ -290,11 +310,11 @@
         "kind": "value"
       },
       {
-        "name": "getEntityObjectFromResult",
+        "name": "getAiaoRxChangeEventType",
         "kind": "value"
       },
       {
-        "name": "getAiaoRxChangeEventType",
+        "name": "getEntityObjectFromResult",
         "kind": "value"
       },
       {
@@ -322,6 +342,10 @@
         "kind": "value"
       },
       {
+        "name": "IAiaoRxAdapterDataChange",
+        "kind": "type"
+      },
+      {
         "name": "indexTextForFts",
         "kind": "value"
       },
@@ -331,10 +355,6 @@
       },
       {
         "name": "InsertsSqlOptions",
-        "kind": "type"
-      },
-      {
-        "name": "IAiaoRxAdapterDataChange",
         "kind": "type"
       },
       {
@@ -508,22 +528,6 @@
       {
         "name": "rx_adapter_mutations",
         "kind": "value"
-      },
-      {
-        "name": "AiaoRxAdapterSqliteBase",
-        "kind": "both"
-      },
-      {
-        "name": "AiaoRxAdapterSqliteError",
-        "kind": "both"
-      },
-      {
-        "name": "aiaoRxColumnTypeToSqliteType",
-        "kind": "value"
-      },
-      {
-        "name": "AiaoRxQueryCacheRowContractError",
-        "kind": "both"
       },
       {
         "name": "serializeForEnvelope",
@@ -783,6 +787,14 @@
       }
     ],
     "./desktop-host": [
+      {
+        "name": "AiaoRxAdapterDesktopError",
+        "kind": "both"
+      },
+      {
+        "name": "AiaoRxAdapterDesktopErrorCode",
+        "kind": "type"
+      },
       {
         "name": "assertDesktopHostResponse",
         "kind": "value"
@@ -1136,6 +1148,10 @@
         "kind": "type"
       },
       {
+        "name": "isAiaoRxAdapterDesktopErrorCode",
+        "kind": "value"
+      },
+      {
         "name": "isDesktopHostAdapterName",
         "kind": "value"
       },
@@ -1157,10 +1173,6 @@
       },
       {
         "name": "isDesktopSqliteFileStorage",
-        "kind": "value"
-      },
-      {
-        "name": "isAiaoRxAdapterDesktopErrorCode",
         "kind": "value"
       },
       {
@@ -1214,14 +1226,6 @@
       {
         "name": "resolveDesktopHostTransport",
         "kind": "value"
-      },
-      {
-        "name": "AiaoRxAdapterDesktopError",
-        "kind": "both"
-      },
-      {
-        "name": "AiaoRxAdapterDesktopErrorCode",
-        "kind": "type"
       }
     ],
     "./testing": [
@@ -1343,6 +1347,18 @@
       },
       {
         "name": "KillableRestoreHost",
+        "kind": "type"
+      },
+      {
+        "name": "legacyUpgradeSuite",
+        "kind": "value"
+      },
+      {
+        "name": "LegacyUpgradeSuite",
+        "kind": "type"
+      },
+      {
+        "name": "LegacyUpgradeSuiteOptions",
         "kind": "type"
       },
       {

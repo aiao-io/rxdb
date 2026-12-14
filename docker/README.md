@@ -109,16 +109,16 @@ sql/
 
 ### 0.0.29 的改名：新旧文件名对照
 
-0.0.29 把参考 SQL 里的对象从 `rxdb_*` 改成了 `rx_*`（表、函数、触发器、策略、事务级设置与 Realtime 频道），文件名随之改了。按 v0.0.28 写的部署脚本与 runbook 要改用新文件名；已部署的库先执行改名升级脚本，见[改名迁移说明](../website/docs/migration/rx-identifier-rename.md)。
+0.0.29 把参考 SQL 里的对象从旧名 `rxdb_*` 改成了 `rx_*`（表、函数、触发器、策略、事务级设置与 Realtime 频道），文件名随之改了。按 v0.0.28 写的部署脚本与 runbook 要改用新文件名；已部署的库先执行改名升级脚本，见[改名迁移说明](../website/docs/migration/persisted-identifiers.md)。
 
-| v0.0.28                                    | 现在                                     |
-| ------------------------------------------ | ---------------------------------------- |
-| `sql/01-rxdb-system-tables.sql`            | `sql/01-rx-system-tables.sql`            |
-| `sql/02-rxdb-sync-functions.sql`           | `sql/02-rx-sync-functions.sql`           |
-| `sql/04-rxdb-utils-functions.sql`          | `sql/04-rx-utils-functions.sql`          |
-| `sql/production/rxdb-change-grants.sql`    | `sql/production/rx-change-grants.sql`    |
-| —（0.0.28 之后新增）                       | `sql/production/rx-sync-access-upgrade.sql`、`sql/production/rx-identity-grants-only.sql` |
-| —（0.0.29 新增）                           | `sql/production/rx-rename-upgrade.sql`：把已部署库里的旧名对象原地改名，与 rx-sync-access-upgrade、02、04、生产权限脚本同在一个事务里执行；`init-db.sh` 不加载 |
+| v0.0.28                                     | 现在                                                                                                                                         |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sql/01-rxdb-system-tables.sql`（旧名）     | `sql/01-rx-system-tables.sql`                                                                                                                |
+| `sql/02-rxdb-sync-functions.sql`（旧名）    | `sql/02-rx-sync-functions.sql`                                                                                                               |
+| `sql/04-rxdb-utils-functions.sql`（旧名）   | `sql/04-rx-utils-functions.sql`                                                                                                              |
+| `sql/production/rxdb-change-grants.sql`（旧名） | `sql/production/rx-change-grants.sql`                                                                                                    |
+| —（0.0.28 之后新增）                        | `sql/production/rx-sync-access-upgrade.sql`、`sql/production/rx-identity-grants-only.sql`                                                    |
+| —（0.0.29 新增）                            | `sql/production/rx-rename-upgrade.sql`：把已部署库里的旧名对象原地改名，与 rx-sync-access-upgrade、02、04、生产权限脚本同在一个事务里执行；`init-db.sh` 不加载 |
 
 `00-realtime-schema.sql` 与 `03-business-tables.sql` 的文件名没变。
 

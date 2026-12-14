@@ -61,7 +61,8 @@ tauri::Builder::default()
     .setup(|app| {
         let dir = app.path().app_data_dir()?;
         // 第三个参数是**窗口白名单**：只有这些 label 的窗口调得动 `rxdb_desktop_request`。
-        app.manage(DesktopHost::new(app.handle(), dir, &["main"]));
+        let host = DesktopHost::new(app.handle(), dir, &["main"]).map_err(|error| error.to_string())?;
+        app.manage(host);
         Ok(())
     })
     // 窗口没了就回收它的会话，不等整个应用退出：挂 `Destroyed` 而不是 `CloseRequested`，

@@ -43,7 +43,8 @@ tauri::Builder::default()
     .setup(|app| {
         let dir = app.path().app_data_dir()?;
         // 第三个参数是窗口白名单：只有这些 label 的窗口调得动 rx_desktop_request。
-        app.manage(DesktopHost::new(app.handle(), dir, &["main"]));
+        let host = DesktopHost::new(app.handle(), dir, &["main"]).map_err(|error| error.to_string())?;
+        app.manage(host);
         Ok(())
     })
     // 窗口没了就回收它的会话，不等整个应用退出：挂 Destroyed 而不是 CloseRequested，
@@ -64,6 +65,8 @@ tauri::Builder::default()
         }
     });
 ```
+
+`DesktopHost::new` 在打开任何库之前，先把改名前的 `rxdb-data/`、`rxdb-files/` 同级改名成 `rx-data/`、`rx-files/`；两代目录都有数据时返回 `Err`，`setup` 失败、应用不启动，交人工处理。
 
 要点：
 

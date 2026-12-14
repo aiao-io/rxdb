@@ -336,6 +336,11 @@ export interface LegacyUpgradeSuiteOptions {
    * 自己跑的时候只核对核心实体；能装插件的后端把它们给全，两份清单就必须完全相等。
    */
   readonly systemPlugins?: readonly Plugin[];
+  /**
+   * 后端不注册 FTS bigram 函数时给出原因（桌面 host：SQL 在宿主侧执行，宿主不注册它，搜索插件也不放行桌面后端），
+   * 「旧名 FTS 触发器升级后写入不报 no such function」那一条用例跳过，原因写进标题。
+   */
+  readonly ftsBigramUnsupported?: string;
 }
 
 /** 旧名升级共享套件的签名：与备份套件共用后端契约（持久化位置、同库名的另一个位置、释放）。 */

@@ -3,7 +3,7 @@
 -- ============================================
 -- 用途:
 --   0.0.29 把参考 SQL 的表、序列、索引、约束、触发器、策略、函数、事务级 GUC 与 Realtime 频道从 rxdb 改成了 rx
---   （对照表见 website/docs/migration/rx-identifier-rename.md）。已部署 0.0.28 参考 SQL、或改名之前的 main 版参考 SQL
+--   （对照表见 website/docs/migration/persisted-identifiers.md）。已部署 0.0.28 参考 SQL、或改名之前的 main 版参考 SQL
 --   的库，用本脚本把旧名对象原地改名。ALTER … RENAME 保留 OID：数据、序列当前值、ACL、属主、RLS（含 FORCE）、
 --   publication 成员、策略与触发器对函数的引用都不变。服务端不留旧名兼容别名：先升级服务端，再升级客户端。
 --
@@ -52,7 +52,7 @@
 --
 -- 回归: scripts/supabase-rename-upgrade.spec.mjs（PGlite 上造旧名库真跑本脚本与整批升级）；
 --       rx-adapter-supabase 的 SQL 回归 rename-upgrade（Supabase 真栈）。
--- 产品库: aiao-media 的 030-rx-rename.sql 内含本文件 >>> 与 <<< 之间的整段，两处逐字节相同（aiao-media 的打包测试断言）。
+-- 产品库: aiao-media 的 030-rx-rename-upgrade.sql 内含本文件 >>> 与 <<< 之间的整段，两处逐字节相同（aiao-media 的打包测试断言）。
 -- ============================================
 
 -- >>> rx-rename-upgrade segment
@@ -181,7 +181,7 @@ BEGIN
       MESSAGE = 'rx-rename-upgrade: the upgrade batch is incomplete, the whole transaction is rolled back',
       DETAIL = pg_catalog.array_to_string(v_problems, E'\n'),
       HINT = 'Run in one transaction: rx-rename-upgrade.sql, rx-sync-access-upgrade.sql, 02, 04, your overrides with rx_* names, '
-        || 'rx-change-grants.sql. See website/docs/migration/rx-identifier-rename.md';
+        || 'rx-change-grants.sql. See website/docs/migration/persisted-identifiers.md';
   END IF;
   RETURN NULL;
 END
@@ -248,7 +248,7 @@ BEGIN
     UNION ALL
     SELECT pg_catalog.format('trigger %I on %s', pg_catalog.replace(t.tgname, 'rxdb_', 'rx_'), t.tgrelid::regclass)
     FROM pg_catalog.pg_trigger AS t
-    WHERE NOT t.tgisinternal AND (t.tgname LIKE 'rxdb\_%' OR t.tgname LIKE 'update\_rxdb\_%')
+    WHERE NOT t.tgisinternal AND t.tgparentid = 0 AND (t.tgname LIKE 'rxdb\_%' OR t.tgname LIKE 'update\_rxdb\_%')
       AND EXISTS (
         SELECT 1 FROM pg_catalog.pg_trigger AS renamed
         WHERE renamed.tgrelid = t.tgrelid AND renamed.tgname = pg_catalog.replace(t.tgname, 'rxdb_', 'rx_')
@@ -322,15 +322,28 @@ BEGIN
     INSERT INTO pg_temp.rx_rename_upgrade_names VALUES ('sequence', v_item.name, v_new_name);
   END LOOP;
 
-  -- 触发器：系统表上的，以及每张登记过同步的业务表上的 rxdb_sync_trigger / rxdb_timestamp_trigger，不论在哪个 schema
+  -- 触发器：系统表上的，以及每张登记过同步的业务表上的 rxdb_sync_trigger / rxdb_timestamp_trigger，不论在哪个 schema。
+  -- 分区表的触发器在每个分区上各有一份克隆（tgparentid 非 0）：克隆不能单独改名，改父表上的那一个时一起改名
+  -- （PostgreSQL 15 起）。更早的版本克隆留着旧名，第二轮逐个改
   FOR v_item IN
     SELECT t.tgrelid::regclass AS relation, t.tgname::text AS name
     FROM pg_catalog.pg_trigger AS t
-    WHERE NOT t.tgisinternal AND (t.tgname LIKE 'rxdb\_%' OR t.tgname LIKE 'update\_rxdb\_%')
+    WHERE NOT t.tgisinternal AND t.tgparentid = 0 AND (t.tgname LIKE 'rxdb\_%' OR t.tgname LIKE 'update\_rxdb\_%')
   LOOP
     v_new_name := pg_catalog.replace(v_item.name, 'rxdb_', 'rx_');
     EXECUTE pg_catalog.format('ALTER TRIGGER %I ON %s RENAME TO %I', v_item.name, v_item.relation, v_new_name);
-    INSERT INTO pg_temp.rx_rename_upgrade_names VALUES ('trigger', v_item.name, v_new_name);
+    INSERT INTO pg_temp.rx_rename_upgrade_names
+    SELECT 'trigger', v_item.name, v_new_name
+    WHERE NOT EXISTS (SELECT 1 FROM pg_temp.rx_rename_upgrade_names WHERE kind = 'trigger' AND old_name = v_item.name);
+  END LOOP;
+  FOR v_item IN
+    SELECT t.tgrelid::regclass AS relation, t.tgname::text AS name
+    FROM pg_catalog.pg_trigger AS t
+    WHERE NOT t.tgisinternal AND t.tgparentid <> 0 AND (t.tgname LIKE 'rxdb\_%' OR t.tgname LIKE 'update\_rxdb\_%')
+  LOOP
+    EXECUTE pg_catalog.format(
+      'ALTER TRIGGER %I ON %s RENAME TO %I', v_item.name, v_item.relation, pg_catalog.replace(v_item.name, 'rxdb_', 'rx_')
+    );
   END LOOP;
 
   -- 策略：系统表上的读取策略与 realtime.messages 上的接收策略。策略表达式按 OID 引用函数，函数改名后照常生效；

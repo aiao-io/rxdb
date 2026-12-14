@@ -1498,10 +1498,10 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     if (legacy === 'present') {
       throw new SupabaseConfigError(
         'The Supabase server still runs the 0.0.28 reference SQL: public.rx_server_protocol() is missing while the ' +
-          'pre-rename public.rxdb_server_version() exists, so none of the renamed rx_* functions, tables and channels ' +
-          'are there. Upgrade the server before this client: run docker/sql/production/rx-rename-upgrade.sql with the ' +
-          'new 02/04 reference SQL and the production grants in one transaction, see ' +
-          'website/docs/migration/rx-identifier-rename.md'
+          `legacy public.${LEGACY_SERVER_VERSION_RPC}() exists, so none of the renamed rx_* functions, tables and ` +
+          'channels are there. Upgrade the server before this client: run docker/sql/production/rx-rename-upgrade.sql ' +
+          'with the new 02/04 reference SQL and the production grants in one transaction, see ' +
+          'website/docs/migration/persisted-identifiers.md'
       );
     }
     this.#serverProtocolChecked = true;

@@ -39,8 +39,7 @@ interface ChangeRow {
 }
 
 const readChanges = async (adapter: AiaoRxAdapterPGlite): Promise<ChangeRow[]> =>
-  (await adapter.query<ChangeRow>('SELECT id, type, entity, "entityId", patch FROM "rx"."rx_change" ORDER BY id'))
-    .rows;
+  (await adapter.query<ChangeRow>('SELECT id, type, entity, "entityId", patch FROM "rx"."rx_change" ORDER BY id')).rows;
 
 /** 用户可见 schema 里的索引、触发器与序列：恢复必须原样带回这些数据库对象。 */
 const readObjects = async (adapter: AiaoRxAdapterPGlite): Promise<string[]> =>

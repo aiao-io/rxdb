@@ -43,7 +43,8 @@ tauri::Builder::default()
     .setup(|app| {
         let dir = app.path().app_data_dir()?;
         // The third argument is the window whitelist: only windows with these labels may call rx_desktop_request.
-        app.manage(DesktopHost::new(app.handle(), dir, &["main"]));
+        let host = DesktopHost::new(app.handle(), dir, &["main"]).map_err(|error| error.to_string())?;
+        app.manage(host);
         Ok(())
     })
     // Reclaim a window's session when the window is gone, not at app exit: hook Destroyed rather than CloseRequested —
@@ -64,6 +65,8 @@ tauri::Builder::default()
         }
     });
 ```
+
+Before opening any database, `DesktopHost::new` renames the pre-rename `rxdb-data/` and `rxdb-files/` directories to `rx-data/` and `rx-files/` in place. If both generations hold data it returns `Err`, `setup` fails and the app does not start, so a person can sort it out.
 
 Key points:
 

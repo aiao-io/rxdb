@@ -4,6 +4,7 @@ import type { Oo1Database, Oo1Static } from '../oo1-types.js';
 import { SQLiteChangeType } from '../sqlite-backend.interface.js';
 import type { SqliteChangeEvent } from '../sqlite-core.interface.js';
 import { AiaoRxAdapterSqliteError } from '../sqlite-core.utils.js';
+import { LEGACY_FTS_BIGRAM_SQL_FUNCTION } from '../system/legacy-system-names.js';
 
 type UpdateHook = (userCtx: number, op: number, dbName: string, tableName: string, rowId: number | bigint) => void;
 
@@ -653,6 +654,18 @@ describe('Oo1ClientBase', () => {
       expect(runtime.dbs[0].functionArities.get('regexp')).toBe(2);
       expect(runtime.dbs[0].functionArities.get('regexp_replace')).toBe(-1);
       expect(runtime.dbs[0].functionArities.get('rx_fts_bigram')).toBe(1);
+    });
+
+    // 改名之前的库里已落盘的 FTS 触发器按旧函数名调用：旧名与现名用同一份实现、同一个 arity 一并注册
+    it('bigram 函数的旧名与现名同一份实现', async () => {
+      const { runtime, client } = createClient();
+      await client.init('mydb');
+
+      expect(runtime.dbs[0].functionArities.get(LEGACY_FTS_BIGRAM_SQL_FUNCTION)).toBe(1);
+      const current = getFunction(runtime.dbs[0], 'rx_fts_bigram');
+      const legacy = getFunction(runtime.dbs[0], LEGACY_FTS_BIGRAM_SQL_FUNCTION);
+      expect(legacy(0, '全文搜索')).toBe(current(0, '全文搜索'));
+      expect(legacy(0, null)).toBeNull();
     });
   });
 });

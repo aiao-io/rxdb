@@ -13,6 +13,7 @@ DO $$ BEGIN RAISE EXCEPTION 'missing -v sql_dir (run via run-supabase-sql-securi
 \set sync_functions_file :sql_dir '/02-rx-sync-functions.sql'
 \set utils_functions_file :sql_dir '/04-rx-utils-functions.sql'
 \set production_grants_file :sql_dir '/production/rx-change-grants.sql'
+\set rename_upgrade_file :sql_dir '/production/rx-rename-upgrade.sql'
 
 BEGIN;
 
@@ -5973,6 +5974,172 @@ BEGIN
 END;
 $$;
 
+-- 0.0.29 改名（rename-upgrade）的数据摘要：6 张系统表与两张登记过同步的测试表，按表名排序后整行文本的 md5。
+-- p_prefix 是系统表名的前缀（改名前 rxdb_，改名后 rx_），同一份数据前后应当逐表相同
+CREATE FUNCTION rx_sql_regression.rename_upgrade_digest(p_prefix text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+DECLARE
+  v_digest jsonb := '{}'::jsonb;
+  v_table text;
+  v_md5 text;
+BEGIN
+  FOREACH v_table IN ARRAY ARRAY['change', 'branch', 'branch_owner', 'sync_entity', 'backend', 'change_history'] LOOP
+    EXECUTE pg_catalog.format(
+      'SELECT pg_catalog.md5(COALESCE(pg_catalog.string_agg(t::text, %L ORDER BY t::text), %L)) FROM public.%I AS t',
+      E'\n', '', p_prefix || v_table
+    ) INTO v_md5;
+    v_digest := v_digest || pg_catalog.jsonb_build_object(v_table, v_md5);
+  END LOOP;
+  SELECT pg_catalog.md5(COALESCE(pg_catalog.string_agg(t::text, E'\n' ORDER BY t::text), '')) INTO v_md5
+  FROM rx_sql_regression.identity_scoped_rows AS t;
+  v_digest := v_digest || pg_catalog.jsonb_build_object('identity_scoped_rows', v_md5);
+  SELECT pg_catalog.md5(COALESCE(pg_catalog.string_agg(t::text, E'\n' ORDER BY t::text), '')) INTO v_md5
+  FROM rx_sql_regression.legacy_column_rows AS t;
+  RETURN v_digest || pg_catalog.jsonb_build_object('legacy_column_rows', v_md5);
+END;
+$$;
+
+-- rename-upgrade：把本栈的平台对象退回改名之前的旧名，造一个「改名前部署」的库（刻意写旧名：这是旧库的形态，是本用例的输入）。
+-- 只改对象名、不改函数体：升级脚本改回新名之后它们又对得上。Realtime 接收策略的频道也退回旧名，由生产权限脚本改回来
+CREATE FUNCTION rx_sql_regression.prepare_rename_upgrade()
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+DECLARE
+  c_tables constant text[] := ARRAY['change', 'branch', 'branch_owner', 'sync_entity', 'backend', 'change_history'];
+  c_legacy constant text := 'rxdb_'; -- 改名前的旧名前缀
+  c_legacy_channel constant text := 'rxdb:changes'; -- 改名前的旧频道
+  v_oids oid[];
+  v_item record;
+  v_old_name text;
+BEGIN
+  PERFORM pg_catalog.set_config(
+    'rx_sql_regression.rename_digest', rx_sql_regression.rename_upgrade_digest('rx_')::text, true
+  );
+  PERFORM pg_catalog.set_config(
+    'rx_sql_regression.rename_sequence', (SELECT last_value FROM public.rx_change_id_seq)::text, true
+  );
+
+  SELECT pg_catalog.array_agg(pg_catalog.format('public.rx_%s', name)::regclass::oid) INTO v_oids
+  FROM pg_catalog.unnest(c_tables) AS name;
+
+  FOR v_item IN
+    SELECT c.conrelid::regclass AS relation, c.conname::text AS name
+    FROM pg_catalog.pg_constraint AS c WHERE c.conrelid = ANY(v_oids) AND c.conname LIKE '%rx\_%'
+  LOOP
+    v_old_name := pg_catalog.regexp_replace(v_item.name, '(^|_)rx_', '\1' || c_legacy);
+    EXECUTE pg_catalog.format('ALTER TABLE %s RENAME CONSTRAINT %I TO %I', v_item.relation, v_item.name, v_old_name);
+  END LOOP;
+  FOR v_item IN
+    SELECT i.indexrelid::regclass AS relation, c.relname::text AS name
+    FROM pg_catalog.pg_index AS i JOIN pg_catalog.pg_class AS c ON c.oid = i.indexrelid
+    WHERE i.indrelid = ANY(v_oids) AND c.relname LIKE '%rx\_%'
+  LOOP
+    v_old_name := pg_catalog.regexp_replace(v_item.name, '(^|_)rx_', '\1' || c_legacy);
+    EXECUTE pg_catalog.format('ALTER INDEX %s RENAME TO %I', v_item.relation, v_old_name);
+  END LOOP;
+  FOR v_item IN
+    SELECT s.oid::regclass AS relation, s.relname::text AS name
+    FROM pg_catalog.pg_class AS s
+    JOIN pg_catalog.pg_depend AS d
+      ON d.classid = 'pg_catalog.pg_class'::regclass AND d.objid = s.oid
+     AND d.refclassid = 'pg_catalog.pg_class'::regclass AND d.deptype IN ('a', 'i')
+    WHERE s.relkind = 'S' AND d.refobjid = ANY(v_oids)
+  LOOP
+    v_old_name := pg_catalog.regexp_replace(v_item.name, '(^|_)rx_', '\1' || c_legacy);
+    EXECUTE pg_catalog.format('ALTER SEQUENCE %s RENAME TO %I', v_item.relation, v_old_name);
+  END LOOP;
+  -- 分区表上的触发器克隆随父表一起改名，只改父表上的（与升级脚本同一口径）
+  FOR v_item IN
+    SELECT t.tgrelid::regclass AS relation, t.tgname::text AS name
+    FROM pg_catalog.pg_trigger AS t
+    WHERE NOT t.tgisinternal AND t.tgparentid = 0 AND (t.tgname LIKE 'rx\_%' OR t.tgname LIKE 'update\_rx\_%')
+  LOOP
+    v_old_name := pg_catalog.regexp_replace(v_item.name, '(^|_)rx_', '\1' || c_legacy);
+    EXECUTE pg_catalog.format('ALTER TRIGGER %I ON %s RENAME TO %I', v_item.name, v_item.relation, v_old_name);
+  END LOOP;
+  FOR v_item IN
+    SELECT p.polrelid::regclass AS relation, p.polname::text AS name
+    FROM pg_catalog.pg_policy AS p WHERE p.polname LIKE 'rx\_%'
+  LOOP
+    EXECUTE pg_catalog.format(
+      'ALTER POLICY %I ON %s RENAME TO %I', v_item.name, v_item.relation, c_legacy || pg_catalog.substr(v_item.name, 4)
+    );
+  END LOOP;
+  FOREACH v_old_name IN ARRAY c_tables LOOP
+    EXECUTE pg_catalog.format('ALTER TABLE public.%I RENAME TO %I', 'rx_' || v_old_name, c_legacy || v_old_name);
+  END LOOP;
+  FOR v_item IN
+    SELECT p.oid::regprocedure AS routine, p.proname::text AS name
+    FROM pg_catalog.pg_proc AS p WHERE p.pronamespace = 'public'::regnamespace AND p.proname LIKE 'rx\_%'
+  LOOP
+    EXECUTE pg_catalog.format('ALTER ROUTINE %s RENAME TO %I', v_item.routine, c_legacy || pg_catalog.substr(v_item.name, 4));
+  END LOOP;
+
+  -- 改名之前的接收策略按旧频道放行
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_policy WHERE polname = c_legacy || 'changes_receive') THEN
+    EXECUTE pg_catalog.format(
+      'ALTER POLICY %I ON realtime.messages TO authenticated USING (
+         extension = %L AND (topic = %L OR (topic LIKE %L AND pg_catalog.substr(topic, %s) = ANY(public.%I()))))',
+      c_legacy || 'changes_receive', 'broadcast', c_legacy_channel, c_legacy_channel || ':bucket:%',
+      pg_catalog.char_length(c_legacy_channel || ':bucket:') + 1, c_legacy || 'caller_buckets'
+    );
+  END IF;
+END;
+$$;
+
+-- rename-upgrade：整批升级之后旧名一个不剩、数据与序列不变、接收策略换成新频道、业务表的同步触发器改回新名
+CREATE FUNCTION rx_sql_regression.test_rename_upgrade()
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+DECLARE
+  c_legacy_like constant text := 'rxdb\_%'; -- 改名前的旧名前缀（LIKE 模式）
+  c_legacy_word constant text := 'rxdb'; -- 改名前的旧名
+  v_leftovers text[];
+  v_receive text;
+BEGIN
+  SELECT pg_catalog.array_agg(leftover.name ORDER BY leftover.name) INTO v_leftovers
+  FROM (
+    SELECT relname::text AS name FROM pg_catalog.pg_class
+    WHERE relnamespace = 'public'::regnamespace AND relname LIKE '%' || c_legacy_like
+    UNION ALL SELECT proname::text FROM pg_catalog.pg_proc WHERE proname LIKE c_legacy_like
+    UNION ALL SELECT tgname::text FROM pg_catalog.pg_trigger WHERE tgname LIKE '%' || c_legacy_like AND NOT tgisinternal
+    UNION ALL SELECT polname::text FROM pg_catalog.pg_policy WHERE polname LIKE c_legacy_like
+  ) AS leftover;
+  PERFORM rx_sql_regression.assert_true(
+    v_leftovers IS NULL,
+    pg_catalog.format('rename-upgrade: no object may keep its pre-rename name, found %s', v_leftovers)
+  );
+  PERFORM rx_sql_regression.assert_true(
+    rx_sql_regression.rename_upgrade_digest('rx_')
+      = pg_catalog.current_setting('rx_sql_regression.rename_digest')::jsonb
+      AND (SELECT last_value FROM public.rx_change_id_seq)::text
+        = pg_catalog.current_setting('rx_sql_regression.rename_sequence'),
+    'rename-upgrade: system tables, business tables and the change id sequence must keep their data'
+  );
+  SELECT pg_catalog.pg_get_expr(polqual, polrelid) INTO v_receive
+  FROM pg_catalog.pg_policy WHERE polname = 'rx_changes_receive';
+  PERFORM rx_sql_regression.assert_true(
+    v_receive LIKE '%''rx:changes''%' AND v_receive NOT LIKE '%' || c_legacy_word || '%',
+    pg_catalog.format('rename-upgrade: the receive policy must use the rx:changes channel, got %s', v_receive)
+  );
+  PERFORM rx_sql_regression.assert_true(
+    EXISTS (
+      SELECT 1 FROM pg_catalog.pg_trigger
+      WHERE tgrelid = 'rx_sql_regression.identity_scoped_rows'::regclass AND tgname = 'rx_sync_trigger'
+    )
+      AND (public.rx_server_protocol()->>'protocol')::integer = 1,
+    'rename-upgrade: business table sync triggers must be renamed back and the protocol function installed'
+  );
+END;
+$$;
+
 -- US-234 AC#1：平台默认的成员权限。栈上加载过演示的覆盖，用例在保存点里重新执行 04 与生产权限脚本恢复默认，
 -- 跑完回滚到保存点，不影响别的用例
 CREATE FUNCTION rx_sql_regression.test_caller_grants_default()
@@ -6134,7 +6301,8 @@ WHERE :'test_case' IN ('all', 'backend-identity');
 -- 必须放在最后：本栈初始化时加载的可能是旧版脚本，前面的用例不依赖它收回了哪些权限。
 SELECT :'test_case' IN (
   'all', 'production-change-grants', 'bucketed-read-sync', 'bucketed-guards', 'anon-sync-protocol',
-  'branch-ownership', 'realtime-notifications', 'production-grants-idempotent', 'change-history'
+  'branch-ownership', 'realtime-notifications', 'production-grants-idempotent', 'change-history',
+  'legacy-bucket-column'
 ) AS run_production_change_grants \gset
 \if :run_production_change_grants
 \i :production_grants_file
@@ -6179,6 +6347,8 @@ SELECT rx_sql_regression.test_bucketed_read_sync()
 WHERE :'test_case' IN ('all', 'bucketed-read-sync');
 SELECT rx_sql_regression.test_bucketed_guards()
 WHERE :'test_case' IN ('all', 'bucketed-guards');
+SELECT rx_sql_regression.test_legacy_bucket_column()
+WHERE :'test_case' IN ('all', 'legacy-bucket-column');
 SELECT rx_sql_regression.test_anon_sync_protocol()
 WHERE :'test_case' IN ('all', 'anon-sync-protocol');
 SELECT rx_sql_regression.test_change_history_direct_access(false)
@@ -6194,6 +6364,8 @@ SELECT rx_sql_regression.test_anon_sync_protocol_verify()
 WHERE :'test_case' IN ('all', 'anon-sync-protocol');
 SELECT rx_sql_regression.test_bucketed_guards_owner()
 WHERE :'test_case' IN ('all', 'bucketed-guards');
+SELECT rx_sql_regression.test_legacy_bucket_column_owner()
+WHERE :'test_case' IN ('all', 'legacy-bucket-column');
 SELECT rx_sql_regression.test_production_grants_idempotent()
 WHERE :'test_case' IN ('all', 'production-grants-idempotent');
 SELECT rx_sql_regression.assert_change_history_grants('change-history')
@@ -6226,6 +6398,29 @@ SELECT rx_sql_regression.test_sync_access_upgrade();
 \i :utils_functions_file
 \i :production_grants_file
 SELECT rx_sql_regression.test_sync_access_upgrade_rerun();
+\endif
+
+-- 0.0.29 改名：改名前部署的库按迁移指南整批升级（改名脚本 → 补齐脚本 → 02 → 04 → 生产权限脚本），随外层 ROLLBACK 撤销。
+-- 栈上加载过演示对三个扩展点的覆盖，02 / 04 会把它们恢复成平台默认：这里显式接受，扩展点核对由 PGlite 回归覆盖。
+-- 改名脚本的提交前核对是延迟约束，外层事务不提交：SET CONSTRAINTS 让它在这里就执行。必须放在最后
+SELECT :'test_case' IN ('all', 'rename-upgrade') AS run_rename_upgrade \gset
+\if :run_rename_upgrade
+SELECT rx_sql_regression.prepare_rename_upgrade();
+\i :rename_upgrade_file
+\i :sync_access_upgrade_file
+\i :sync_functions_file
+\i :utils_functions_file
+SET LOCAL rx.rename_upgrade_accept = 'rx_caller_buckets,rx_caller_grants,rx_caller_can_edit';
+\i :production_grants_file
+SET CONSTRAINTS rx_rename_upgrade_verify IMMEDIATE;
+SELECT rx_sql_regression.test_rename_upgrade();
+-- 已升级的库再跑一遍整批：改名段是空操作
+\i :rename_upgrade_file
+\i :sync_access_upgrade_file
+\i :sync_functions_file
+\i :utils_functions_file
+\i :production_grants_file
+SELECT rx_sql_regression.test_rename_upgrade();
 \endif
 
 ROLLBACK;

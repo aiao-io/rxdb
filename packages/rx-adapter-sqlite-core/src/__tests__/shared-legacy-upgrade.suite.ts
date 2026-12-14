@@ -254,11 +254,7 @@ export const legacyUpgradeSuite = (harness: SqliteBackupHarness, options: Legacy
     };
 
     it('旧库首次 connect() 就地升级：表、索引、触发器全是现名，数据与变更日志完整，墓碑只剩两行水位', async () => {
-      const { dbName, snapshot } = await legacyDatabase(
-        PLAIN_ENTITIES,
-        db => seedNotes(db.entities),
-        db => legacyFtsProbeSql(db.entities)
-      );
+      const { dbName, snapshot } = await legacyDatabase(PLAIN_ENTITIES, db => seedNotes(db.entities));
       const legacyCatalog = await withRawClient(harness, dbName, rawCatalog);
       expect(legacyCatalog.map(entry => entry.name)).toContain(LEGACY_MIGRATION_TABLE);
       expect(legacyCatalog.map(entry => entry.name)).not.toContain(physical(AiaoRxMigration));
@@ -288,11 +284,28 @@ export const legacyUpgradeSuite = (harness: SqliteBackupHarness, options: Legacy
       expect(changesBefore.length).toBeGreaterThan(0);
       expect(rowsOf(await adapter.query(`SELECT * FROM ${changeTable} ORDER BY "id"`))).toEqual(changesBefore);
 
-      // 变更触发器照常记日志；旧库里按旧函数名调用 bigram 的 FTS 触发器不报 no such function
-      await makeNote(target.entities, '全文搜索').save();
+      // 改写过的变更触发器照常记日志：写一行业务表，现名变更表多一行
+      await makeNote(target.entities, 'after-upgrade').save();
       expect(rowsOf(await adapter.query(`SELECT count(*) FROM ${changeTable}`))[0][0]).toBe(changesBefore.length + 1);
-      expect(await readColumn(adapter, `SELECT "v" FROM "legacy_fts_probe"`)).toEqual([indexTextForFts('全文搜索')]);
     });
+
+    it.skipIf(options.ftsBigramUnsupported !== undefined)(
+      `旧库里按 bigram 旧函数名调用的 FTS 触发器：升级后写入业务表不报 no such function${
+        options.ftsBigramUnsupported === undefined ? '' : ` — not applicable: ${options.ftsBigramUnsupported}`
+      }`,
+      async () => {
+        const { dbName } = await legacyDatabase(
+          PLAIN_ENTITIES,
+          db => seedNotes(db.entities),
+          db => legacyFtsProbeSql(db.entities)
+        );
+        const target = open(dbName, PLAIN_ENTITIES);
+        const adapter = await target.connect();
+
+        await makeNote(target.entities, '全文搜索').save();
+        expect(await readColumn(adapter, `SELECT "v" FROM "legacy_fts_probe"`)).toEqual([indexTextForFts('全文搜索')]);
+      }
+    );
 
     it('连跑两次：升级过的库再连接一次，目录与迁移表一行不变', async () => {
       const { dbName } = await legacyDatabase(PLAIN_ENTITIES, db => seedNotes(db.entities));

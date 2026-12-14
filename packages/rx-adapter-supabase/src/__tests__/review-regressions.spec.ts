@@ -1412,7 +1412,7 @@ describe('supabase review regressions', () => {
 
   it('connect rejects disabled RLS in strict mode without starting realtime', async () => {
     const channel = vi.fn();
-    const rpc = vi.fn(async (_name: string) => ({
+    const rpc = vi.fn<(name: string) => Promise<{ data: unknown; error: null }>>(async () => ({
       data: [{ schema: 'public', table: 'todo', exists: true, rlsEnabled: false, rlsForced: false }],
       error: null
     }));

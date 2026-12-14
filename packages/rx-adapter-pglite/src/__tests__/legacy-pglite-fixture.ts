@@ -124,10 +124,9 @@ const rewriteTriggerBodiesToLegacy = async (pg: PGliteQueryable): Promise<void> 
   );
   for (const { definition } of functions.rows) {
     await pg.query(
-      definition.replaceAll('"rx"."rx_change"', '"rxdb"."rxdb_change"').replaceAll(
-        "'rx.transaction_id'",
-        "'rxdb.transaction_id'"
-      )
+      definition
+        .replaceAll('"rx"."rx_change"', '"rxdb"."rxdb_change"')
+        .replaceAll("'rx.transaction_id'", "'rxdb.transaction_id'")
     );
   }
 };

@@ -82,7 +82,7 @@ await rx.connect(ELECTRON_ADAPTER_NAME);
 | 旧                                                | 新                                             | 说明                                                   |
 | ------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
 | `DESKTOP_ADAPTER_NAME`                            | `ELECTRON_ADAPTER_NAME` / `TAURI_ADAPTER_NAME` | 值也变了，见上一节                                     |
-| `RxDBAdapterDesktop`                                | `AiaoRxAdapterElectron` / `AiaoRxAdapterTauri`     | 一个类裂成两个，各自绑死一个运行时                     |
+| `RxDBAdapterDesktop`                              | `AiaoRxAdapterElectron` / `AiaoRxAdapterTauri` | 一个类裂成两个，各自绑死一个运行时                     |
 | `assertSupportedDesktopStorage(runtime, storage)` | `assertDesktopSqliteStorage(storage)`          | 少一个参数；返回类型是 assertion signature，可收窄入参 |
 | `DesktopRuntime`                                  | 删除                                           | 运行时已由「你 import 的是哪个包」决定                 |
 | `SupportedDesktopStorage<TRuntime>`               | 删除                                           | 同上：泛型参数没有了可取的值                           |

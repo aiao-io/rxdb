@@ -22,7 +22,7 @@
 
 ## 平台对象改名（schema 30）
 
-AiaoRX 0.0.29 把平台的日志表、同步函数、触发器、策略与 Realtime 频道从 `rxdb_*` 改成了 `rx_*`，服务端不留旧名别名（总说明见 AiaoRX 文档的[落盘与跨进程标识符改名](https://rx.aiao.io/docs/migration/rx-identifier-rename)）。新版 Web、桌面与 Admin 只认新名：连到还没改名的库时，同步在连接阶段就报「服务端仍是 0.0.28 参考 SQL」。所以**先升级数据库，再发布新版应用**。
+AiaoRX 0.0.29 把平台的日志表、同步函数、触发器、策略与 Realtime 频道从旧名 `rxdb_*` 改成了 `rx_*`，服务端不留旧名别名（总说明见 AiaoRX 文档的[落盘与跨进程标识符改名](https://rx.aiao.io/docs/migration/persisted-identifiers)）。新版 Web、桌面与 Admin 只认新名：连到还没改名的库时，同步在连接阶段就报「服务端仍是 0.0.28 参考 SQL」。所以**先升级数据库，再发布新版应用**。
 
 1. 备份正式项目，在安装页核对当前数据库版本（`media_private` 的 schema 注释）。
 2. 停在 schema 16 且仍是旧同步布局的库，先运行一次性脚本 [`upgrade-schema16-image-sync.sql`](upgrade-schema16-image-sync.sql)，再用 [`verify-schema16-image-sync.sql`](verify-schema16-image-sync.sql) 核对。这两份脚本作用于改名前的库，按旧名 `rxdb_*` 断言，刻意不改。
