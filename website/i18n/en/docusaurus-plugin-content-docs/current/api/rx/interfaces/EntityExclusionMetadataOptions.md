@@ -11,7 +11,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:64](https://github.com/aiao-i
   exclusions: [
     {
       name: 'occurrence_no_overlap',
-      equal: ['bomLineId'],
+      equal: ['lineId'],
       ranges: [
         { from: 'effectiveFrom', to: 'effectiveTo', bounds: '[)' },
         `{ from: 'unitFrom', to: 'unitTo', bounds: '[]' }`
@@ -19,7 +19,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:64](https://github.com/aiao-i
     }
   ]
 })
-class BomLineOccurrence extends EntityBase {}
+class LineOccurrence extends EntityBase {}
 ```
 
 ## Properties

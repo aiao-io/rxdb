@@ -39,6 +39,7 @@
     "@aiao/rx-adapter-supabase": "workspace:*",
     "@aiao/rx-model": "workspace:*",
     "@aiao/rx-plugin-history": "workspace:*",
+    "@aiao/rx-plugin-sync": "workspace:*",
     "@aiao/rx-plugin-working-tree": "workspace:*",
     "@supabase/supabase-js": "^2.120.0",
     "@ui-sdk/core": "0.1.0-beta.25",

@@ -1,6 +1,6 @@
 # Persisted and cross-process identifier rename (rxdb → rx)
 
-After the [package rename](/migration/package-rename.md), 0.0.29 also renames `rxdb` to `rx` in everything written to databases, disks and cross-process protocols: system tables, the tables and functions of the Supabase reference SQL, triggers, transaction-level settings, Realtime channels, desktop data directories and temporary file suffixes. Local databases are upgraded automatically the first time a new client opens them. Supabase servers need one rename script run by an operator, **before the clients are upgraded**. A few values that take part in encoding, content addressing or derived ids keep the old spelling on purpose, see [Frozen names](#frozen-names).
+After the [package rename](/migration/package-rename.md), 0.0.30 also renames `rxdb` to `rx` in everything written to databases, disks and cross-process protocols: system tables, the tables and functions of the Supabase reference SQL, triggers, transaction-level settings, Realtime channels, desktop data directories and temporary file suffixes. Local databases are upgraded automatically the first time a new client opens them. Supabase servers need one rename script run by an operator, **before the clients are upgraded**. A few values that take part in encoding, content addressing or derived ids keep the old spelling on purpose, see [Frozen names](#frozen-names).
 
 ## What changed
 
@@ -27,11 +27,11 @@ When a new client opens an old database, the adapter renames the old system obje
 
 - It looks at the catalog, not at version numbers: old names present and new names absent means upgrade; only new names, or neither, means nothing to do. Databases at system schema 7, 8 and 9 take the same path. If both sets of names exist and the old one holds data, it fails without touching anything.
 - It is atomic: renames, trigger rebuilds and migration row rewrites share one transaction. A failure rolls everything back and the next open retries. If another tab or process holds the database, it fails with `AiaoRxSystemMigrationLockError`; close the other window and reopen.
-- The system schema becomes 10. A 0.0.28 client opening the upgraded database gets `UnsupportedRxDBSystemVersionError` instead of treating it as a new database. The upgrade leaves a tombstone migration table under the old name for exactly this; do not delete it. Empty old-named tables that the old client creates before it is refused are removed the next time a new client opens the database. Upgrade every tab, window and device that shares the database together.
+- The system schema becomes 10. A 0.0.28 or 0.0.29 client opening the upgraded database gets `UnsupportedRxDBSystemVersionError` instead of treating it as a new database. The upgrade leaves a tombstone migration table under the old name for exactly this; do not delete it. Empty old-named tables that the old client creates before it is refused are removed the next time a new client opens the database. Upgrade every tab, window and device that shares the database together.
 - Encrypted databases rename their keyring table in the same transaction and unlock with the same passphrase. If both keyring tables exist, opening fails instead of starting a new keyring.
 - Desktop hosts (Electron, Tauri) rename old directories such as `rxdb-data` and `rxdb-files` before opening any database, and refuse to start without moving anything when both the old and the new directory exist.
 
-The upgrade is one-way. To keep a way back to 0.0.28, **export a backup with 0.0.28 before upgrading**.
+The upgrade is one-way. To keep a way back to an older release (0.0.29 or 0.0.28), **export a backup with that older release before upgrading**.
 
 ## Supabase servers: upgrade the server first
 
@@ -65,7 +65,7 @@ The aiao-media product adds migration `030-rx-rename-upgrade.sql` (installer dow
 
 ## Rolling back
 
-A failed run rolls back on its own and leaves the old names in place. To go back to 0.0.28 after committing, roll the clients back first, rename the same objects back from `rx_` to `rxdb_`, then replay the 0.0.28 versions of 02, 04 and the permission script. The log row format did not change. There is no ready-made rollback script; rehearse on a copy first. Local databases cannot be renamed back: restore the backup exported with 0.0.28.
+A failed run rolls back on its own and leaves the old names in place. To go back to 0.0.29 after committing, roll the clients back first, rename the same objects back from `rx_` to `rxdb_`, then replay the 0.0.29 versions of 02, 04 and the permission script. The log row format did not change. There is no ready-made rollback script; rehearse on a copy first. Local databases cannot be renamed back: restore the backup exported with 0.0.28.
 
 ## Frozen names
 
@@ -73,7 +73,7 @@ These values take part in encoding, content addressing or derived ids, so they k
 
 ## Backups
 
-Archives exported by 0.0.28 and earlier (`format: 'rxdb-backup'`, section key `rxdb`) still restore; the restored database is upgraded the first time it is opened. Archives at system schema 7 up to the current version are accepted. New archives are written as `rx-backup` / `rx` and cannot be read by clients older than 0.0.29.
+Archives exported by 0.0.29 and earlier (`format: 'rxdb-backup'`, section key `rxdb`) still restore; the restored database is upgraded the first time it is opened. Archives at system schema 7 up to the current version are accepted. New archives are written as `rx-backup` / `rx` and cannot be read by clients older than 0.0.30.
 
 ## Checks for developers
 

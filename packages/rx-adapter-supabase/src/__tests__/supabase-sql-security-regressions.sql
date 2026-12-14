@@ -68,7 +68,7 @@ VALUES
   ('documented-a', '00000000-0000-4000-8000-0000000000a1'),
   ('documented-b', '00000000-0000-4000-8000-0000000000b2');
 
--- 改名之前建的分区表（legacy-bucket-column，0.0.29 落盘名改名）：生成列叫 rxdb_bucket，被 RLS 引用，改名升级不动它。
+-- 改名之前建的分区表（legacy-bucket-column，0.0.30 落盘名改名）：生成列叫 rxdb_bucket，被 RLS 引用，改名升级不动它。
 -- 刻意保留旧列名：这是旧库的形态，是本用例的输入。登记、同步触发器与按区拉取都要按登记表记下的实际列名读
 CREATE TABLE rx_sql_regression.legacy_column_rows (
   id text PRIMARY KEY,
@@ -4038,7 +4038,7 @@ BEGIN
     public.rx_server_version() IS NOT NULL,
     'anon-sync-protocol: rx_server_version must stay callable'
   );
-  -- 改名探针（0.0.29）：connect() 先问它，anon 也要答得出
+  -- 改名探针（0.0.30）：connect() 先问它，anon 也要答得出
   PERFORM rx_sql_regression.assert_true(
     (public.rx_server_protocol()->>'protocol')::integer = 1,
     'anon-sync-protocol: rx_server_protocol must stay callable'
@@ -4901,7 +4901,7 @@ BEGIN
 END;
 $$;
 
--- 0.0.29 改名：改名之前建的分区表保留 rxdb_bucket 列（legacy-bucket-column）。以 anon 运行：
+-- 0.0.30 改名：改名之前建的分区表保留 rxdb_bucket 列（legacy-bucket-column）。以 anon 运行：
 -- 登记表交出实际列名，按区快照与增量照常按它过滤，读不到别人的区
 CREATE FUNCTION rx_sql_regression.test_legacy_bucket_column()
 RETURNS void
@@ -5974,7 +5974,7 @@ BEGIN
 END;
 $$;
 
--- 0.0.29 改名（rename-upgrade）的数据摘要：6 张系统表与两张登记过同步的测试表，按表名排序后整行文本的 md5。
+-- 0.0.30 改名（rename-upgrade）的数据摘要：6 张系统表与两张登记过同步的测试表，按表名排序后整行文本的 md5。
 -- p_prefix 是系统表名的前缀（改名前 rxdb_，改名后 rx_），同一份数据前后应当逐表相同
 CREATE FUNCTION rx_sql_regression.rename_upgrade_digest(p_prefix text)
 RETURNS jsonb
@@ -6400,7 +6400,7 @@ SELECT rx_sql_regression.test_sync_access_upgrade();
 SELECT rx_sql_regression.test_sync_access_upgrade_rerun();
 \endif
 
--- 0.0.29 改名：改名前部署的库按迁移指南整批升级（改名脚本 → 补齐脚本 → 02 → 04 → 生产权限脚本），随外层 ROLLBACK 撤销。
+-- 0.0.30 改名：改名前部署的库按迁移指南整批升级（改名脚本 → 补齐脚本 → 02 → 04 → 生产权限脚本），随外层 ROLLBACK 撤销。
 -- 栈上加载过演示对三个扩展点的覆盖，02 / 04 会把它们恢复成平台默认：这里显式接受，扩展点核对由 PGlite 回归覆盖。
 -- 改名脚本的提交前核对是延迟约束，外层事务不提交：SET CONSTRAINTS 让它在这里就执行。必须放在最后
 SELECT :'test_case' IN ('all', 'rename-upgrade') AS run_rename_upgrade \gset

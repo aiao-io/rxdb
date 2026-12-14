@@ -137,19 +137,6 @@
         "command": "eslint scripts --max-warnings=0 --ignore-pattern \"scripts/**/__fixtures__/**\""
       }
     },
-    "audit-bom-bundle": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "dependsOn": [
-        {
-          "target": "build",
-          "projects": ["rx-plugin-bom", "rx-plugin-bom-angular", "rx-plugin-bom-react", "rx-plugin-bom-vue"]
-        }
-      ],
-      "options": {
-        "command": "node scripts/audit/bom-bundle.mjs"
-      }
-    },
     "audit-api-surface": {
       "executor": "nx:run-commands",
       "cache": false,

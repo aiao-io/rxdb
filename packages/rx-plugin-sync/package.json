@@ -1,6 +1,6 @@
 {
   "name": "@aiao/rx-plugin-sync",
-  "version": "0.0.28",
+  "version": "0.0.29",
   "description": "Push/pull synchronization, conflict resolution and offline outbox for AiaoRX.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {

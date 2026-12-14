@@ -1,5 +1,5 @@
 {
-  "baseline": "v0.0.28",
+  "baseline": "v0.0.29",
   "entries": [
     {
       "id": "system.migration.table",
@@ -194,7 +194,10 @@
       "state": "migrated",
       "old": "rxdb-data",
       "target": "rx-data",
-      "canonicalFiles": ["aiao-desktop/apps/tauri/src-tauri/src/workspace.rs"]
+      "canonicalFiles": [
+        "packages/rx-adapter-tauri/rust/src/paths.rs",
+        "apps/dev-rx-electron/src-electron/desktop-legacy-directories.ts"
+      ]
     },
     {
       "id": "desktop.files-directory",
@@ -202,7 +205,10 @@
       "state": "migrated",
       "old": "rxdb-files",
       "target": "rx-files",
-      "canonicalFiles": ["aiao-desktop/apps/tauri/src-tauri/src/workspace.rs"]
+      "canonicalFiles": [
+        "packages/rx-adapter-tauri/rust/src/paths.rs",
+        "apps/dev-rx-electron/src-electron/desktop-legacy-directories.ts"
+      ]
     },
     {
       "id": "desktop.tauri-command",
@@ -210,7 +216,7 @@
       "state": "migrated",
       "old": "rxdb_desktop_request",
       "target": "rx_desktop_request",
-      "canonicalFiles": ["aiao-desktop/apps/tauri/src-tauri/src/main.rs"]
+      "canonicalFiles": ["packages/rx-adapter-tauri/rust/src/commands.rs"]
     },
     {
       "id": "change.hash-domain.change-unit",
@@ -285,6 +291,14 @@
       "note": "备份归档文件头的 8 字节魔数（RXDBBAK + 格式代号 1）；改了旧归档全部读不出来"
     },
     {
+      "id": "server.bucket-column",
+      "level": "C",
+      "state": "compat-read",
+      "old": "rxdb_bucket",
+      "target": "rx_bucket",
+      "canonicalFiles": ["docker/sql/02-rx-sync-functions.sql"]
+    },
+    {
       "id": "entity.junction-id-prefix",
       "level": "D",
       "state": "frozen",
@@ -320,13 +334,6 @@
       "requirements/livestore-research.md",
       "README.md",
       ".claude/launch.json",
-      "aiao-media/requirements/plans/source-import.json",
-      "aiao-media/requirements/plans/image-mvp-live-verification.json",
-      "aiao-media/requirements/plans/roadmap-before-image-mvp.md",
-      "aiao-media/requirements/plans/rxdb-*.md",
-      "aiao-media/scripts/check-requirements.mjs",
-      "aiao-media/scripts/check-requirements.test.mjs",
-      "aiao-desktop/requirements/plans/remote-coding-client-feasibility.md",
       "requirements/data-i18n-research.md",
       "website/i18n/en/docusaurus-plugin-content-docs/current/getting-started/compare.md",
       "requirements/persisted-identifiers.json",
@@ -338,7 +345,6 @@
       "**/*rename-upgrade*",
       "packages/rx/src/__tests__/backup/backup-manifest.spec.ts",
       "packages/rx/src/backup/backup-manifest.ts",
-      "aiao-media/deploy/supabase/*-schema16-image-sync.sql",
       "packages/rx-adapter-electron/src/__tests__/pglite-data-directory.spec.ts",
       "modules/rx-devtools-panel/src/services/theme.service.spec.ts"
     ],
@@ -351,7 +357,6 @@
       "github\\.com/[A-Za-z0-9_-]+/rxdb",
       "@aiao/rxdb[a-z0-9-]*",
       "(?<![A-Za-z0-9_-])rxdb-adapter-desktop",
-      "dev-rxdb-bom",
       "rxdb_ai",
       "Documents/aiao/rxdb",
       "npm (?:i|install) rxdb",

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-// docker/sql/production/rx-rename-upgrade.sql 的回归（0.0.29 落盘名改名）：在 PGlite 上造旧名库，按迁移指南的整批顺序
+// docker/sql/production/rx-rename-upgrade.sql 的回归（0.0.30 落盘名改名）：在 PGlite 上造旧名库，按迁移指南的整批顺序
 // 真跑升级，断言旧名对象全无、新名对象齐全、数据与权限不变、触发器照常工作、rxdb_bucket 旧列的分区表照常按区拉取，
 // 以及整批不全（缺 02 / 04、缺生产权限脚本、覆盖没重载、按旧名重建覆盖）时提交被拒、库停在旧名状态。
 // Supabase 托管对象（auth.uid()、角色、realtime.messages）用最小桩代替；依赖 GoTrue / Realtime 服务的部分由
@@ -18,7 +18,7 @@ const sqlFile = path => readFile(new URL(`../docker/sql/${path}`, import.meta.ur
 
 /**
  * 改名 codemod 的逆运算：把新名写成的参考 SQL 换回改名之前的旧名，用来造「旧名库」（模拟改名前部署的服务端）。
- * 与 aiao-media/scripts/supabase/legacy-system-names.mjs 同一组规则。
+ * 与 aiao-media 仓库（github.com/aiao-io/aiao-media，已迁出本仓）的 scripts/supabase/legacy-system-names.mjs 同一组规则。
  */
 const legacyRules = [
   [/(?<![A-Za-z0-9_$])rx_(?=[a-z])/g, 'rxdb_'],
@@ -636,7 +636,7 @@ test('0.0.28 发布的参考 SQL：整批升级到新名并补齐之后新增的
     }
     await db.exec(`UPDATE public.notes SET title = 'edited' WHERE id = 'n1'`);
     assert.equal(await value(db, `SELECT pg_catalog.count(*)::int FROM public.rx_change`), changes + 1);
-    assert.deepEqual(await value(db, `SELECT public.rx_server_protocol()`), { protocol: 1, release: '0.0.29' });
+    assert.deepEqual(await value(db, `SELECT public.rx_server_protocol()`), { protocol: 1, release: '0.0.30' });
   } finally {
     await db.close();
   }

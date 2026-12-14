@@ -29,6 +29,9 @@
       "path": "../../../packages/rx/tsconfig.lib.json"
     },
     {
+      "path": "../../../packages/rx-plugin-sync/tsconfig.lib.json"
+    },
+    {
       "path": "../../../packages/rx-plugin-history/tsconfig.lib.json"
     },
     {

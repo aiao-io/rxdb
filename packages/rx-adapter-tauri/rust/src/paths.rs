@@ -25,10 +25,10 @@ pub const DATABASE_DIRECTORY: &str = "rx-data";
 /// 它与 [`DATABASE_DIRECTORY`] 并列在应用数据目录下——同一个备份域，正是 US-505 的全部要点。
 pub const STORAGE_DIRECTORY: &str = "rx-files";
 
-/// 改名前（0.0.28 及更早）的宿主写下的目录名，与现名一一对应。
+/// 改名前（0.0.29 及更早）的宿主写下的目录名，与现名一一对应。
 ///
 /// 旧名只用于 [`upgrade_legacy_directories`] 认出上一代的布局，新写入一律用现名。
-/// 可删除条件：确认不再有用户从 0.0.28 及更早版本直接升级——即每一份装机都至少经过一次带本迁移的版本。
+/// 可删除条件：确认不再有用户从 0.0.29 及更早版本直接升级——即每一份装机都至少经过一次带本迁移的版本。
 const LEGACY_DIRECTORIES: [(&str, &str); 2] = [("rxdb-data", DATABASE_DIRECTORY), ("rxdb-files", STORAGE_DIRECTORY)];
 
 const DATABASE_NAME_MAX_LENGTH: usize = 128;
@@ -308,7 +308,7 @@ mod tests {
         assert!(!root.exists());
     }
 
-    /// 改名前（0.0.28）的目录布局，刻意保留旧名：它是升级的输入，不随改名替换。
+    /// 改名前（0.0.29 及更早）的目录布局，刻意保留旧名：它是升级的输入，不随改名替换。
     const OLD_DATABASE_DIRECTORY: &str = "rxdb-data";
     const OLD_STORAGE_DIRECTORY: &str = "rxdb-files";
 
@@ -343,7 +343,7 @@ mod tests {
         }
     }
 
-    /// 0.0.28 留下的库与文件整目录改名，内容一个字节都不动；崩溃遗留的临时产物跟着走，交给文件宿主的启动清扫。
+    /// 0.0.29 及更早留下的库与文件整目录改名，内容一个字节都不动；崩溃遗留的临时产物跟着走，交给文件宿主的启动清扫。
     #[test]
     fn upgrades_the_legacy_layout_by_renaming_each_directory_in_place() {
         let app = AppData::new();

@@ -2022,8 +2022,8 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.rx_server_version() TO anon, authenticated;
 
--- 参考 SQL 的协议版本（0.0.29 落盘名改名）。rx_server_version() 只回 PostgreSQL 的版本串，当不了握手。
--- 客户端 connect() 先问本函数：它不在、而改名前的 rxdb_server_version() 还在，说明参考 SQL 停在 0.0.28，
+-- 参考 SQL 的协议版本（0.0.30 落盘名改名）。rx_server_version() 只回 PostgreSQL 的版本串，当不了握手。
+-- 客户端 connect() 先问本函数：它不在、而改名前的 rxdb_server_version() 还在，说明参考 SQL 停在 0.0.29 及更早，
 -- 客户端报「先执行 production/rx-rename-upgrade.sql」，服务端不留旧名别名。protocol 在参考 SQL 与已发布的客户端
 -- 不再兼容时加一；release 是带来这一版参考 SQL 的发布，只作诊断。与 rx_server_version() 同口径授给 anon 与 authenticated
 CREATE OR REPLACE FUNCTION public.rx_server_protocol()
@@ -2033,7 +2033,7 @@ IMMUTABLE
 SECURITY INVOKER
 SET search_path = pg_catalog, pg_temp
 AS $$
-  SELECT pg_catalog.jsonb_build_object('protocol', 1, 'release', '0.0.29')
+  SELECT pg_catalog.jsonb_build_object('protocol', 1, 'release', '0.0.30')
 $$;
 
 GRANT EXECUTE ON FUNCTION public.rx_server_protocol() TO anon, authenticated;

@@ -1,5 +1,5 @@
 /**
- * @fileoverview 改名前（0.0.28 及更早）的应用数据目录布局升级成现名的行为门禁。
+ * @fileoverview 改名前（0.0.29 及更早）的应用数据目录布局升级成现名的行为门禁。
  *
  * @remarks
  * 规则与 Tauri 宿主 `packages/rx-adapter-tauri/rust/src/paths.rs` 的 `upgrade_legacy_directories`
@@ -25,7 +25,7 @@ import { upgradeLegacyDesktopDirectories } from './desktop-legacy-directories';
 import { DESKTOP_PGLITE_DIRECTORY } from './desktop-pglite-bridge';
 import { DESKTOP_DATABASE_DIRECTORY } from './desktop-sqlite-bridge';
 
-/** 0.0.28 的目录名（旧版本布局，刻意保留旧名）。 */
+/** 0.0.29 及更早的目录名（旧版本布局，刻意保留旧名）。 */
 const OLD_DATABASE_DIRECTORY = 'rxdb-data';
 const OLD_STORAGE_DIRECTORY = 'rxdb-files';
 const OLD_PGLITE_DIRECTORY = 'rxdb-pglite';

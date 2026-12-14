@@ -1,6 +1,6 @@
 {
   "name": "@aiao/rx-plugin-graph",
-  "version": "0.0.28",
+  "version": "0.0.29",
   "description": "Graph entities and traversal queries for AiaoRX.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {

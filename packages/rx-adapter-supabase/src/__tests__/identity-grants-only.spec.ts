@@ -107,7 +107,7 @@ function createFakeClient(subject = USER_A) {
     if (name === 'rx_caller_grants') return { data: TEAM_GRANTS, error: null, status: 200 };
     if (name === 'rx_caller_buckets') return { data: ['public'], error: null, status: 200 };
     // 完整安装的服务端协议（连接时的改名探针问它）；只装最小安装集的库没有它，只接授权的实例也不问
-    if (name === 'rx_server_protocol') return { data: { protocol: 1, release: '0.0.29' }, error: null, status: 200 };
+    if (name === 'rx_server_protocol') return { data: { protocol: 1, release: '0.0.30' }, error: null, status: 200 };
     if (name === 'rx_check_rls') {
       const tables = params?.p_tables ?? [];
       rlsTables.push(...tables);

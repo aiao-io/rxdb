@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DESKTOP_HOST_TEMPORARY_SUFFIX, isDesktopHostTemporaryName } from '../desktop/desktop-host-protocol.js';
 
 /**
- * 改名前（0.0.28 及更早）的宿主写下的临时产物后缀。夹具刻意保留旧名：它是上一代宿主崩溃留下的
+ * 改名前（0.0.29 及更早）的宿主写下的临时产物后缀。夹具刻意保留旧名：它是上一代宿主崩溃留下的
  * 真实形态，升级后的清扫必须认得它。取值与 Rust 侧 `file/mod.rs` 的
  * `recognizes_the_legacy_temporary_suffix_with_the_same_shape` 逐例对齐。
  */

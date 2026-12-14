@@ -172,6 +172,11 @@ export interface MirrorMoveOptions {
    * 位置自检拦下的页面回到拉取前的分支）并解除它的锁定；离线进入、还没联网确认时为 false，只停到本会话解锁过的或未命名的位置上
    */
   readonly verified: boolean;
+  /**
+   * 联网确认用的读取（团队页）发出之前此设备上这个账号的锁定戳（同 {@link TeamTasks.locate} 的 `lockStamp`）：搬完停到的位置只在锁定戳
+   * 仍是它时解除锁定，期间另一个标签页锁过就仍锁着（契约 C01 修订第 ⑥ 项）；不给时取调用这一刻的。`verified` 为 false 时不用
+   */
+  readonly lockStamp?: number;
 }
 /** 接替登记命令（ADMIN-US-256）不含幂等键的部分：幂等键记在被接替分支条目的接替标记里。 */
 export type SuccessionCommand = Omit<Extract<Command, { type: 'succeed' }>, 'operationId'>;
@@ -484,9 +489,17 @@ export class TeamTasks {
   /**
    * 联网验证之后打开任务：本机没有这个任务的分支时，先镜像共享分支、从任务的共同起点建分支并切过去，再导入任务在服务端已有的提交
    * （提交 ID、父链、作者与服务端一致，ADMIN-US-206 AC#2）；已有分支时只切过去，内容原样保留（远端有新版本时由用户拉取）。
-   * 之后解锁任务、记下验证时间。新建的分支没用上（下发失败、期间退出或切换）时切回共享分支并删掉它，不留孤儿分支。
+   * 之后解锁任务、记下验证时间（{@link TaskLedger.confirm}：联网确认之后另一个标签页锁过就仍锁着，契约 C01 修订第 ⑥ 项）。新建的分支
+   * 没用上（下发失败、期间退出或切换）时切回共享分支并删掉它，不留孤儿分支。
+   *
+   * @param lockStamp - 联网确认用的读取（团队页）发出之前此设备上这个账号的锁定戳；不给时取调用这一刻的（调用本身就是确认）
    */
-  prepare(context: Context, task: RemoteTask, download: ExchangeDownload): Promise<TaskView> {
+  prepare(
+    context: Context,
+    task: RemoteTask,
+    download: ExchangeDownload,
+    lockStamp = this.stamp(context.userId)
+  ): Promise<TaskView> {
     demand(context.userId === this.userId, 'locked', '账号不匹配');
     const epoch = this.generation;
     const current = (): void => {
@@ -501,7 +514,7 @@ export class TeamTasks {
         await database.switchBranch(existing.branchId);
       }
       current();
-      this.ledger.write(context, () => ({ ...entry, locked: false, verifiedAt: Date.now() }));
+      this.ledger.confirm(entry, lockStamp);
       this.unlocked.add(contextKey(context));
       return this.read(database, context);
     });
@@ -512,6 +525,8 @@ export class TeamTasks {
    * 先删掉指向不存在分支的未命名记录（建分支中途被打断）。位置解锁并记下验证时间。
    * @param options.verified 身份刚联网确认过（默认）；离线进入时为 false，已命名的分支要在本会话解锁过（离线冷启动）才能停上去，
    *   退出时锁定的分支要等联网重新验证。
+   * @param options.lockStamp 联网确认用的读取（团队页）发出之前此设备上这个账号的锁定戳：停到的分支只在锁定戳仍是它时解除锁定
+   *   （{@link TaskLedger.confirm}），期间另一个标签页锁过就仍锁着（契约 C01 修订第 ⑥ 项）；不给时取调用这一刻的。离线进入时不用。
    * @param options.editable 有编辑权（默认）；没有时只停在未命名的「主干」位置，不停在自己以前的分支上（ADMIN-US-249 AC#11）。
    * @param options.remote 云端登记的、我的分支（空间页投影）：找回的分支是其中一条时记为已登记（ADMIN-US-249）；默认没有。
    * @param options.localFirst 只打开已载入的本机副本，按缓存权限定位到已验证的分支。
@@ -520,6 +535,7 @@ export class TeamTasks {
     scope: TeamScope,
     options: {
       readonly verified?: boolean;
+      readonly lockStamp?: number;
       readonly editable?: boolean;
       readonly remote?: readonly RemoteTask[];
       readonly localFirst?: boolean;
@@ -527,6 +543,7 @@ export class TeamTasks {
   ): Promise<TaskView> {
     const { verified = true, editable = true, remote = [], localFirst = false } = options;
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    const stamp = verified ? (options.lockStamp ?? this.stamp(scope.userId)) : null;
     // 进入时排队、不按 `running` 拒绝（ADMIN-US-250 AC#14）：另一个标签页正在建工作分支时等它，随后停到同一个位置
     return this.guarded(
       scope,
@@ -564,7 +581,7 @@ export class TeamTasks {
           'locked',
           '工作台里的修改已锁定，请重新验证身份与权限'
         );
-        return this.enter(database, entry, verified);
+        return this.enter(database, entry, stamp);
       },
       true
     );
@@ -587,9 +604,10 @@ export class TeamTasks {
    */
   createLocal(scope: TeamScope, name: string, source: NameSource): Promise<TaskView> {
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    const stamp = this.stamp(scope.userId);
     return this.guarded(scope, 'switch', async () => {
       const database = await this.attach(scope);
-      return this.enter(database, await this.createWorkingBranch(database, scope, name, source));
+      return this.enter(database, await this.createWorkingBranch(database, scope, name, source), stamp);
     });
   }
   /**
@@ -600,6 +618,7 @@ export class TeamTasks {
    */
   createAt(scope: TeamScope, commitId: string, name: string): Promise<TaskView> {
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    const stamp = this.stamp(scope.userId);
     return this.guarded(scope, 'switch', async () => {
       const database = await this.attach(scope);
       await database.switchBranch(sharedBranchId);
@@ -613,7 +632,7 @@ export class TeamTasks {
         await this.dropWorkingBranch(database, entry);
         throw error;
       }
-      return this.enter(database, entry);
+      return this.enter(database, entry, stamp);
     });
   }
   /**
@@ -736,6 +755,7 @@ export class TeamTasks {
     options: { readonly merged?: boolean } = {}
   ): Promise<TaskView> {
     this.assert(context);
+    const stamp = this.stamp(context.userId);
     return this.guarded(scopeOf(context), 'switch', async () => {
       const entry = this.entryOf(context);
       const label = name.trim();
@@ -754,7 +774,7 @@ export class TeamTasks {
       const plan = await this.judgeOnMain(database, entry, { schema, entries, current, added });
       const carried = await this.replay(database, entry, label, { ...plan, order: writeOrder(schema) });
       if (options.merged) this.ledger.write(entry.context, current => ({ ...current!, uploads: [] }));
-      return this.enter(database, carried);
+      return this.enter(database, carried, stamp);
     });
   }
   /**
@@ -791,6 +811,7 @@ export class TeamTasks {
    */
   trunk(scope: TeamScope, leaving?: { readonly context: Context; readonly unpushed: number }): Promise<TaskView> {
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    const stamp = this.stamp(scope.userId);
     return this.guarded(scope, 'switch', async () => {
       const database = await this.attach(scope);
       this.remember(leaving);
@@ -801,9 +822,9 @@ export class TeamTasks {
       if (!reuse || stale) {
         const fresh = await this.createWorkingBranch(database, scope, '', 'unnamed');
         if (stale) await this.dropWorkingBranch(database, reuse);
-        return this.enter(database, fresh);
+        return this.enter(database, fresh, stamp);
       }
-      return this.enter(database, reuse);
+      return this.enter(database, reuse, stamp);
     });
   }
   /**
@@ -866,7 +887,7 @@ export class TeamTasks {
     const entry = this.entryOf(context);
     demand(!entry.locked && entry.verifiedAt > 0, 'locked', '工作台里的修改已锁定，请重新验证身份与权限');
     return this.guarded(scopeOf(context), 'switch', async () =>
-      this.enter(await this.attach(scopeOf(context)), this.entryOf(context), false)
+      this.enter(await this.attach(scopeOf(context)), this.entryOf(context), null)
     );
   }
   /**
@@ -1122,6 +1143,7 @@ export class TeamTasks {
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
     const repairs = this.repairs;
     demand(repairs, 'unsupported', repairStoreMissing);
+    const stamp = options.verified ? (options.lockStamp ?? this.stamp(scope.userId)) : null;
     // 独占段的动作名是占用表的「本机副本修复」：其他标签页的遮罩写明它，拿不到锁时写明另一个标签页正在修复本机副本
     return this.guarded(scope, 'repair', async () => {
       const database = await this.attach(scope);
@@ -1154,7 +1176,7 @@ export class TeamTasks {
       const view = await this.enter(
         database,
         entry ?? (await this.createWorkingBranch(database, scope, '', 'unnamed')),
-        options.verified
+        stamp
       );
       return { view, count: written.changes.length, name: written.name };
     });
@@ -1233,20 +1255,27 @@ export class TeamTasks {
    *
    * @param scope - 工作台
    * @param branch - 导出的分支
-   * @param options - 数据模式清单、下发接口与是否已放弃
+   * @param options - 数据模式清单、下发接口、是否已放弃，与联网确认用的读取发出之前的锁定戳（同 {@link TeamTasks.locate} 的
+   *   `lockStamp`：重建的分支只在锁定戳仍是它时解锁，不给时取调用这一刻的）
    * @returns 放回计划
    */
   planReload(
     scope: TeamScope,
     branch: ReloadBranch,
-    options: { readonly schema: SchemaManifest; readonly download: ExchangeDownload; readonly abandoned: boolean }
+    options: {
+      readonly schema: SchemaManifest;
+      readonly download: ExchangeDownload;
+      readonly abandoned: boolean;
+      readonly lockStamp?: number;
+    }
   ): Promise<ReloadPlan> {
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
     if (options.abandoned)
       return Promise.resolve(planRestore(branch, {}, options.schema, { startFound: true, abandoned: true }));
+    const stamp = options.lockStamp ?? this.stamp(scope.userId);
     return this.guarded(scope, 'repair', async () => {
       const database = await this.attach(scope);
-      const { entry, startFound } = await this.rebuildReloadBranch(database, scope, branch, options.download);
+      const { entry, startFound } = await this.rebuildReloadBranch(database, scope, branch, options.download, stamp);
       await database.switchBranch(entry.branchId);
       const groups = new Map<string, Set<string>>();
       for (const record of branch.records)
@@ -1310,6 +1339,7 @@ export class TeamTasks {
   restoreAt(from: Context, commitId: string, name: string, others: readonly string[] = []): Promise<RestoreOutcome> {
     this.assert(from);
     const scope = scopeOf(from);
+    const stamp = this.stamp(from.userId);
     return this.guarded(scope, 'switch', async () => {
       const database = this.databaseOf(from);
       const origin = this.entryOf(from).branchId;
@@ -1338,7 +1368,7 @@ export class TeamTasks {
       for (let index = 2; taken.has(label); index++) label = `${name} ${index}`;
       const entry = this.ledger.write(context, () => localEntry(context, branchId, head, label, 'system'));
       this.ledger.setRestoring(scope, null);
-      return { ok: true, view: await this.enter(database, entry), restored: result.restoredCount };
+      return { ok: true, view: await this.enter(database, entry, stamp), restored: result.restoredCount };
     });
   }
   /**
@@ -1431,6 +1461,7 @@ export class TeamTasks {
   applyUpdate(context: Context, plan: UpdatePlan, options: UpdateApplyOptions): Promise<UpdateApplied> {
     this.assert(context);
     const scope = scopeOf(context);
+    const stamp = this.stamp(context.userId);
     return this.guarded(scope, 'update', async () => {
       const database = this.databaseOf(context);
       const entry = this.entryOf(context);
@@ -1473,7 +1504,7 @@ export class TeamTasks {
         await reachTestPoint('update-written');
         if (!successor) return { view: await this.finishLocalUpdate(database, context, plan, merge), merge };
         const marker = await this.markSuccession(database, context, plan, { taskId: successor, branchId, merge });
-        return { view: await this.sendSuccession(database, context, marker, plan, options), merge };
+        return { view: await this.sendSuccession(database, context, marker, plan, options, stamp), merge };
       } catch (error) {
         // 接替登记可能已生效（结果不确定、或发出时直接抛错，接替标记还指着这条新分支）：回到原分支，新分支、版本与标记保留，并且一定有
         // 待确认记录（发出时直接抛错就没写下，补写），需要处理里能确认结果或放弃；接替已被接受（原分支的条目已删）时 abandonUpdate 什么
@@ -1503,6 +1534,7 @@ export class TeamTasks {
     receipt: { readonly operationId: string; readonly head: string }
   ): Promise<TaskView | null> {
     this.claim(context);
+    const stamp = this.stamp(context.userId);
     return this.guarded(scopeOf(context), 'update', async () => {
       const database = this.databaseOf(context);
       const entry = this.ledger.read(context);
@@ -1515,7 +1547,7 @@ export class TeamTasks {
       const status = await database.tree.status();
       const untouched =
         (await headOf(database)) === marker.origin.head && status.workingTreeRevision === marker.origin.workingTree;
-      if (untouched && position === entry.branchId) return this.adoptSuccessor(database, context, receipt.head);
+      if (untouched && position === entry.branchId) return this.adoptSuccessor(database, context, receipt.head, stamp);
       const next = successorEntry(entry, { head: receipt.head, now: Date.now() });
       this.ledger.write(next.context, () => next);
       if (untouched) this.ledger.remove(context);
@@ -1592,6 +1624,7 @@ export class TeamTasks {
    */
   followSuccessor(context: Context, successor: SuccessorTask, download: ExchangeDownload): Promise<TaskView> {
     this.assert(context);
+    const stamp = this.stamp(context.userId);
     return this.guarded(scopeOf(context), 'switch', async () => {
       const database = this.databaseOf(context);
       const entry = this.entryOf(context);
@@ -1605,7 +1638,7 @@ export class TeamTasks {
       this.ledger.setPullOrigin(scopeOf(context), null);
       // 原平台分支已核对过没有内容；平台不删还有子分支的分支，拒绝时留着它（不再被本机记录引用）
       await database.removeBranch(entry.branchId).catch(() => undefined);
-      return this.enter(database, next);
+      return this.enter(database, next, stamp);
     });
   }
   /**
@@ -1675,6 +1708,7 @@ export class TeamTasks {
     options: SuccessorMoveOptions
   ): Promise<SuccessorMoved> {
     this.assert(context);
+    const stamp = this.stamp(context.userId);
     return this.guarded(scopeOf(context), 'switch', async () => {
       const database = this.databaseOf(context);
       const entry = this.entryOf(context);
@@ -1712,7 +1746,7 @@ export class TeamTasks {
       // 原平台分支上的修改已搬过去，此设备已有的接替分支没有未推送的修改（上面核对过）；平台拒绝删除时留着（不再被本机记录引用）
       for (const stale of [entry.branchId, known?.branchId])
         if (stale && stale !== next.branchId) await database.removeBranch(stale).catch(() => undefined);
-      return { view: await this.enter(database, next), count: merge.changes.length };
+      return { view: await this.enter(database, next, stamp), count: merge.changes.length };
     });
   }
   /**
@@ -1776,6 +1810,7 @@ export class TeamTasks {
    */
   applyMergedMove(context: Context, plan: MergedMovePlan, options: MergedMoveOptions): Promise<MergedMoved> {
     this.claim(context);
+    const stamp = this.stamp(context.userId);
     return this.guarded(scopeOf(context), 'switch', async () => {
       const database = this.databaseOf(context);
       const entry = this.movableMerged(context);
@@ -1820,7 +1855,7 @@ export class TeamTasks {
         dismissed: true
       } as const;
       this.ledger.write(context, current => ({ ...current!, mergedMove: move, unpushedSince: undefined }));
-      if (origin === entry.branchId) return { move, view: await this.enter(database, created) };
+      if (origin === entry.branchId) return { move, view: await this.enter(database, created, stamp) };
       await database.switchBranch(origin);
       this.unlocked.add(contextKey(created.context));
       return { move, view: null };
@@ -1910,14 +1945,16 @@ export class TeamTasks {
   }
   /**
    * 重建一条导出的分支（重修复的放回）：本机记录里有它、库里也有它（中断后续做）时沿用；已推送的从云端取回；其余在原起点建，起点不在
-   * 重新载入的主干里时建在本机主干头。解锁它、记下验证时间。
+   * 重新载入的主干里时建在本机主干头。解锁它、记下验证时间（{@link TaskLedger.confirm}：`stamp` 之后另一个标签页锁过就写成锁定的）。
+   * @param stamp - 联网确认用的读取发出之前（或这次放回开始时）的锁定戳
    * @returns 分支记录与起点找不找得到
    */
   private async rebuildReloadBranch(
     database: TeamDatabase,
     scope: TeamScope,
     branch: ReloadBranch,
-    download: ExchangeDownload
+    download: ExchangeDownload,
+    stamp: number
   ): Promise<{ readonly entry: TaskEntry; readonly startFound: boolean }> {
     const context = { ...scope, taskId: branch.taskId };
     const existing = this.ledger.read(context);
@@ -1927,7 +1964,7 @@ export class TeamTasks {
     if (branch.registered) {
       const task = { id: branch.taskId, name: branch.name, base: branch.base, head: branch.remoteHead };
       const created = await this.createTaskBranch(database, context, task, download, () => undefined);
-      const entry = this.ledger.write(context, () => ({ ...created, locked: false, verifiedAt: Date.now() }));
+      const entry = this.ledger.confirm(created, stamp);
       return { entry, startFound: true };
     }
     await database.switchBranch(sharedBranchId);
@@ -1935,9 +1972,7 @@ export class TeamTasks {
     const startFound = entries.some(item => item.commitId === branch.base);
     const start = startFound ? branch.base : await headOf(database);
     const branchId = taskBranchId(branch.taskId);
-    const entry = this.ledger.write(context, () =>
-      localEntry(context, branchId, start, branch.name, branch.nameSource)
-    );
+    const entry = this.ledger.confirm(localEntry(context, branchId, start, branch.name, branch.nameSource), stamp);
     await this.branchAt(database, branchId, start);
     return { entry, startFound };
   }
@@ -2264,13 +2299,16 @@ export class TeamTasks {
   /**
    * 发出接替登记并按结果落地（{@link TeamTasks.applyUpdate}）：被接受时写接替分支的条目（{@link successorEntry}）、删掉原分支的条目，停在
    * 接替分支上；结果不确定时切回原分支，新分支、版本与接替标记都保留；被明确拒绝时切回原分支、删掉新分支、清掉标记。后两种抛出原错误。
+   *
+   * @param stamp - 更新分支开始时的锁定戳（{@link TeamTasks.stamp}），停到接替分支上时据它确认
    */
   private async sendSuccession(
     database: TeamDatabase,
     context: Context,
     prepared: { readonly marker: SuccessionMarker; readonly commits: Commit[] },
     plan: UpdatePlan,
-    options: UpdateApplyOptions
+    options: UpdateApplyOptions,
+    stamp: number
   ): Promise<TaskView> {
     const { marker, commits } = prepared;
     const command: SuccessionCommand = {
@@ -2282,7 +2320,7 @@ export class TeamTasks {
       commits
     };
     const sent = await options.send!(command, marker.operationId);
-    if (sent.kind === 'accepted') return this.adoptSuccessor(database, context, sent.head);
+    if (sent.kind === 'accepted') return this.adoptSuccessor(database, context, sent.head, stamp);
     const entry = this.entryOf(context);
     await this.leaveMirror(database, entry);
     if (sent.kind === 'refused') await this.abandonUpdate(database, context);
@@ -2293,14 +2331,20 @@ export class TeamTasks {
    * 在本会话解锁）。原平台分支留在库里不再引用（平台不改写历史）。
    *
    * @param head - 回执里接替分支的头
+   * @param stamp - 这次动作开始时的锁定戳（{@link TeamTasks.stamp}），停到接替分支上时据它确认
    */
-  private async adoptSuccessor(database: TeamDatabase, original: Context, head: string): Promise<TaskView> {
+  private async adoptSuccessor(
+    database: TeamDatabase,
+    original: Context,
+    head: string,
+    stamp: number
+  ): Promise<TaskView> {
     const entry = this.entryOf(original);
     const next = successorEntry(entry, { head, now: Date.now() });
     this.ledger.write(next.context, () => next);
     this.ledger.remove(original);
     this.ledger.setPullOrigin(scopeOf(original), null);
-    return this.enter(database, next);
+    return this.enter(database, next, stamp);
   }
   /**
    * 撤回没有完成的更新（可重入）：回到原分支，删掉写入进行中或接替标记里的新平台分支（建好了的话），清掉两个标记与拉取进行中的标记。
@@ -2873,16 +2917,27 @@ export class TeamTasks {
     return (await database.tree.status()).entryCount;
   }
   /**
-   * 停到一条分支上：切过去（需要时）、在本会话解锁；身份刚联网确认过时解除锁定并记下验证时间。交回它的状态。
+   * 停到一条分支上：切过去（需要时）、在本会话解锁；带着锁定戳时经 {@link TaskLedger.confirm} 解除锁定并记下验证时间——那之后另一个
+   * 标签页锁过（退出工作台、被告知已被移出、退出账号）就仍锁着，不撤回那次锁定（契约 C01 修订第 ⑥ 项）。交回它的状态。
    * 期间退出了（会话纪元变了）就不再解锁，按已取消处理：退出锁定的记录不能被迟到的进入改回去。
+   *
+   * @param stamp - 联网确认用的读取发出之前（或本页这次动作开始时，{@link TeamTasks.stamp}）的锁定戳；离线打开、还没联网确认时为
+   *   null，本机记录不动
    */
-  private async enter(database: TeamDatabase, entry: TaskEntry, verified = true): Promise<TaskView> {
+  private async enter(database: TeamDatabase, entry: TaskEntry, stamp: number | null): Promise<TaskView> {
     const epoch = this.generation;
     if ((await database.currentBranch()) !== entry.branchId) await database.switchBranch(entry.branchId);
     demand(epoch === this.generation && entry.context.userId === this.userId, 'cancelled', '上下文已切换');
-    if (verified) this.ledger.write(entry.context, current => ({ ...current!, locked: false, verifiedAt: Date.now() }));
+    if (stamp !== null) this.ledger.confirm(this.entryOf(entry.context), stamp);
     this.unlocked.add(contextKey(entry.context));
     return this.read(database, entry.context);
+  }
+  /**
+   * 本页一次动作开始时（排进串行队列之前）此设备上这个账号的锁定戳（{@link TaskLedger.lockStamp}）：动作停到分支上时据它确认
+   * （{@link TeamTasks.enter}），动作途中另一个标签页锁上了副本时不撤回那次锁定（契约 C01 修订第 ⑥ 项）。
+   */
+  private stamp(userId: string): number {
+    return this.ledger.lockStamp(userId);
   }
   private async read(database: TeamDatabase, context: Context): Promise<TaskView> {
     const entry = this.entryOf(context);

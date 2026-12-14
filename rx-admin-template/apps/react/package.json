@@ -16,6 +16,7 @@
     "@aiao/rx-plugin-history": "workspace:*",
     "@aiao/rx-plugin-search": "workspace:*",
     "@aiao/rx-plugin-search-react": "workspace:*",
+    "@aiao/rx-plugin-sync": "workspace:*",
     "@aiao/rx-react": "workspace:*",
     "@aiao/rx-test": "workspace:*",
     "@rx-admin-template/collaboration": "workspace:*",

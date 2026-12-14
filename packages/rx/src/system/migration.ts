@@ -46,7 +46,7 @@ import { AiaoRxMigrationOrderByField, AiaoRxMigrationRuleGroup, AiaoRxMigrationS
  *
  * 10：系统对象从旧品牌名改成现名（系统表名、物理名、PG schema、实体名字符串、迁移表里的行名前缀）。改名本身由适配器的
  * `upgradeLegacySystemNames()` 在读迁移表之前完成，按目录探测而不看版本号，所以停在 7、8、9 的库走同一条路径；本版本号
- * 只负责把「已经是现名」的库标出来，让 0.0.28 的客户端（只认到 7）按 {@link UnsupportedAiaoRxSystemVersionError} 拒绝，
+ * 只负责把「已经是现名」的库标出来，让 0.0.28、0.0.29 的客户端（只认到 7、9）按 {@link UnsupportedAiaoRxSystemVersionError} 拒绝，
  * 而不是把它当新库。旧客户端重开时读到的，是适配器在**旧名迁移表**里留下的那行水位（墓碑）。
  *
  * 有一种库它**接不住**，要写进发布说明：抽包**之前**就启用过提交能力的库停在 4/5，十张表

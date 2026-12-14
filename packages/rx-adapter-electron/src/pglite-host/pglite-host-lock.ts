@@ -14,7 +14,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { toHostIoError } from './pglite-host-data-dir.js';
 
 /**
- * `@aiao/rxdb` 时代（0.0.28）的锁文件后缀。旧名只在这里出现一次。
+ * `@aiao/rxdb` 时代（0.0.29 及更早）的锁文件后缀。旧名只在这里出现一次。
  *
  * @remarks
  * 旧宿主把锁与恢复标记放在 `.<目录>.rxdb-lock` 里。改名之后的窗口期，取锁先认它：被占着说明旧版本宿主还开着这个目录；

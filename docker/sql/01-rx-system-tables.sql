@@ -135,7 +135,7 @@ ALTER TABLE public.rx_branch_owner ENABLE ROW LEVEL SECURITY;
 -- rx_sync_entity 表（同步实体注册）
 -- ============================================
 -- rx_enable_sync_for_table 记录实体名到业务表名的映射，并在 bucketColumn 记下分区列的实际列名
--- （rx_bucket；0.0.29 改名之前建的分区表上是 rxdb_bucket，两个名字都认），不分区时为 NULL。
+-- （rx_bucket；0.0.30 改名之前建的分区表上是 rxdb_bucket，两个名字都认），不分区时为 NULL。
 -- 按区快照需要这个映射，因为实体名不一定等于 PostgreSQL 表名。
 CREATE TABLE IF NOT EXISTS public.rx_sync_entity (
   namespace varchar NOT NULL,

@@ -1,5 +1,5 @@
 /**
- * @fileoverview `@aiao/rxdb` 时代（0.0.28，以及开发分支上标成系统 schema 8 / 9 的库）PGlite 系统对象的旧名，
+ * @fileoverview `@aiao/rxdb` 时代（0.0.28 的系统 schema 7、0.0.29 的 9，以及开发分支上标成 8 的库）PGlite 系统对象的旧名，
  * 与旧名 → 现名的改写规则。
  *
  * @remarks
@@ -35,7 +35,7 @@
  */
 import { capabilityWatermarkName, parseCapabilityWatermark, RX_CAPABILITY_WATERMARK_PREFIX } from '@aiao/rx';
 
-/** 0.0.28 的系统 schema：全部系统表都在它下面。升级之后它只剩一张墓碑迁移表。 */
+/** 0.0.29 及更早的系统 schema：全部系统表都在它下面。升级之后它只剩一张墓碑迁移表。 */
 export const LEGACY_SYSTEM_SCHEMA = 'rxdb';
 
 /** 旧名迁移表；升级后在 {@link LEGACY_SYSTEM_SCHEMA} 里留下的墓碑表也叫这个名字。 */
@@ -84,10 +84,10 @@ export const CURRENT_SYSTEM_TABLE_NAMES: readonly string[] = Object.freeze([
 /** 旧名的密钥环单例表：裸 SQL 建在 `search_path` 的第一个 schema（`public`）里，不在系统 schema 下。 */
 export const LEGACY_KEYRING_TABLE = 'rxdb_db_keyring';
 
-/** 0.0.28 的事务 ID GUC：旧触发器函数体按这个名字读事务 ID。 */
+/** 0.0.29 及更早的事务 ID GUC：旧触发器函数体按这个名字读事务 ID。 */
 export const LEGACY_TRANSACTION_ID_SETTING = 'rxdb.transaction_id';
 
-/** 0.0.28 的恢复标记 IndexedDB 库名。崩溃留下的旧标记同样表示「上次恢复没做完」。 */
+/** 0.0.29 及更早的恢复标记 IndexedDB 库名。崩溃留下的旧标记同样表示「上次恢复没做完」。 */
 export const LEGACY_PGLITE_RESTORE_MARKER_DATABASE = 'rxdb-pglite-restore';
 
 /**
@@ -124,11 +124,11 @@ const LEGACY_PACKAGE_SCOPE = '@aiao/rxdb';
 const CURRENT_PACKAGE_SCOPE = '@aiao/rx';
 
 /**
- * 改名发生在系统 schema 10：墓碑表里写的就是这个号，旧客户端（只认到 7）读到它按版本拒绝。
+ * 改名发生在系统 schema 10：墓碑表里写的就是这个号，旧客户端（0.0.28 只认到 7、0.0.29 只认到 9）读到它按版本拒绝。
  *
  * @remarks
- * **冻结为 10，不跟 `RX_SYSTEM_SCHEMA_VERSION` 走。** 读墓碑的只有 0.0.28 那一代客户端，它们只需要一个比 7 大的号；
- * 而新客户端靠「旧名迁移表里有 ≥ 10 的旧前缀水位」认出墓碑——这个号是 0.0.28 那一代写不出来的。
+ * **冻结为 10，不跟 `RX_SYSTEM_SCHEMA_VERSION` 走。** 读墓碑的只有旧名那一代客户端（0.0.28、0.0.29），它们只需要一个比 9 大的号；
+ * 而新客户端靠「旧名迁移表里有 ≥ 10 的旧前缀水位」认出墓碑——这个号是旧名那一代写不出来的。
  * 跟着常量涨，未来版本升级的墓碑与本版留下的墓碑就成了两种形状。
  */
 export const LEGACY_TOMBSTONE_SYSTEM_SCHEMA_VERSION = 10;
@@ -309,7 +309,7 @@ export const upgradeLegacyMigrationNames = (names: readonly string[]): string[] 
  * @returns 是墓碑水位为 `true`
  *
  * @remarks
- * 0.0.28 那一代只写得出 ≤ 9 的旧前缀水位；看到 ≥ 10 就说明这张旧名迁移表是本模块的升级留下的，
+ * 旧名那一代（0.0.28、0.0.29）只写得出 ≤ 9 的旧前缀水位；看到 ≥ 10 就说明这张旧名迁移表是本模块的升级留下的，
  * 表里别的东西都是旧客户端被拒之前写下的残渣。
  */
 export const isLegacyTombstoneWatermark = (name: string): boolean => {

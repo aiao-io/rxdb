@@ -24,7 +24,7 @@ export const adapterQueryable = (adapter: AiaoRxAdapterPGlite): PGliteQueryable 
   query: <T>(sql: string, params?: unknown[]) => adapter.internalQuery<T>(sql, params)
 });
 
-/** 夹具能造的旧库版本：0.0.28 是 7；8、9 是开发分支上标过的号。 */
+/** 夹具能造的旧库版本：0.0.28 是 7，0.0.29 是 9；8 是开发分支上标过的号。 */
 export type LegacySystemSchemaVersion = 7 | 8 | 9;
 
 /** 降级要用到的、只能在连着现名库时拿到的东西。 */

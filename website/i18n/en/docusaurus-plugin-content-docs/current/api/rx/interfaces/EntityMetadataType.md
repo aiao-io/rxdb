@@ -261,7 +261,7 @@ PG 落成 `EXCLUDE USING gist`（`btree_gist` 由适配器加载），SQLite 落
   exclusions: [
     {
       name: 'occurrence_no_overlap',
-      equal: ['bomLineId'],
+      equal: ['lineId'],
       ranges: [
         { from: 'effectiveFrom', to: 'effectiveTo', bounds: '[)' },
         `{ from: 'unitFrom', to: 'unitTo', bounds: '[]' }`
@@ -269,7 +269,7 @@ PG 落成 `EXCLUDE USING gist`（`btree_gist` 由适配器加载），SQLite 落
     }
   ]
 })
-class BomLineOccurrence extends EntityBase {}
+class LineOccurrence extends EntityBase {}
 ```
 
 #### Overrides

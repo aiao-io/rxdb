@@ -1,14 +1,14 @@
 /**
- * @fileoverview 改名前（0.0.28 及更早）的应用数据目录布局升级成现名。
+ * @fileoverview 改名前（0.0.29 及更早）的应用数据目录布局升级成现名。
  *
  * @remarks
- * 0.0.28 把库、文件与 PGlite 数据根放在 `userData` 下的另一组目录名里（旧名只出现在本模块）。
+ * 0.0.29 及更早把库、文件与 PGlite 数据根放在 `userData` 下的另一组目录名里（旧名只出现在本模块）。
  * 新宿主按现名找不到它们，等于「库没了」——不报任何错，只是旧数据整个看不见。所以主进程在
  * 打开任何库之前先把它们改名过来。
  *
  * 本文件不 import `electron`：目录根作为参数传入，升级规则因此能在 vitest 里用真实文件系统驱动。
  *
- * 可删除条件：确认不再有用户从 0.0.28 及更早版本直接升级——即每一份装机都至少经过一次带本迁移的版本。
+ * 可删除条件：确认不再有用户从 0.0.29 及更早版本直接升级——即每一份装机都至少经过一次带本迁移的版本。
  * 删除时连同 `main.ts` 里唯一的调用点，以及 Tauri 宿主 `paths.rs` 里的同名迁移一起删。
  *
  * @module desktop-legacy-directories
@@ -21,7 +21,7 @@ import { DESKTOP_PGLITE_DIRECTORY } from './desktop-pglite-bridge.js';
 import { DESKTOP_DATABASE_DIRECTORY } from './desktop-sqlite-bridge.js';
 
 /**
- * 0.0.28 的目录名与现名一一对应。
+ * 0.0.29 及更早的目录名与现名一一对应。
  *
  * @remarks
  * 前两对与 Tauri 宿主的 `LEGACY_DIRECTORIES` 相同（两个宿主的布局必须一致，否则同一份备份换个宿主恢复就找不到文件）；

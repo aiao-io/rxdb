@@ -41,9 +41,9 @@ const SQLITE_OPEN_MAIN_JOURNAL = 0x00000800;
 const SQLITE_OPEN_SUPER_JOURNAL = 0x00004000;
 
 const VFS_MAX_PATHNAME = 512;
-/** 未显式传库目录时，库目录在宿主用户数据目录下的名字。0.0.28 的旧名见 `legacy-database-files.ts`。 */
+/** 未显式传库目录时，库目录在宿主用户数据目录下的名字。0.0.29 及更早的旧名见 `legacy-database-files.ts`。 */
 const DATABASE_DIRECTORY = 'rx-wa-sqlite';
-/** 库文件名前缀，后接 percent 编码的安全路径段。0.0.28 的旧前缀见 `legacy-database-files.ts`。 */
+/** 库文件名前缀，后接 percent 编码的安全路径段。0.0.29 及更早的旧前缀见 `legacy-database-files.ts`。 */
 const CANONICAL_FILENAME_PREFIX = 'rx-';
 const CANONICAL_FILENAME_PATTERN = /^(?:[a-zA-Z0-9._-]|%[0-9A-F]{2})*$/;
 const SAFE_FILENAME_CHARACTER_PATTERN = /^[a-zA-Z0-9._-]$/;
@@ -121,7 +121,7 @@ export interface MiniProgramFileVFSOptions {
    * 数据库文件目录。默认 `${host.userDataPath}/rx-wa-sqlite`。
    *
    * @remarks
-   * 改名前（0.0.28 及更早）在同一份配置下写下的库文件（旧目录名与旧前缀见 `legacy-database-files.ts`）
+   * 改名前（0.0.29 及更早）在同一份配置下写下的库文件（旧目录名与旧前缀见 `legacy-database-files.ts`）
    * 在打开前逐文件升级成现名；新旧两份同时存在时拒绝打开，不择一。
    */
   root?: string;
@@ -610,7 +610,7 @@ export function describeFileLayout(layout: MiniProgramFileLayout | undefined): s
   return layout === undefined || layout.kind === 'single' ? 'single' : `chunked:${layout.chunkBytes}`;
 }
 
-/** 库目录，以及 0.0.28 在同一份配置下会用的旧库目录（旧库升级从那里找文件）。 */
+/** 库目录，以及 0.0.29 及更早在同一份配置下会用的旧库目录（旧库升级从那里找文件）。 */
 interface DatabaseRoots {
   readonly root: string;
   readonly legacyRoot: string;
@@ -671,7 +671,7 @@ export function createMiniProgramFileVFS(
   let reserveHeld = false;
 
   mkdirRecursive(fileSystem, root);
-  // 0.0.28 的库文件在旧目录、旧前缀下：先逐文件搬成现名，下面的布局检查与 SQLite 看到的才是同一份库
+  // 0.0.29 及更早的库文件在旧目录、旧前缀下：先逐文件搬成现名，下面的布局检查与 SQLite 看到的才是同一份库
   upgradeLegacyDatabaseFiles(legacyUpgradeOperations(fileSystem), {
     root,
     legacyRoot,

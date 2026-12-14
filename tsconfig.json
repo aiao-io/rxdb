@@ -304,76 +304,13 @@
       "path": "./rx-admin-template/packages/collaboration"
     },
     {
-      "path": "./aiao-model-design/apps/agent"
-    },
-    {
-      "path": "./aiao-model-design/apps/api"
-    },
-    {
-      "path": "./aiao-model-design/apps/web"
-    },
-    {
-      "path": "./aiao-model-design/packages/model-ops"
-    },
-    {
-      "path": "./aiao-media/packages/domain"
-    },
-    {
-      "path": "./aiao-media/packages/api-contracts"
-    },
-    {
-      "path": "./aiao-media/apps/admin"
-    },
-    {
-      "path": "./aiao-media/apps/api"
-    },
-    {
-      "path": "./aiao-media/apps/desktop"
-    },
-    {
-      "path": "./aiao-media/apps/web"
-    },
-    {
-      "path": "./aiao-media/apps/web-e2e"
-    },
-    {
-      "path": "./apps/aiao-vscode"
-    },
-    {
-      "path": "./apps/aiao-vscode-e2e"
+      "path": "./rx-admin-template/apps/storefront"
     },
     {
       "path": "./apps/dev-rx-miniprogram"
     },
     {
       "path": "./website"
-    },
-    {
-      "path": "./aiao-desktop/apps/web"
-    },
-    {
-      "path": "./aiao-desktop/apps/gateway"
-    },
-    {
-      "path": "./packages/rx-plugin-bom"
-    },
-    {
-      "path": "./packages/rx-plugin-bom-angular"
-    },
-    {
-      "path": "./packages/rx-plugin-bom-react"
-    },
-    {
-      "path": "./packages/rx-plugin-bom-vue"
-    },
-    {
-      "path": "./apps/aiao-bom-e2e"
-    },
-    {
-      "path": "./apps/aiao-bom"
-    },
-    {
-      "path": "./modules/bom-workspace"
     }
   ]
 }

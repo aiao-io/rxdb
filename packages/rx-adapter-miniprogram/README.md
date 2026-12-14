@@ -216,7 +216,7 @@ async function createDatabase() {
 wasm 加载对应 `loadWaSqliteMiniProgramModule(options, host)`（`host` 必传，报错用它的 `wasmRuntimeName`）。
 所有宿主共享同一张单连接表，同一数据库文件的第二个连接一律拒绝。
 
-库文件默认放在 `${userDataPath}/rx-wa-sqlite`，文件名是 `rx-` 加 percent 编码的库名。0.0.28 及更早版本在同一份配置下
+库文件默认放在 `${userDataPath}/rx-wa-sqlite`，文件名是 `rx-` 加 percent 编码的库名。0.0.29 及更早版本在同一份配置下
 写的是改名前的 `rxdb-wa-sqlite` 目录与 `rxdb-` 前缀（显式传了 `databaseRoot` 时目录不变，只有前缀不同）：打开前按库名逐文件
 搬成现名——复制、读回逐字节比对、再删旧，整份库搬完之前立一个 `<库>.rx-upgrade` 标记，被打断后下次打开从中断处继续；
 改名前的 `.rxdb-reserve` 回滚余量不承载数据，直接删掉。新旧两份同时存在而没有升级标记时拒绝打开，不择一。

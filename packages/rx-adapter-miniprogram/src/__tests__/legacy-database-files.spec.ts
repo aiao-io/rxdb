@@ -1,5 +1,5 @@
 /**
- * 改名前（0.0.28 及更早）写下的库文件在打开前逐文件升级成现名。
+ * 改名前（0.0.29 及更早）写下的库文件在打开前逐文件升级成现名。
  *
  * 旧布局：默认库目录 `${userDataPath}/rxdb-wa-sqlite`、文件名前缀 `rxdb-`、回滚余量后缀 `.rxdb-reserve`；
  * 现名：`rx-wa-sqlite`、`rx-`、`.rx-reserve`。小程序文件系统契约里没有 `rename`，
@@ -19,10 +19,10 @@ import { createMiniProgramFileVFS } from '../wechat-file-vfs.js';
 import { QuotaFileSystem } from './quota-file-system.js';
 
 const USER_DATA = '/data';
-/** 0.0.28 的默认库目录（旧库形态，刻意保留旧名）。 */
+/** 0.0.29 及更早的默认库目录（旧库形态，刻意保留旧名）。 */
 const LEGACY_ROOT = `${USER_DATA}/rxdb-wa-sqlite`;
 const ROOT = `${USER_DATA}/rx-wa-sqlite`;
-/** 0.0.28 的库文件（旧库形态，刻意保留旧名）。 */
+/** 0.0.29 及更早的库文件（旧库形态，刻意保留旧名）。 */
 const LEGACY_DB = `${LEGACY_ROOT}/rxdb-todo.sqlite`;
 const DB = `${ROOT}/rx-todo.sqlite`;
 const MARKER = `${DB}.rx-upgrade`;
@@ -70,7 +70,7 @@ function bytes(...values: number[]): Uint8Array {
   return Uint8Array.from(values);
 }
 
-/** 摆一个 0.0.28 的旧库：旧目录存在，文件按旧名落在里面。 */
+/** 摆一个 0.0.29 及更早的旧库：旧目录存在，文件按旧名落在里面。 */
 function legacyFileSystem(files: Record<string, Uint8Array>, quotaBytes?: number): QuotaFileSystem {
   const fileSystem = new QuotaFileSystem(quotaBytes);
   fileSystem.directories.add(LEGACY_ROOT);
@@ -82,7 +82,7 @@ function snapshot(fileSystem: QuotaFileSystem): Record<string, number[]> {
   return Object.fromEntries([...fileSystem.files].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, [...v]]));
 }
 
-describe('0.0.28 库文件的逐文件升级', () => {
+describe('0.0.29 及更早库文件的逐文件升级', () => {
   it('单文件布局：主库与热 journal 一起从旧目录、旧前缀搬到现名，旧文件删掉', () => {
     const fileSystem = legacyFileSystem({
       [LEGACY_DB]: bytes(1, 2, 3, 4, 5),

@@ -94,7 +94,7 @@ dev 与打包产物一致：
 引擎按 WAL + `synchronous=NORMAL` 打开，因此运行期同目录下还会有 `-wal` 和 `-shm` 两个侧车文件；
 拷贝或备份必须连它们一起，或先正常关闭应用（会做 WAL checkpoint）。
 
-改名前（0.0.28 及更早）的版本把库、文件与 PGlite 数据根放在 `rxdb-data/`、`rxdb-files/`、`rxdb-pglite/`。
+改名前（0.0.29 及更早）的版本把库、文件与 PGlite 数据根放在 `rxdb-data/`、`rxdb-files/`、`rxdb-pglite/`。
 主进程在 ready 之后、建窗之前（也就是任何库被打开之前）把它们同级改名成现名；两代目录都有数据时弹出原因并以非零码退出，不择一。
 规则与 Tauri 宿主逐字相同，见 `src-electron/desktop-legacy-directories.ts`。
 

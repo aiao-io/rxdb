@@ -15,7 +15,6 @@ Defined in: [rx/src/repository/Repository.ts:99](https://github.com/aiao-io/rx/b
 
 ## Extended by
 
-- [`BomRepository`](/api/rx-plugin-bom/classes/BomRepository.md)
 - [`GraphRepository`](/api/rx-plugin-graph/classes/GraphRepository.md)
 - [`TreeRepository`](/api/rx-plugin-tree/classes/TreeRepository.md)
 

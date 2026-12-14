@@ -1,6 +1,6 @@
 # Renaming @aiao/rxdb packages to @aiao/rx
 
-Version `0.0.29` is the first release under the new names. Update the dependencies listed below when upgrading.
+Version `0.0.30` is the first release under the new names (`0.0.29` is the last release under the old ones). Update the dependencies listed below when upgrading.
 
 | Old package                                                | New package                                              |
 | ---------------------------------------------------------- | -------------------------------------------------------- |

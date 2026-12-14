@@ -1063,9 +1063,9 @@ REVOKE ALL ON FUNCTION public.rx_caller_can_edit(text, text, jsonb) FROM PUBLIC,
 
 ## 生产部署
 
-### 从改名前的服务端升级（0.0.29）
+### 从改名前的服务端升级（0.0.30）
 
-0.0.29 把参考 SQL 的表、函数、触发器、策略与 Realtime 频道从 `rxdb_*` 改成了 `rx_*`，服务端不留旧名别名。已部署 0.0.28 或改名之前参考 SQL 的库，先在一个事务里执行 `docker/sql/production/rx-rename-upgrade.sql`、`rx-sync-access-upgrade.sql`、新版 02、04、自己的覆盖（改成新名）与生产权限脚本，再升级客户端。改名脚本原地改名，数据、序列、远端身份、权限与 RLS 都不变，拉取游标照常有效；提交前核对整批完整，不完整整批回滚。已有的分区列 `rxdb_bucket` 不改名，新版 02 两个列名都认。连接时适配器先问 `rx_server_protocol()`，服务端还停在旧名时报带升级指引的 `SupabaseConfigError`。完整步骤见[迁移说明](../migration/persisted-identifiers.md)。
+0.0.30 把参考 SQL 的表、函数、触发器、策略与 Realtime 频道从 `rxdb_*` 改成了 `rx_*`，服务端不留旧名别名。已部署 0.0.29 及更早或改名之前参考 SQL 的库，先在一个事务里执行 `docker/sql/production/rx-rename-upgrade.sql`、`rx-sync-access-upgrade.sql`、新版 02、04、自己的覆盖（改成新名）与生产权限脚本，再升级客户端。改名脚本原地改名，数据、序列、远端身份、权限与 RLS 都不变，拉取游标照常有效；提交前核对整批完整，不完整整批回滚。已有的分区列 `rxdb_bucket` 不改名，新版 02 两个列名都认。连接时适配器先问 `rx_server_protocol()`，服务端还停在旧名时报带升级指引的 `SupabaseConfigError`。完整步骤见[迁移说明](../migration/persisted-identifiers.md)。
 
 ### 让日志 id 顺序等于提交顺序
 
@@ -1230,7 +1230,7 @@ ERROR: function rx_mutations does not exist
 
 确保已在 Supabase 数据库中创建所需的 RPC 函数（`rx_mutations`、`get_descendants` 等）。
 
-`connect()` 报 `SupabaseConfigError: The Supabase server still runs the 0.0.28 reference SQL …`：服务端还是改名前的 `rxdb_*` 对象（有 `rxdb_server_version()`、没有 `rx_server_protocol()`）。按[改名迁移说明](../migration/persisted-identifiers.md)执行 `rx-rename-upgrade.sql` 与新版 SQL，再重连。本地的行与待推变更都原样保留。
+`connect()` 报 `SupabaseConfigError: The Supabase server still runs the reference SQL of 0.0.29 or earlier …`：服务端还是改名前的 `rxdb_*` 对象（有 `rxdb_server_version()`、没有 `rx_server_protocol()`）。按[改名迁移说明](../migration/persisted-identifiers.md)执行 `rx-rename-upgrade.sql` 与新版 SQL，再重连。本地的行与待推变更都原样保留。
 
 新客户端连旧版 SQL 时，推送报 `Could not find the function public.rx_mutations(p_changes, p_deletes, p_skip_sync, p_updates, p_upserts)`：按[迁移说明](../migration/supabase-update-push.md)在同一事务中更新新版 02 与 04，再重试。
 

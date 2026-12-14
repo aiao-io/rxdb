@@ -1469,10 +1469,10 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   }
 
   /**
-   * 连接时核对服务端的参考 SQL 不是改名前的版本（0.0.29 落盘名改名）
+   * 连接时核对服务端的参考 SQL 不是改名前的版本（0.0.30 落盘名改名）
    *
    * @throws {SupabaseConfigError} 服务端没有 `rx_server_protocol()`、却还有改名前的 `rxdb_server_version()`：
-   *   参考 SQL 停在 0.0.28，日志同步的 RPC、表与频道全都对不上新名
+   *   参考 SQL 停在 0.0.29 及更早，日志同步的 RPC、表与频道全都对不上新名
    *
    * @remarks
    * 改名不留服务端兼容别名，服务端先于客户端升级；没有这道探针，新客户端连上旧服务端得到的是每个 RPC 的
@@ -1497,7 +1497,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     if (legacy === 'unreachable') return;
     if (legacy === 'present') {
       throw new SupabaseConfigError(
-        'The Supabase server still runs the 0.0.28 reference SQL: public.rx_server_protocol() is missing while the ' +
+        'The Supabase server still runs the reference SQL of 0.0.29 or earlier: public.rx_server_protocol() is missing while the ' +
           `legacy public.${LEGACY_SERVER_VERSION_RPC}() exists, so none of the renamed rx_* functions, tables and ` +
           'channels are there. Upgrade the server before this client: run docker/sql/production/rx-rename-upgrade.sql ' +
           'with the new 02/04 reference SQL and the production grants in one transaction, see ' +

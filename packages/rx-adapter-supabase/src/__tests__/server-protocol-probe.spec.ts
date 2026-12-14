@@ -1,9 +1,9 @@
 /**
- * @fileoverview 连接时的服务端协议探针（0.0.29 落盘名改名）—— 桩客户端，不连真栈
+ * @fileoverview 连接时的服务端协议探针（0.0.30 落盘名改名）—— 桩客户端，不连真栈
  *
  * @remarks
- * 0.0.29 把参考 SQL 的表、函数、频道从旧名 `rxdb_*` 改成了 `rx_*`，不留服务端兼容别名：服务端先升级，客户端后升级。
- * 新客户端连到还停在 0.0.28 参考 SQL 的服务端时，每个 RPC 都是 PostgREST 的 `PGRST202` 原文，看不出是服务端太旧。
+ * 0.0.30 把参考 SQL 的表、函数、频道从旧名 `rxdb_*` 改成了 `rx_*`，不留服务端兼容别名：服务端先升级，客户端后升级。
+ * 新客户端连到还停在 0.0.29 及更早参考 SQL 的服务端时，每个 RPC 都是 PostgREST 的 `PGRST202` 原文，看不出是服务端太旧。
  * `connect()` 因此先问 `rx_server_protocol()`：它不在、而改名前的 `rxdb_server_version()` 还在，就报带升级指引的
  * {@link SupabaseConfigError}；其余情形（新服务端、两个都不在、探针本身失败）照旧往下连。
  *
@@ -19,9 +19,9 @@ const SCOPE = 'https://project-a.supabase.co';
 const USER_A = '00000000-0000-4000-8000-0000000000a1';
 const LOCAL = { adapter: 'wa-sqlite' };
 const REMOTE = { adapter: 'supabase' };
-/** 改名前的参考 SQL 里与 `rx_server_version()` 对应的函数：服务端是否停在 0.0.28 就看它在不在 */
+/** 改名前的参考 SQL 里与 `rx_server_version()` 对应的函数：服务端是否停在 0.0.29 及更早就看它在不在 */
 const LEGACY_SERVER_VERSION = 'rxdb_server_version';
-const PROTOCOL = { protocol: 1, release: '0.0.29' };
+const PROTOCOL = { protocol: 1, release: '0.0.30' };
 
 @Entity({
   name: 'ProbeNote',
@@ -118,7 +118,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('connect() 先探服务端协议（0.0.29 落盘名改名）', () => {
+describe('connect() 先探服务端协议（0.0.30 落盘名改名）', () => {
   it('新名不在、改名前的 rxdb_server_version() 还在：报带升级指引的配置错误，不做 RLS 自检、不订阅', async () => {
     const fake = createFakeClient({ [LEGACY_SERVER_VERSION]: ok('PostgreSQL 17.4') });
     const adapter = createAdapter([ProbeNote], fake);
@@ -129,7 +129,7 @@ describe('connect() 先探服务端协议（0.0.29 落盘名改名）', () => {
     );
 
     expect(failure).toBeInstanceOf(SupabaseConfigError);
-    expect(String((failure as Error).message)).toContain('0.0.28');
+    expect(String((failure as Error).message)).toContain('0.0.29 or earlier');
     expect(String((failure as Error).message)).toContain('docker/sql/production/rx-rename-upgrade.sql');
     expect(String((failure as Error).message)).toContain('website/docs/migration/persisted-identifiers.md');
     expect(fake.requests).toEqual(['rpc:rx_server_protocol', `rpc:${LEGACY_SERVER_VERSION}`]);

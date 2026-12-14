@@ -1,6 +1,6 @@
 {
   "name": "@aiao/rx-adapter-electron",
-  "version": "0.0.28",
+  "version": "0.0.29",
   "description": "Desktop host adapter for local SQLite files in Electron and Tauri applications.",
   "homepage": "https://rx.aiao.io/docs/adapters",
   "bugs": {

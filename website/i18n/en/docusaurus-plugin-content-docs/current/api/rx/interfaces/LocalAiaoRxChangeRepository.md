@@ -1558,7 +1558,7 @@ upgradeLegacySystemNames(): Promise<void>;
 
 Defined in: [rx/src/rx-adapter.ts:606](https://github.com/aiao-io/rx/blob/da799daec8cebad164b93593b42ca9bf3e33f362/packages/rx/src/rx-adapter.ts#L606)
 
-把 `@aiao/rxdb` 时代（0.0.28 及更早）留下的旧名系统对象就地升级成现名。
+把 `@aiao/rxdb` 时代（0.0.29 及更早）留下的旧名系统对象就地升级成现名。
 
 #### Returns
 
@@ -1576,7 +1576,7 @@ Defined in: [rx/src/rx-adapter.ts:606](https://github.com/aiao-io/rx/blob/da799d
   新旧名都在且都非空抛错，不择一。
 - **原子**：改名、重建触发器与迁移表行名改写在同一个事务里，要么全做要么一行不动；
   系统 schema 水位由随后的 [AiaoRxAdapterLocalBase.migrateSystemSchema](/api/rx/classes/AiaoRxAdapterLocalBase.md#migratesystemschema) 写。
-- 升级后给 0.0.28 的客户端留一张旧名的迁移表（只含水位行），让它按版本号拒绝打开，而不是把库当成新库。
+- 升级后给 0.0.28、0.0.29 的客户端留一张旧名的迁移表（只含水位行），让它按版本号拒绝打开，而不是把库当成新库。
 
 默认实现是 no-op：不持久化系统表的适配器不需要它。
 

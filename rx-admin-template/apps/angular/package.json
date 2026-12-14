@@ -17,6 +17,7 @@
     "@aiao/rx-plugin-history": "workspace:*",
     "@aiao/rx-plugin-search": "workspace:*",
     "@aiao/rx-plugin-search-angular": "workspace:*",
+    "@aiao/rx-plugin-sync": "workspace:*",
     "@aiao/rx-test": "workspace:*",
     "@angular/cdk": "22.3.3",
     "@angular/common": "22.3.3",

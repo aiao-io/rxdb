@@ -1,9 +1,9 @@
 -- ============================================
--- AiaoRX 服务端改名升级：rxdb_* → rx_*（0.0.29）
+-- AiaoRX 服务端改名升级：rxdb_* → rx_*（0.0.30）
 -- ============================================
 -- 用途:
---   0.0.29 把参考 SQL 的表、序列、索引、约束、触发器、策略、函数、事务级 GUC 与 Realtime 频道从 rxdb 改成了 rx
---   （对照表见 website/docs/migration/persisted-identifiers.md）。已部署 0.0.28 参考 SQL、或改名之前的 main 版参考 SQL
+--   0.0.30 把参考 SQL 的表、序列、索引、约束、触发器、策略、函数、事务级 GUC 与 Realtime 频道从 rxdb 改成了 rx
+--   （对照表见 website/docs/migration/persisted-identifiers.md）。已部署 0.0.29 及更早的参考 SQL、或改名之前的 main 版参考 SQL
 --   的库，用本脚本把旧名对象原地改名。ALTER … RENAME 保留 OID：数据、序列当前值、ACL、属主、RLS（含 FORCE）、
 --   publication 成员、策略与触发器对函数的引用都不变。服务端不留旧名兼容别名：先升级服务端，再升级客户端。
 --
@@ -52,7 +52,7 @@
 --
 -- 回归: scripts/supabase-rename-upgrade.spec.mjs（PGlite 上造旧名库真跑本脚本与整批升级）；
 --       rx-adapter-supabase 的 SQL 回归 rename-upgrade（Supabase 真栈）。
--- 产品库: aiao-media 的 030-rx-rename-upgrade.sql 内含本文件 >>> 与 <<< 之间的整段，两处逐字节相同（aiao-media 的打包测试断言）。
+-- 产品库: aiao-media 仓库（github.com/aiao-io/aiao-media，已迁出本仓）的 030-rx-rename-upgrade.sql 内含本文件 >>> 与 <<< 之间的整段，两处逐字节相同（aiao-media 的打包测试断言）。
 -- ============================================
 
 -- >>> rx-rename-upgrade segment
@@ -417,9 +417,9 @@ NOTIFY pgrst, 'reload schema';
 -- ============================================
 -- 回退（不提供脚本，要点如下）
 -- ============================================
--- 整批执行失败时自动回滚，库停在旧名状态，不需要回退。已提交之后要回到 0.0.28：
---   1. 先把客户端回退到 0.0.28 的构建（新客户端只认 rx_*，旧客户端只认 rxdb_*，两边必须同时回退）；
+-- 整批执行失败时自动回滚，库停在旧名状态，不需要回退。已提交之后要回到 0.0.29：
+--   1. 先把客户端回退到 0.0.29 的构建（新客户端只认 rx_*，旧客户端只认 rxdb_*，两边必须同时回退）；
 --   2. 对称改名：同样的对象清单（6 表及其约束、索引、序列，rx_* / update_rx_* 触发器，rx_* 策略，public.rx_* 函数）
---      按 rx_ → rxdb_ 逐个 ALTER … RENAME，之后重放 0.0.28 版的 02、04 与生产权限脚本（git show v0.0.28:docker/sql/…）；
+--      按 rx_ → rxdb_ 逐个 ALTER … RENAME，之后重放 0.0.29 版的 02、04 与生产权限脚本（git show v0.0.29:docker/sql/…，该 tag 上是旧文件名）；
 --   3. 新版独有的对象（rx_server_protocol() 等）留着无害，也可以 DROP；业务表上的 rxdb_bucket 列本来就没动；
 --   4. 改名后新客户端写进日志的行是同一种格式（变更编码没变），旧客户端照常拉取。

@@ -191,7 +191,7 @@ describe('assertAiaoRxBackupCompatible', () => {
 });
 
 /**
- * `@aiao/rxdb` 0.0.28 及更早写的归档：格式标识 `rxdb-backup`、版本段键 `rxdb`。
+ * `@aiao/rxdb` 0.0.29 及更早写的归档：格式标识 `rxdb-backup`、版本段键 `rxdb`。
  * 下面的旧值是**模拟旧归档的输入**，不是遗留的旧名——别随改名一起替换掉。
  */
 describe('旧归档（rxdb-backup / rxdb 键）', () => {

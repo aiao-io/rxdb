@@ -1,8 +1,26 @@
 ## Unreleased
 
+这是改名发布，计划以 `0.0.30` 发出：包名、公开 API 与落盘 / 跨进程标识符一起从 `rxdb` 改为 `rx`，系统 schema 从 9 升到 10。`0.0.29` 是沿用旧名的最后一版，也是这次迁移的桥接版本。
+
 ### ⚠️ Breaking Changes
 
-- **包改名:** `0.0.29` 将 `@aiao/rxdb` 与对应的 `@aiao/rxdb-*` 发布包迁到 `@aiao/rx` 前缀。按[包改名迁移指南](https://rx.aiao.io/docs/migration/package-rename)更新依赖、导入与子路径。连接同一数据库的客户端需一并升级到支持系统 schema 9 的版本。
+- **包改名:** `@aiao/rxdb` 与对应的 `@aiao/rxdb-*` 发布包迁到 `@aiao/rx` 前缀（`@aiao/rx`、`@aiao/rx-{angular,react,vue}`、`@aiao/rx-adapter-*`、`@aiao/rx-plugin-*`、`@aiao/rx-{model,admin,i18n}*`、`@aiao/rx-{client-generator,devtools,taro,test}`），按[包改名迁移指南](https://rx.aiao.io/docs/migration/package-rename)更新依赖、导入与子路径。仓库内私有项目同步改名：Admin 模板 `@aiao/rx-admin-template-*`、DevTools 扩展 `rx-devtools-extension`、模块 `@modules/rx-devtools-panel`。文档站迁到 `rx.aiao.io`（旧域名 301），仓库迁到 `aiao-io/rx`。
+- **rx（公开标识符）:** 公开 API 的类名、函数名、类型名与导出名里的 `RxDB` 改为 `AiaoRx`（小驼峰 `aiaoRx`），如 `RxDB` → `AiaoRx`、`provideRxDB` → `provideAiaoRx`、`useRxDB` → `useAiaoRx`、`RxDBAdapterPGlite` → `AiaoRxAdapterPGlite`、`rxDBPluginSync` → `aiaoRxPluginSync`、`RxDBUniqueViolationError` → `AiaoRxUniqueViolationError`；实例属性 `rxdb` 改为 `rx`（如 `adapter.rx`），全大写常量 `RXDB_*` 改为 `RX_*`，`handle_rxdb_change` 改为 `handle_rx_change`，Angular 选择器、`data-testid` 与 CSS 类的 `rxdb` 前缀改为 `rx`。签名与行为不变。→ [package-rename「公开标识符改名」](https://rx.aiao.io/docs/migration/package-rename)
+- **rx / rx-adapter-\*（落盘标识符）:** 系统表结构从 9 升到 10：系统表与物理名（`rxdb_*` → `rx_*`，SQLite `rxdb$rxdb_*` → `rx$rx_*`，PGlite schema `rxdb` → `rx`）、系统实体名（`'RxDBChange'` → `'AiaoRxChange'` 等）、迁移表行名前缀（`__rxdb_system_schema__:` → `__rx_system_schema__:` 等）、密钥环表、恢复标记、桌面数据目录与临时文件后缀（`rxdb-data` → `rx-data`、`.rxdb-tmp` → `.rx-tmp` 等）、Tauri 命令 `rxdb_desktop_request` 一并改名。本地库在新版本第一次 `connect()` 时按目录探测自动升级（停在 7、8、9 的库同一条路径，单事务、失败整体回滚），桌面宿主在打开库之前改目录名，新旧并存时拒绝启动、交人工核对。升级会在旧名迁移表里留一张只含 `__rxdb_system_schema__:10` 的墓碑：**0.0.29（系统 schema 9）及更早的客户端打开升级后的库会被拒绝**（`UnsupportedRxDBSystemVersionError`），同一个库的所有客户端须一起升级，没有降级路径。Tauri 的 `DesktopHost::new` 改为返回 `Result`。变更行前缀 `__rxdb_change_id__:`、值信封键 `$rxdbChangeValue`、哈希域 `rxdb.commit.*` / `rxdb.working-tree.*`、多对多连接行 id 前缀 `rxdb-junction:v1:`、备份魔数 `RXDBBAK` 刻意不改。→ [persisted-identifiers](https://rx.aiao.io/docs/migration/persisted-identifiers)
+- **rx（备份）:** 新备份写 `format: 'rx-backup'` 与版本段键 `rx`，0.0.29 及更早的客户端读不了；旧归档（`rxdb-backup` / `rxdb`，系统 schema 7 起）照常能恢复，恢复后首次打开自动升级。要保留回退到 0.0.29 的退路，升级前先用旧版本导出一份。→ [persisted-identifiers](https://rx.aiao.io/docs/migration/persisted-identifiers)
+- **rx-adapter-supabase:** 参考 SQL 的表、函数、触发器、策略、事务级设置与 Realtime 频道从 `rxdb_*` / `rxdb.*` / `rxdb:changes` 改为 `rx_*` / `rx.*` / `rx:changes`，`docker/sql` 文件名随之改为 `01-rx-system-tables.sql`、`production/rx-change-grants.sql` 等。服务端不留旧名别名，须**先于客户端**执行 `docker/sql/production/rx-rename-upgrade.sql`，再按迁移页顺序重放新版 02、04 与生产权限脚本。新客户端 `connect()` 先探 `rx_server_protocol()`（返回 `{ protocol: 1, release: '0.0.30' }`），服务端仍是 0.0.29 或更早的参考 SQL 时抛带升级指引的 `SupabaseConfigError`；旧客户端连到改过名的服务端会同步停住，升级客户端即可恢复。存量用户表上的分区列 `rxdb_bucket` 不改名、继续识别。→ [persisted-identifiers](https://rx.aiao.io/docs/migration/persisted-identifiers)
+
+## 0.0.29 (2026-12-14)
+
+### 迁移发布（系统 schema 7 → 9）
+
+- 这是 `v0.0.28` 之后的第一次迁移发布：系统表结构从 7 升到 9（8：`RxDBChange.tableSetSuffix`；9：`RxDBSync.remoteBackendId`），change codec 仍为 1。新客户端打开旧库时自动升级；**升级后的库，0.0.28 及更早的客户端会拒绝打开**（`UnsupportedRxDBSystemVersionError`）。
+- 旧 bundle 策略为 `force-update`，最低版本 `0.0.29`：同一份数据库的所有客户端（含 Web 应用的旧缓存 bundle、桌面安装版）须一起升级到 0.0.29。
+- 0.0.28 留下的进行中恢复会话须在升级前用旧版本 `discard()` 掉（见下方 `rx-plugin-working-tree` 条目与 [working-tree-discard-restore](https://rxdb.aiao.io/docs/migration/working-tree-discard-restore)）。
+- 首次发布到 npm：`@aiao/orbit`、`@aiao/rx-admin`（含 `-angular` / `-react` / `-vue`）、`@aiao/rx-i18n`（含三端）、`@aiao/rx-plugin-board`（含三端）、`@aiao/rxdb-plugin-bom`（含三端；之后随 BOM 迁到 aiao-io 下的独立仓库，不随本仓改名）、`@aiao/rx-plugin-p2p`。
+
+### ⚠️ Breaking Changes
+
 - **rx-plugin-working-tree:** `discard()` 连业务表一起退回 HEAD：新建的行删掉、改过的改回、删掉的插回（此前只清工作树条目，业务表停在丢弃前的值）。`restore()` 把业务表写成所选提交的数据，写进工作树的条目改为 HEAD → 目标的差异（此前抄的是目标提交自己的变更单元，业务表不动）；完整差异为空（改过又改回、新建又删掉）时是 no-op，`target.entities` 改为筛要恢复回去的行，兼容性预检只看重放路径、不再检查目标节点自己。回写与条目、revision 在同一个事务里，进变更日志（撤销栈多一步，会被同步推送），不被捕获成工作树单元；条目指向本客户端未注册的实体时 `discard()` 抛 `UnknownWorkingTreePatchEntityError`、一个字节都不写。门面与三端 `useWorkingTree()` 的签名、返回值不变，`rx-plugin-replay` 的 `restoreToCommit()` 转调 `restore()`、同样换成新语义；命令体 `discardWorkingTree(executor, options)` 改为 `discardWorkingTree(executor, context, options)`，与 `restoreWorkingTree()` 同形。0.0.28 留下的进行中恢复会话要在升级前用旧版本 `discard()` 掉。→ [working-tree-discard-restore](https://rxdb.aiao.io/docs/migration/working-tree-discard-restore)（US-320）
 - **rx:** `TrustedWriteIntent` 新增 `working_tree_projection`，`TRUSTED_CALLSITE_REGISTRY` 由 14 行增至 16 行（#15 `discard-command.ts · rewriteProjectionToHead`、#16 `restore-command.ts · rewriteProjectionToTarget`，都是执行器上触发器开着的 `mergeChanges`、入口为投影重写）。对 `TrustedWriteIntent` 做穷尽 `switch` 的代码要补一支（US-320）
 - **rx:** `TrustedWriteIntent` 新增 `remote_commit_import`，`TRUSTED_CALLSITE_REGISTRY` 由 16 行增至 17 行（#17 `import-command.ts · applyImportedCommit`，执行器上触发器开着的 `mergeChanges`、入口为投影重写）。对 `TrustedWriteIntent` 做穷尽 `switch` 的代码要补一支（US-319）

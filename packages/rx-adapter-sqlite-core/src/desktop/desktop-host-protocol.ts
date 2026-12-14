@@ -78,7 +78,7 @@ export const DESKTOP_HOST_MAX_FILE_CHUNK_BYTES = 4 * 1024 * 1024;
 export const DESKTOP_HOST_TEMPORARY_SUFFIX = '.rx-tmp';
 
 /**
- * 改名前（0.0.28 及更早）的宿主写下的临时产物后缀。
+ * 改名前（0.0.29 及更早）的宿主写下的临时产物后缀。
  *
  * @remarks
  * 只用于**识别**：上一代宿主崩溃留下的临时文件带着它，随存储目录升级搬进新的存储根，
@@ -86,7 +86,7 @@ export const DESKTOP_HOST_TEMPORARY_SUFFIX = '.rx-tmp';
  * 必须同样认得，否则它们在用户的备份域里永远是孤儿。新写入只用 {@link DESKTOP_HOST_TEMPORARY_SUFFIX}。
  * 不导出：它不是协议的一部分，只是协议上一代的遗留物。
  *
- * 可删除条件：确认不再有用户从 0.0.28 及更早版本直接升级（与两个宿主的旧目录名同一时机）。
+ * 可删除条件：确认不再有用户从 0.0.29 及更早版本直接升级（与两个宿主的旧目录名同一时机）。
  */
 const LEGACY_DESKTOP_HOST_TEMPORARY_SUFFIX = '.rxdb-tmp';
 

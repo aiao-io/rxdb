@@ -93,7 +93,7 @@ INVEST 检查清单:
 ### 当前存储与分支合同
 
 - 系统 schema 8；已发布基线为 schema 7，下一次发布必须完成 7 → 8 的真实迁移门禁，见
-  [release-plan](../../release-plan.md#下一次发布迁移发布schema-710)。故事代码交付不代替发布验收。
+  [release-plan](../../release-plan.md#迁移发布的关闭条件)。故事代码交付不代替发布验收。
   **待平台负责人改正**：源码常量 `RX_SYSTEM_SCHEMA_VERSION`（`packages/rx/src/system/migration.ts`）已是 9（9 号水位给 `AiaoRxSync` 补 `remoteBackendId`），
   本条与实现文件里的「系统 schema 8」与它不一致；登记与改正范围见 [release-plan「开项：系统 schema 版本号与源码常量不一致」](../../release-plan.md#开项系统-schema-版本号与源码常量不一致)。
 - 库内影子表是选定方案，分库方案的否决理由见 [存储方案](US-314-storage-options.md)。主表集保留旧物理名；
@@ -138,7 +138,8 @@ INVEST 检查清单:
 
 复验方式：下方实现文件中的检出位一致性套件、表集隔离/重建、共享连接、草稿、搜索与三端管理用例；不以一次执行数字作为当前通过证明。
 A/B/C 的代码交付事实不作为新场景的准入豁免；现有授权只覆盖阶段 B 的表集与持有键底座，
-后台持续写入等产品场景仍须按 epic-006 的准入条件独立评审，不从底座实现推导产品授权。Admin 并行编辑多个分支的场景（ADMIN-US-260）的评审状态见
+后台持续写入等产品场景仍须按 epic-006 的准入条件独立评审，不从底座实现推导产品授权。Admin 并行编辑多个分支的场景（ADMIN-US-260）已撤回并归档、评审不再发起
+（[Admin D-38](../../../rx-admin-template/requirements/decisions.md#d-38撤回受阻的五条故事并归档)），见
 [epic-006「Admin 场景的准入评审」](../../epics/epic-006-working-tree-commits.md#admin-场景的准入评审)。
 
 ## 实现文件

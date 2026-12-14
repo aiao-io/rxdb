@@ -1,6 +1,6 @@
 {
   "name": "@aiao/rx-plugin-replay",
-  "version": "0.0.28",
+  "version": "0.0.29",
   "description": "Opt-in rrweb session recording and replay for AiaoRX, with working-tree commit markers and restore-to-commit.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {

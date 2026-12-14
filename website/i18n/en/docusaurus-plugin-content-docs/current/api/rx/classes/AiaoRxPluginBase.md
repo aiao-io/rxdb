@@ -6,7 +6,6 @@ AiaoRx 插件基类
 
 ## Extended by
 
-- [`AiaoRxPluginBom`](/api/rx-plugin-bom/classes/AiaoRxPluginBom.md)
 - [`AiaoRxPluginP2PFiles`](/api/rx-plugin-p2p/classes/AiaoRxPluginP2PFiles.md)
 - [`AiaoRxPluginGraph`](/api/rx-plugin-graph/classes/AiaoRxPluginGraph.md)
 - [`AiaoRxPluginStorage`](/api/rx-plugin-storage/classes/AiaoRxPluginStorage.md)

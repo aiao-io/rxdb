@@ -2,7 +2,7 @@
  * @fileoverview `@aiao/rxdb` 时代落盘的旧名，以及旧名与现名之间的换算（`rxdb` → `rx` 改名，系统 schema 10）。
  *
  * @remarks
- * 用旧名落盘的库有三种来源：npm 上的 0.0.28（系统 schema 7），以及开发分支上已经标成 8 / 9 的库。它们在新代码
+ * 用旧名落盘的库有三种来源：npm 上的 0.0.28（系统 schema 7）与 0.0.29（系统 schema 9），以及开发分支上已经标成 8 的库。它们在新代码
  * 第一次 `connect()` 时被就地改成现名（执行步骤在 `legacy-system-upgrade.ts`），升级按目录探测、不看版本号。
  *
  * **旧名只许出现在本文件。** `scripts/audit/legacy-names.mjs` 的账本把本文件登记为迁移模块，别处再写旧名会被拦下；
@@ -82,7 +82,7 @@ export const LEGACY_SYSTEM_TABLES: readonly string[] = [
 /** 加密适配器的密钥环单例表旧名（裸表名，没有命名空间前缀）。 */
 export const LEGACY_KEYRING_TABLE = 'rxdb_db_keyring';
 
-/** 恢复进行中标记表的旧名：0.0.28 恢复到一半崩溃留下的就是它。 */
+/** 恢复进行中标记表的旧名：0.0.29 及更早恢复到一半崩溃留下的就是它。 */
 export const LEGACY_RESTORE_MARKER_TABLE = 'rxdb$restore_in_progress';
 
 /**
@@ -368,8 +368,8 @@ export const legacyChangeCodecWatermark = (version: number): string =>
  * @returns 两个行名
  *
  * @remarks
- * 0.0.28 的客户端重开升级过的库，按旧名问「迁移表在不在」得到「在」，读到这两行，在 `migrateSystemSchema()`
- * 里按版本号拒绝打开（`stored=10, supported=7`），与它今天遇到更高版本的库是同一条路径，业务数据一行不动。
+ * 0.0.28、0.0.29 的客户端重开升级过的库，按旧名问「迁移表在不在」得到「在」，读到这两行，在 `migrateSystemSchema()`
+ * 里按版本号拒绝打开（`stored=10, supported=7` 或 `supported=9`），与它今天遇到更高版本的库是同一条路径，业务数据一行不动。
  * 不留这张表，它会把库当成新库去建表，报的是「表已存在」，而且不保证不改库。
  */
 export const legacyTombstoneRowNames = (): readonly string[] => [

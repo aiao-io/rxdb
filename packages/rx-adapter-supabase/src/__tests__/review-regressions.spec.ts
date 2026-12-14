@@ -1442,7 +1442,7 @@ describe('supabase review regressions', () => {
     const rpc = vi
       .fn()
       // 第一次连接先问服务端协议：新服务端答出之后不再问
-      .mockResolvedValueOnce({ data: { protocol: 1, release: '0.0.29' }, error: null })
+      .mockResolvedValueOnce({ data: { protocol: 1, release: '0.0.30' }, error: null })
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockResolvedValueOnce({
         data: [{ schema: 'public', table: 'todo', exists: true, rlsEnabled: true, rlsForced: false }],

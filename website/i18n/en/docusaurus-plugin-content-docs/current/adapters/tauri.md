@@ -17,7 +17,7 @@ The host crate lives in [`rust/`](https://github.com/aiao-io/rx/tree/main/packag
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-aiao-rx-tauri = { git = "https://github.com/aiao-io/rx", tag = "v0.0.28" }
+aiao-rx-tauri = { git = "https://github.com/aiao-io/rx", tag = "v0.0.29" }
 ```
 
 See [`rust/README.md`](https://github.com/aiao-io/rx/blob/main/packages/rx-adapter-tauri/rust/README.md) for the limitations and plans.

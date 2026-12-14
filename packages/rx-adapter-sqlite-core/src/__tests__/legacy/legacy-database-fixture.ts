@@ -1,5 +1,5 @@
 /**
- * 「降级成旧库」测试夹具：把新代码建好的库改写成 `rx` 改名之前（0.0.28 / 开发分支 8、9）的形状。
+ * 「降级成旧库」测试夹具：把新代码建好的库改写成 `rx` 改名之前（0.0.28 的 7、0.0.29 的 9 / 开发分支 8）的形状。
  *
  * @remarks
  * 两种产物：
@@ -73,7 +73,7 @@ export interface DatabaseSnapshot {
 
 /** 降级的选项。 */
 export interface LegacyReplayOptions {
-  /** 旧库停在的系统 schema 版本：0.0.28 是 7，开发分支上还有 8、9。 */
+  /** 旧库停在的系统 schema 版本：0.0.28 是 7，0.0.29 是 9，开发分支上还有 8。 */
   readonly systemSchemaVersion: number;
   /** 重放完之后在同一个事务里追加执行的旧库专有语句（例如按旧函数名调用 bigram 的 FTS 触发器、注入故障的触发器）。 */
   readonly extraSql?: readonly string[];

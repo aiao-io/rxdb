@@ -1,8 +1,8 @@
 /**
- * @fileoverview 改名前（0.0.28 及更早）写下的库目录、库文件名与回滚余量名，以及把它们逐文件升级成现名的迁移。
+ * @fileoverview 改名前（0.0.29 及更早）写下的库目录、库文件名与回滚余量名，以及把它们逐文件升级成现名的迁移。
  *
  * @remarks
- * 0.0.28 的默认库目录是 `${userDataPath}/rxdb-wa-sqlite`，库文件名前缀是 `rxdb-`，回滚余量后缀是 `.rxdb-reserve`；
+ * 0.0.29 及更早的默认库目录是 `${userDataPath}/rxdb-wa-sqlite`，库文件名前缀是 `rxdb-`，回滚余量后缀是 `.rxdb-reserve`；
  * 现名分别是 `rx-wa-sqlite`、`rx-`、`.rx-reserve`（见 `wechat-file-vfs.ts`）。旧名**只**出现在本模块，
  * 本模块也不从包入口导出：它是一段一次性的迁移，不是 API。
  *
@@ -12,18 +12,18 @@
  *   旧名已经删掉的文件，现名在删旧之前就读回比对过，是完整的。
  * - 没有标记：现名不是本迁移写的（比如退回旧版本后旧客户端又建了一份），拒绝择一，交人工。
  *
- * 可删除条件：确认不再有用户从 0.0.28 及更早版本直接升级到当前版本之后，连同 `wechat-file-vfs.ts`
+ * 可删除条件：确认不再有用户从 0.0.29 及更早版本直接升级到当前版本之后，连同 `wechat-file-vfs.ts`
  * 里唯一的调用点一起删掉。
  */
 import { errorMessage } from './error-message.js';
 
-/** 0.0.28 的默认库目录名，接在宿主用户数据目录后面。 */
+/** 0.0.29 及更早的默认库目录名，接在宿主用户数据目录后面。 */
 const LEGACY_DATABASE_DIRECTORY = 'rxdb-wa-sqlite';
 
-/** 0.0.28 的库文件名前缀；编码段与现名相同，只有前缀不同。 */
+/** 0.0.29 及更早的库文件名前缀；编码段与现名相同，只有前缀不同。 */
 const LEGACY_FILENAME_PREFIX = 'rxdb-';
 
-/** 0.0.28 的回滚余量后缀，接在主库路径后面。余量是一块全零的占位，不承载数据，升级时直接删掉。 */
+/** 0.0.29 及更早的回滚余量后缀，接在主库路径后面。余量是一块全零的占位，不承载数据，升级时直接删掉。 */
 const LEGACY_RESERVE_SUFFIX = '.rxdb-reserve';
 
 /**
@@ -58,7 +58,7 @@ export interface LegacyDatabaseFileOperations {
 export interface LegacyDatabaseLocation {
   /** 现名库目录。 */
   readonly root: string;
-  /** 0.0.28 的库目录：调用方显式传了库目录时与 {@link root} 相同，否则由 {@link legacyDefaultDatabaseRoot} 求出。 */
+  /** 0.0.29 及更早的库目录：调用方显式传了库目录时与 {@link root} 相同，否则由 {@link legacyDefaultDatabaseRoot} 求出。 */
   readonly legacyRoot: string;
   /** 现名主库路径：`${root}/rx-<编码名>`。 */
   readonly databasePath: string;
@@ -73,7 +73,7 @@ interface FileMove {
 }
 
 /**
- * 未显式传库目录时，0.0.28 用的默认库目录。
+ * 未显式传库目录时，0.0.29 及更早用的默认库目录。
  *
  * @param userDataPath - 宿主用户数据目录
  * @returns `${userDataPath}/rxdb-wa-sqlite`
@@ -134,12 +134,12 @@ function moveFile(operations: LegacyDatabaseFileOperations, move: FileMove): voi
     if (!sameBytes(operations.read(move.to), data)) throw new Error('读回不一致');
     operations.remove(move.from);
   } catch (error) {
-    throw new Error(`升级 0.0.28 库文件 ${move.from} → ${move.to} 失败: ${errorMessage(error)}`, { cause: error });
+    throw new Error(`升级改名前的库文件 ${move.from} → ${move.to} 失败: ${errorMessage(error)}`, { cause: error });
   }
 }
 
 /**
- * 在打开库之前，把 0.0.28 写下的这份库的文件逐个升级成现名。
+ * 在打开库之前，把 0.0.29 及更早写下的这份库的文件逐个升级成现名。
  *
  * @param operations - 宿主文件系统上的同步文件操作
  * @param location - 这份库新旧两代的位置

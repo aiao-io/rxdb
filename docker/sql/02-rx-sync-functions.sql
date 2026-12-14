@@ -87,7 +87,7 @@ DECLARE
     v_capture_key text;
     v_change_id integer;
 BEGIN
-    -- 分区列：新登记的表叫 rx_bucket；0.0.29 改名之前建的分区表上叫 rxdb_bucket。后者是用户表上的生成列，
+    -- 分区列：新登记的表叫 rx_bucket；0.0.30 改名之前建的分区表上叫 rxdb_bucket。后者是用户表上的生成列，
     -- 被 RLS、视图与日志快照引用，改名升级不动它，两个名字永久都认。同一张表两列并存时拒绝写入，不择一
     SELECT pg_catalog.array_agg(attname::text)
     INTO v_bucket_columns
@@ -1095,7 +1095,7 @@ BEGIN
         v_entity_name := p_entity_name;
     END IF;
 
-    -- 分区列：新表用 rx_bucket；0.0.29 改名之前建的分区表上是 rxdb_bucket（用户表上的生成列，被 RLS、视图与
+    -- 分区列：新表用 rx_bucket；0.0.30 改名之前建的分区表上是 rxdb_bucket（用户表上的生成列，被 RLS、视图与
     -- 日志快照引用，不随改名改）。两个名字都认，登记表记下实际列名，触发器与按区拉取都按它读；两列并存时拒绝
     SELECT pg_catalog.array_agg(column_name::text)
     INTO v_bucket_columns
