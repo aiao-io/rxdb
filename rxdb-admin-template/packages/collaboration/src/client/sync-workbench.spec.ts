@@ -4065,6 +4065,29 @@ describe('联网提示（ADMIN-US-252）', () => {
     expect(workbench.reconnect?.pushable).toBe(2);
   });
 
+  it('关闭之后，同一次离线到在线里迟到完成的重连不把提示重新打开；下一次离线到在线照常再出（AC#3、AC#9）', async () => {
+    const { workbench, controller, events } = await offlineOnLocal(['a', 'b']);
+    await goOnline(controller, events);
+    expect(workbench.reconnect?.pushable).toBe(2);
+    // 断网事件触发的那次重连迟迟不回；联网事件的重连先由云端确认、出提示
+    let settle!: () => void;
+    controller.reconnect.mockImplementationOnce(
+      () => new Promise<undefined>(resolve => (settle = () => resolve(undefined)))
+    );
+    await goOffline(controller, events);
+    await goOnline(controller, events);
+    expect(workbench.reconnect?.pushable).toBe(2);
+    workbench.dismissReconnect();
+    expect(workbench.reconnect).toBeNull();
+    // 迟到的那次重连这才回来：仍是同一次离线到在线，已关闭的提示不再出
+    settle();
+    await flush();
+    expect(workbench.reconnect).toBeNull();
+    await goOffline(controller, events);
+    await goOnline(controller, events);
+    expect(workbench.reconnect?.pushable).toBe(2);
+  });
+
   it('第一条提示没关闭就断网，恢复联网后授权快照里已没有编辑权：没关闭的旧提示不回来，推送按没有编辑权停用（AC#6、AC#9）', async () => {
     const { workbench, controller, events } = await offlineOnLocal(['a', 'b']);
     await goOnline(controller, events);

@@ -19,7 +19,7 @@
       "dependsOn": ["^build", "^typecheck"],
       "inputs": ["default", "^production"],
       "options": {
-        "command": "tsc --project modules/bom-workspace/tsconfig.spec.json --noEmit"
+        "command": "tsc --build modules/bom-workspace/tsconfig.spec.json --pretty false"
       }
     }
   }

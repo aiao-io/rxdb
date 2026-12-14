@@ -1841,7 +1841,8 @@ export class SyncWorkbench {
 
   /**
    * 出联网提示（ADMIN-US-252）：当前分支有未推送的修改、推送按功能权限表可用（失去编辑权时不出，AC#6）。这个工作台的提示还开着
-   * （没关闭过）时不另出一条，沿用它。
+   * （没关闭过）时不另出一条，沿用它；这一次离线到在线的转换里已经出过或关闭过时不再出（`#reconnectRaised`：迟到完成的重连不能
+   * 把它重新打开）。
    */
   #raiseReconnect(controller: CollaborationController): void {
     const key = reconnectStorageKey(controller);
