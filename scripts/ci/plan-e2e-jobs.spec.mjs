@@ -129,6 +129,20 @@ test('真实分组表：一个 (项目, target) 不会同时登记在两个组�
   assert.ok(E2E_GROUPS.every(group => !group.projects.includes(DESKTOP_E2E_PROJECT)));
 });
 
+test('两个短 E2E 合并成一个 job', () => {
+  const { include } = plan(['aiao-model-design-web-e2e', 'aiao-vscode-e2e'], [], { groups: E2E_GROUPS });
+
+  assert.deepEqual(include, [
+    {
+      key: 'short',
+      label: 'short: model-design-web, vscode',
+      projects: 'aiao-model-design-web-e2e,aiao-vscode-e2e',
+      target: 'e2e',
+      supabase: false
+    }
+  ]);
+});
+
 test('CLI 输出可直接喂给 strategy.matrix 的 JSON，e2e-remote 带上 supabase 标记', () => {
   const result = runCli(
     '--local=dev-rxdb-angular-e2e,dev-rxdb-electron-e2e',
@@ -164,20 +178,34 @@ test('CLI 拒绝不是 true/false 的 --desktop —— 打错字不能静默跳�
   assert.match(result.stderr, /--desktop/);
 });
 
-test('管理台全栈为三端中英文各排齐分片，其他 E2E 保持独立', () => {
+test('管理台全栈为三端中英文、用户端与三端各配用户端的全流程各排齐分片，其他 E2E 保持独立', () => {
   const fullstack = 'rxdb-admin-template-fullstack-e2e';
   const { include } = plan([fullstack, 'solo-e2e']);
   const jobs = include.filter(job => job.projects === fullstack);
-  assert.equal(jobs.length, 18);
-  assert.equal(new Set(jobs.map(job => job.key)).size, 18);
+  assert.equal(jobs.length, 29);
+  assert.equal(new Set(jobs.map(job => job.key)).size, 29);
+  assert.deepEqual(
+    jobs.filter(job => job.playwrightProject === 'storefront').map(job => job.shard),
+    ['1/3', '2/3', '3/3']
+  );
+  assert.deepEqual(
+    jobs.filter(job => job.playwrightProject === 'storefront-en').map(job => job.shard),
+    ['1/2', '2/2']
+  );
   for (const framework of ['react', 'angular', 'vue']) {
     assert.deepEqual(
       jobs.filter(job => job.playwrightProject === framework).map(job => job.shard),
       ['1/4', '2/4', '3/4', '4/4']
     );
+    // 英文项目带着中英双语的用例（@bilingual），一片 200 条上下时在忙的 runner 上会撞到 job 的 65 分钟上限：分三片
     assert.deepEqual(
       jobs.filter(job => job.playwrightProject === `${framework}-en`).map(job => job.shard),
-      ['1/2', '2/2']
+      ['1/3', '2/3', '3/3']
+    );
+    // ADMIN-US-286 AC#18：管理端每一端配同一个用户端跑全流程，一端一片（串行的一组用例不拆片）
+    assert.deepEqual(
+      jobs.filter(job => job.playwrightProject === `fullflow-${framework}`).map(job => [job.key, job.shard]),
+      [[`admin-fullstack-fullflow-${framework}-1`, '1/1']]
     );
   }
   assert.ok(jobs.every(job => job.target === 'e2e' && !job.supabase));
