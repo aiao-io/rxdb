@@ -214,7 +214,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   host.replaceChildren(root);
   const tools = element('div', '', 'flex min-w-0 flex-wrap items-center gap-1.5');
   tools.dataset['testid'] = 'orders-tools';
-  const status = element('span', '', 'flex min-w-0 shrink items-center gap-3 overflow-x-auto border-l border-base-300 pl-2 text-xs [scrollbar-width:none]');
+  const status = element('span', '', 'flex min-w-0 shrink items-center gap-1.5 overflow-x-auto border-l border-base-300 pl-2 text-xs sm:gap-3 [scrollbar-width:none]');
   status.dataset['testid'] = 'orders-status';
   status.setAttribute('role','status');
   let releaseTools: (() => void) | undefined;
@@ -364,7 +364,9 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
         testid: 'orders-pull'
       }
     );
-    const hint = element('span', orderWords.direct.zh, 'text-xs text-base-content/75');
+    const hint = element('span', orderWords.direct.zh, 'text-xs text-base-content/75 max-lg:sr-only');
+    push.title = tx(orderWords.direct.zh);
+    hint.id = 'orders-direct-hint';
     hint.dataset['testid'] = 'orders-direct-hint';
     const reasons = [pushBlocked, !state.online ? '需要联网才能拉取订单' : null].filter(Boolean) as string[];
     const blocked = toned(
@@ -376,49 +378,29 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     blocked.dataset['testid'] = 'orders-push-blocked';
     blocked.hidden = !reasons.length;
     blocked.id = 'orders-push-blocked';
-    if (reasons.length) push.setAttribute('aria-describedby', blocked.id);
+    push.setAttribute('aria-describedby', reasons.length ? blocked.id : hint.id);
+    if (!state.online) pull.setAttribute('aria-describedby', blocked.id);
     tools.replaceChildren(push, pull, hint, blocked);
     releaseTools ??= options.toolbar.show(tools);
     const waiting = state.orders.filter(order => order.source === 'customer' && order.status === 'pending').length;
-    const count = element('span', tx('待处理 {v0}', { v0: waiting }), 'inline-flex shrink-0 items-center gap-1', true);
-    count.prepend(icon('clock', 'size-3.5'));
-    count.dataset['testid'] = 'orders-pending-customers';
-    count.dataset['count'] = String(waiting);
-    status.replaceChildren(count, counts(state));
+    const pending = statusItem('orders-pending-customers', 'clock', '待处理 {v0}', waiting);
+    const unpushed = statusItem('orders-unpushed', 'cloud-upload', '未推送 {v0}', state.unpushed);
+    status.replaceChildren(pending, unpushed);
+    if (state.unconfirmed) status.append(statusItem('orders-unconfirmed', 'triangle-alert', '结果待确认：{v0} 个', state.unconfirmed));
+    if (state.pullable) status.append(statusItem('orders-pullable', 'cloud-download', '待拉取 {v0}', state.pullable));
     releaseStatus ??= pageStatusSlot.show(status);
   };
 
-  const counts = (state: OrderBookState): HTMLElement => {
-    const line = element('span', '', 'inline-flex shrink-0 items-center gap-3');
-    const unpushed = element('span', tx('未推送 {v0}', { v0: state.unpushed }), '', true);
-    unpushed.dataset['testid'] = 'orders-unpushed';
-    unpushed.dataset['count'] = String(state.unpushed);
-    unpushed.className='inline-flex items-center gap-1';
-    unpushed.prepend(icon('cloud-upload', 'size-3.5'));
-    line.append(unpushed);
-    if (state.unconfirmed) {
-      const unconfirmed = toned(
-        'span',
-        tx('结果待确认：{v0} 个', { v0: state.unconfirmed }),
-        'warning',
-        'inline-flex items-start gap-1'
-      );
-      unconfirmed.dataset['testid'] = 'orders-unconfirmed';
-      unconfirmed.dataset['count'] = String(state.unconfirmed);
-      line.append(unconfirmed);
-    }
-    if (state.pullable) {
-      const pullable = toned(
-        'span',
-        tx('待拉取 {v0}', { v0: state.pullable }),
-        'info',
-        'inline-flex items-start gap-1'
-      );
-      pullable.dataset['testid'] = 'orders-pullable';
-      pullable.dataset['count'] = String(state.pullable);
-      line.append(pullable);
-    }
-    return line;
+  const statusItem = (testid: string, glyph: IconName, label: string, count: number) => {
+    const item = element('span', '', 'inline-flex shrink-0 items-center gap-1 tabular-nums');
+    item.dataset['testid'] = testid;
+    item.dataset['count'] = String(count);
+    item.title = tx(label, { v0: count });
+    const compact = element('span', '', 'after:content-[attr(data-count)] sm:hidden');
+    compact.dataset['count'] = String(count);
+    compact.setAttribute('aria-hidden', 'true');
+    item.append(icon(glyph, 'size-3.5'), element('span', item.title, 'max-sm:sr-only', true), compact);
+    return item;
   };
 
   const notices = (state: OrderBookState): HTMLElement[] => {

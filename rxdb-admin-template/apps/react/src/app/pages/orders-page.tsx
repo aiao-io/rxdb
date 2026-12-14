@@ -2,13 +2,14 @@ import type { EntityListDataSource } from '@aiao/rxdb-model';
 import { EntityList } from '@aiao/rxdb-model-react';
 import { createPageSlot, defaultSyncWorkbench, mountOrderPage } from '@rxdb-admin-template/collaboration';
 import { authSession } from '@rxdb-admin-template/collaboration/auth';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createOrderDatabase } from '../rxdb/order-database';
 import { workbenchShell } from '../shell/workbench-shell';
 
 /** 独立订单库的本机投影使用工作台标准实体列表。 */
 export default function OrdersPage() {
   const [toolbar] = useState(createPageSlot);
+  const attachTools = useCallback((node: HTMLSpanElement | null) => node ? toolbar.attach(node) : undefined, [toolbar]);
   const [source, setSource] = useState<EntityListDataSource | null>(null);
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -34,7 +35,7 @@ export default function OrdersPage() {
       <div ref={host} className='contents' data-testid='orders-host' />
       {source && (
         <div className='col-start-1 row-start-2 min-h-0 min-w-0' data-testid='orders-grid'>
-          <EntityList namespace='public' name='AdminOrder' dataSource={source} toolbarStart={<span className='contents' ref={node => node ? toolbar.attach(node) : undefined} />} />
+          <EntityList namespace='public' name='AdminOrder' dataSource={source} toolbarStart={<span className='contents' ref={attachTools} />} />
         </div>
       )}
     </section>
