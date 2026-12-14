@@ -6,12 +6,12 @@
 
 ## 1. 已有决策与实现
 
-| 决策 | 已交付的边界 |
-| --- | --- |
-| [D-09](rxdb-admin-template/requirements/decisions.md#d-09协作后端收敛方向) | 用 Supabase RLS 分页读取、Realtime 广播和在线状态。TypeScript 协作引擎由 Edge Function 和 Node 共用。只部署 Supabase 时可以用 Edge Function，无须单独维护 Node 服务。 |
-| [D-11](rxdb-admin-template/requirements/decisions.md#d-11supabase-接入走平台标准层) | 连接层复用适配器和 RxDB 核心。Admin 不再维护第二套会话、身份分库和授权快照。 |
-| [D-14](rxdb-admin-template/requirements/decisions.md#d-14单一数据通道)、[D-36](rxdb-admin-template/requirements/decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) | 写入方式从全产品统一改为按实体决定。同一个实体只有一条写入路径。商品合并后发布的公开投影是独立的只读下游。 |
-| [D-37](rxdb-admin-template/requirements/decisions.md#d-37本地优先订单服务端优先本机可离线) | 订单改为服务端命令写入，本机可离线发起。仅购物车保留直写。该决策取代 D-36 最初的订单直写方案。 |
+| 决策                                                                                                                                                                                   | 已交付的边界                                                                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [D-09](rxdb-admin-template/requirements/decisions.md#d-09协作后端收敛方向)                                                                                                             | 用 Supabase RLS 分页读取、Realtime 广播和在线状态。TypeScript 协作引擎由 Edge Function 和 Node 共用。只部署 Supabase 时可以用 Edge Function，无须单独维护 Node 服务。 |
+| [D-11](rxdb-admin-template/requirements/decisions.md#d-11supabase-接入走平台标准层)                                                                                                    | 连接层复用适配器和 RxDB 核心。Admin 不再维护第二套会话、身份分库和授权快照。                                                                                          |
+| [D-14](rxdb-admin-template/requirements/decisions.md#d-14单一数据通道)、[D-36](rxdb-admin-template/requirements/decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) | 写入方式从全产品统一改为按实体决定。同一个实体只有一条写入路径。商品合并后发布的公开投影是独立的只读下游。                                                            |
+| [D-37](rxdb-admin-template/requirements/decisions.md#d-37本地优先订单服务端优先本机可离线)                                                                                             | 订单改为服务端命令写入，本机可离线发起。仅购物车保留直写。该决策取代 D-36 最初的订单直写方案。                                                                        |
 
 [第一轮评估](rxdb-admin-template/requirements/plans/supabase-standardization-tasks.md) 和 [ADMIN-EPIC-005](rxdb-admin-template/requirements/epics/ADMIN-EPIC-005.md) 已交付以下能力。
 
@@ -25,12 +25,12 @@
 
 下表对应 [协作契约 C14](rxdb-admin-template/requirements/collaboration-contract.md#c14写入模式直写实体与公开投影)。英文模式名、`writeMode` 和适配器的 `workspace` 选项均为 API 草案。
 
-| 模式 | 验证实体 | 读写与限制 |
-| --- | --- | --- |
-| `direct` | `CartItem` | 本地即写，按本人分区拉取和推送，受 RLS 限制。保留多设备冲突处理、拒绝回退和用户提示。 |
-| `pr-only` | `Product` 等工作台实体 | 本机分支形成提交，经远端交换、审核和合并进入主干。保持 `SyncType.None`，管理员也不能直写主干。 |
-| `server-first` | `Order`、订单项 | 本地保存操作，服务端逐条裁决并原子写入，日志同步只拉回只读副本。客户端不能直接写订单表。 |
-| `readonly` | `PublishedCatalogItem`、`MyOrder` | 只读下行。公开商品由合并事务发布，个人订单副本由订单命令更新。客户端写入、推送和离线重放都应被拒绝。 |
+| 模式           | 验证实体                          | 读写与限制                                                                                           |
+| -------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `direct`       | `CartItem`                        | 本地即写，按本人分区拉取和推送，受 RLS 限制。保留多设备冲突处理、拒绝回退和用户提示。                |
+| `pr-only`      | `Product` 等工作台实体            | 本机分支形成提交，经远端交换、审核和合并进入主干。保持 `SyncType.None`，管理员也不能直写主干。       |
+| `server-first` | `Order`、订单项                   | 本地保存操作，服务端逐条裁决并原子写入，日志同步只拉回只读副本。客户端不能直接写订单表。             |
+| `readonly`     | `PublishedCatalogItem`、`MyOrder` | 只读下行。公开商品由合并事务发布，个人订单副本由订单命令更新。客户端写入、推送和离线重放都应被拒绝。 |
 
 ```ts
 @Entity({ writeMode: 'pr-only' })
@@ -48,10 +48,14 @@ class PublishedCatalogItem {}
 const session = new SupabaseSession({ url, key: publishableKey });
 await session.start();
 
-rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, {
-  client: session.client,
-  workspace: { teamId, appId }
-}));
+rxdb.adapter(
+  'supabase',
+  db =>
+    new RxDBAdapterSupabase(db, {
+      client: session.client,
+      workspace: { teamId, appId }
+    })
+);
 ```
 
 示例省略实体字段、登录、身份绑定、本地存储和插件注册。`workspace` 只用于需要团队作用域的上下文。应用还需提供订单命令和业务校验。以上声明不能替代服务端的授权策略。
@@ -62,15 +66,15 @@ rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, {
 
 ## 3. 建议的职责划分
 
-| 位置 | 职责 |
-| --- | --- |
-| `packages/rxdb` | 写入模式、元数据、权限与身份契约、配置校验和通用错误语义。核心不依赖 Supabase。 |
-| `packages/rxdb-adapter-supabase` | 统一 Supabase 配置、认证客户端复用、远端能力检查、PostgREST、RPC 和 Realtime 传输。 |
-| `packages/rxdb-plugin-sync` | 日志同步、分区游标、冲突处理、回执与按实体调度。评估通用离线命令队列放在此处还是独立模块。 |
-| `packages/rxdb-plugin-working-tree` | 本地分支、提交图、导入导出、恢复。评估提取可在客户端和服务端复用的三方字段合并算法。 |
-| `rxdb-plugin-collaboration`（候选） | 提交交换、数据 PR、审核与冲突裁决协议、成员邀请和协作实时接口。按需加载，普通 CRUD 使用方无需安装。 |
-| `rxdb-supabase-server`（候选） | 参考 SQL、RLS、命令入口、事务、幂等、审计与部署核对。与 [epic-018](requirements/epics/epic-018-server-public-packages.md) 的 JWT、SQL 模板和开发配套分工，避免重复抽包。 |
-| `rxdb-admin-template/packages/collaboration` 与应用 | 保留三端 UI、登录提示、工作台编排、角色与审核策略、商品发布规则、定价和订单状态机。按已验证的复用范围删除重复实现。 |
+| 位置                                                | 职责                                                                                                                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/rxdb`                                     | 写入模式、元数据、权限与身份契约、配置校验和通用错误语义。核心不依赖 Supabase。                                                                                          |
+| `packages/rxdb-adapter-supabase`                    | 统一 Supabase 配置、认证客户端复用、远端能力检查、PostgREST、RPC 和 Realtime 传输。                                                                                      |
+| `packages/rxdb-plugin-sync`                         | 日志同步、分区游标、冲突处理、回执与按实体调度。评估通用离线命令队列放在此处还是独立模块。                                                                               |
+| `packages/rxdb-plugin-working-tree`                 | 本地分支、提交图、导入导出、恢复。评估提取可在客户端和服务端复用的三方字段合并算法。                                                                                     |
+| `rxdb-plugin-collaboration`（候选）                 | 提交交换、数据 PR、审核与冲突裁决协议、成员邀请和协作实时接口。按需加载，普通 CRUD 使用方无需安装。                                                                      |
+| `rxdb-supabase-server`（候选）                      | 参考 SQL、RLS、命令入口、事务、幂等、审计与部署核对。与 [epic-018](requirements/epics/epic-018-server-public-packages.md) 的 JWT、SQL 模板和开发配套分工，避免重复抽包。 |
+| `rxdb-admin-template/packages/collaboration` 与应用 | 保留三端 UI、登录提示、工作台编排、角色与审核策略、商品发布规则、定价和订单状态机。按已验证的复用范围删除重复实现。                                                      |
 
 ### 立项前需要确定的事项
 
@@ -119,14 +123,14 @@ rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, {
 
 2026-12-14 在本地 `127.0.0.1:4210` 使用 Chromium 和开发 Supabase 栈实测。登录后等首次同步结束，保持页面可见、没有待提交订单，单击一次「加入购物车」。按浏览器网络事件计数，单独统计 `OPTIONS`，排除登录、启动和页面重载。普通用户发出 25 个 POST，拥有一个可读工作台的预置成员发出 28 个 POST。成员首次加购还出现一次写入预检，紧接着再次加购没有预检。两类账号每轮都只有一次 `rxdb_mutations`。
 
-| RPC | 普通用户 | 单工作台成员 | 用途 |
-| --- | ---: | ---: | --- |
-| `rxdb_backend_id` | 10 | 10 | 核对游标、推送和回执所属的远端数据库 |
-| `rxdb_entity_sync_info` / `rxdb_entity_sync_infos` | 3 | 3 | 获取实体同步配置，含一次批量查询 |
-| `rxdb_caller_buckets` | 4 | 4 | 获取当前调用者可读分区 |
-| `rxdb_pull_bucket_changes` | 7 | 10 | 公开商品拉一次，购物车拉两次，个人订单拉一次，每次遍历可读分区 |
-| `rxdb_mutations` | 1 | 1 | 批量提交购物车变更 |
-| 合计 | 25 | 28 | 单页增量，无并发通知、重试或定时同步插入 |
+| RPC                                                | 普通用户 | 单工作台成员 | 用途                                                           |
+| -------------------------------------------------- | -------: | -----------: | -------------------------------------------------------------- |
+| `rxdb_backend_id`                                  |       10 |           10 | 核对游标、推送和回执所属的远端数据库                           |
+| `rxdb_entity_sync_info` / `rxdb_entity_sync_infos` |        3 |            3 | 获取实体同步配置，含一次批量查询                               |
+| `rxdb_caller_buckets`                              |        4 |            4 | 获取当前调用者可读分区                                         |
+| `rxdb_pull_bucket_changes`                         |        7 |           10 | 公开商品拉一次，购物车拉两次，个人订单拉一次，每次遍历可读分区 |
+| `rxdb_mutations`                                   |        1 |            1 | 批量提交购物车变更                                             |
+| 合计                                               |       25 |           28 | 单页增量，无并发通知、重试或定时同步插入                       |
 
 [加购](rxdb-admin-template/apps/storefront/src/app/storefront.ts#L271)先写本机。[自动同步](rxdb-admin-template/apps/storefront/src/app/sync/auto-sync.ts#L130)已有 800 ms 去抖，普通用户快速连点三次实测合成一轮、一次写入。[触发器接线](rxdb-admin-template/apps/storefront/src/app/storefront.ts#L249)只区分是否恢复联网，导致本机改购物车也执行[完整同步](rxdb-admin-template/apps/storefront/src/app/storefront.ts#L584)。成员这一轮分为公开商品拉取 5 次、购物车推前拉取 7 次、推送 3 次、购物车和个人订单一起拉取 13 次。
 
@@ -136,11 +140,11 @@ rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, {
 
 在隔离浏览器中临时替换开发脚本的 `local` 处理，关闭 Service Worker，登录后解除网络拦截。用同一成员账号依次测量，比较 POST 次数。实验只覆盖在线、无待处理订单、单设备加购，未改应用源码。
 
-| 实验 | POST 次数 | 相对基线减少 | 建议 |
-| --- | ---: | ---: | --- |
-| 当前完整同步 | 28 | — | 作为回归基线 |
-| 仅同步购物车，保留推前拉取、推送和推后拉取 | 18 | 36% | 优先实施，先缩小应用层同步范围 |
-| 仅同步购物车，仅做推前拉取和推送 | 10 | 64% | 待验证回执、游标和跨设备一致性后再决定 |
+| 实验                                       | POST 次数 | 相对基线减少 | 建议                                   |
+| ------------------------------------------ | --------: | -----------: | -------------------------------------- |
+| 当前完整同步                               |        28 |            — | 作为回归基线                           |
+| 仅同步购物车，保留推前拉取、推送和推后拉取 |        18 |          36% | 优先实施，先缩小应用层同步范围         |
+| 仅同步购物车，仅做推前拉取和推送           |        10 |          64% | 待验证回执、游标和跨设备一致性后再决定 |
 
 1. **先在用户端按触发原因选择同步范围。** 只有本机购物车修改、没有待处理订单时，跳过访客库与 `MyOrder`，保留购物车的先拉后推和推后对账。打开、恢复联网、回到前台、定时、结算及取消仍走完整流程。实时通知无法确定实体时也走完整流程。合并排队请求时保留全部触发原因，完整同步优先，购物车成功不能覆盖商品或订单的失败状态、更新时间。
 2. **再让平台按实体限定分区。** 公开商品仅拉公开区，`CartItem`、`MyOrder` 仅拉本人区。实际拉取范围取实体声明与服务端授权的交集。保持 RLS、撤权清理和换号隔离，不能改全局分区函数让其他应用丢失工作台权限。
