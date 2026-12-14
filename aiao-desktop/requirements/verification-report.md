@@ -1,5 +1,13 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-14 US-010 AC#8 引擎矩阵自检（macOS 半边）与安装版外链、下载补齐
+
+在 `f291a9f59` 加本轮未提交改动上，本机 macOS 27.2.1（Apple M1 Max，Node 26.12.0）构建正式 Web `main-XGUQYD6T.js` 与隔离候选 `0.1.0`，运行 `node aiao-desktop/apps/tauri/engine-check.mjs run <候选.app> <证据.json>`。宿主在安装包自己的页面里逐项探测 42 项能力（WebKit `22625.2.8.11.9`），最终轮报告 **27 支持、10 不支持、1 部分、3 观察、1 未运行**；需要激活的项用宿主进程内合成的系统鼠标事件，不代表物理输入。结论逐项见 [US-010 验收记录](plans/ADESK-US-010-evidence.md)：剪贴板读取会弹系统「粘贴」确认并卡住整个页面（无激活两轮约 128.5 / 129.9 秒后拒绝，另一轮卡满 10 分钟，[超时报告](evidence/2026-12-14/macos-engine-check-clipboard-timeout.json)；与按 UA 撤下 `clipboard:read` 一致）；`blob:` 的图片、媒体与 Worker 可用而 `fetch` 失败；指针锁定在有焦点时也被拒；`credentialless` 不支持。[最终报告](evidence/2026-12-14/macos-engine-check.json) · [修复前报告](evidence/2026-12-14/macos-engine-check-before-host-fix.json) · [首轮有焦点的报告](evidence/2026-12-14/macos-engine-check-launchservices-first.json)
+
+修复前一轮查出新窗口与 `<a download>` 两处静默失败、Safari 内嵌依赖的 `credentialless` 不受支持，按 [D-34](decisions.md#d-34安装版的外部链接下载与网页内嵌)（2026-12-14 用户确认）补齐：宿主从同一份配置建主窗口并处理新窗口（http(s) 交系统浏览器）与下载（存进「下载」文件夹、补建缺失的目录），桌面提示下载结果，Safari 在不支持 `credentialless` 的引擎里提示并提供「在浏览器中打开」，GitHub 应用在安装版点网页登录时说明改用令牌；顺带去掉 GitHub 帮助链接打开后误报「请允许打开外部页面」的提示（`noopener` 的 `window.open` 按规范总是返回空）。最终轮下载落盘通过。Rust 宿主 **38/38**（`cargo fmt --check`、`cargo clippy` 无告警）、Tauri 工具 **118/118**（含新增自检工具与窗口配置测试）、`cargo xwin check --target x86_64-pc-windows-msvc` 通过；Web 全量单测 **3372/3372**（265 个文件，行覆盖 95.95%），之后补的 GitHub 登录提示所在的 9 个单测文件 **82/82** 通过；加入该提示后的正式构建 `main-2YKNVFHG.js` 上，Chromium 定向冒烟 shell、native-startup-recovery、native-csp、external-content、safari-storage、github-app **6/6 组**一次通过；随后 safari-storage 新增 `safariStorage.unembeddable`（去掉 `credentialless` 模拟安装版引擎，检查提示、无空白框与可聚焦的「在浏览器中打开」），关闭重试单跑通过，现行检查项清单同步。另查明 WebKit 网站数据不随测试 HOME 隔离，已写入 [macOS 断网清单](plans/macos-native-acceptance-kit.md)第 0 步。
+
+未覆盖：Windows WebView2 半边（[CI 工作流](../../.github/workflows/aiao-desktop-engine-check.yml)尚未运行，[实机交接](plans/windows-native-acceptance-kit.md#引擎矩阵自检us-010-ac8)已加步骤）；系统浏览器实际被唤起、下载提示与 GitHub 登录提示的界面文字、人工点击下的指针锁定。
+
 ## 2026-12-09 cladue 设置与退出（US-217）与记住配对（US-218）验收登记
 
 US-217 AC#1～#10 与 US-218 AC#3～#10 逐条关闭，两条故事由 In Progress 转 Done。web 单测全量 **3255/3255**（含 coding-settings / coding-session / cladue-pairing / desktop-backup），网关单测 **143/143**，网关浏览器 **16/16**（2 条 Docker 依赖按既定条件跳过），冒烟定向四组（language / coding-environment / backup-storage / a11y）**EXIT=0**：`lazyHelpAndCoding`、`a11y.codingModels` 键盘与读屏零违规、US-218 AC#8 的 `excludesCladuePairing` / `restoreOmitsCladuePairing` 均通过。[验收回执](evidence/2026-12-09/cladue-217-218-verification.json)
