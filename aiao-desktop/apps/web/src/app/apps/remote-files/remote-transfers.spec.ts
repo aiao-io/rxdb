@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DiskError } from '../../disk/disk-store';
 import { type RemoteFileEntry, RemoteFilesError } from './remote-files-protocol';
+import type { RemoteFilesSession } from './remote-files-session';
 import type { RemoteBlob, RemoteTransfer } from './remote-files-store';
 import { CHUNK, DOWNLOAD_LIMIT, RemoteTransfers } from './remote-transfers';
 
@@ -35,7 +36,11 @@ function setup(remote = encode('hello')) {
       size: remote.length
     })),
     copy: vi.fn(),
-    cancel: vi.fn()
+    cancel: vi.fn(),
+    upload: vi.fn<RemoteFilesSession['upload']>(() => ({
+      requestId: 'up-0',
+      done: Promise.resolve({ path: '', deduped: false })
+    }))
   };
   const saved = new Map<string, RemoteTransfer>();
   const store = {
@@ -210,10 +215,10 @@ describe('远程文件传输', () => {
     const { transfers, session, disk, files } = setup();
     await transfers.load('target-1');
     files.set('Users/me/Desktop/data.txt', { bytes: encode('local data'), stamp: '1:10' });
-    session.upload = vi.fn((_target, _bytes, _hash, progress?: (done: number, total: number) => void) => {
+    session.upload.mockImplementation((_target, _bytes, _hash, progress) => {
       progress?.(10, 10);
       return { requestId: 'up-1', done: Promise.resolve({ path: 'logs/data.txt', deduped: true }) };
-    }) as never;
+    });
     const done = await transfers.upload(['Users', 'me', 'Desktop', 'data.txt'], {
       root: 'r0',
       destination: 'logs',
@@ -233,10 +238,10 @@ describe('远程文件传输', () => {
       local: 'Users/me/Desktop/data.txt'
     });
 
-    session.upload = vi.fn(() => ({
+    session.upload.mockImplementation(() => ({
       requestId: 'up-2',
       done: Promise.reject(new RemoteFilesError('conflict'))
-    })) as never;
+    }));
     const failed = await transfers.upload(['Users', 'me', 'Desktop', 'data.txt'], {
       root: 'r0',
       destination: '',
@@ -244,10 +249,10 @@ describe('远程文件传输', () => {
       replace: '9:9'
     });
     expect(failed).toMatchObject({ status: 'failed', error: 'conflict', version: '9:9' });
-    session.upload = vi.fn(() => ({
+    session.upload.mockImplementation(() => ({
       requestId: 'up-3',
       done: Promise.resolve({ path: 'data.txt', deduped: false })
-    })) as never;
+    }));
     expect(await transfers.retry(failed)).toMatchObject({ id: failed.id, status: 'done', result: 'data.txt' });
     expect(session.upload).toHaveBeenCalledWith(
       { root: 'r0', destination: '', name: 'data.txt', replace: '9:9' },

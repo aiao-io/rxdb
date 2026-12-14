@@ -26,7 +26,7 @@ function fakeFileSystem() {
         })
       ),
       read: vi.fn(async (path: readonly string[]) => written.get(path.join('/'))!),
-      run: vi.fn(<T>(task: (value: DiskStore) => Promise<T>) => task(store)),
+      run: <T>(task: (value: DiskStore) => Promise<T>): Promise<T> => task(store),
       notifyChanges: vi.fn()
     }
   };
