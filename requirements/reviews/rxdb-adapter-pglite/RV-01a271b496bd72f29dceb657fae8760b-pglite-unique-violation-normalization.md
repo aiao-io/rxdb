@@ -2,7 +2,7 @@
 id: RV-01a271b496bd72f29dceb657fae8760b
 title: 'PGlite 唯一约束冲突未归一，模型层无法定位重复字段'
 project: 'rxdb-adapter-pglite'
-status: Open
+status: Fixed
 severity: 'P2'
 anchors:
   [
@@ -72,3 +72,18 @@ PGlite 实体属性声明 `unique: true` 时，重复写入会返回 PGlite 原�
 - 结论：真实内存 PGlite 重复唯一属性写入返回原始 `23505` 错误，未归一为 `RxDBUniqueViolationError`；SQLite-core 已有对应归一逻辑，模型层依赖该错误类型做字段归因。
 - 验证：临时 Vitest 用例通过真实 PGlite 建表并完成首次保存，第二次保存稳定得到原始错误；断言 `RxDBUniqueViolationError` 失败。临时文件已删除，未修改业务代码或现有测试。
 - 剩余事项：补 PGlite create/update 唯一冲突归一与回归测试，验证表单字段级展示。
+
+### EV-01a272df7a997d39bcf4feb58137d795：修复
+
+- 时间：2026-12-14T12:49:39+0800
+- 操作：fix
+- 执行者：ai；anthropic/claude-opus-5-5；会话 0026b0e4-e17d-47eb-ab8a-81f8728aac4a（Claude Code）
+- 输入快照：`82970631104b58f85a5e0293dd891b1be3c4c6b7`（提交视图；本问题涉及的源码与文档与 `f291a9f5` 相同）
+- 输出快照：工作区树 `10769069cf44752dd6d37effca9f21b9283ade4c`（`ai-review snapshot --worktree`，基于 `82970631`，未提交）
+- 状态：Open → Fixed
+- 结论：成立。真实内存 PGlite 上新增重复值、把已保存记录改成别人占用的值，都收到 `name` 为 `error` 的原始 `23505` 错误。
+- 改动：
+  - 新增 `packages/rxdb-adapter-pglite/src/repository/unique-violation.ts` 的 `toUniqueViolationError()`（包内使用，不进公开导出）：从 `23505` 错误的 `constraint` 字段取约束名，worker 模式只剩消息文本时从 `duplicate key value violates unique constraint "…"` 里取。约束名必须等于本实体某个 `unique: true`（非主键）属性的索引名 `idx_<命名空间>_<表名>_<属性名>`，超过 63 字节时按 PG 建索引时的截断规则比对，才构造 `RxDBUniqueViolationError(namespace, entity, field, cause)`；复合、条件唯一（`uq_`）、关系外键等其他唯一索引原样上抛，不误归到单个属性。
+  - `PGliteRepository.create()`、`update()` 先做唯一归一，再走原有的 CHECK、区间排他归一，与 `SqliteRepository.#normalizeWriteError()` 同一顺序。`RxDBUniqueViolationError` 沿用原始消息、`cause` 保留原始错误，按 SQLSTATE 或消息识别唯一冲突的调用方（`isUniqueConstraintViolation`、条件唯一套件）不受影响。
+- 验证：新增 `PGliteRepository.unique-violation.spec.ts`（真实内存 PGlite：新增重复、改成重复、索引名超过 63 字节被截断）与 `unique-violation.unit.spec.ts`（字段齐全、只有消息、其他索引、非唯一属性的同形索引名、非 `23505`、非 Error）。修复前真实库的 3 个用例全红，修复后全绿。`rxdb-adapter-pglite:test` Chromium 207 个文件、1819 个用例通过，`test-node` 22/22，`lint`、`typecheck`（含上游构建）通过。
+- 剩余事项：`rxdb-model` 三端按 `RxDBUniqueViolationError` 归因的逻辑与后端无关、未改；US-105 AC#16 的三端真实表单验收仍属该故事，本次没做。
