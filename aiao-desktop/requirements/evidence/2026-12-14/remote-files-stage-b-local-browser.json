@@ -24,9 +24,21 @@
     "foundDuringTest": "整理面板的输出最初叫 select，与原生 DOM 的 select 事件同名：输入框里的文字被选中时事件冒泡到宿主元素，窗口把 Event 当成行键，状态行随之消失。已改名为 followRow，并让浏览器回归在出现未捕获异常或 ERROR 日志时失败。"
   },
   "runs": [
-    { "run": 1, "passed": true, "ms": 7238 },
-    { "run": 2, "passed": true, "ms": 8146 },
-    { "run": 3, "passed": true, "ms": 7583 },
+    {
+      "run": 1,
+      "passed": true,
+      "ms": 7238
+    },
+    {
+      "run": 2,
+      "passed": true,
+      "ms": 8146
+    },
+    {
+      "run": 3,
+      "passed": true,
+      "ms": 7583
+    },
     {
       "run": "final",
       "passed": true,
@@ -34,7 +46,7 @@
       "note": "收尾重构（整理面板改用 rootName 输入、成员顺序）后与阶段 A 两个用例一起重跑"
     }
   ],
-  "sourceBeforeWorkspaceChanges": "e7848f43a",
   "stage": "B（本机档先行；局域网档待 LAN 套件）",
+  "source": "开发分支：main 2d0224ad2 + 当时未合并的 PR #286（安装版引擎自检）+ 本功能改动；PR 分支只含本功能改动",
   "story": "ADESK-US-219"
 }

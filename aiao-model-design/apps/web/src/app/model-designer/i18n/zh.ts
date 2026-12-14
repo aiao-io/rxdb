@@ -257,6 +257,7 @@ export const ZH_TRANSLATIONS: ModelDesignerTranslations = {
     answered: '已回答',
     turnFailed: '这一轮没有完成：',
     agentError: 'AI 操作未完成：',
+    pendingBranchBlocksSwitch: '当前模型还有没合并或丢弃的 AI 变更，请先在 AI 面板里合并或丢弃，再切换或新建模型',
     dismiss: '关闭',
     mergedOutcome: '已把 {count} 项修改合并进模型',
     discardedOutcome: '已丢弃 AI 的修改',

@@ -269,6 +269,8 @@ export interface ModelDesignerTranslations {
     /** 失败与结果 */
     turnFailed: string;
     agentError: string;
+    /** AI 分支没合并或丢弃时拦下切换、新建模型的原因 */
+    pendingBranchBlocksSwitch: string;
     dismiss: string;
     /** `{count}` 为合并的变更条数 */
     mergedOutcome: string;
@@ -561,6 +563,8 @@ export const DEFAULT_TRANSLATIONS: ModelDesignerTranslations = {
     answered: 'Answered',
     turnFailed: 'This turn did not finish: ',
     agentError: 'AI operation did not complete: ',
+    pendingBranchBlocksSwitch:
+      'This model has AI changes that are not merged or discarded yet. Merge or discard them in the AI panel before switching to or creating another model.',
     dismiss: 'Dismiss',
     mergedOutcome: 'Merged {count} changes into the model',
     discardedOutcome: 'Discarded the AI changes',
