@@ -92,6 +92,13 @@ test(
     const fixture = await roleFixture(request);
     await login(page, await freshOtp(request, fixture.accounts.admin));
     await openOrders(page);
+    const toolbar = page.getByTestId('orders-grid').locator('[data-entity-list-toolbar]');
+    const statusBar = page.getByTestId('admin-status-bar-end');
+    await expect(toolbar.getByTestId('orders-push')).toBeVisible();
+    await expect(toolbar.getByTestId('orders-pull')).toBeVisible();
+    await expect(statusBar.getByTestId('orders-pending-customers')).toBeVisible();
+    await expect(statusBar.getByTestId('orders-unpushed')).toBeVisible();
+    await expect(page.getByTestId('orders-page').locator('footer')).toHaveCount(0);
     await expect(page.getByTestId('orders-direct-hint')).toHaveText(t('直接生效，不经变更请求'));
     const number = `A-${randomUUID().slice(0, 8)}`;
     await createOrder(page, number, 30, [
@@ -106,6 +113,7 @@ test(
     await expectUnpushed(page, 0);
     // 「我的修改」页不列订单，侧栏入口上没有未推送数
     await openView(page, '我的修改');
+    await expect(statusBar.getByTestId('orders-unpushed')).toHaveCount(0);
     await expect(page.getByTestId('my-changes')).toBeVisible();
     await expect(page.getByTestId('my-changes').locator('[data-loading]')).toHaveCount(0);
     await expect(page.getByTestId('my-changes').getByTestId('my-changes-row')).toHaveCount(0);

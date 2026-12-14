@@ -5,6 +5,7 @@ import { collaborationEnMessages } from '../messages.js';
 import { orderCopyKey } from './order-copy.js';
 import type { OrderDatabase } from './order-database.js';
 import { mountOrderPage } from './order-view.js';
+import { createPageSlot, pageStatusSlot } from './page-slot.js';
 import { FakeOrderServer, MemoryOrderStore, testUuid } from './order.testing.js';
 import type { AuthSession } from './session.js';
 import { focusOpenForm, registerSpaceUnsavedSink } from './space-leave.js';
@@ -123,10 +124,16 @@ async function mount(
   const session = options.session ?? new TestSession();
   const { locks, held } = fakeLocks();
   const host = document.createElement('div');
-  document.body.append(host);
+  const tools = document.createElement('div');
+  const footer = document.createElement('div');
+  const toolbar = createPageSlot();
+  const releaseTools = toolbar.attach(tools);
+  const releaseStatus = pageStatusSlot.attach(footer);
+  document.body.append(host, tools, footer);
   const opened = vi.fn(async () => Object.assign(store, { scope: {}, rxdb: {} }) as unknown as OrderDatabase);
   const workbench = options.workbench ?? new TestWorkbench();
-  const unmount = mountOrderPage(host, {
+  const dispose = mountOrderPage(host, {
+    toolbar,
     onSource,
     createOrderDatabase: vi.fn(),
     workbench,
@@ -138,7 +145,8 @@ async function mount(
     send: command => server.send(command),
     ...(options.translate && { translate: options.translate })
   });
-  const mounted = { server, store, session, host, unmount, opened, held, workbench };
+  const unmount = () => { dispose(); releaseTools(); releaseStatus(); };
+  const mounted = { server, store, session, host, tools, footer, unmount, opened, held, workbench };
   if (options.wait === false) return mounted;
   await vi.waitFor(() => expect(query('orders-loading')).toBeNull());
   return mounted;
@@ -161,6 +169,7 @@ describe('订单页的入口与说明（ADMIN-US-284 AC#1、AC#13）', () => {
     const opened = vi.fn();
     const unmount = mountOrderPage(document.createElement('div'), {
       onSource,
+      toolbar: createPageSlot(),
       createOrderDatabase: vi.fn(),
       workbench: new TestWorkbench(),
       session: new TestSession() as unknown as AuthSession,
@@ -169,6 +178,20 @@ describe('订单页的入口与说明（ADMIN-US-284 AC#1、AC#13）', () => {
     unmount();
     await settle();
     expect(opened).not.toHaveBeenCalled();
+  });
+
+  it('操作放在列表顶栏，计数只进工作台状态栏，无权时两处清空', async () => {
+    const { tools, footer, store, workbench } = await mount();
+    expect(tools.contains(query('orders-push'))).toBe(true);
+    expect(tools.contains(query('orders-pull'))).toBe(true);
+    expect(footer.contains(query('orders-pending-customers'))).toBe(true);
+    expect(footer.contains(query('orders-unpushed'))).toBe(true);
+    expect(footer.querySelector('button')).toBeNull();
+    store.setPullable(3);
+    expect(footer.contains(query('orders-pullable'))).toBe(true);
+    workbench.set({ permissions: [] });
+    expect(footer.childElementCount).toBe(0);
+    expect(tools.childElementCount).toBe(0);
   });
 
   it('推送与拉取订单两个入口，旁边常驻「直接生效，不经变更请求」；页面自己显示未推送的条数', async () => {
@@ -892,6 +915,7 @@ describe('打开与卸载', () => {
     document.body.append(host);
     mountOrderPage(host, {
       onSource,
+      toolbar: createPageSlot(),
       createOrderDatabase: vi.fn(),
       workbench: new TestWorkbench(),
       session: new TestSession() as unknown as AuthSession,
