@@ -2,7 +2,7 @@
 id: RV-01a2708816dd7fd0888a775fbe7e397c
 title: '孤立的媒体输入对象没有自动清理，过期引用不会回收 R2 对象'
 project: 'aiao-media-api'
-status: Open
+status: Fixed
 severity: 'P2'
 anchors:
   [
@@ -67,3 +67,20 @@ pr: https://github.com/aiao-io/rxdb/pull/275
 - 结论：成立。上传后的临时输入只在 relay 任务清理路径中删除；上传后未建任务的孤立对象没有清理入口，过期引用不会导致 R2 删除，且 `MEDIA_INPUTS` 没有生命周期规则。
 - 验证：静态复核 `media-input-api.ts`、`relay-task.ts`、`wrangler.json` 和 Cloudflare 发布文档；`pnpm nx run aiao-media-api:test --output-style=static`、`pnpm nx run aiao-media-api:typecheck --output-style=static`、`pnpm nx run aiao-media-api:relay-test --output-style=static` 均通过（relay-test 37/37）。未运行真实 Cloudflare R2 生命周期回收测试。
 - 剩余事项：补充孤立输入的自动回收策略和回归测试，并在真实 R2 环境核对生命周期规则是否生效。
+
+### EV-01a272df7a3974e7b1f5373d924b4e15：修复
+
+- 时间：2026-12-14T12:49:39+0800
+- 操作：fix
+- 执行者：ai；anthropic/claude-opus-5-5；会话 0026b0e4-e17d-47eb-ab8a-81f8728aac4a（Claude Code）
+- 输入快照：`82970631104b58f85a5e0293dd891b1be3c4c6b7`（提交视图；本问题涉及的源码与文档与 `f291a9f5` 相同）
+- 输出快照：工作区树 `10769069cf44752dd6d37effca9f21b9283ade4c`（`ai-review snapshot --worktree`，基于 `82970631`，未提交）
+- 状态：Open → Fixed
+- 结论：成立，而且缺得比原记录多一步：发布文档只为 `aiao-media-relay-results` 写了建 bucket 与 1 天生命周期命令，`wrangler.json` 三处环境都绑定的 `aiao-media-relay-inputs`（`MEDIA_INPUTS`）连建 bucket 的步骤都没有。上传后没建任务的临时 WAV 只能靠 bucket 规则回收。
+- 改动：
+  - `aiao-media/deploy/cloudflare/local-first-pages.md`「正式发布」补上建 `aiao-media-relay-inputs` 与 `relay-inputs-1d --expire-days 1`，写明这条规则回收哪些对象、已有 bucket 的部署只需补 `lifecycle add`。R2 生命周期最短以天计，1 天覆盖 10 分钟引用与任务执行窗口。
+  - `aiao-media/deploy/supabase/platform-services.md` 的 Cloudflare 条目同步写上 `MEDIA_INPUTS` 与它的 1 天规则。
+  - 不在 Worker 里另加定时清理：过期回收交给 R2 生命周期，与现有 `RELAY_RESULTS` 同一做法；任务成功、失败、放弃时的显式删除不变。
+  - 新增 `aiao-media/apps/api/scripts/r2-lifecycle-docs.test.mjs`（随 `script-test` 运行）：读 `wrangler.json` 顶层与各环境绑定的全部 R2 bucket，逐个断言发布文档里有建 bucket 与 `--expire-days 1` 的生命周期命令，以后新增 bucket 漏写规则会直接失败。
+- 验证：新用例修复前失败（`aiao-media-relay-inputs 缺少创建命令`），修复后通过。`aiao-media-api` 的 `script-test` 77/77、`relay-coverage` 77/77、`relay-test` 40/40、`platform-relay-test` 16/16、`node-test` 7/7、`credits-test` 4/4、`test`（node 36 通过、1 跳过，vitest 17 通过、3 跳过）、`lint`、`typecheck` 通过。
+- 剩余事项：线上 bucket 要账号所有者执行文档里的 `wrangler r2 bucket lifecycle add aiao-media-relay-inputs relay-inputs-1d --expire-days 1` 才生效。本次没有连 Cloudflare 核对或修改线上 bucket，真实 R2 回收未验证。
