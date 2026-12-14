@@ -49,7 +49,7 @@
     "zone.js": "0.16.2"
   },
   "devDependencies": {
-    "@analogjs/vite-plugin-angular": "^2.9.2",
+    "@analogjs/vite-plugin-angular": "^3.1.0",
     "@analogjs/vitest-angular": "^2.9.2",
     "@vscode/codicons": "0.0.46-24",
     "esbuild": "0.28.2",
