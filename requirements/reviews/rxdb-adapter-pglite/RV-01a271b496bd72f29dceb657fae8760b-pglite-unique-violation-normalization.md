@@ -87,3 +87,16 @@ PGlite 实体属性声明 `unique: true` 时，重复写入会返回 PGlite 原�
   - `PGliteRepository.create()`、`update()` 先做唯一归一，再走原有的 CHECK、区间排他归一，与 `SqliteRepository.#normalizeWriteError()` 同一顺序。`RxDBUniqueViolationError` 沿用原始消息、`cause` 保留原始错误，按 SQLSTATE 或消息识别唯一冲突的调用方（`isUniqueConstraintViolation`、条件唯一套件）不受影响。
 - 验证：新增 `PGliteRepository.unique-violation.spec.ts`（真实内存 PGlite：新增重复、改成重复、索引名超过 63 字节被截断）与 `unique-violation.unit.spec.ts`（字段齐全、只有消息、其他索引、非唯一属性的同形索引名、非 `23505`、非 Error）。修复前真实库的 3 个用例全红，修复后全绿。`rxdb-adapter-pglite:test` Chromium 207 个文件、1819 个用例通过，`test-node` 22/22，`lint`、`typecheck`（含上游构建）通过。
 - 剩余事项：`rxdb-model` 三端按 `RxDBUniqueViolationError` 归因的逻辑与后端无关、未改；US-105 AC#16 的三端真实表单验收仍属该故事，本次没做。
+
+### EV-01a27310526f76979540026aa6c166ba：修复补充
+
+- 时间：2026-12-14T13:39:45+0800
+- 操作：fix
+- 执行者：ai；anthropic/claude-opus-5-5；会话 0026b0e4-e17d-47eb-ab8a-81f8728aac4a（Claude Code）
+- 输入快照：`668dec59cd2bb3eca34ba5f18fb6109b9a8a755a`（提交视图，上一事件的修复已提交）
+- 输出快照：工作区树 `49c611deafb4e3a8b3ab8d272d65a1fd1a2faee9`（`ai-review snapshot --worktree`，基于 `668dec59`，未提交）
+- 状态：Fixed → Fixed
+- 结论：上一事件的实现在 `code` 存在且不是 `23505` 时直接放弃识别，被再包装的错误（桌面端 host 转发时 `code` 换成自己的错误码，如 `statement_failed`）即使消息就是唯一冲突也不归一。改成与 CHECK、区间排他的解析同口径：`code` 为 `23505` 时取 `constraint` 字段，否则一律从消息里取约束名。
+- 改动：`packages/rxdb-adapter-pglite/src/repository/unique-violation.ts` 的 `violatedUniqueConstraint()`；`unique-violation.unit.spec.ts` 新增「再包装后 `code` 换成转发方错误码」用例，原先人为拼的「`23514` 配唯一冲突消息」换成真实的 CHECK 违约消息。
+- 验证：`unique-violation.unit.spec.ts` 7/7、`PGliteRepository.unique-violation.spec.ts` 3/3 通过；改动文件的 eslint、prettier 通过。新用例在上一事件的实现上会失败（`code` 不为空即返回原错误）。
+- 剩余事项：无。

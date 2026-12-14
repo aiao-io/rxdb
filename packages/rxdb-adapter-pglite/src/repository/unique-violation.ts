@@ -21,12 +21,12 @@ const asStoredIdentifier = (name: string): string => {
 /**
  * 唯一冲突（SQLSTATE `23505`）违反的约束名。
  *
- * 先取错误对象的 `constraint` 字段；worker 模式或再包装只剩消息文本时，从
- * `duplicate key value violates unique constraint "…"` 里取（与 CHECK、区间排他的双重识别同口径）。
+ * SQLSTATE 是 `23505` 时先取错误对象的 `constraint` 字段；worker 模式丢了字段、或错误被再包装
+ * （桌面端 host 转发时 `code` 换成了自己的错误码）时，从消息 `duplicate key value violates unique constraint "…"`
+ * 里取。与 CHECK、区间排他的双重识别同口径。
  */
 const violatedUniqueConstraint = (cause: Error): string | undefined => {
   const { code, constraint } = cause as Error & { code?: unknown; constraint?: unknown };
-  if (code !== undefined && code !== '23505') return undefined;
   if (code === '23505' && typeof constraint === 'string' && constraint.length > 0) return constraint;
   return PG_UNIQUE_VIOLATION_PATTERN.exec(cause.message)?.[1];
 };
