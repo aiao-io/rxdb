@@ -1,6 +1,6 @@
 # Aiao 包组合知识（v0.0.28）
 
-事实摘要：`42178a4a75ca3a3aae13a6d5fb14d1fee4bb3a94168dfd90d34b1a77f10b5ecc`。本文件由事实源、manifest、插件源码与已验证样例生成。
+事实摘要：`f285711ea476be493436c41442b9dc1d0eb0991fafbb1432a27efc0cb9ab9c67`。本文件由事实源、manifest、插件源码与已验证样例生成。
 安装清单只包含此发布标签树里的包；工作区新增能力见同目录 JSON 的 development 部分。
 情景的插件组合与下方样例取自工作区源码（样例在 CI 中执行过），可能新于此发布标签。
 
@@ -180,7 +180,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Ai
 
 ```sh
 pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rx-plugin-history@^0.0.28
-pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
+pnpm add -D typescript@~6.0.3 @types/node@^26.6.12 @types/emscripten@^1.41.6
 ```
 
 ```json
