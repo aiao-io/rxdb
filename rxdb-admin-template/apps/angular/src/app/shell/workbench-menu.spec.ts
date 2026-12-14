@@ -1,4 +1,3 @@
-import { collaborationEnMessages, collaborationZhMessages } from '@rxdb-admin-template/collaboration/messages';
 import { I18n } from '@aiao/rxdb-i18n';
 import { provideI18n, useI18n } from '@aiao/rxdb-i18n-angular';
 import '@angular/compiler';
@@ -7,6 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { LucideFlag, LucideFolderKanban, LucideShoppingBag } from '@lucide/angular';
 import type { Permission } from '@rxdb-admin-template/collaboration';
 import { deliveredSpaceRoutes, spaceMenuGroupLabels, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
+import { collaborationEnMessages, collaborationZhMessages } from '@rxdb-admin-template/collaboration/messages';
 import { assertSpaceMenuContract } from '@rxdb-admin-template/collaboration/testing';
 import { describe, expect, it } from 'vitest';
 import {
@@ -103,7 +103,10 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
     expect(planning?.children?.map(item => item.route)).toEqual(
       ['planning/Milestone', 'planning/Project'].map(path => workbenchPath(`entities/${path}`))
     );
-    expect(catalog?.children?.map(item => item.route)).toEqual([workbenchPath('entities/catalog/CatalogItem'), '/orders']);
+    expect(catalog?.children?.map(item => item.route)).toEqual([
+      workbenchPath('entities/catalog/CatalogItem'),
+      '/orders'
+    ]);
     expect(
       [...(assets?.children ?? []), ...(planning?.children ?? []), ...(catalog?.children ?? [])].every(
         item => item.testId === (item.id === 'space-orders' ? 'space-orders' : 'space-entity-nav-link')

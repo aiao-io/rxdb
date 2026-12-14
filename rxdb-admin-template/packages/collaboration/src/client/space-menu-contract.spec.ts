@@ -17,7 +17,8 @@ import {
 
 /** 一端「合规」的菜单：与三端同构，经同一个过滤函数。 */
 function goodMenu(grants: SpaceGrants): SpaceMenuLike[] {
-  const items = (group: SpaceMenuGroup) => deliveredSpaceRoutes.flatMap(route => (route.menu?.group === group ? [{ id: route.menu.key }] : []));
+  const items = (group: SpaceMenuGroup) =>
+    deliveredSpaceRoutes.flatMap(route => (route.menu?.group === group ? [{ id: route.menu.key }] : []));
   return filterSpaceMenu<SpaceMenuLike>(
     [
       { id: 'space-assets', children: [{ id: `${spaceEntityMenuPrefix}contract/Asset` }] },

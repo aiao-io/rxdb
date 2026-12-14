@@ -1,8 +1,8 @@
-import { collaborationEnMessages, collaborationZhMessages } from '@rxdb-admin-template/collaboration/messages';
 import { I18n } from '@aiao/rxdb-i18n';
 import { I18nProvider } from '@aiao/rxdb-i18n-react';
 import type { Permission } from '@rxdb-admin-template/collaboration';
 import { deliveredSpaceRoutes, workbenchPath, type ShellLocation } from '@rxdb-admin-template/collaboration/auth';
+import { collaborationEnMessages, collaborationZhMessages } from '@rxdb-admin-template/collaboration/messages';
 import { assertSpaceMenuContract } from '@rxdb-admin-template/collaboration/testing';
 import { act, renderHook } from '@testing-library/react';
 import { Flag, FolderKanban, ShoppingBag } from 'lucide-react';
@@ -102,7 +102,10 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
     expect(planning?.children?.map(item => item.route)).toEqual(
       ['planning/Milestone', 'planning/Project'].map(path => workbenchPath(`entities/${path}`))
     );
-    expect(catalog?.children?.map(item => item.route)).toEqual([workbenchPath('entities/catalog/CatalogItem'), '/orders']);
+    expect(catalog?.children?.map(item => item.route)).toEqual([
+      workbenchPath('entities/catalog/CatalogItem'),
+      '/orders'
+    ]);
     expect(
       [...(assets?.children ?? []), ...(planning?.children ?? []), ...(catalog?.children ?? [])].every(
         item => item.testId === (item.id === 'space-orders' ? 'space-orders' : 'space-entity-nav-link')
@@ -179,7 +182,16 @@ describe('外壳读的工作台菜单随界面语言重建', () => {
       ],
       namespace: 'workbench'
     });
-    const location: ShellLocation = { kind: 'space', teamId: 'team', appId: 'app', name: '商品', role: 'viewer', permissions: ['read'], loading: false, databaseConnected: true };
+    const location: ShellLocation = {
+      kind: 'space',
+      teamId: 'team',
+      appId: 'app',
+      name: '商品',
+      role: 'viewer',
+      permissions: ['read'],
+      loading: false,
+      databaseConnected: true
+    };
     const { result } = renderHook(() => useSpaceMenu(location), {
       wrapper: ({ children }: { readonly children: ReactNode }) => (
         <I18nProvider value={runtime}>{children}</I18nProvider>

@@ -430,7 +430,7 @@ test.describe('ADMIN-US-286 AC#18：管理端配用户端的全流程——上�
     await login(viewer, await freshOtp(request, fixture.accounts.viewer));
     await openOrders(viewer);
     await pullOrders(viewer);
-    await expect(viewer.getByTestId('orders-readonly')).toHaveText(t('你在这个工作台没有编辑权：订单只能查看'), {
+    await expect(viewer.getByTestId('orders-readonly')).toHaveText(t('当前账号没有编辑权，订单仅供查看'), {
       timeout: 30_000
     });
     await expect(viewer.getByTestId('orders-push')).toBeDisabled();

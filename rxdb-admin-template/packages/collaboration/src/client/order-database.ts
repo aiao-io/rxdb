@@ -45,12 +45,7 @@ import type {
   OrderReply,
   OrderStore
 } from './order-book.js';
-import {
-  ORDER_ENTITIES,
-  ORDER_MODEL,
-  type OrderSource,
-  type OrderStatus
-} from './order-entities.js';
+import { ORDER_ENTITIES, ORDER_MODEL, type OrderSource, type OrderStatus } from './order-entities.js';
 import { teamDatabaseName, type TeamGrantsSession, type TeamScope } from './team-database.js';
 
 /**
@@ -185,7 +180,7 @@ function assertOrderContract(rxdb: RxDB, scope: TeamScope, identity: RxDBIdentit
       config.access?.scope === teamAccessScope(scope) &&
       config.sync.remote?.adapter === ORDER_REMOTE_ADAPTER &&
       local !== undefined &&
-      names.join() === 'AdminOrder,AdminOrderItem,AdminOrderOperation' &&
+      names.join() === ORDER_ENTITIES.map(entity => getEntityMetadata(entity).name).join() &&
       config.entities.every(entity => getEntityAccessScope(getEntityMetadata(entity))?.kind === 'database') &&
       config.entities.slice(0, 2).every(isReplica) &&
       getEntityPermissionRule(getEntityMetadata(config.entities[2]), 'create')?.requires === 'edit',
@@ -256,13 +251,6 @@ function operationOf(row: Row): OrderOperationRecord {
   };
 }
 
-/** 订单库里按实体名找注册的克隆。 */
-function typeOf(rxdb: RxDB, name: string): EntityType {
-  const found = rxdb.config.entities.find(entity => getEntityMetadata(entity).name === name);
-  demand(found, 'configuration', '订单库配置不正确');
-  return found;
-}
-
 /**
  * 已连接本地的 RxDB 包装成 {@link OrderDatabase}。
  *
@@ -275,11 +263,8 @@ function rxdbOrderStore(
   remoteConnected: boolean
 ): OrderDatabase {
   const accessScope = teamAccessScope(scope);
-  const types = {
-    order: typeOf(rxdb, 'AdminOrder'),
-    item: typeOf(rxdb, 'AdminOrderItem'),
-    operation: typeOf(rxdb, 'AdminOrderOperation')
-  };
+  const [order, item, operation] = rxdb.config.entities;
+  const types = { order, item, operation };
   const repository = (type: EntityType) => rxdb.entityManager.getRepository(type);
   const rows = async (type: EntityType): Promise<Row[]> =>
     (await firstValueFrom(repository(type).findAll(everything as never))) as unknown as Row[];

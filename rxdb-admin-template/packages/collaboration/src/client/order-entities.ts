@@ -32,7 +32,13 @@ const replica = {
     { name: 'teamId', type: PropertyType.string, required: true },
     { name: 'appId', type: PropertyType.string, required: true },
     { name: 'number', displayName: '订单号', searchable: true, type: PropertyType.string, required: true },
-    { name: 'amount', displayName: '合计', format: { kind: 'number', min: 0 }, type: PropertyType.number, required: true },
+    {
+      name: 'amount',
+      displayName: '合计',
+      format: { kind: 'number', min: 0 },
+      type: PropertyType.number,
+      required: true
+    },
     { name: 'revision', type: PropertyType.integer, required: true },
     { name: 'status', displayName: '状态', type: PropertyType.string, required: true },
     { name: 'note', displayName: '处理备注', type: PropertyType.string, nullable: true },
@@ -69,8 +75,20 @@ export class AdminOrder extends EntityBase {
     { name: 'appId', type: PropertyType.string, required: true },
     { name: 'orderId', type: PropertyType.string, required: true },
     { name: 'name', displayName: '品名', type: PropertyType.string, required: true },
-    { name: 'unitPrice', displayName: '单价', format: { kind: 'number', min: 0 }, type: PropertyType.number, required: true },
-    { name: 'quantity', displayName: '数量', type: PropertyType.integer, required: true }
+    {
+      name: 'unitPrice',
+      displayName: '单价',
+      format: { kind: 'number', min: 0 },
+      type: PropertyType.number,
+      required: true
+    },
+    {
+      name: 'quantity',
+      displayName: '数量',
+      format: { kind: 'number', min: 1 },
+      type: PropertyType.integer,
+      required: true
+    }
   ]
 })
 export class AdminOrderItem extends EntityBase {
@@ -128,7 +146,14 @@ export const ORDER_MODEL = {
     { entity: AdminOrderItem, sync: SyncType.Full },
     { entity: AdminOrderOperation, sync: SyncType.None }
   ],
-  columns: ['number', 'source', 'customerEmail', 'status', 'amount', 'placedAt'] as const satisfies readonly (keyof AdminOrder)[],
+  columns: [
+    'number',
+    'source',
+    'customerEmail',
+    'status',
+    'amount',
+    'placedAt'
+  ] as const satisfies readonly (keyof AdminOrder)[],
   source: { member: '成员', customer: '用户' },
   status: { pending: '待处理', confirmed: '已确认', completed: '已完成', cancelled: '已取消' },
   transitions: {

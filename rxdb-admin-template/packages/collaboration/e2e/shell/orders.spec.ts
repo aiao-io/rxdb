@@ -181,7 +181,7 @@ test(
       expect(await serverItems(page, fixture, changed.id)).toEqual([]);
       await pullOrders(editor);
       await expect(row(editor, number)).toHaveCount(0);
-      await expect(editor.getByTestId('orders-detail')).toContainText(t('这张订单已不在列表里'));
+      await expect(editor.getByTestId('orders-detail')).toContainText(t('该订单已移除'));
       await expect(editor.getByTestId('orders-detail-item')).toHaveCount(0);
     } finally {
       await editorSession.context.close();
@@ -519,7 +519,7 @@ test(
     try {
       await setPermissions(adminSession.page, fixture, editor.id, fixture.permissions.viewer);
       // 不刷新：订单页跟着工作台副本重读订单库的授权，写入口与推送停用并写明原因
-      await expect(page.getByTestId('orders-readonly')).toContainText(t('你在这个工作台没有编辑权：订单只能查看'), {
+      await expect(page.getByTestId('orders-readonly')).toContainText(t('当前账号没有编辑权，订单仅供查看'), {
         timeout: 30_000
       });
       for (const entry of ['orders-create', 'orders-undo', 'orders-redo'])

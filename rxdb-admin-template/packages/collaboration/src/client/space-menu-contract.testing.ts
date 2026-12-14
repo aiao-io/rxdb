@@ -55,7 +55,8 @@ export function expectedSpaceMenuIds(
   grants: SpaceGrants,
   declarations: SpaceAccessDeclarations = templateSpaceAccess
 ): string[] {
-  const pages = (group: SpaceMenuGroup | 'catalog') => (ORDER_PAGE.menu.group === group ? [{ id: ORDER_PAGE.menu.key }] : []);
+  const pages = (group: SpaceMenuGroup | 'catalog') =>
+    ORDER_PAGE.menu.group === group ? [{ id: ORDER_PAGE.menu.key }] : [];
   const items = (group: SpaceMenuGroup) => [
     ...deliveredSpaceRoutes.flatMap(route => (route.menu?.group === group ? [{ id: route.menu.key }] : [])),
     ...pages(group)

@@ -147,8 +147,10 @@ describe('订单页的入口与说明（ADMIN-US-284 AC#1、AC#13）', () => {
   it('页面在首次异步打开之前卸载，不再创建订单库', async () => {
     const opened = vi.fn();
     const unmount = mountOrderPage(document.createElement('div'), {
-      createOrderDatabase: vi.fn(), workbench: new TestWorkbench(),
-      session: new TestSession() as unknown as AuthSession, open: opened
+      createOrderDatabase: vi.fn(),
+      workbench: new TestWorkbench(),
+      session: new TestSession() as unknown as AuthSession,
+      open: opened
     });
     unmount();
     await settle();
@@ -210,6 +212,22 @@ describe('订单页的入口与说明（ADMIN-US-284 AC#1、AC#13）', () => {
     await click(query('orders-form-save'));
     expect(query('orders-form-error')!.textContent).toBe('订单号不能为空');
     expect(store.operations).toHaveLength(0);
+  });
+
+  it('新增订单按模型设置输入类型、数值下界与必填约束，空单价不能当成零', async () => {
+    const { store } = await mount();
+    await click(query('orders-create'));
+    type(query('orders-form-number'), 'M-2');
+    await click(query('orders-form-item-add'));
+    type(query('orders-form-item-name'), '台灯');
+    expect(query('orders-form-amount')).toMatchObject({ type: 'number', min: '0', required: true });
+    expect(query('orders-form-item-quantity')).toMatchObject({ type: 'number', min: '1', step: '1' });
+    await click(query('orders-form-save'));
+    expect(store.operations).toHaveLength(0);
+    expect(query('orders-form-error')!.textContent).toContain('单价');
+    type(query('orders-form-item-price'), '0');
+    await click(query('orders-form-save'));
+    expect(store.operations).toHaveLength(1);
   });
 
   it('有待拉取的变更时写明条数，拉取之前列表不自行变化（AC#2）', async () => {
@@ -583,6 +601,18 @@ describe('订单管理（ADMIN-US-287 AC#1～AC#4、AC#11）', () => {
     expect(query('orders-detail')!.textContent).toContain(customerEmail);
     expect(host.textContent).not.toContain('暂时无法读取完整邮箱');
     expect(query('orders-email-failure')).toBeNull();
+  });
+
+  it('填写中的备注不会被关闭详情或切换订单静默丢弃', async () => {
+    const { orders } = await seeded();
+    await open(orders.pending.id);
+    type(query('orders-note-input'), '待核对');
+    await click(query('orders-close-detail'));
+    await open(orders.confirmed.id);
+    expect((query('orders-note-input') as HTMLTextAreaElement).value).toBe('待核对');
+    type(query('orders-note-input'), '');
+    await click(query('orders-close-detail'));
+    expect(query('orders-detail')).toBeNull();
   });
 
   it('管理员在线读取完整邮箱，降权即清空，副本始终只保存脱敏邮箱', async () => {
