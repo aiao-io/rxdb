@@ -19,6 +19,8 @@ export interface SyncRound {
    * 调用方可以把 `cart` 升级成 `full`，不能反过来。
    */
   readonly scope: SyncScope;
+  /** 开始拉整个用户库，返回的确认函数只在本轮完整成功时生效。 */
+  readonly beginUserPull: () => () => void;
 }
 
 /** 自动同步看得到的运行环境：页面的可见性、浏览器的在线状态与它们的事件。单测换成假的。 */
@@ -55,6 +57,8 @@ export interface AutoSyncOptions {
   readonly environment: AutoSyncEnvironment;
   /** 上次成功的时刻（例如本机记下的内容时间）；没有时为 null。 */
   readonly lastSuccessAt?: number | null;
+  /** 全栈测试记录调度边界，参数只含触发原因、范围与通知序号。 */
+  readonly trace?: (event: string, sequence: number) => void;
   /** 一轮失败时调用（记日志）；状态里的「暂时连不上」不依赖它。 */
   readonly onError?: (error: unknown) => void;
 }
@@ -65,7 +69,7 @@ export interface AutoSyncOptions {
  *
  * @remarks
  * - 同一时刻只跑一轮；一轮进行中又有新的请求时，等它结束再补一轮，期间的请求连同各自的时机合成这一轮，不并发、不丢请求，
- *   也不丢时机（ADMIN-US-288）。补跑之前浏览器离线了就只记下离线。
+ *   完整用户库拉取已覆盖的实时提示由本轮结清（ADMIN-US-288）。补跑之前浏览器离线了就只记下离线。
  * - 浏览器离线时不发起同步，只记下离线；联网恢复（`online` 事件）立即补一轮。
  * - 一轮失败不打断页面：保留已有内容，状态标为暂时连不上，由下一个时机（定时、回到前台、联网恢复）自动重试；成功一轮完整同步
  *   之后提示消失。
@@ -83,6 +87,7 @@ export class AutoSync {
   #status: AutoSyncStatus;
   #current: Promise<void> | undefined;
   #followUp: Promise<void> | undefined;
+  #notification = 0;
   /** 一轮进行中到来、留给补跑那一轮的时机。 */
   #queued = new Set<SyncTrigger>();
   /** 本页成功完成过完整一轮；在这之前本机改动也走完整一轮。 */
@@ -154,6 +159,7 @@ export class AutoSync {
    * @returns 覆盖这次请求的那一轮结束时完成（失败也算结束，不抛错）；离线时立即完成
    */
   request(trigger: SyncTrigger): Promise<void> {
+    if (trigger === 'realtime') this.#notification++;
     return this.#request(new Set([trigger]));
   }
 
@@ -186,7 +192,7 @@ export class AutoSync {
       this.#followUp = undefined;
       const queued = this.#queued;
       this.#queued = new Set();
-      return this.#request(queued);
+      return queued.size > 0 ? this.#request(queued) : undefined;
     });
     return this.#followUp;
   }
@@ -199,13 +205,23 @@ export class AutoSync {
 
   async #execute(triggers: ReadonlySet<SyncTrigger>): Promise<void> {
     const scope = this.#scopeOf(triggers);
+    this.#options.trace?.(`start:${[...triggers].join('+')}:${scope}`, this.#notification);
     this.#set({ running: true, offline: false });
     try {
-      const done = await this.#round({ triggers, scope });
+      let covered: number | undefined;
+      const beginUserPull = () => {
+        const boundary = this.#notification;
+        this.#options.trace?.('pull', boundary);
+        return () => {
+          covered = boundary;
+        };
+      };
+      const done = await this.#round({ triggers, scope, beginUserPull });
       if (done === 'cart') {
         this.#set({ running: false });
         return;
       }
+      if (covered === this.#notification) this.#queued.delete('realtime');
       this.#fullSynced = true;
       this.#set({ running: false, unreachable: false, lastSuccessAt: this.#options.environment.now() });
     } catch (error) {
@@ -214,6 +230,7 @@ export class AutoSync {
       this.#set({ running: false, offline, unreachable: !offline });
     } finally {
       this.#current = undefined;
+      this.#options.trace?.('end', this.#notification);
     }
   }
 

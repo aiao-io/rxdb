@@ -102,6 +102,9 @@ export interface SupabaseEntitySyncInfo {
 
   /** 业务表有 `rx_bucket` 列、按授权分区同步时为 `true` */
   bucketed: boolean;
+
+  /** 服务端约束的行分区类型，未登记时读取所有授权分区。 */
+  bucketScope?: 'public' | 'user';
 }
 
 /**

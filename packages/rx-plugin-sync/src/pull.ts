@@ -72,7 +72,7 @@ export async function pull(sm: SyncManager, options?: PullOptions): Promise<Pull
         excludedRepositories: blocked.excluded
       });
       pullResult.failures.push(...blocked.failures);
-      await pullBucketedRepositories(sm, options, pullResult, bucketedRepositories, blocked.excluded);
+      await pullBucketedRepositories(sm, options, pullResult, bucketedRepositories, blocked.excluded, syncInfos);
       // pullBatch 对 syncType === 'filter' 的仓库直接 continue（过滤条件是逐仓库的，
       // 拼不进一次批量请求）。不补这一趟，pull() 就会对 filter 仓库一条不拉却报告
       // `hasMore:false, failures:[]` —— isCompletePull 判真、pullableCount 归零，
@@ -200,15 +200,16 @@ function bucketedBatchRepositories(
 }
 
 /** 这一轮问到的登记信息里，逐仓拉取要用的那一位；没问过（远端不支持按区同步）时由逐仓拉取自己判 */
-const syncInfoHintOf = (info: ScopedEntitySyncInfo | undefined): { bucketed: boolean } | undefined =>
-  info && { bucketed: info.bucketed };
+const syncInfoHintOf = (info: ScopedEntitySyncInfo | undefined) =>
+  info && { bucketed: info.bucketed, bucketScope: info.bucketScope };
 
 async function pullBucketedRepositories(
   sm: SyncManager,
   options: PullOptions | undefined,
   aggregated: PullResult,
   bucketedRepositories: ReadonlySet<string>,
-  excluded: ReadonlySet<string>
+  excluded: ReadonlySet<string>,
+  syncInfos: ReadonlyMap<string, ScopedEntitySyncInfo>
 ) {
   const rx = sm.rx;
 
@@ -232,7 +233,7 @@ async function pullBucketedRepositories(
           conflictResolver: options?.conflictResolver,
           includeRelated: false
         },
-        { bucketed: true }
+        syncInfoHintOf(syncInfos.get(key))
       );
       accumulatePullProgress(aggregated, result);
       aggregated.failures.push(...result.failures);

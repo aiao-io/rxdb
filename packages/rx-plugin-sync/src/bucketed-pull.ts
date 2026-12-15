@@ -38,7 +38,7 @@ import {
 } from './pull-conflict-utils.js';
 import { RemoteBackendMismatchError } from './remote-backend.js';
 import { AiaoRxSyncBucketProgress, AiaoRxSyncBucketRow } from './scoped-sync.entity.js';
-import { filterFingerprint, type ScopedEntitySyncInfo, type ScopedSyncAdapter } from './scoped-sync.js';
+import { entityBuckets, filterFingerprint, type ScopedEntitySyncInfo, type ScopedSyncAdapter } from './scoped-sync.js';
 import { assertSyncOnMainCheckout } from './sync-manager.utils.js';
 import type { SyncManager } from './SyncManager.js';
 
@@ -113,12 +113,12 @@ export async function pullBucketedRepositoryIfSupported(
   branchId: string,
   options: PullRepositoryOptions,
   filter: RuleGroup | undefined,
-  syncInfo?: Pick<ScopedEntitySyncInfo, 'bucketed'>
+  syncInfo?: Pick<ScopedEntitySyncInfo, 'bucketed' | 'bucketScope'>
 ): Promise<PullRepositoryResult | null> {
   if (!isBucketedRemoteAdapter(remoteAdapter)) return null;
 
   // `pull()` 一轮问一次全部仓库的登记信息，带着答案来的不再重问（US-236）
-  const { bucketed } = syncInfo ?? (await remoteAdapter.getEntitySyncInfo(namespace, entity));
+  const { bucketed, bucketScope } = syncInfo ?? (await remoteAdapter.getEntitySyncInfo(namespace, entity));
   if (!bucketed) return null;
 
   const branchIds = await getAncestorBranchIds(sm, branchId);
@@ -132,7 +132,8 @@ export async function pullBucketedRepositoryIfSupported(
     entity,
     branchIds,
     options,
-    filter
+    filter,
+    bucketScope
   );
 }
 
@@ -158,12 +159,13 @@ async function pullBucketedRepository(
   entity: string,
   branchIds: readonly string[],
   options: PullRepositoryOptions,
-  filter: RuleGroup | undefined
+  filter: RuleGroup | undefined,
+  bucketScope: ScopedEntitySyncInfo['bucketScope']
 ): Promise<PullRepositoryResult> {
-  await sm.verifyRemoteBackend();
   const branchId = branchIds[0];
-  const fingerprint = filterFingerprint(filter);
-  const buckets = [...new Set(await remoteAdapter.getCallerBuckets())].sort();
+  const fingerprint = filterFingerprint(filter, bucketScope);
+  const readable = await sm.readableBuckets(remoteAdapter);
+  const buckets = entityBuckets(readable, bucketScope).sort();
   const progressRepository = localAdapter.getRepository(AiaoRxSyncBucketProgress);
   const existingProgress = await findRepositoryProgress(progressRepository, namespace, entity, branchId);
 
@@ -182,7 +184,10 @@ async function pullBucketedRepository(
   };
 
   // 撤销的分区逐个清：一个作用域清不干净只记它的失败，不挡仍有授权的分区
-  for (const progress of existingProgress.filter(progress => !buckets.includes(progress.bucket))) {
+  const revoked = existingProgress.filter(progress => !readable.includes(progress.bucket));
+  // 入口已核对身份，快照和增量各在落库前复核。授权查询若导致删除，也必须在删除前复核。
+  if (revoked.length) await sm.verifyRemoteBackend();
+  for (const progress of revoked) {
     totals.applied += await removeRetiredScope(retired, progress, failures);
   }
 
@@ -215,8 +220,16 @@ async function pullBucketedRepository(
 
   // 换了同步规则：一个分区按新规则的快照拉完并落库，才退役它按旧规则同步的作用域。只拉了一页、或拉到一半失败时
   // 新规则还没覆盖旧范围，这时退役会把仍然匹配、只是还没轮到的行从本机删掉
-  for (const progress of existingProgress) {
-    if (progress.bucket === '' || progress.filterFingerprint === fingerprint || !covered.has(progress.bucket)) continue;
+  const complete = covered.size === buckets.length && !failures.length;
+  const outdated = existingProgress.filter(
+    progress =>
+      progress.bucket !== '' &&
+      readable.includes(progress.bucket) &&
+      progress.filterFingerprint !== fingerprint &&
+      (covered.has(progress.bucket) || (complete && !buckets.includes(progress.bucket)))
+  );
+  if (outdated.length) await sm.verifyRemoteBackend();
+  for (const progress of outdated) {
     totals.applied += await removeRetiredScope(retired, progress, failures);
   }
 

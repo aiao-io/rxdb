@@ -282,6 +282,7 @@ const createHarness = (options: HarnessOptions): BucketHarness => {
       dispatchEvent: vi.fn()
     },
     remoteBackendId: 'backend-test',
+    readableBuckets: () => adapter.getCallerBuckets(),
     getLocalRepositories: vi.fn(async () => ({ adapter: localAdapter })),
     verifyRemoteBackend: vi.fn(async () => undefined)
   } as unknown as SyncManager;
@@ -307,7 +308,7 @@ const pull = (
   filter?: RuleGroup,
   limit = 2,
   fetchAll = true,
-  syncInfo?: { bucketed: boolean }
+  syncInfo?: { bucketed: boolean; bucketScope?: 'public' | 'user' }
 ) =>
   pullBucketedRepositoryIfSupported(
     harness.sm,
@@ -331,6 +332,29 @@ const activeFilter: RuleGroup = {
 const row = (id: string, active = true): Record<string, unknown> => ({ id, value: `value-${id}`, active });
 
 describe('bucketed pull', () => {
+  it('实体限定范围与可读分区取交集，缩小范围时新快照未完成不删除旧行', async () => {
+    const harness = createHarness({
+      buckets: ['public', 'user:me', 'team:a', 'team:b'],
+      changes: {},
+      snapshotRows: { public: [row('old')], 'user:me': [row('mine')] }
+    });
+    await pull(harness);
+    harness.adapter.pullBucketChanges.mockClear();
+    harness.adapter.pullBucketSnapshot.mockClear();
+    const hint = { bucketed: true, bucketScope: 'user' } as const;
+    await pull(harness, undefined, 1, false, hint);
+    expect(harness.adapter.pullBucketSnapshot).toHaveBeenCalledTimes(1);
+    expect(harness.entities.map(item => item['id'])).toContain('old');
+    await pull(harness, undefined, 1, true, hint);
+    expect(harness.progress.map(item => item.bucket)).toEqual(['user:me']);
+    expect(harness.entities.map(item => item['id'])).toEqual(['mine']);
+    expect(harness.adapter.pullBucketChanges).toHaveBeenCalledTimes(1);
+    harness.adapter.getCallerBuckets.mockResolvedValue(['team:a']);
+    await pull(harness, undefined, 1, true, hint);
+    expect(harness.entities).toHaveLength(0);
+    expect(harness.adapter.pullBucketChanges).toHaveBeenCalledTimes(1);
+  });
+
   it('先分页快照，再从快照点继续拉增量', async () => {
     const harness = createHarness({
       buckets: ['public'],
@@ -675,7 +699,6 @@ describe('bucketed pull', () => {
     const mismatch = new RemoteBackendMismatchError('backend-rebuilt', ['backend-test']);
     // 入口、快照点之后、第一页之后各核对一次，第二页之后对不上
     vi.mocked(harness.sm.verifyRemoteBackend)
-      .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(mismatch);

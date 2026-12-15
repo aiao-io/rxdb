@@ -606,9 +606,7 @@ describe('购物车已到行数上限，一轮拉取购物车的途中又加入�
 /**
  * ADMIN-US-288 的请求预算：用户端只改了购物车时，那一轮只同步购物车（`apps/storefront/src/app/storefront.ts` 的 `#cartRound`），
  * 先拉取购物车、再推送、再拉一次购物车对账。这里照这个次序在平台真实的日志同步上数经网关调用的函数，固定为回归基线。
- * - 普通用户能读公开与个人两个分区，有一个可读工作台的成员多一个工作台分区；拉取按分区逐个遍历，所以成员每次拉取多一次空查。
- * - 远端身份（`rx_backend_id`）在每次往返落库的前后各核对一次，推后对账取回本机刚推上去的那条变更时再核对一次。
- * - 平台按实体限定分区、合并元数据往返之后（Supabase 第二轮标准化讨论稿第 5 节的建议 2、3），这些数会变小，届时同步改这里。
+ * - 购物车只在本人分区中，空查次数不随工作台个数变化。三个入口各核对一次身份，写回执与增量落库前各复核一次。
  */
 describe('只改了购物车的一轮：平台请求预算（ADMIN-US-288 AC#8）', () => {
   const devices: StorefrontDevice[] = [];
@@ -631,13 +629,13 @@ describe('只改了购物车的一轮：平台请求预算（ADMIN-US-288 AC#8�
   /**
    * 一台设备同步过一轮之后（快照已经拉完）再加入一件商品，数这一轮。
    *
-   * @param member - 另有一个可读工作台（工作台的编辑者）
+   * @param workbenches - 另有几个可读工作台
    */
-  async function addOneAfterSynced(member: boolean): Promise<Record<string, number>> {
-    const shopper = person(member ? 'budget-member' : 'budget-shopper');
+  async function addOneAfterSynced(workbenches: number): Promise<Record<string, number>> {
+    const shopper = person(`budget-shopper-${workbenches}`);
     await registerUsers(db, [shopper]);
-    if (member) {
-      const admin = person('budget-admin');
+    for (let index = 0; index < workbenches; index++) {
+      const admin = person(`budget-admin-${workbenches}-${index}`);
       await registerUsers(db, [admin]);
       await workbenchWithEditor(admin, shopper);
     }
@@ -652,22 +650,12 @@ describe('只改了购物车的一轮：平台请求预算（ADMIN-US-288 AC#8�
     return cartRound(device, calls);
   }
 
-  it('普通用户（公开与个人两个分区）：共 16 次，只有一次写入', async () => {
-    expect(await addOneAfterSynced(false)).toEqual({
-      rx_backend_id: 7,
+  it.each([0, 1, 3])('有 %i 个可读工作台的账号只拉本人分区，共 12 次，只有一次写入', async workbenches => {
+    expect(await addOneAfterSynced(workbenches)).toEqual({
+      rx_backend_id: 5,
       rx_entity_sync_info: 2,
       rx_caller_buckets: 2,
-      rx_pull_bucket_changes: 4,
-      rx_mutations: 1
-    });
-  });
-
-  it('有一个可读工作台的成员（多一个工作台分区）：共 18 次，两次拉取各多一次空查', async () => {
-    expect(await addOneAfterSynced(true)).toEqual({
-      rx_backend_id: 7,
-      rx_entity_sync_info: 2,
-      rx_caller_buckets: 2,
-      rx_pull_bucket_changes: 6,
+      rx_pull_bucket_changes: 2,
       rx_mutations: 1
     });
   });

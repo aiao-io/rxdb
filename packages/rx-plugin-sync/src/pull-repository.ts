@@ -128,7 +128,7 @@ const DEFAULT_PULL_REPOSITORY_OPTIONS: Required<Omit<PullRepositoryOptions, 'fil
  *
  * @internal
  */
-export type RemoteSyncInfoHint = Pick<ScopedEntitySyncInfo, 'bucketed'>;
+export type RemoteSyncInfoHint = Pick<ScopedEntitySyncInfo, 'bucketed' | 'bucketScope'>;
 
 /**
  * 为单个仓库拉取变更

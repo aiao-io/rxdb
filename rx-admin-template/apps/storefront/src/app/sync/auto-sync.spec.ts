@@ -187,6 +187,39 @@ describe('自动同步的编排（ADMIN-US-283、ADMIN-US-285）', () => {
     sync.stop();
   });
 
+  it.each([
+    ['已覆盖', 'open'],
+    ['期间又到达', 'open,realtime'],
+    ['还有其他时机', 'open,online+action'],
+    ['失败', 'open,realtime'],
+    ['仅拉购物车', 'open,realtime']
+  ])('完整拉取的通知边界：%s，等待补跑的调用照常结束', async (scenario, expected) => {
+    const gate = Promise.withResolvers<void>();
+    const sync = new AutoSync(
+      async request => {
+        rounds.push(triggersOf(request));
+        if (rounds.length > 1) return 'full';
+        await gate.promise;
+        const confirm = request.beginUserPull();
+        if (scenario === '期间又到达') sync.notify();
+        confirm();
+        if (scenario === '失败') throw new Error('failed');
+        return scenario === '仅拉购物车' ? 'cart' : 'full';
+      },
+      { intervalMs: minute, debounceMs: 800, environment: environment().env }
+    );
+    sync.start();
+    const pending = sync.request('realtime');
+    if (scenario === '还有其他时机') {
+      void sync.request('online');
+      void sync.request('action');
+    }
+    gate.resolve();
+    await pending;
+    expect(rounds.join(',')).toBe(expected);
+    sync.stop();
+  });
+
   it('补跑之前浏览器离线了：不跑这一轮，记下离线；联网恢复另起一轮', async () => {
     const page = environment();
     let release = () => undefined as void;

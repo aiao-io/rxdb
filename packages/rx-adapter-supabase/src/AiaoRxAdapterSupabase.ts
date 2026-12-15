@@ -122,14 +122,15 @@ const isGrantRow = (row: unknown): row is AiaoRxGrant => {
 
 /** `rx_entity_sync_info()` 的答案：字符串的命名空间与实体名，字符串或 `null` 的表名，布尔的分区标记 */
 const isEntitySyncInfo = (value: unknown): value is SupabaseEntitySyncInfo => {
-  const { namespace, entity, tableName, bucketed } = (value ?? {}) as Partial<
+  const { namespace, entity, tableName, bucketed, bucketScope } = (value ?? {}) as Partial<
     Record<keyof SupabaseEntitySyncInfo, unknown>
   >;
   return (
     typeof namespace === 'string' &&
     typeof entity === 'string' &&
     (typeof tableName === 'string' || tableName === null) &&
-    typeof bucketed === 'boolean'
+    typeof bucketed === 'boolean' &&
+    (bucketScope === undefined || (bucketed && (bucketScope === 'public' || bucketScope === 'user')))
   );
 };
 

@@ -440,15 +440,18 @@
     },
     "public.CartItem": {
       "table": "public.storefront_cart_items",
-      "bucketColumn": "rx_bucket"
+      "bucketColumn": "rx_bucket",
+      "bucketScope": "user"
     },
     "public.MyOrder": {
       "table": "public.storefront_my_orders",
-      "bucketColumn": "rx_bucket"
+      "bucketColumn": "rx_bucket",
+      "bucketScope": "user"
     },
     "public.PublishedCatalogItem": {
       "table": "public.published_catalog_items",
-      "bucketColumn": "rx_bucket"
+      "bucketColumn": "rx_bucket",
+      "bucketScope": "public"
     }
   },
   "relations": {
