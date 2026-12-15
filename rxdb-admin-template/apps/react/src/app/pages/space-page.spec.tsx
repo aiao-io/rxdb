@@ -82,9 +82,10 @@ mocks.access = canEdit => {
 };
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
-// 预取只 import()、不渲染：实体壳与列表页换成空模块，单测不拉进实体页的依赖
+// 预取只 import()、不渲染：实体壳、列表页与订单页换成空模块，单测不拉进实体列表组件的依赖
 vi.mock('./entity-shell', () => ({ default: () => null }));
 vi.mock('./entity-list-page', () => ({ default: () => null }));
+vi.mock('./orders-page', () => ({ default: () => null }));
 
 /** 实体页出口里的探针：读出最近的 RxDBProvider 交给它的库名。 */
 function EntityProbe() {
@@ -248,21 +249,17 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(lastMount().options.schemaVersion).toBe(WORKBENCH_SCHEMA_VERSION);
   });
 
-  it(
-    '预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块与旧地址的重定向页：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6），离线打开 /local/… 照样落到工作台（ADMIN-US-267 AC#3）',
-    { timeout: 30_000 },
-    async () => {
-      page();
-      const { prefetch } = lastMount().options;
-      if (!prefetch) throw new Error('缺少预取接线');
-      const modules = await prefetch();
-      expect(modules).toContain(await import('./orders-page'));
-      expect(modules).toContain(await import('./entity-shell'));
-      expect(modules).toContain(await import('./entity-list-page'));
-      expect(modules).toContain(await import('../rxdb/team-database'));
-      expect(modules).toContain(await import('./legacy-redirect'));
-    }
-  );
+  it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块与旧地址的重定向页：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6），离线打开 /local/… 照样落到工作台（ADMIN-US-267 AC#3）', async () => {
+    page();
+    const { prefetch } = lastMount().options;
+    if (!prefetch) throw new Error('缺少预取接线');
+    const modules = await prefetch();
+    expect(modules).toContain(await import('./orders-page'));
+    expect(modules).toContain(await import('./entity-shell'));
+    expect(modules).toContain(await import('./entity-list-page'));
+    expect(modules).toContain(await import('../rxdb/team-database'));
+    expect(modules).toContain(await import('./legacy-redirect'));
+  });
 
   it('实体页的出口包在工作台库的 RxDBProvider 里；有编辑权但还没打开分支时出口停用并提示先新建或打开分支（ADMIN-US-238）', async () => {
     const database = new RxDB({

@@ -81,9 +81,10 @@ vi.mock('@aiao/rxdb-angular', () => ({ useRxDB: () => mocks.database }));
 vi.mock('@aiao/rxdb-i18n-angular', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
-// 预取只 import()、不渲染：实体壳与列表页换成空模块，单测不拉进实体页的依赖
+// 预取只 import()、不渲染：实体壳、列表页与订单页换成空模块，单测不拉进实体列表组件的依赖
 vi.mock('./entity-shell', () => ({ default: class {} }));
 vi.mock('./entity-list-page', () => ({ default: class {} }));
+vi.mock('./orders-page', () => ({ default: class {} }));
 
 /** 取最近一次挂载收到的宿主元素与接线选项。 */
 function lastMount(): { host: HTMLElement; options: CollaborationOptions } {
@@ -306,21 +307,17 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     }
   });
 
-  it(
-    '预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块与旧地址的重定向页：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6），离线打开 /local/… 照样落到工作台（ADMIN-US-267 AC#3）',
-    { timeout: 30_000 },
-    async () => {
-      await renderPage();
-      const { prefetch } = lastMount().options;
-      if (!prefetch) throw new Error('缺少预取接线');
-      const modules = await prefetch();
-      expect(modules).toContain(await import('./orders-page'));
-      expect(modules).toContain(await import('./entity-shell'));
-      expect(modules).toContain(await import('./entity-list-page'));
-      expect(modules).toContain(await import('../rxdb/team-database'));
-      expect(modules).toContain(await import('./legacy-redirect'));
-    }
-  );
+  it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块与旧地址的重定向页：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6），离线打开 /local/… 照样落到工作台（ADMIN-US-267 AC#3）', async () => {
+    await renderPage();
+    const { prefetch } = lastMount().options;
+    if (!prefetch) throw new Error('缺少预取接线');
+    const modules = await prefetch();
+    expect(modules).toContain(await import('./orders-page'));
+    expect(modules).toContain(await import('./entity-shell'));
+    expect(modules).toContain(await import('./entity-list-page'));
+    expect(modules).toContain(await import('../rxdb/team-database'));
+    expect(modules).toContain(await import('./legacy-redirect'));
+  });
 
   it('销毁时释放协作界面，且只释放一次', async () => {
     const fixture = await renderPage();
