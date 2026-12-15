@@ -19,6 +19,6 @@
     "@aiao/rx-plugin-history": "workspace:*",
     "@aiao/rx-plugin-tree": "workspace:*",
     "@aiao/rx-test": "workspace:*",
-    "electron": "44.10.2"
+    "electron": "45.7.0"
   }
 }
