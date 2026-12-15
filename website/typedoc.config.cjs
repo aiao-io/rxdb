@@ -71,6 +71,8 @@ module.exports = {
     '../packages/code-editor-react',
     '../packages/code-editor-vue',
     // 工具与开发者工具
+    // orbit 有多个公开子路径（client / window / desktop / react / vue / angular），
+    // 入口由 packages/orbit/typedoc.json 覆盖下面的 packageOptions.entryPoints。
     '../packages/orbit',
     '../packages/rx-client-generator',
     '../packages/rx-devtools',
