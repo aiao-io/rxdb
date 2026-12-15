@@ -550,7 +550,7 @@ export class EntityListComponent implements OnDestroy {
 
   readonly isInitialLoading = computed(() => {
     const list = this.#currentList();
-    return list ? list.isLoading() && list.value().length === 0 : false;
+    return list ? list.isLoading() && list.value().length === 0 : !!this.dataSource()?.loading;
   });
 
   readonly isLoadingMore = computed(() => {

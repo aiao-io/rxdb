@@ -6,7 +6,7 @@ import {
   type FieldMetadata
 } from '@aiao/rxdb-model';
 import { dateTime } from './format.js';
-import type { OrderBook, OrderView } from './order-book.js';
+import type { OrderBook, OrderBookState, OrderView } from './order-book.js';
 import { AdminOrder, ORDER_MODEL } from './order-entities.js';
 import { tx } from './translate.js';
 
@@ -23,6 +23,7 @@ const properties = extractEntityFields(metadata);
 interface OrderActions {
   create(): void;
   view(id: string): void;
+  hasUnsavedNote(id: string): boolean;
   remove(order: OrderView): Promise<void>;
   undo(): void;
   redo(): void;
@@ -43,6 +44,17 @@ function fieldOf(name: (typeof ORDER_MODEL.columns)[number]): FieldMetadata {
   return { name, displayName: label, type: property.type };
 }
 
+/** 开库前后的标题和公开字段均来自订单模型。 */
+export function orderListSchema(): Pick<EntityListDataSource, 'displayName' | 'fields'> {
+  return {
+    displayName: tx(metadata.displayName!),
+    fields: [
+      ...ORDER_MODEL.columns.map(fieldOf),
+      { name: 'marker', displayName: tx('推送状态'), type: PropertyType.string }
+    ]
+  };
+}
+
 /** 只发布订单模型公开的字段，完整邮箱仅留在当前列表快照中。 */
 export function orderListSource(
   book: OrderBook,
@@ -52,14 +64,10 @@ export function orderListSource(
   const state = book.state;
   const orders = new Map(state.orders.map(order => [order.id, order]));
   const canEdit = (id: string) => state.canEdit && orders.has(id) && ORDER_MODEL.canEdit(orders.get(id)!);
-  const canDelete = (id: string) =>
-    state.canEdit && orders.has(id) && ORDER_MODEL.canDelete(orders.get(id)!, state.canManage);
+  const canDelete = (order: OrderView, access: OrderBookState) =>
+    access.canEdit && !actions.hasUnsavedNote(order.id) && ORDER_MODEL.canDelete(order, access.canManage);
   return {
-    displayName: tx(metadata.displayName!),
-    fields: [
-      ...ORDER_MODEL.columns.map(fieldOf),
-      { name: 'marker', displayName: tx('推送状态'), type: PropertyType.string }
-    ],
+    ...orderListSchema(),
     records: state.orders.map(order => ({
       id: order.id,
       number: order.number,
@@ -73,7 +81,7 @@ export function orderListSource(
     formatters: { amount: value => Number(value).toFixed(2), placedAt: value => dateTime(Number(value)) },
     editable: ORDER_MODEL.editable,
     canEdit,
-    canDelete,
+    canDelete: id => orders.has(id) && canDelete(orders.get(id)!, state),
     view: actions.view,
     create: state.canEdit ? actions.create : undefined,
     history:
@@ -87,8 +95,7 @@ export function orderListSource(
       : undefined,
     remove: async id => {
       const order = book.state.orders.find(item => item.id === id);
-      if (order && book.state.canEdit && ORDER_MODEL.canDelete(order, book.state.canManage))
-        await actions.remove(order);
+      if (order && canDelete(order, book.state)) await actions.remove(order);
     },
     update: async (id, changes) => {
       const order = book.state.orders.find(item => item.id === id);
