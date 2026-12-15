@@ -541,7 +541,8 @@ export function EntityList({
       reorderPending
     });
 
-  const isInitialLoading = currentList ? currentList.isLoading && currentList.value.length === 0 : false;
+  const isInitialLoading =
+    currentList ? currentList.isLoading && currentList.value.length === 0 : !!dataSource?.loading;
   const isLoadingMore = currentList ? currentList.isLoading && currentList.value.length > 0 : false;
 
   const displayName = useMemo(() => {
