@@ -182,8 +182,8 @@ test('管理台全栈为三端中英文、用户端与三端各配用户端的�
   const fullstack = 'rx-admin-template-fullstack-e2e';
   const { include } = plan([fullstack, 'solo-e2e']);
   const jobs = include.filter(job => job.projects === fullstack);
-  assert.equal(jobs.length, 29);
-  assert.equal(new Set(jobs.map(job => job.key)).size, 29);
+  assert.equal(jobs.length, 32);
+  assert.equal(new Set(jobs.map(job => job.key)).size, 32);
   assert.deepEqual(
     jobs.filter(job => job.playwrightProject === 'storefront').map(job => job.shard),
     ['1/3', '2/3', '3/3']
@@ -195,7 +195,7 @@ test('管理台全栈为三端中英文、用户端与三端各配用户端的�
   for (const framework of ['react', 'angular', 'vue']) {
     assert.deepEqual(
       jobs.filter(job => job.playwrightProject === framework).map(job => job.shard),
-      ['1/4', '2/4', '3/4', '4/4']
+      ['1/5', '2/5', '3/5', '4/5', '5/5']
     );
     // 英文项目带着中英双语的用例（@bilingual），一片 200 条上下时在忙的 runner 上会撞到 job 的 65 分钟上限：分三片
     assert.deepEqual(
@@ -232,5 +232,5 @@ test('仅用户端受影响时仍排齐中英文五片和三端全流程，其�
     ]
   );
   assert.notEqual(runCli(...args, '--admin-scope=typo').status, 0);
-  assert.equal(JSON.parse(runCli(...args, '--admin-scope=all').stdout).include.length, 30);
+  assert.equal(JSON.parse(runCli(...args, '--admin-scope=all').stdout).include.length, 33);
 });

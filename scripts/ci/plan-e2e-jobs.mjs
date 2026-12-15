@@ -62,6 +62,15 @@ const ADMIN_FULLSTACK_PROJECT = 'rx-admin-template-fullstack-e2e';
 const ADMIN_FULLSTACK_FRAMEWORKS = ['react', 'angular', 'vue'];
 
 /**
+ * 三端中文项目的分片数。串行（`--workers=1`）一片 35～51 分钟（2026-12-15 main 一次完整运行实测，angular 与 vue 的最慢片 50、51 分钟），
+ * 整轮 CI 的墙钟时间由最慢片决定；排成五片后每片的用例少约五分之一，最慢片预计降到 40 分钟上下。
+ * `framework-parity.mjs` 按用例合并所有报告再比对，不依赖分片数。
+ */
+const ADMIN_ZH_SHARDS = 5;
+/** 三端英文项目（`@bilingual` 用例）的分片数：最慢片 45 分钟，其余 27～40 分钟，保持三片。 */
+const ADMIN_EN_SHARDS = 3;
+
+/**
  * 管理台全栈之外的用户端（ADMIN-US-283、285、286）：Angular 一端，同一个全栈入口里的 Playwright 项目 `storefront` / `storefront-en`，
  * 不参与三端比对（framework-parity.mjs 只认三端项目）。中文项目近 40 条、英文项目近 30 条（界面文案与无障碍检查两种语言各一遍），
  * 分片数按此排，每片的用例数与三端的分片相当。
@@ -91,7 +100,7 @@ const adminShards = (playwrightProject, total) =>
 const adminFullstackJobs = scope => [
   ...(scope === 'storefront' ? [] : ADMIN_FULLSTACK_FRAMEWORKS).flatMap(framework =>
     [framework, `${framework}-en`].flatMap((playwrightProject, language) =>
-      adminShards(playwrightProject, language === 0 ? 4 : 3)
+      adminShards(playwrightProject, language === 0 ? ADMIN_ZH_SHARDS : ADMIN_EN_SHARDS)
     )
   ),
   ...Object.entries(ADMIN_STOREFRONT_SHARDS).flatMap(([playwrightProject, total]) =>
