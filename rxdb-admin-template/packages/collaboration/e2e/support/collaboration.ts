@@ -295,8 +295,7 @@ export async function openView(page: Page, name: keyof typeof sections | '通知
 /** 「我的修改」页历史页签的左栏。 */
 export const historyList = (page: Page) => page.getByTestId('history-page');
 /** 历史页签里的版本行，包含待拉取和此设备已有的版本。 */
-export const historyRow = (page: Page, id: string) =>
-  historyList(page).locator(`li[data-version-id="${id}"]`);
+export const historyRow = (page: Page, id: string) => historyList(page).locator(`li[data-version-id="${id}"]`);
 /** 历史页签右栏的版本详情。 */
 export const historyDetail = (page: Page) => page.getByTestId('history-detail');
 /** 在历史页签里点一个版本，等右栏换成它的详情（照 GitHub Desktop：选中一行看详情，不再就地展开）。 */

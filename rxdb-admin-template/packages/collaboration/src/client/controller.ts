@@ -2521,7 +2521,12 @@ export class CollaborationController extends EventTarget {
    * @param newer - 较晚的版本
    * @param limit - 内容不同的记录数上限（缺省为单个版本的上限）
    */
-  async compareVersions(branch: RemoteHistoryBranch, older: string, newer: string, limit?: number): Promise<VersionDiff> {
+  async compareVersions(
+    branch: RemoteHistoryBranch,
+    older: string,
+    newer: string,
+    limit?: number
+  ): Promise<VersionDiff> {
     demand(this.online, 'offline', '当前离线：联网后再试，离线时不会发出请求');
     const shared = this.sharedBranch();
     const range = 'branch' in branch ? undefined : this.historyRange(branch);
@@ -3151,7 +3156,9 @@ export class CollaborationController extends EventTarget {
       const task = this.task?.nameSource === 'unnamed' ? null : this.task;
       const base = task ? task.base : this.localMainHead();
       if (!base) return undefined;
-      return branch.local === 'main' ? { head: base, until: data.root } : { head: task?.remoteHead ?? base, until: base };
+      return branch.local === 'main' ?
+          { head: base, until: data.root }
+        : { head: task?.remoteHead ?? base, until: base };
     }
     const taskId = 'taskId' in branch ? branch.taskId : data.prs.find(item => item.id === branch.prId)?.taskId;
     const task = data.tasks.find(item => item.id === taskId) ?? (taskId ? this.listedBranches.get(taskId) : undefined);

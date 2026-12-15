@@ -82,10 +82,9 @@ describe('页面准备离线外壳', () => {
     worker.state = 'activated';
     worker.dispatchEvent(new Event('statechange'));
     expect(await prepared).toBe(true);
-    expect(worker.postMessage).toHaveBeenCalledWith(
-      { type: 'cache-shell', urls, version: storefrontVersion() },
-      [expect.anything()]
-    );
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: 'cache-shell', urls, version: storefrontVersion() }, [
+      expect.anything()
+    ]);
   });
 
   it('注册后没有可用外壳时报告错误', async () => {

@@ -2501,7 +2501,9 @@ describe('commit history pages', () => {
   });
   it('本机历史只读当前分支已确认的版本和分叉点之前的主干，离线只读缓存', async () => {
     const { controller } = await setup();
-    const request = vi.spyOn(controller.reader, 'history').mockImplementation(async (_, range) => page([range.head], null));
+    const request = vi
+      .spyOn(controller.reader, 'history')
+      .mockImplementation(async (_, range) => page([range.head], null));
     const branch = { local: 'branch' } as const;
     const main = { local: 'main' } as const;
     controller.task = { ...controller.task!, remoteHead: 'x2', base: 'v1', localHead: 'unconfirmed' };
@@ -2512,7 +2514,10 @@ describe('commit history pages', () => {
     controller.online = true;
     await vi.waitFor(() => expect(ids(controller, branch)).toEqual(['x2']));
     await vi.waitFor(() => expect(ids(controller, main)).toEqual(['v1']));
-    expect(request.mock.calls.map(call => call[1])).toEqual([{ head: 'x2', until: 'v1' }, { head: 'v1', until: root }]);
+    expect(request.mock.calls.map(call => call[1])).toEqual([
+      { head: 'x2', until: 'v1' },
+      { head: 'v1', until: root }
+    ]);
     controller.online = false;
     expect(ids(controller, branch)).toEqual(['x2']);
     controller.task = { ...controller.task, nameSource: 'unnamed' };
