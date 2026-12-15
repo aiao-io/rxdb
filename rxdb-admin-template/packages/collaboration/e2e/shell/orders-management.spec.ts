@@ -634,7 +634,7 @@ test(
   }
 );
 
-test('独立订单库复用资产列表的字段排序、分组、行内编辑和撤销（ADMIN-US-288、US-550）', async ({ page, request }) => {
+test('独立订单库复用资产列表的字段排序、分组、行内编辑和撤销（ADMIN-US-289、US-550）', async ({ page, request }) => {
   test.slow();
   const fixture = await roleFixture(request);
   await login(page, await freshOtp(request, fixture.accounts.editor));

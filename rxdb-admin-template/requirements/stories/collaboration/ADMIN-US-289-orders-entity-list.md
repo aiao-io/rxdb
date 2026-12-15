@@ -1,5 +1,5 @@
 ---
-id: ADMIN-US-288
+id: ADMIN-US-289
 title: 独立订单库复用资产页的实体管理交互
 status: Done
 priority: High
