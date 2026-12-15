@@ -27,7 +27,7 @@ import {
 import { orderWords } from '../glossary.js';
 import { CollaborationError, permissions } from '../model.js';
 import { spaceFeatureState } from '../space-features.js';
-import { alert, button, element } from './elements.js';
+import { alert, button, element, workbenchToasts } from './elements.js';
 import { icon, type IconName } from './icons.js';
 import {
   OrderBook,
@@ -211,7 +211,8 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   const storage = options.storage ?? localStorage;
   const locks = options.locks ?? (globalThis.navigator as { locks?: SpaceLocks } | undefined)?.locks;
   const root = element('div', '', 'contents');
-  host.replaceChildren(root);
+  const { region, toast } = workbenchToasts();
+  host.replaceChildren(root, region);
   const tools = element('div', '', 'flex min-w-0 flex-wrap items-center gap-1.5');
   tools.dataset['testid'] = 'orders-tools';
   const status = element(
@@ -426,8 +427,6 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
         alert(state.grants === 'unknown' ? '正在获取权限，订单暂时只读' : '当前账号没有编辑权，订单仅供查看', 'info'),
         'orders-readonly'
       );
-    if (state.unpushed && state.online && state.canEdit && !state.summary)
-      tagged(alert('订单修改已保存到本机，推送后生效', 'info'), 'orders-unpushed-hint');
     if (state.summary) tagged(summaryNote(state), 'orders-summary');
     if (state.failure) tagged(alert(tx(state.failure), 'error'), 'orders-failure');
     if (page.notice) tagged(alert(tx(page.notice), 'error'), 'orders-notice');
@@ -756,6 +755,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   /** 关掉订单簿与订单库：推送或拉取进行中时先等它落地，再关库、放开锁。 */
   const close = (): Promise<void> => {
     const closing = { book, database, release };
+    toast.dismiss();
     releaseTools?.();
     releaseStatus?.();
     releaseTools = undefined;
@@ -823,7 +823,17 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
       },
       onUnpushed: count => recordOrderCopy(storage, target, count)
     });
-    stopRender = book.subscribe(render);
+    const current = book;
+    let previous: number | undefined;
+    stopRender = current.subscribe(() => {
+      const { online, canEdit, summary, unpushed } = current.state;
+      const pending = online && canEdit && !summary ? unpushed : 0;
+      if (previous !== undefined && pending > previous)
+        toast.success(tx('订单修改已保存到本机，推送后生效'), { id: 'orders-saved', duration: 3000 });
+      if (previous && !pending) toast.dismiss('orders-saved');
+      previous = pending;
+      render();
+    });
     await book.reload();
     if (online()) await opened.refreshPullable().catch(() => undefined);
     render();

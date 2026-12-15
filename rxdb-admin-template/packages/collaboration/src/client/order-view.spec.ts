@@ -37,6 +37,7 @@ beforeEach(async () => {
   vi.stubGlobal('localStorage', window.localStorage);
 });
 afterEach(async () => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   useTranslation(undefined);
   await disposeUiSdkDom();
@@ -104,6 +105,7 @@ function fakeLocks() {
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 const query = (testid: string) => document.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+const savedToast = () => document.querySelector('ui-toast-region[data-side="top"][data-align="end"] ui-toast');
 const all = (testid: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${testid}"]`)];
 
 async function mount(
@@ -207,6 +209,29 @@ describe('订单页的入口与说明（ADMIN-US-284 AC#1、AC#13）', () => {
     expect(query('orders-unpushed')!.dataset['count']).toBe('0');
     expect(source().records).toHaveLength(0);
     expect(held).toEqual([`admin-collaboration-space-open:${JSON.stringify(['editor', 'team', 'app'])}`]);
+  });
+
+  it('保存提示只在右上角出现，连续保存不叠加，重绘不续期，未推送计数常驻', async () => {
+    const { host, session, unmount } = await mount();
+    await createOrder('T-1');
+    expect(savedToast()?.textContent).toBe('订单修改已保存到本机，推送后生效');
+    expect(query('orders-unpushed-hint')).toBeNull();
+    expect(host.firstElementChild?.textContent).not.toContain('订单修改已保存到本机');
+    await createOrder('T-2');
+    expect(host.querySelectorAll('ui-toast')).toHaveLength(1);
+    vi.useFakeTimers();
+    source().create!();
+    type(query('orders-form-number'), 'T-3');
+    query('orders-form-save')!.click();
+    await vi.advanceTimersByTimeAsync(2000);
+    session.changed();
+    expect(savedToast()).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(1100);
+    session.changed();
+    expect(savedToast()).toBeNull();
+    expect(query('orders-unpushed')!.dataset['count']).toBe('3');
+    unmount();
+    expect(document.querySelector('ui-toast-region')).toBeNull();
   });
 
   it('新增一张带两条订单项的订单：标为未推送、只在此设备，条数与本机记录随之变化；推送之后写明已生效的个数', async () => {
@@ -313,11 +338,12 @@ describe('离线与没有编辑权（ADMIN-US-284 AC#3、AC#8、AC#10）', () =>
     type(query('orders-form-number'), 'O-1');
     await click(query('orders-form-save'));
     expect(source().records[0]['marker']).toBe('未推送，只在此设备');
+    expect(savedToast()).toBeNull();
     // 联网之后不自动推送，只提示有未推送的订单操作
     session.online = true;
     session.changed();
     await settle();
-    expect(query('orders-unpushed-hint')).not.toBeNull();
+    expect(savedToast()?.textContent).toBe('订单修改已保存到本机，推送后生效');
     expect((query('orders-push') as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -828,11 +854,11 @@ describe('推送汇总说的是上一次推送（ADMIN-US-284 AC#8）', () => {
     session.online = true;
     session.changed();
     await settle();
-    expect(query('orders-unpushed-hint')).not.toBeNull();
+    expect(savedToast()?.textContent).toBe('订单修改已保存到本机，推送后生效');
     expect(query('orders-summary')).toBeNull();
     await click(query('orders-push'));
     expect(query('orders-summary')!.dataset).toMatchObject({ applied: '2', rejected: '0', unconfirmed: '0' });
-    expect(query('orders-unpushed-hint')).toBeNull();
+    await vi.waitFor(() => expect(savedToast()).toBeNull());
   });
 });
 

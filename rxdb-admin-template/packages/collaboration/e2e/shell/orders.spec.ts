@@ -60,6 +60,10 @@ import {
  * 覆盖 AC#1～AC#13、AC#17～AC#20、AC#23 的界面部分（AC#3、AC#5、AC#10 的绕过界面部分以真实账号直接请求）。
  */
 
+const savedToast = (page: Page) =>
+  page.locator('ui-toast-region[data-side="top"][data-align="end"] ui-toast').filter({
+    hasText: t('订单修改已保存到本机，推送后生效')
+  });
 const stopped = (page: Page) => page.getByTestId('orders-summary').getAttribute('data-stopped');
 
 /** 给这一页做个记号：页面重新载入之后记号就没了（核对「不刷新页面」）。 */
@@ -105,6 +109,8 @@ test(
       ['甲', 10, 1],
       ['乙', 10, 2]
     ]);
+    await expect(savedToast(page)).toBeVisible();
+    await expect(page.getByTestId('orders-unpushed-hint')).toHaveCount(0);
     await expect.poll(() => cell(page, number, 'marker')).toBe(t('未推送，只在此设备'));
     expect(await count(page, 'orders-unpushed')).toBe('1');
     // 订单不计入顶栏的 ↑N 与 ↓N、分支芯片（订单库与工作台副本是两个库）
@@ -436,7 +442,7 @@ test(
       await page.context().setOffline(false);
     }
     await expect(page.getByTestId('orders-offline')).toHaveCount(0, { timeout: 30_000 });
-    await expect(page.getByTestId('orders-unpushed-hint')).toBeVisible();
+    await expect(savedToast(page)).toBeVisible();
     // 联网后等待片刻：不自动推送
     await page.waitForTimeout(2000);
     expect(await count(page, 'orders-unpushed')).toBe('2');
