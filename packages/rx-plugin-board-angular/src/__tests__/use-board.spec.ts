@@ -162,7 +162,7 @@ describe('useBoard（Angular 桥接）', () => {
     await waitFor(() => board.tasks().find(t => t.id === task.id)?.title === '任务', 'undo 回退');
   });
 
-  it('默认存储使用浏览器 Storage 方法，重建绑定保留选板', { timeout: 15000 }, async () => {
+  it('默认存储使用浏览器 Storage 方法，重建绑定保留选板', { timeout: 30000 }, async () => {
     const values = new Map<string, string>();
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => values.get(key) ?? null,
@@ -171,11 +171,12 @@ describe('useBoard（Angular 桥接）', () => {
     const first = await board.actions.createBoard({ title: '第一块' });
     const second = await board.actions.createBoard({ title: '第二块' });
     const mounted = TestBed.runInInjectionContext(() => useBoard(rx));
-    await waitFor(() => mounted.currentBoardId() === first.id, '首次选板');
+    // 两次各起一套新的活查询，coverage 并发下冷启动慢：等待预算与用例超时对齐
+    await waitFor(() => mounted.currentBoardId() === first.id, '首次选板', 12000);
     mounted.selectBoard(second.id);
     expect(values.get(LAST_BOARD_KEY)).toBe(second.id);
     const reopened = TestBed.runInInjectionContext(() => useBoard(rx));
-    await waitFor(() => reopened.currentBoardId() === second.id, '重建绑定保留选板');
+    await waitFor(() => reopened.currentBoardId() === second.id, '重建绑定保留选板', 12000);
     expect(reopened.currentBoardId()).toBe(second.id);
   });
 

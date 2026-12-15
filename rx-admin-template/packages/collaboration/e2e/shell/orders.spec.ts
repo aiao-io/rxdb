@@ -981,16 +981,20 @@ test(
     try {
       await setPermissions(adminSession.page, fixture, editor.id, fixture.permissions.viewer);
       await expect(page.getByTestId('orders-push')).toBeEnabled();
-    } finally {
-      // 推送之前放开：推送被服务端以没有编辑权拒绝之后，页面重读授权要读得到降权之后的结果
+    } catch (error) {
       await release();
+      throw error;
     }
+    // 订单命令发出之后才放开：降权的实时通知随时会到，早放开页面就在点推送之前读到降权、推送停用；
+    // 推送被服务端以没有编辑权拒绝之后，页面重读授权要读得到降权之后的结果
+    const released = page.waitForRequest('**/rest/v1/rpc/admin_order_command').then(release);
     // 推送被服务端以没有编辑权拒绝之后页面重读授权、推送停用：等推送结束（拉取恢复可用），不等推送恢复可用
     expect(await pushOrders(page, { expectPushEnabledAfter: false })).toEqual({
       applied: 0,
       rejected: 3,
       unconfirmed: 0
     });
+    await released;
     await expect(rejectedItems(page)).toHaveCount(3);
     for (const number of numbers) {
       const item = rejectedItems(page).filter({ hasText: number });
