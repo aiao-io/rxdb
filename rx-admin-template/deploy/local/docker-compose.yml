@@ -300,7 +300,7 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./.state/site:/srv/state:ro
-      - ./templates:/srv/templates:ro
+      - ./.state/templates:/srv/templates:ro
     healthcheck:
       test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8080/magic-link.html']
       interval: 5s
