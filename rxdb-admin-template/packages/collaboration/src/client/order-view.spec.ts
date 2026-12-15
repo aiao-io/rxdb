@@ -727,6 +727,47 @@ describe('订单管理（ADMIN-US-287 AC#1～AC#4、AC#11）', () => {
     expect(query('orders-detail')?.dataset['orderId']).toBe(orders.pending.id);
   });
 
+  it('删除排队期间只锁定目标订单，切换后保留另一张订单的新备注', async () => {
+    const { store, orders } = await seeded();
+    const id = orders.member.id;
+    const gate = Promise.withResolvers<void>();
+    const add = store.addOperation.bind(store);
+    vi.spyOn(store, 'addOperation').mockImplementationOnce(async operation => {
+      await gate.promise;
+      await add(operation);
+    });
+    await open(id);
+    const previous = source();
+    const deleting = previous.remove!(id);
+    expect(query('orders-note-input')).toBeNull();
+    expect(query('orders-edit')).toBeNull();
+    expect(previous.canEdit!(id)).toBe(false);
+    expect(previous.canDelete!(id)).toBe(false);
+    await previous.update!(id, { amount: 99 });
+    await previous.remove!(id);
+    await open(orders.pending.id);
+    type(query('orders-note-input'), '今天发货');
+    gate.resolve();
+    await deleting;
+    expect(store.operations.map(item => item.change.type)).toEqual(['delete']);
+    expect(query('orders-note-input')).toMatchObject({ value: '今天发货' });
+    expect(query('orders-detail')?.dataset['orderId']).toBe(orders.pending.id);
+  });
+
+  it('详情删除失败后恢复同一张订单的输入和操作', async () => {
+    const { store, orders } = await seeded();
+    const gate = Promise.withResolvers<void>();
+    vi.spyOn(store, 'addOperation').mockReturnValueOnce(gate.promise);
+    await open(orders.member.id);
+    query('orders-delete')!.click();
+    expect(query('orders-note-input')).toBeNull();
+    gate.reject(new Error('写入失败'));
+    await vi.waitFor(() => expect(query('orders-notice')?.textContent).toContain('写入失败'));
+    expect(query('orders-note-input')).not.toBeNull();
+    expect(source().canEdit!(orders.member.id)).toBe(true);
+    expect(source().canDelete!(orders.member.id)).toBe(true);
+  });
+
   it('填写中的备注不会被关闭详情或切换订单静默丢弃', async () => {
     const { orders } = await seeded();
     await open(orders.pending.id);
@@ -996,6 +1037,37 @@ describe('打开与卸载', () => {
     await vi.waitFor(() => expect(held).toEqual([]));
     await vi.waitFor(() => expect(store.closed).toBe(true));
     expect(host.childElementCount).toBe(0);
+  });
+
+  it('首次读取快照失败时退出加载、释放库和锁，重试后恢复列表', async () => {
+    const store = new MemoryOrderStore(new FakeOrderServer());
+    vi.spyOn(store, 'load').mockRejectedValueOnce(new Error('订单读取失败'));
+    const { held, opened } = await mount({ store, wait: false });
+    await vi.waitFor(() => expect(query('orders-open-failed')?.textContent).toContain('订单读取失败'));
+    expect(query('orders-loading')).toBeNull();
+    expect(query('orders-push')).toBeNull();
+    expect(currentSource).toBeNull();
+    expect(store.closed).toBe(true);
+    expect(held).toEqual([]);
+    await click(query('orders-retry'));
+    expect(opened).toHaveBeenCalledTimes(2);
+    expect(query('orders-open-failed')).toBeNull();
+    expect(source().loading).toBeFalsy();
+    expect(query('orders-pull')).toMatchObject({ disabled: false });
+  });
+
+  it('首次读取期间失去查看权，迟到的读取失败不覆盖锁定状态', async () => {
+    const store = new MemoryOrderStore(new FakeOrderServer());
+    const gate = Promise.withResolvers<Awaited<ReturnType<typeof store.load>>>();
+    const load = vi.spyOn(store, 'load').mockReturnValueOnce(gate.promise);
+    const { workbench, held } = await mount({ store, wait: false });
+    await vi.waitFor(() => expect(load).toHaveBeenCalledOnce());
+    workbench.set({ permissions: [] });
+    gate.reject(new Error('旧订单库读取失败'));
+    await vi.waitFor(() => expect(held).toEqual([]));
+    expect(query('orders-locked')).not.toBeNull();
+    expect(query('orders-open-failed')).toBeNull();
+    expect(currentSource).toBeNull();
   });
 
   it('订单库打不开时写明原因', async () => {

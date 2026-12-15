@@ -24,6 +24,7 @@ interface OrderActions {
   create(): void;
   view(id: string): void;
   hasUnsavedNote(id: string): boolean;
+  readonly removing: ReadonlySet<string>;
   remove(order: OrderView): Promise<void>;
   undo(): void;
   redo(): void;
@@ -63,9 +64,10 @@ export function orderListSource(
 ): EntityListDataSource {
   const state = book.state;
   const orders = new Map(state.orders.map(order => [order.id, order]));
-  const canEdit = (id: string) => state.canEdit && orders.has(id) && ORDER_MODEL.canEdit(orders.get(id)!);
+  const canWrite = (order: OrderView, access: OrderBookState) => access.canEdit && !actions.removing.has(order.id);
+  const canEdit = (order: OrderView, access: OrderBookState) => canWrite(order, access) && ORDER_MODEL.canEdit(order);
   const canDelete = (order: OrderView, access: OrderBookState) =>
-    access.canEdit && !actions.hasUnsavedNote(order.id) && ORDER_MODEL.canDelete(order, access.canManage);
+    canWrite(order, access) && !actions.hasUnsavedNote(order.id) && ORDER_MODEL.canDelete(order, access.canManage);
   return {
     ...orderListSchema(),
     records: state.orders.map(order => ({
@@ -80,7 +82,7 @@ export function orderListSource(
     })),
     formatters: { amount: value => Number(value).toFixed(2), placedAt: value => dateTime(Number(value)) },
     editable: ORDER_MODEL.editable,
-    canEdit,
+    canEdit: id => orders.has(id) && canEdit(orders.get(id)!, state),
     canDelete: id => orders.has(id) && canDelete(orders.get(id)!, state),
     view: actions.view,
     create: state.canEdit ? actions.create : undefined,
@@ -99,7 +101,7 @@ export function orderListSource(
     },
     update: async (id, changes) => {
       const order = book.state.orders.find(item => item.id === id);
-      if (!order || !book.state.canEdit || !ORDER_MODEL.canEdit(order)) return;
+      if (!order || !canEdit(order, book.state)) return;
       const number = Object.hasOwn(changes, 'number') ? String(changes['number'] ?? '').trim() : order.number;
       const amount = Object.hasOwn(changes, 'amount') ? changes['amount'] : order.amount;
       if (!number) throw new Error(tx('订单号不能为空'));

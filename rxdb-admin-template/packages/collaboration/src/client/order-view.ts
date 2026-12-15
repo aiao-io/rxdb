@@ -225,6 +225,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   let releaseTools: (() => void) | undefined;
   let releaseStatus: (() => void) | undefined;
   const page: PageState = { selected: null, note: null, notice: null };
+  const removing = new Set<string>();
   let book: OrderBook | null = null;
   let database: OrderDatabase | null = null;
   /** 开着的订单库属于哪个「身份 × 工作台」 */
@@ -299,10 +300,9 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
         create: openCreate,
         view: select,
         hasUnsavedNote,
+        removing,
         remove: async order => {
-          if (current !== book) return;
-          await removeOrder(order);
-          render();
+          if (current === book) await removeOrder(order);
         },
         undo: () => void act(() => current.undo()),
         redo: () => void act(() => current.redo())
@@ -330,6 +330,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     if (failure || (locked && !book)) {
       clearList();
       const message = failure ? failed(failure) : lockedNote();
+      if (failure) message.append(button('重试', retryOpen, false, { testid: 'orders-retry' }));
       message.classList.add('col-span-full');
       root.replaceChildren(message);
       return;
@@ -613,7 +614,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
       hint.dataset['testid'] = 'orders-note-hint';
       block.append(hint);
     }
-    if (!state.canEdit || !transitionTarget(order.status, 'note')) return block;
+    if (!state.canEdit || removing.has(order.id) || !transitionTarget(order.status, 'note')) return block;
     const id = `orders-note-${order.id}`;
     const label = element('label', '处理备注', 'text-sm font-medium');
     label.htmlFor = id;
@@ -625,9 +626,10 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     // 处理备注不在对话框里：有未保存的输入时标出来，被拦下的切换分支与离开把焦点带回这里（ADMIN-US-287 AC#11）
     markUnsavedInput(input, input.value !== '');
     input.addEventListener('input', () => {
+      if (!root.contains(input)) return;
       const hadNote = hasUnsavedNote(order.id);
       const hasNote = input.value !== '';
-      page.note = { orderId: order.id, text: input.value };
+      page.note = hasNote ? { orderId: order.id, text: input.value } : null;
       markUnsavedInput(input, hasNote);
       setDirty(hasNote);
       if (hadNote === hasNote) return;
@@ -641,7 +643,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   };
 
   const detailActions = (order: OrderView, state: OrderBookState): HTMLElement[] => {
-    if (!state.canEdit) return [];
+    if (!state.canEdit || removing.has(order.id)) return [];
     const bar = element('div', '', 'flex flex-wrap gap-2');
     for (const action of transitionButtons) {
       if (!transitionTarget(order.status, action.type)) continue;
@@ -677,10 +679,17 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     });
 
   const removeOrder = async (order: OrderView) => {
-    await book!.remove(order.id);
-    if (page.selected !== order.id) return;
-    page.note = null;
-    page.selected = null;
+    const current = book;
+    if (!current || removing.has(order.id) || hasUnsavedNote(order.id)) return;
+    removing.add(order.id);
+    render();
+    try {
+      await current.remove(order.id);
+      if (book === current && page.selected === order.id) page.selected = null;
+    } finally {
+      removing.delete(order.id);
+      if (book === current) render();
+    }
   };
 
   /** 新建或修改订单的表单（原生对话框）：保存记下一个操作，取消丢弃输入。 */
@@ -806,6 +815,12 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     return closed;
   };
 
+  const retryOpen = () => {
+    failure = null;
+    render();
+    follow();
+  };
+
   const open = async (target: SpaceScope) => {
     opening = true;
     await closed;
@@ -863,7 +878,15 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
       previous = pending;
       render();
     });
-    await current.reload();
+    try {
+      await current.reload();
+    } catch (error) {
+      if (book !== current) return;
+      failure = error instanceof Error && error.message ? error.message : '订单库没有打开';
+      void close();
+      render();
+      return;
+    }
     if (book !== current) return;
     if (online()) await opened.refreshPullable().catch(() => undefined);
     // 打开期间工作台或会话变了：照此刻的再判一次（锁定、重读授权）

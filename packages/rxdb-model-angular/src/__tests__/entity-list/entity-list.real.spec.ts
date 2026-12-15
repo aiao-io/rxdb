@@ -190,6 +190,21 @@ describe('EntityListComponent（真实组件）', () => {
     return queryTable.componentInstance.tableInstance as unknown as FakeListTable;
   }
 
+  it('同一实体切换到独立数据源时，加载状态立即跟随新快照', async () => {
+    const { component, fixture } = await renderList();
+    expect(component.isInitialLoading()).toBe(false);
+    fixture.componentRef.setInput('dataSource', {
+      displayName: '待办',
+      fields: [],
+      records: [],
+      loading: true,
+      view: vi.fn()
+    });
+    expect(component.isInitialLoading()).toBe(true);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="entity-empty-state"]')).toBeNull();
+  });
+
   it('独立数据源首屏显示列表工具栏，加载完成才显示空态', async () => {
     const source = { displayName: '工单', fields: [], records: [], view: vi.fn() };
     const fixture = TestBed.createComponent(EntityListComponent);
