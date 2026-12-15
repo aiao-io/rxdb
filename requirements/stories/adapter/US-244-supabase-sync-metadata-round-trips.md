@@ -5,7 +5,7 @@ status: Backlog
 priority: Low
 epic: epic-015-identity-scoped-sync
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [adapter, supabase, sync, remote-backend, performance]
 candidate_acs: [6, 7, 8, 9, 10]
 ---
@@ -42,7 +42,7 @@ candidate_acs: [6, 7, 8, 9, 10]
 await sm.verifyRemoteBackend();
 ```
 
-**可读分区每个分区实体问一次。** `pullBucketedRepository` 每次都调 `getCallerBuckets()`，`pull()` 一轮拉几个分区实体就问几次。实体登记在 `pull()` 里一轮问一次（[US-236](US-236-supabase-sync-status-batching.md)），`pullRepository()` 每次调用问一次。
+**可读分区每个分区实体问一次。** `pullBucketedRepository` 每次都调 `getCallerBuckets()`。`pull()` 一轮拉几个分区实体就问几次；`pullRepository(..., { includeRelated: true })` 的级联也一样：`pullWithCascade` 对每个节点调 `pullSingleRepository`，每个分区节点各问一次。实体登记在 `pull()` 里一轮问一次（[US-236](US-236-supabase-sync-status-batching.md)）；`pullRepository()` 每次调用问一次，级联时每个节点至少各问一次。
 
 **没有可协商的合约版本。** `rxdb_server_version()` 返回的是 Postgres 的版本串，不是平台合约的版本（[04-rxdb-utils-functions.sql](../../../docker/sql/04-rxdb-utils-functions.sql)）：
 
@@ -63,15 +63,15 @@ SELECT pg_catalog.version();
 
 按代码推出的变化，落地时改这两条用例，以用例为准：
 
-- 阶段 A 去掉两次拉取开头的比对：`rxdb_backend_id` 7 → 5，普通用户合计 14，成员 16。购物车这一轮每个入口本来就只问一次分区，「一个入口只问一次分区」不改这两条用例，收益在 `pull()` 一轮拉多个分区实体时。
+- 阶段 A 去掉两次拉取开头的比对：`rxdb_backend_id` 7 → 5，普通用户合计 14，成员 16。购物车这一轮每个入口本来就只问一次分区，「一个入口只问一次分区」不改这两条用例，收益在 `pull()` 一轮拉多个分区实体、或级联拉到多个分区仓库时。
 - 阶段 B 让落库之前的比对改用响应里的标识：`rxdb_backend_id` 5 → 3，只剩三个入口各一次，普通用户合计 12，成员 14。
 
 ## 交付阶段
 
-| 阶段             | 内容                                                                                                                 | 前置                                        | 当前承诺 | 状态 |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------- | ---- |
-| A 客户端去冗余   | 一个同步入口里可读分区只问一次，各分区实体共用；证明 `pullBucketedRepository` 开头那次比对可以去掉，然后去掉         | 解锁                                        | 是       | ⬜   |
-| B 服务端合约变更 | 拉取与写入的响应带回远端标识，与数据在同一事务里读出；落库之前的比对直接比响应里的标识，不再单独打 `rxdb_backend_id` | 阶段 A 交付；合约版本协商方案；独立安全评审 | 否，候选 | ⬜   |
+| 阶段             | 内容                                                                                                                                                              | 前置                                        | 当前承诺 | 状态 |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------- | ---- |
+| A 客户端去冗余   | 一个同步入口里可读分区只问一次，各分区实体共用（`pull()` 的各仓库与 `includeRelated` 级联的各节点）；证明 `pullBucketedRepository` 开头那次比对可以去掉，然后去掉 | 解锁                                        | 是       | ⬜   |
+| B 服务端合约变更 | 拉取与写入的响应带回远端标识，与数据在同一事务里读出；落库之前的比对直接比响应里的标识，不再单独打 `rxdb_backend_id`                                              | 阶段 A 交付；合约版本协商方案；独立安全评审 | 否，候选 | ⬜   |
 
 阶段 B 是候选阶段：AC#6～#10 登记在 `candidate_acs`，不参与本故事按阶段 A 关闭。阶段 B 的准入是阶段 A 交付之后仍有实测症状，且 owner 同意改服务端合约。解锁时重新评审范围；它有独立的用户价值、前置和关闭条件时另开编号承接。
 
@@ -113,18 +113,18 @@ SELECT pg_catalog.version();
 
 ## 验收标准
 
-| #   | 前置条件                                     | 操作                     | 预期结果                                                                                                      | 状态 |
-| --- | -------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 阶段 A                                       | 评审证明                 | 证明写进 `pullBucketedRepository` 的注释，覆盖单仓、标识不复用、多仓与级联、身份绑定、撤权清理那次往返五点    | ⬜   |
-| 2   | 远端在入口比对之后、第一次数据往返之前被重建 | 拉取                     | 落库前的比对抛 `RemoteBackendMismatchError`，游标、进度与本地行都不动                                         | ⬜   |
-| 3   | 会话在入口比对之后换号                       | 拉取                     | 身份不一致被拦下，一行都不写                                                                                  | ⬜   |
-| 4   | `pull()` 一轮拉多个分区实体                  | 数 `rxdb_caller_buckets` | 一轮只有一次；撤权清理照常                                                                                    | ⬜   |
-| 5   | 阶段 A 落地                                  | 跑请求预算用例           | `rxdb_backend_id` 两类账号都是 5，用例改数                                                                    | ⬜   |
-| 6   | 阶段 B：新服务端                             | 拉取与推送               | 落库前的比对用响应里的远端标识，不再单独请求；请求预算用例 `rxdb_backend_id` 为 3                             | ⬜   |
-| 7   | 阶段 B：远端在一次拉取或写入途中被重建       | 落库之前                 | 响应里的标识与本地绑定的不一致，抛 `RemoteBackendMismatchError`，游标与推送水位不动                           | ⬜   |
-| 8   | 阶段 B：新客户端连旧服务端                   | 同步                     | 按协商出的合约版本走单独比对；不拿缓存的标识顶替                                                              | ⬜   |
-| 9   | 阶段 B：Admin 的库按安装步骤升级             | 升级之后查三个覆盖函数   | `rxdb_caller_buckets()`、`rxdb_caller_grants()`、`rxdb_caller_can_edit()` 仍是 Admin 的版本，安装集基线已同步 | ⬜   |
-| 10  | 阶段 B                                       | 独立安全评审             | 评审结论通过，记录可复验                                                                                      | ⬜   |
+| #   | 前置条件                                                                                           | 操作                     | 预期结果                                                                                                      | 状态 |
+| --- | -------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 阶段 A                                                                                             | 评审证明                 | 证明写进 `pullBucketedRepository` 的注释，覆盖单仓、标识不复用、多仓与级联、身份绑定、撤权清理那次往返五点    | ⬜   |
+| 2   | 远端在入口比对之后、第一次数据往返之前被重建                                                       | 拉取                     | 落库前的比对抛 `RemoteBackendMismatchError`，游标、进度与本地行都不动                                         | ⬜   |
+| 3   | 会话在入口比对之后换号                                                                             | 拉取                     | 身份不一致被拦下，一行都不写                                                                                  | ⬜   |
+| 4   | `pull()` 一轮拉多个分区实体；或 `pullRepository(..., { includeRelated: true })` 级联到多个分区仓库 | 数 `rxdb_caller_buckets` | 一个入口只有一次；撤权清理照常                                                                                | ⬜   |
+| 5   | 阶段 A 落地                                                                                        | 跑请求预算用例           | `rxdb_backend_id` 两类账号都是 5，用例改数                                                                    | ⬜   |
+| 6   | 阶段 B：新服务端                                                                                   | 拉取与推送               | 落库前的比对用响应里的远端标识，不再单独请求；请求预算用例 `rxdb_backend_id` 为 3                             | ⬜   |
+| 7   | 阶段 B：远端在一次拉取或写入途中被重建                                                             | 落库之前                 | 响应里的标识与本地绑定的不一致，抛 `RemoteBackendMismatchError`，游标与推送水位不动                           | ⬜   |
+| 8   | 阶段 B：新客户端连旧服务端                                                                         | 同步                     | 按协商出的合约版本走单独比对；不拿缓存的标识顶替                                                              | ⬜   |
+| 9   | 阶段 B：Admin 的库按安装步骤升级                                                                   | 升级之后查三个覆盖函数   | `rxdb_caller_buckets()`、`rxdb_caller_grants()`、`rxdb_caller_can_edit()` 仍是 Admin 的版本，安装集基线已同步 | ⬜   |
+| 10  | 阶段 B                                                                                             | 独立安全评审             | 评审结论通过，记录可复验                                                                                      | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -132,12 +132,12 @@ SELECT pg_catalog.version();
 
 ## 技术笔记
 
-- 阶段 A 只动 `packages/rxdb-plugin-sync`：分区在入口取一次，随拉取上下文传给各仓库；`getCallerBuckets()` 仍在每次成功后带动 `#followRealtimeBuckets()`，问一次不影响频道跟随。
+- 阶段 A 只动 `packages/rxdb-plugin-sync`：分区在入口取一次，随拉取上下文传给各仓库，级联的各节点同样；`getCallerBuckets()` 仍在每次成功后带动 `#followRealtimeBuckets()`，问一次不影响频道跟随。
 - 阶段 B 动平台 SQL（`02-rxdb-sync-functions.sql` 的 `rxdb_pull_bucket_changes`、`rxdb_pull_bucket_snapshot`，`04-rxdb-utils-functions.sql` 的 `rxdb_mutations`）、`RxDBAdapterSupabase` 的解析，以及插件里落库前的比对入口。02 与 04 都要重跑，Admin 覆盖的三个函数都会被换回平台默认。
 
 ## 实现文件
 
-- `packages/rxdb-plugin-sync/src/bucketed-pull.ts`、`pull.ts`、`SyncManager.ts` — 阶段 A
+- `packages/rxdb-plugin-sync/src/bucketed-pull.ts`、`pull.ts`、`pull-repository.ts`、`SyncManager.ts` — 阶段 A
 - `packages/rxdb-plugin-sync/src/remote-backend.ts`、`push-repository.ts` — 阶段 B 的比对入口
 - `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts`、`docker/sql/` — 阶段 B
 - `rxdb-admin-template/packages/collaboration/src/server/storefront-cart.integration.spec.ts` — 请求预算

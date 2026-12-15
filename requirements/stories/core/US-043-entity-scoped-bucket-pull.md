@@ -5,7 +5,7 @@ status: Backlog
 priority: Low
 epic: epic-015-identity-scoped-sync
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [core, sync, bucket, supabase, performance]
 ---
 
@@ -60,7 +60,9 @@ for (const progress of existingProgress.filter(progress => !buckets.includes(pro
 
 如果直接把交集当成这份分区列表，登记之外、仍然可读的分区会被当成撤权当场清理。实现要分开两份集合：完整的可读分区只用来判撤权，交集只用来逐个拉取。
 
-登记变了（实体多了或少了一类分区）要能被认成换了同步规则：登记进进度行的作用域指纹，旧作用域按换同步规则的口径退役。也就是新范围的快照拉完并落库之后，才清旧范围，与 `covered` 的判断同口径（[bucketed-pull.ts#L216-L221](../../../packages/rxdb-plugin-sync/src/bucketed-pull.ts#L216-L221)）：
+登记变了（实体多了或少了一类分区）要能被认成换了同步规则：登记进进度行的作用域指纹，旧作用域按换同步规则的口径退役，新范围的快照拉完并落库之后才清旧范围。
+
+现有的退役循环只管得了一半（[bucketed-pull.ts#L216-L221](../../../packages/rxdb-plugin-sync/src/bucketed-pull.ts#L216-L221)）：
 
 ```ts
 for (const progress of existingProgress) {
@@ -68,6 +70,11 @@ for (const progress of existingProgress) {
   totals.applied += await removeRetiredScope(retired, progress, failures);
 }
 ```
+
+它逐个分区判断：旧进度行所在的分区按新规则拉完、进了 `covered`，才退役这一行。登记去掉的分区不一样：它仍然可读，所以不走撤权；它不在新范围里，以后不会再拉，`covered` 里永远没有它。这个循环会一直跳过它的旧进度行，按它同步来的行就一直留在本机，AC#2 过不了。所以退役分两种：
+
+- 新范围里还有的分区：沿用上面的循环，这个分区按新指纹拉完，才退役它的旧进度行。
+- 登记去掉、仍然可读的分区：新范围里的每个分区都按新指纹拉完（交集全部进了 `covered`），才退役它的旧进度行，不要求它自己被覆盖。有一个分区没拉完，这一轮就不清，下一轮再判。行可能随登记从去掉的分区换到新范围里的分区，新范围拉完之前就清，这些行会先消失再出现。
 
 ### 待拉数统计与实时频道重订阅用完整的分区集合
 
@@ -92,7 +99,7 @@ for (const progress of existingProgress) {
 
 范围在服务端登记，客户端只取交集：
 
-- 行落进哪个分区由服务端的生成列决定。登记和生成列写在同一份迁移里，评审时一起看；服务端还能加约束，让算出的分区不在登记之内的写入当场报错。客户端声明是对服务端事实的第二份抄写：服务端把行放进没声明的分区时，客户端永远不拉它，也不报错。
+- 行落进哪个分区由服务端的生成列决定。登记和生成列写在同一份迁移里，评审时一起看。服务端还必须加约束，让算出的分区不在登记之内的写入当场报错（AC#6）：客户端只拉交集，越出登记的行写得进去却永远拉不回来，没有这条约束，服务端登记一样会静默漏拉。客户端声明是对服务端事实的第二份抄写，也没有地方加这样的约束：服务端把行放进没声明的分区时，客户端永远不拉它，也不报错。
 - 登记随 `rxdb_entity_sync_info` / `rxdb_entity_sync_infos` 的答案下发。拉取本来就要问它（`pull()` 一轮问一次，见 [US-236](../adapter/US-236-supabase-sync-status-batching.md)），不增加往返。
 - 没登记的实体照旧拉全部可读分区：「未登记」就是「不限定」。旧服务端的答案里没有这一项，行为与今天相同，不需要合约版本协商。
 - 代价是改平台 SQL：登记表加列，`rxdb_enable_sync_for_table()` 与 `rxdb_entity_sync_info()` 跟着改。Admin 的库重跑平台 SQL 会把它覆盖的三个函数换回平台默认（见上面那份覆盖迁移的文件头），所以升级要走 Admin 的安装步骤，在同一事务里重建三个函数，并同步 Admin 的[安装集基线](../../../rxdb-admin-template/supabase/install-baseline.json)。
@@ -102,15 +109,16 @@ for (const progress of existingProgress) {
 ## 解锁条件
 
 - 出现可描述的损失：可读分区多的账号（成员在多个工作台）上，空查让同步完成耗时或请求配额成了问题，并有同步完成耗时、POST 数随可读分区数变化的实测；或者 owner 决定把 Supabase 请求数定为平台指标。
-- 解锁时先冻结：登记的形状（分区键前缀、模式，还是由生成列表达式推出），以及登记怎样进入进度行的作用域指纹。
+- 解锁时先冻结：登记的形状（分区键前缀、模式，还是由生成列表达式推出），登记怎样进入进度行的作用域指纹，以及服务端约束的写法。
 
 ## 范围边界
 
 ### In Scope
 
 - 服务端登记每个分区实体的行可能落进的分区；客户端拉取「登记 ∩ 可读分区」。
+- 服务端拒绝算出的分区不在登记之内的写入。
 - 撤权判断与实时频道仍用完整的可读分区；待拉数逐仓库按与拉取相同的交集。
-- 登记变化按换同步规则退役旧作用域。
+- 登记变化按换同步规则退役旧作用域，包括登记去掉、仍然可读的分区。
 - 同一 PR 内：Admin 登记 `CartItem`、`MyOrder`、`PublishedCatalogItem`，请求预算用例改数（领域功能与公共包改动同一 PR）。
 
 ### Out of Scope
@@ -140,8 +148,9 @@ for (const progress of existingProgress) {
 
 - `pullBucketedRepository`：`getCallerBuckets()` 的结果作为「可读分区」，只用来判撤权；拉取循环用「可读 ∩ 登记」。
 - 进度行的 `filterFingerprint`（或单独一列）带上登记，登记变了才认得出是换规则。
+- 退役循环加一种情形：旧进度行的分区仍然可读、但不在新范围里时，以「新范围的每个分区都进了 `covered`」为条件退役，不以它自己进了 `covered` 为条件。
 - `countPendingByRepository`：`PendingRound.buckets` 保持完整，`planBucketed` 按仓库的交集算 `known`；`checkRepositoryUpdates` 同样。
-- 平台 SQL：`rxdb_sync_entity` 加登记列，`rxdb_enable_sync_for_table()` 接收登记，`rxdb_entity_sync_info()` 返回它；可选地给生成列加约束，算出的分区必须在登记之内。
+- 平台 SQL：`rxdb_sync_entity` 加登记列，`rxdb_enable_sync_for_table()` 接收登记，`rxdb_entity_sync_info()` 返回它，并按登记给表建约束：算出的分区必须在登记之内（AC#6），是必做项。约束的写法随登记的形状一起冻结：登记是分区键前缀时可以生成 `CHECK`；要查登记表时只能用 `AFTER` 行触发器，`BEFORE` 触发器读不到生成列的值。
 
 ## 实现文件
 
