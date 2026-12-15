@@ -24,7 +24,6 @@ import {
   type AiaoRx,
   type AiaoRxIdentity,
   type AiaoRxOptions,
-  type EntityPermissionOptions,
   type EntitySyncOverride,
   type EntityType
 } from '@aiao/rx';
@@ -46,17 +45,11 @@ import type {
   OrderReply,
   OrderStore
 } from './order-book.js';
-import {
-  AdminOrder,
-  AdminOrderItem,
-  AdminOrderOperation,
-  type OrderSource,
-  type OrderStatus
-} from './order-entities.js';
+import { ORDER_ENTITIES, ORDER_MODEL, type OrderSource, type OrderStatus } from './order-entities.js';
 import { teamDatabaseName, type TeamGrantsSession, type TeamScope } from './team-database.js';
 
 /**
- * 应用提供的订单库工厂：按作用域返回一个**尚未初始化**的 AiaoRX。三端的实现逐字相同：
+ * 应用提供的订单库工厂：按作用域返回一个**尚未初始化**的 AiaoRx。三端的实现逐字相同：
  * `new AiaoRx(orderDatabaseOptions(前缀, scope, identity, 本地适配器名))`，装 `@aiao/rx-plugin-history` 与 `@aiao/rx-plugin-sync`
  * （拉取与待拉取数），登记本地适配器（与工作台副本相同的 sqlite-wasm `vfs: 'idb'`）。不调用 `init()` / `connect()`，不登记远端。
  *
@@ -67,16 +60,6 @@ export type OrderDatabaseFactory = (scope: TeamScope, identity: AiaoRxIdentity) 
 
 /** 订单库的远端适配器名：{@link openOrderDatabase} 以全局会话的 Supabase 客户端登记 `AiaoRxAdapterSupabase`。 */
 export const ORDER_REMOTE_ADAPTER = 'supabase';
-
-/** 只读副本：三种写操作都只许系统写（拉取落库），应用写不进去。 */
-const replicaWrites = {
-  create: 'system',
-  update: 'system',
-  delete: 'system'
-} as const satisfies EntityPermissionOptions;
-
-/** 订单操作：记下要 `edit`；推送的结果、撤销与清理不设规则。 */
-const operationWrites = { create: { requires: 'edit' } } as const satisfies EntityPermissionOptions;
 
 /**
  * 订单库的库名：`<前缀>-<作用域与「orders」的 80 位散列>`，与工作台副本（作用域的散列）不同，长度与前缀的上限都与工作台副本相同
@@ -91,7 +74,7 @@ export function orderDatabaseName(prefix: string, scope: TeamScope): string {
 }
 
 /**
- * 订单库的 AiaoRX 配置：三端的工厂与协作包的测试共用这一份，约定见 {@link OrderDatabaseFactory}。
+ * 订单库的 AiaoRx 配置：三端的工厂与协作包的测试共用这一份，约定见 {@link OrderDatabaseFactory}。
  *
  * @param prefix - 库名前缀（应用的本机库名）
  * @param scope - 用户 × 团队 × 应用
@@ -107,29 +90,23 @@ export function orderDatabaseOptions(
 ): AiaoRxOptions {
   const local = { adapter: localAdapter };
   const remote = { adapter: ORDER_REMOTE_ADAPTER };
-  const replicas = cloneEntityClasses([AdminOrder, AdminOrderItem], {
-    access: { scope: 'database' },
-    permissions: replicaWrites
-  });
-  const operations = cloneEntityClasses([AdminOrderOperation], {
-    access: { scope: 'database' },
-    permissions: operationWrites
-  });
+  const entities = cloneEntityClasses(ORDER_ENTITIES);
+  const syncOverrides = ORDER_MODEL.entities.map(({ sync: type }, index): EntitySyncOverride => ({
+    entity: entities[index],
+    sync: type === SyncType.None ? { type, local } : { type, local, remote }
+  }));
   return {
     dbName: orderDatabaseName(prefix, scope),
     identity,
     context: { userId: scope.userId },
     access: { scope: teamAccessScope(scope) },
-    entities: [...replicas, ...operations],
+    entities,
     sync: { type: SyncType.Full, local, remote },
-    syncOverrides: [
-      ...replicas.map((entity): EntitySyncOverride => ({ entity, sync: { type: SyncType.Full, local, remote } })),
-      ...operations.map((entity): EntitySyncOverride => ({ entity, sync: { type: SyncType.None, local } }))
-    ]
+    syncOverrides
   };
 }
 
-/** 订单库：订单簿的 {@link OrderStore} 加上底下的 AiaoRX 与关库。 */
+/** 订单库：订单簿的 {@link OrderStore} 加上底下的 AiaoRx 与关库。 */
 export interface OrderDatabase extends OrderStore {
   readonly scope: TeamScope;
   readonly rx: AiaoRx;
@@ -203,7 +180,7 @@ function assertOrderContract(rx: AiaoRx, scope: TeamScope, identity: AiaoRxIdent
       config.access?.scope === teamAccessScope(scope) &&
       config.sync.remote?.adapter === ORDER_REMOTE_ADAPTER &&
       local !== undefined &&
-      names.join() === 'AdminOrder,AdminOrderItem,AdminOrderOperation' &&
+      names.join() === ORDER_ENTITIES.map(entity => getEntityMetadata(entity).name).join() &&
       config.entities.every(entity => getEntityAccessScope(getEntityMetadata(entity))?.kind === 'database') &&
       config.entities.slice(0, 2).every(isReplica) &&
       getEntityPermissionRule(getEntityMetadata(config.entities[2]), 'create')?.requires === 'edit',
@@ -274,15 +251,8 @@ function operationOf(row: Row): OrderOperationRecord {
   };
 }
 
-/** 订单库里按实体名找注册的克隆。 */
-function typeOf(rx: AiaoRx, name: string): EntityType {
-  const found = rx.config.entities.find(entity => getEntityMetadata(entity).name === name);
-  demand(found, 'configuration', '订单库配置不正确');
-  return found;
-}
-
 /**
- * 已连接本地的 AiaoRX 包装成 {@link OrderDatabase}。
+ * 已连接本地的 AiaoRx 包装成 {@link OrderDatabase}。
  *
  * @param remoteConnected - 打开时是否已连上远端；没连上时第一次在线的拉取、推送或刷新先连上它
  */
@@ -293,11 +263,8 @@ function rxOrderStore(
   remoteConnected: boolean
 ): OrderDatabase {
   const accessScope = teamAccessScope(scope);
-  const types = {
-    order: typeOf(rx, 'AdminOrder'),
-    item: typeOf(rx, 'AdminOrderItem'),
-    operation: typeOf(rx, 'AdminOrderOperation')
-  };
+  const [order, item, operation] = rx.config.entities;
+  const types = { order, item, operation };
   const repository = (type: EntityType) => rx.entityManager.getRepository(type);
   const rows = async (type: EntityType): Promise<Row[]> =>
     (await firstValueFrom(repository(type).findAll(everything as never))) as unknown as Row[];
