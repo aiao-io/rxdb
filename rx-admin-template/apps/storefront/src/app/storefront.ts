@@ -1,4 +1,12 @@
-import { AiaoRxIdentityMismatchError, type AiaoRx, type AiaoRxIdentity, type SyncRejection, type UUID } from '@aiao/rx';
+import {
+  AiaoRxIdentityMismatchError,
+  SYNC_BEGIN_EVENT,
+  type AiaoRx,
+  type AiaoRxIdentity,
+  type SyncBeginEvent,
+  type SyncRejection,
+  type UUID
+} from '@aiao/rx';
 import { SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES } from '@aiao/rx-adapter-sqlite-wasm';
 import type { SupabaseSession } from '@aiao/rx-adapter-supabase/session';
 import { computed, Injectable, signal } from '@angular/core';
@@ -756,15 +764,22 @@ export class Storefront {
         unreachable ??= error;
       });
     const applied = (await store.list()).filter(operation => operation.state === 'applied').map(item => item.id);
-    const confirm = round.beginUserPull();
-    const result = await user.rx.syncManager.pull({ fetchAll: true });
+    // 入口核对身份期间的通知仍在本轮读取之前。以插件真正开始拉取的事件为界。
+    let confirm: (() => void) | undefined;
+    const started = (event: SyncBeginEvent) => {
+      if (event.direction === 'pull') confirm ??= round.beginUserPull();
+    };
+    user.rx.addEventListener(SYNC_BEGIN_EVENT, started);
+    const result = await user.rx.syncManager.pull({ fetchAll: true }).finally(() => {
+      user.rx.removeEventListener(SYNC_BEGIN_EVENT, started);
+    });
     assertSynced(result);
     // 回执丢了、订单副本却已经拉回来的结算：服务端已经生效，与已生效的一并清掉，不再重提（ADMIN-US-286 AC#9）
     const placed = await this.#placedOrderIds(user);
     const committed = (await store.list()).filter(operation => committedCheckout(operation, placed));
     await settleApplied(store, [...applied, ...committed.map(operation => operation.id)]);
     if (unreachable !== undefined) throw unreachable;
-    if (!result.hasMore && !this.#destroyed && this.#user === user) confirm();
+    if (!result.hasMore && !this.#destroyed && this.#user === user) confirm?.();
   }
 
   /**

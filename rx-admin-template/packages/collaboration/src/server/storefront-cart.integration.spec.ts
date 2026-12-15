@@ -650,12 +650,67 @@ describe('只改了购物车的一轮：平台请求预算（ADMIN-US-288 AC#8�
     return cartRound(device, calls);
   }
 
-  it.each([0, 1, 3])('有 %i 个可读工作台的账号只拉本人分区，共 12 次，只有一次写入', async workbenches => {
+  it('游标不变时仍按读取授权清理，恢复后从快照重建', async () => {
+    const shopper = person('exchange-permissions');
+    await registerUsers(db, [shopper]);
+    const key = await keyOf(shopper);
+    await push(shopper, { inserts: [{ id: cartRowId(key, products.lamp), productId: products.lamp, quantity: 3 }] });
+    const device = await openStorefrontDevice({ id: shopper.id, pool: db.pool });
+    devices.push(device);
+    await device.rx.connect('supabase');
+    for (const verified of [true, false, true]) {
+      await registerUsers(db, [{ ...shopper, verified }]);
+      const result = await device.rx.syncManager.pull({ fetchAll: true });
+      expect(result.failures).toEqual([]);
+      expect(await quantities(device)).toEqual(verified ? { [products.lamp]: 3 } : {});
+    }
+  });
+
+  it('批读首页保留快照与增量的分页进度，续页不会跨过并发写入', async () => {
+    const shopper = person('exchange-pages');
+    await registerUsers(db, [shopper]);
+    const key = await keyOf(shopper);
+    const inserts = [products.lamp, products.bulb].map(productId => ({
+      id: cartRowId(key, productId),
+      productId,
+      quantity: 1
+    }));
+    await push(shopper, { inserts });
+    const device = await openStorefrontDevice({ id: shopper.id, pool: db.pool });
+    devices.push(device);
+    await device.rx.connect('supabase');
+    const pull = (fetchAll: boolean) =>
+      device.rx.syncManager.pullRepository('public', 'CartItem', { limit: 1, fetchAll });
+    expect(await pull(false)).toMatchObject({ hasMore: true, failures: [] });
+    expect(Object.keys(await quantities(device))).toHaveLength(1);
+    await push(shopper, { updates: [{ id: inserts[0].id, quantity: 2 }] });
+    expect(await pull(true)).toMatchObject({ hasMore: false, failures: [] });
+    expect(await quantities(device)).toEqual({ [products.lamp]: 2, [products.bulb]: 1 });
+    await push(shopper, { updates: inserts.map(({ id }) => ({ id, quantity: 3 })) });
+    expect(await pull(false)).toMatchObject({ hasMore: true, failures: [] });
+    expect(await pull(false)).toMatchObject({ hasMore: false, failures: [] });
+    expect(await quantities(device)).toEqual({ [products.lamp]: 3, [products.bulb]: 3 });
+  });
+
+  it('拒绝指定别人的个人区，远端身份变化时不返回分区与数据', async () => {
+    const shopper = person('exchange-guard');
+    await registerUsers(db, [shopper]);
+    const params = JSON.stringify([
+      { namespace: 'public', entity: 'CartItem', bucket: `user:${randomUUID()}`, cursor: 0 }
+    ]);
+    expect(await as(shopper, 'SELECT public.rx_sync_exchange(public.rx_backend_id(), $1, 10)', [params])).toMatchObject(
+      { code: '22023' }
+    );
+    const backend = rows(await as(shopper, 'SELECT public.rx_backend_id() AS id'))[0]['id'];
+    expect(
+      rows(await as(shopper, 'SELECT public.rx_sync_exchange($1, $2, 10) AS response', [randomUUID(), params]))
+    ).toEqual([{ response: { backendId: backend } }]);
+  });
+
+  it.each([0, 1, 3])('有 %i 个可读工作台的账号只拉本人分区，共 7 次，只有一次写入', async workbenches => {
     expect(await addOneAfterSynced(workbenches)).toEqual({
-      rx_backend_id: 5,
-      rx_entity_sync_info: 2,
-      rx_caller_buckets: 2,
-      rx_pull_bucket_changes: 2,
+      rx_backend_id: 4,
+      rx_sync_exchange: 2,
       rx_mutations: 1
     });
   });

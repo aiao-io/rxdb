@@ -9,6 +9,7 @@ import {
   PropertyType,
   RelationKind,
   WorktreeTableSet,
+  type BucketReadPage,
   type EntityType,
   type RemoteChange,
   type RuleGroup,
@@ -332,6 +333,53 @@ const activeFilter: RuleGroup = {
 const row = (id: string, active = true): Record<string, unknown> => ({ id, value: `value-${id}`, active });
 
 describe('bucketed pull', () => {
+  function exchangeHarness() {
+    const harness = createHarness({ buckets: ['public'], snapshotRows: {}, changes: {} });
+    const read = vi.fn();
+    Object.assign(harness.adapter, {
+      bucketExchangeScope: 'public',
+      syncIdentity: async () => ({ subject: 'anon' }),
+      readBucketPages: read
+    });
+    Object.assign(harness.sm, {
+      getCurrentBranch: async () => ({ id: 'main' }),
+      getRemoteRepositories: async () => ({ adapter: {} })
+    });
+    const respond = (page: BucketReadPage) =>
+      read.mockResolvedValueOnce({ mismatch: false, backendId: 'backend-test', buckets: ['public'], pages: [page] });
+    return { harness, respond, read };
+  }
+
+  it('同一次响应内的快照点和完整首页不用再补一次空拉，增量从该点开始', async () => {
+    const { harness, respond, read } = exchangeHarness();
+    respond({ kind: 'snapshot', rows: [row('one')], point: 4, hasMore: false });
+    expect(await pull(harness)).toMatchObject({ pulled: 1, hasMore: false });
+    respond({ kind: 'changes', rows: [createChange(7, 'one', 'UPDATE', { value: 'after' })], hasMore: false });
+    expect(await pull(harness)).toMatchObject({ pulled: 1, hasMore: false });
+    expect(read.mock.calls[1][1]).toEqual([
+      { namespace: 'public', entity: 'BucketPullItem', bucket: 'public', cursor: 4 }
+    ]);
+    expect(harness.progress[0].cursor).toBe(7);
+    expect(harness.adapter.pullBucketChanges).not.toHaveBeenCalled();
+    expect(harness.adapter.getCallerBuckets).not.toHaveBeenCalled();
+    expect(harness.sm.verifyRemoteBackend).not.toHaveBeenCalled();
+    respond({ kind: 'revoked' });
+    await pull(harness);
+    expect(harness.entities).toEqual([]);
+    expect(harness.progress).toEqual([]);
+  });
+
+  it('服务端拒绝一仓时保留本机数据，远端重建时报告身份不匹配', async () => {
+    const { harness, respond, read } = exchangeHarness();
+    Object.assign(harness.sm.rx, { syncState: { reportError: vi.fn() } });
+    respond({ kind: 'error', code: '42501' });
+    await expect(pull(harness)).rejects.toThrow('42501');
+    read.mockResolvedValueOnce({ mismatch: true, backendId: 'rebuilt' });
+    await expect(pull(harness)).rejects.toBeInstanceOf(RemoteBackendMismatchError);
+    expect(harness.sm.rx.syncState.reportError).toHaveBeenCalledOnce();
+    expect(harness.progress).toEqual([]);
+  });
+
   it('实体限定范围与可读分区取交集，缩小范围时新快照未完成不删除旧行', async () => {
     const harness = createHarness({
       buckets: ['public', 'user:me', 'team:a', 'team:b'],

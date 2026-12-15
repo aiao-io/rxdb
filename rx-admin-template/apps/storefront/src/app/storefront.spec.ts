@@ -148,7 +148,11 @@ function fakeSyncState() {
  */
 function fakeRx(table: (entity: unknown) => FakeTable) {
   const cart = () => table('CartItem');
+  const starts = new Set<(event: { direction: string }) => void>();
   return {
+    addEventListener: (_type: string, listener: (event: { direction: string }) => void) => starts.add(listener),
+    removeEventListener: (_type: string, listener: (event: { direction: string }) => void) => starts.delete(listener),
+    startPull: () => starts.forEach(listener => listener({ direction: 'pull' })),
     connect: vi.fn<(adapter: string) => Promise<void>>(async () => undefined),
     destroy: vi.fn(async () => {
       for (const entity of ['CartItem', 'MyOrder', 'PendingOperation', 'CartKey']) table(entity).closed = true;
@@ -202,6 +206,7 @@ function openUserDatabase(name: string) {
   for (const table of Object.values(tables)) table.closed = false;
   const rx = fakeRx(entity => tables[entity as keyof UserTables]);
   rx.syncManager.pull.mockImplementation(async () => {
+    rx.startPull();
     for (const order of serverOrders)
       tables.MyOrder.put({
         id: order.id,
@@ -1061,11 +1066,27 @@ describe('只改了购物车时这一轮只同步购物车（ADMIN-US-288）', (
     expect(target.orders()).toHaveLength(1);
   });
 
+  it('入口核对期间收到的通知由即将开始的完整拉取覆盖', async () => {
+    const { store: target } = await signedInWithLamp();
+    const [user] = opened;
+    const before = calls(user);
+    user.syncManager.pull.mockImplementationOnce(async () => {
+      user.versionManager.pullableCount$.next(1);
+      user.startPull();
+      return { failures: [] };
+    });
+    await target.checkout([lampLine]);
+    await settled(target);
+    expect(calls(user).fullPulls).toBe(before.fullPulls + 1);
+    expect(calls(user).catalog).toBe(before.catalog + 1);
+  });
+
   it('最终拉取期间的通知仍补跑一次', async () => {
     const { store: target } = await signedInWithLamp();
     const [user] = opened;
     const before = calls(user);
     user.syncManager.pull.mockImplementationOnce(async () => {
+      user.startPull();
       user.versionManager.pullableCount$.next(1);
       return { failures: [] };
     });

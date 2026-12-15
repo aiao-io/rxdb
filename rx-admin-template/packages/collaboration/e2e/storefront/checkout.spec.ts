@@ -91,17 +91,18 @@ for (const [role, delay] of [
       if (req.method() !== 'POST' || !req.url().includes('/rest/v1/rpc/')) return;
       const name = new URL(req.url()).pathname.split('/').at(-1)!;
       calls.push(name);
-      const { p_bucket, p_entity } = req.postDataJSON() as { p_bucket?: string; p_entity?: string };
-      if (p_bucket && (p_entity === 'CartItem' || p_entity === 'MyOrder') && p_bucket !== `user:${account.id}`)
-        unexpected.push(name);
+      if (name !== 'rx_sync_exchange') return;
+      const { p_requests } = req.postDataJSON() as { p_requests: { entity: string; bucket: string }[] };
+      for (const { entity, bucket } of p_requests) {
+        const expected = entity === 'PublishedCatalogItem' ? 'public' : `user:${account.id}`;
+        if (bucket !== expected) unexpected.push(entity);
+      }
     });
     const completed = () => page.evaluate(() => performance.getEntriesByName('storefront:end').length);
     await signIn(page, request, account);
     await filterCatalog(page, shop);
     await expect.poll(completed, period).toBe(1);
-    await expect
-      .poll(() => calls.filter(name => name === 'rx_entity_sync_infos').length, period)
-      .toBeGreaterThanOrEqual(2);
+    await expect.poll(() => calls.includes('rx_pending_change_counts'), period).toBe(true);
     await page.waitForLoadState('networkidle');
     const opening = calls.splice(0);
     await cartWith(page, shop, account, [product]);
@@ -139,11 +140,13 @@ for (const [role, delay] of [
       'storefront:start:local:cart',
       'storefront:start:action:full'
     ]);
-    expect(opening.filter(name => name === 'rx_entity_sync_info')).toHaveLength(1);
+    expect(opening.filter(name => name === 'rx_sync_exchange')).toHaveLength(2);
+    expect([14, 17]).toContain(opening.length);
     expect(unexpected).toEqual([]);
     expect(adding.filter(name => name === 'rx_mutations')).toHaveLength(1);
-    expect(adding).toHaveLength(12);
-    expect(submitted).toHaveLength(12);
+    expect(adding).toHaveLength(7);
+    expect(submitted).toHaveLength(5);
+    expect(submitted.filter(name => name === 'rx_sync_exchange')).toHaveLength(2);
     expect(submitted.filter(name => name === 'storefront_place_order')).toHaveLength(1);
     expect(submitted).not.toContain('rx_mutations');
     expect(calls).not.toContain('rx_pull_bucket_snapshot');
@@ -558,7 +561,12 @@ test('结算的请求在服务端提交之后丢了响应：页面重试同一�
     if (calls === 1) await route.abort('connectionreset');
     else await route.continue();
   };
-  for (const pull of ['rx_pull_bucket_changes', 'rx_pull_bucket_snapshot', 'rx_bucket_snapshot_point'])
+  for (const pull of [
+    'rx_sync_exchange',
+    'rx_pull_bucket_changes',
+    'rx_pull_bucket_snapshot',
+    'rx_bucket_snapshot_point'
+  ])
     await page.route(`**/rest/v1/rpc/${pull}`, holdPull);
   await checkout(page);
   await expect.poll(async () => (await serverOrders(request, shopper)).length, period).toBe(1);

@@ -296,7 +296,10 @@ export async function openStorefrontDevice(caller: GatewayCaller): Promise<Store
   });
   rx.use(aiaoRxPluginHistory).use(aiaoRxPluginSync);
   rx.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
-  rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: postgrestGateway(caller, SCOPE) }));
+  rx.adapter(
+    'supabase',
+    async db => new AiaoRxAdapterSupabase(db, { client: postgrestGateway(caller, SCOPE), bucketExchange: 'user' })
+  );
   await rx.connect('pglite');
   return { rx, CartItem: cart };
 }

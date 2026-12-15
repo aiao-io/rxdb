@@ -49,8 +49,15 @@ function withLocalAdapter(rx: AiaoRx): AiaoRx {
   return rx.adapter(LOCAL_ADAPTER, db => new AiaoRxAdapterSqlite(db, { vfs: 'idb', wasmUrl: wasmUrl() }));
 }
 
-function withRemoteAdapter(rx: AiaoRx, client: () => Promise<SessionClient>): AiaoRx {
-  return rx.adapter(REMOTE_ADAPTER, async db => new AiaoRxAdapterSupabase(db, { client: await client() }));
+function withRemoteAdapter(
+  rx: AiaoRx,
+  client: () => Promise<SessionClient>,
+  bucketExchange: 'public' | 'user'
+): AiaoRx {
+  return rx.adapter(
+    REMOTE_ADAPTER,
+    async db => new AiaoRxAdapterSupabase(db, { client: await client(), bucketExchange })
+  );
 }
 
 /**
@@ -79,7 +86,7 @@ export function createVisitorDatabase(
     syncOverrides: [synced(PublishedCatalogItem)]
   });
   rx.use(aiaoRxPluginHistory).use(aiaoRxPluginSync);
-  return withRemoteAdapter(withLocalAdapter(rx), anonClient);
+  return withRemoteAdapter(withLocalAdapter(rx), anonClient, 'public');
 }
 
 /** 用户库登记的实体（每个实例一份克隆：同一个实体类不能注册到两个 AiaoRx 实例，退出时删库要另建一个实例）。 */
@@ -131,7 +138,7 @@ export function createUserDatabase(
     syncOverrides: [synced(cart), synced(orders), localOnly(operations), localOnly(keys)]
   });
   rx.use(aiaoRxPluginHistory).use(aiaoRxPluginSync);
-  return { rx: withRemoteAdapter(withLocalAdapter(rx), client), entities };
+  return { rx: withRemoteAdapter(withLocalAdapter(rx), client, 'user'), entities };
 }
 
 /** 能删存储的本地适配器（平台 `AiaoRxAdapterLocalBase.dropStorage()`）。 */
