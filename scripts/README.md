@@ -317,6 +317,7 @@ check-workspace.mjs              →  .env 初始化 + rx-test 预构建（posti
 
 - `main` 推送用最近一次成功的 `main` 推送作基线，累计中间失败、取消和排队提交的变更。手动运行、没有可信成功祖先、检出版本不符，以及 `main` 上修改工作区配置、CI、Docker 或未知路径时走全量。
 - `setup` 一次导出 Nx 项目图。全量从图中按目标取项目，增量只调用一次 `nx affected --explain`，按目标拆分直接受影响的任务。依赖由各 job 的 Nx 任务图补齐。
+- Admin E2E 范围（`admin`）有三档：`all` 全量；`storefront` 只改了用户端源码与独立用例时只跑用户端与三端全流程；`no-en` 增量里没有管理端产品源码（文档除外）、翻译资源或 `rx-model` / `rx-i18n` 的改动时，跳过全部英文（`-en`）项目，中文三端与全流程照跑，`framework-parity.mjs` 同步不再要求英文一组。全量运行始终是 `all`。
 - 工作流摘要列出实际模式、基线、Admin E2E 范围与任务矩阵。怀疑依赖漏报时，可在 Actions 手动运行 `main` 做全量校验。
 
 ### `ci/plan-test-lanes.mjs`

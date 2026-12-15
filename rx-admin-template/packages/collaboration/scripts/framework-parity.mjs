@@ -141,10 +141,10 @@ async function main() {
   const files = process.argv.slice(2);
   if (files.length === 0) throw new Error('Usage: node scripts/framework-parity.mjs <report.json> [<report.json> ...]');
   const scope = process.env.ADMIN_E2E_SCOPE ?? 'all';
-  if (!['all', 'storefront'].includes(scope)) throw new Error(`无法识别的 ADMIN_E2E_SCOPE=${scope}`);
+  if (!['all', 'no-en', 'storefront'].includes(scope)) throw new Error(`无法识别的 ADMIN_E2E_SCOPE=${scope}`);
   const required =
-    scope === 'storefront' ?
-      { chinese: false, english: false, fullflow: true }
+    scope === 'storefront' ? { chinese: false, english: false, fullflow: true }
+    : scope === 'no-en' ? { english: false, fullflow: requires(process.env, 'ADMIN_E2E_PARITY_FULLFLOW') }
     : {
         english: requires(process.env, 'ADMIN_E2E_PARITY_ENGLISH'),
         fullflow: requires(process.env, 'ADMIN_E2E_PARITY_FULLFLOW')

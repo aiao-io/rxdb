@@ -58,6 +58,8 @@ export const E2E_GROUPS = [
   }
 ];
 
+/** `no-en`：本次改动与英文界面无关，跳过全部 `-en` 项目（三端英文与用户端英文）。 */
+const ADMIN_SCOPES = ['all', 'no-en', 'storefront'];
 const ADMIN_FULLSTACK_PROJECT = 'rx-admin-template-fullstack-e2e';
 const ADMIN_FULLSTACK_FRAMEWORKS = ['react', 'angular', 'vue'];
 
@@ -97,19 +99,22 @@ const adminShards = (playwrightProject, total) =>
     shard: `${offset + 1}/${total}`
   }));
 
-const adminFullstackJobs = scope => [
-  ...(scope === 'storefront' ? [] : ADMIN_FULLSTACK_FRAMEWORKS).flatMap(framework =>
-    [framework, `${framework}-en`].flatMap((playwrightProject, language) =>
-      adminShards(playwrightProject, language === 0 ? ADMIN_ZH_SHARDS : ADMIN_EN_SHARDS)
+const adminFullstackJobs = scope => {
+  const english = scope !== 'no-en';
+  return [
+    ...(scope === 'storefront' ? [] : ADMIN_FULLSTACK_FRAMEWORKS).flatMap(framework =>
+      [framework, ...(english ? [`${framework}-en`] : [])].flatMap(playwrightProject =>
+        adminShards(playwrightProject, playwrightProject.endsWith('-en') ? ADMIN_EN_SHARDS : ADMIN_ZH_SHARDS)
+      )
+    ),
+    ...Object.entries(ADMIN_STOREFRONT_SHARDS)
+      .filter(([playwrightProject]) => english || !playwrightProject.endsWith('-en'))
+      .flatMap(([playwrightProject, total]) => adminShards(playwrightProject, total)),
+    ...Object.entries(ADMIN_FULLFLOW_SHARDS).flatMap(([playwrightProject, total]) =>
+      adminShards(playwrightProject, total)
     )
-  ),
-  ...Object.entries(ADMIN_STOREFRONT_SHARDS).flatMap(([playwrightProject, total]) =>
-    adminShards(playwrightProject, total)
-  ),
-  ...Object.entries(ADMIN_FULLFLOW_SHARDS).flatMap(([playwrightProject, total]) =>
-    adminShards(playwrightProject, total)
-  )
-];
+  ];
+};
 
 const TARGETS = ['e2e', 'e2e-remote'];
 
@@ -146,12 +151,12 @@ const soloJob = (project, target) => ({
  * @param {string[]} options.local 本次有 `e2e` target 且受影响的项目
  * @param {string[]} options.remote 本次有 `e2e-remote` target 且受影响的项目
  * @param {boolean} options.desktopChanged 桌面链路是否被本次改动触碰；false 时不跑 {@link DESKTOP_E2E_PROJECT}
- * @param {'all' | 'storefront'} [options.adminScope] 用户端增量保留用户端中英文和三端全流程
+ * @param {'all' | 'no-en' | 'storefront'} [options.adminScope] `no-en` 跳过全部英文项目；`storefront` 用户端增量保留用户端中英文和三端全流程
  * @param {{ key: string, target: string, projects: string[] }[]} [options.groups] 分组表
  * @returns {{ include: { key: string, label: string, projects: string, target: string, supabase: boolean }[] }}
  */
 export function planE2eJobs({ local, remote, desktopChanged, groups = E2E_GROUPS, adminScope = 'all' }) {
-  if (!['all', 'storefront'].includes(adminScope)) throw new Error(`无法识别的 --admin-scope=${adminScope}`);
+  if (!ADMIN_SCOPES.includes(adminScope)) throw new Error(`无法识别的 --admin-scope=${adminScope}`);
   const byTarget = { e2e: local, 'e2e-remote': remote };
   const include = [];
 

@@ -274,6 +274,15 @@ describe('全流程一组（ADMIN-US-286 AC#18：管理端三端各配同一个�
       });
     }
 
+    it('与英文界面无关的增量不要求英文报告，中文三端与全流程仍须完整一致', () => {
+      const scope = { ADMIN_E2E_SCOPE: 'no-en' };
+      const cases = [...all('shell/a.spec.ts', '甲'), ...allFullflow('fullflow/a.spec.ts', '上架')];
+      expect(run('no-en', cases, scope).status).toBe(0);
+      expect(run('no-en-with-english', [...both, ...allFullflow('fullflow/a.spec.ts', '上架')], scope).status).toBe(0);
+      expect(run('no-en-all', cases, { ADMIN_E2E_SCOPE: 'all' }).status).toBe(1);
+      expect(run('no-en-partial', cases.slice(0, 2), scope).status).toBe(1);
+    });
+
     it('用户端增量不要求管理端中英文报告，仍要求三端完整执行全流程并逐步一致', () => {
       const scope = { ADMIN_E2E_SCOPE: 'storefront' };
       const cases = allFullflow('fullflow/a.spec.ts', '上架');

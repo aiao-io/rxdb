@@ -232,5 +232,9 @@ test('仅用户端受影响时仍排齐中英文五片和三端全流程，其�
     ]
   );
   assert.notEqual(runCli(...args, '--admin-scope=typo').status, 0);
+  // no-en：跳过三端英文与用户端英文，中文三端（各五片）、用户端中文、三端全流程照跑
+  const noEn = JSON.parse(runCli(...args, '--admin-scope=no-en').stdout).include;
+  assert.ok(noEn.every(job => !String(job.playwrightProject).endsWith('-en')));
+  assert.equal(noEn.filter(job => job.projects === 'rx-admin-template-fullstack-e2e').length, 3 * 5 + 3 + 3);
   assert.equal(JSON.parse(runCli(...args, '--admin-scope=all').stdout).include.length, 33);
 });
