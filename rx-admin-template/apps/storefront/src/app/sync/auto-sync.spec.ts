@@ -363,6 +363,21 @@ describe('按时机选一轮的范围（ADMIN-US-288）', () => {
     await vi.advanceTimersByTimeAsync(800);
   }
 
+  it('单独的用户库通知不推进整页时间，失败后恢复完整同步', async () => {
+    const sync = await opened();
+    const lastSuccessAt = sync.status.lastSuccessAt;
+    await vi.advanceTimersByTimeAsync(300);
+    await sync.request('realtime');
+    expect(sync.status).toMatchObject({ running: false, lastSuccessAt });
+    failNext = true;
+    await sync.request('realtime');
+    expect(sync.status.unreachable).toBe(true);
+    await sync.request('realtime');
+    expect(scopes).toEqual(['full', 'user', 'user', 'full']);
+    expect(sync.status.lastSuccessAt).toBe(Date.now());
+    sync.stop();
+  });
+
   it('本页完整同步成功过、状态正常：只有本机改动的一轮请求购物车范围，它成功之后内容时间与状态都不变（AC#1）', async () => {
     const sync = await opened();
     const fullAt = sync.status.lastSuccessAt;
@@ -441,7 +456,7 @@ describe('按时机选一轮的范围（ADMIN-US-288）', () => {
     gates.shift()?.();
     await onlyLocal;
     expect(rounds).toEqual(['open', 'realtime', 'local']);
-    expect(scopes).toEqual(['full', 'full', 'cart']);
+    expect(scopes).toEqual(['full', 'user', 'cart']);
     const mixed = sync.request('realtime');
     void sync.request('local');
     void sync.request('interval');
@@ -450,7 +465,7 @@ describe('按时机选一轮的范围（ADMIN-US-288）', () => {
     gates.shift()?.();
     await mixed;
     expect(rounds).toEqual(['open', 'realtime', 'local', 'realtime', 'local+interval']);
-    expect(scopes).toEqual(['full', 'full', 'cart', 'full', 'full']);
+    expect(scopes).toEqual(['full', 'user', 'cart', 'user', 'full']);
     sync.stop();
   });
 

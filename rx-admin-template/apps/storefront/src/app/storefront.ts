@@ -680,7 +680,7 @@ export class Storefront {
 
   /**
    * 一轮自动同步（ADMIN-US-288）：请求只同步购物车、已登录、本机没有待提交或已生效未结清的下单与取消时，只同步购物车；
-   * 其余是完整一轮。
+   * 单独的用户库通知在没有待提交操作和待推修改时只读个人分区。
    *
    * @remarks
    * 待提交的操作在这一轮开始时现查用户库，不读页面的信号：另一个标签页可能刚记下一笔结算。`applied` 也算：它要等完整一轮
@@ -690,9 +690,17 @@ export class Storefront {
    */
   async #round(round: SyncRound): Promise<SyncScope> {
     const user = this.#user;
-    if (round.scope === 'cart' && user && !(await this.#operationsOutstanding(user))) {
-      await this.#cartRound(user);
-      return 'cart';
+    if (user && round.scope !== 'full' && !(await this.#operationsOutstanding(user))) {
+      if (round.scope === 'cart') {
+        await this.#cartRound(user);
+        return 'cart';
+      }
+      if (!this.cartKeyMissing() && (await this.#unpushedCartChanges(user)) === 0) {
+        await user.rx.connect(REMOTE_ADAPTER);
+        const confirm = await this.#pullUser(user, round);
+        confirm?.();
+        return 'user';
+      }
     }
     await this.#fullRound(round);
     return 'full';
@@ -764,6 +772,17 @@ export class Storefront {
         unreachable ??= error;
       });
     const applied = (await store.list()).filter(operation => operation.state === 'applied').map(item => item.id);
+    const confirm = await this.#pullUser(user, round);
+    // 回执丢了、订单副本却已经拉回来的结算：服务端已经生效，与已生效的一并清掉，不再重提（ADMIN-US-286 AC#9）
+    const placed = await this.#placedOrderIds(user);
+    const committed = (await store.list()).filter(operation => committedCheckout(operation, placed));
+    await settleApplied(store, [...applied, ...committed.map(operation => operation.id)]);
+    if (unreachable !== undefined) throw unreachable;
+    confirm?.();
+  }
+
+  /** 用户库只有购物车和订单两个远端实体，一次批读覆盖两者。 */
+  async #pullUser(user: OpenUser, round: SyncRound): Promise<(() => void) | undefined> {
     // 入口核对身份期间的通知仍在本轮读取之前。以插件真正开始拉取的事件为界。
     let confirm: (() => void) | undefined;
     const started = (event: SyncBeginEvent) => {
@@ -774,12 +793,10 @@ export class Storefront {
       user.rx.removeEventListener(SYNC_BEGIN_EVENT, started);
     });
     assertSynced(result);
-    // 回执丢了、订单副本却已经拉回来的结算：服务端已经生效，与已生效的一并清掉，不再重提（ADMIN-US-286 AC#9）
-    const placed = await this.#placedOrderIds(user);
-    const committed = (await store.list()).filter(operation => committedCheckout(operation, placed));
-    await settleApplied(store, [...applied, ...committed.map(operation => operation.id)]);
-    if (unreachable !== undefined) throw unreachable;
-    if (!result.hasMore && !this.#destroyed && this.#user === user) confirm?.();
+    if (result.hasMore) return;
+    return () => {
+      if (!this.#destroyed && this.#user === user) confirm?.();
+    };
   }
 
   /**

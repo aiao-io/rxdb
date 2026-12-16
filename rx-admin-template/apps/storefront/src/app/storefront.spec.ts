@@ -605,6 +605,22 @@ describe('登录之前点了加入购物车（ADMIN-US-285 AC#1）', () => {
 });
 
 describe('别的设备的改动经实时通知自动出现（ADMIN-US-285 AC#3）', () => {
+  it('纯实时提示只读用户库，覆盖购物车与订单，公开目录的同步时间不变', async () => {
+    const { store: target } = await signedInWithLamp();
+    const [user] = opened;
+    const catalogTime = target.catalogSyncedAt();
+    const fullTime = target.sync().lastSuccessAt;
+    const pushes = user.syncManager.pushRepository.mock.calls.length;
+    user.versionManager.pullableCount$.next(1);
+    user.versionManager.pullableCount$.next(2);
+    await vi.waitFor(() => expect(user.syncManager.pull).toHaveBeenCalledTimes(2));
+    await settled(target);
+    expect(visitor.syncManager.pullRepository).toHaveBeenCalledTimes(1);
+    expect(user.syncManager.pushRepository).toHaveBeenCalledTimes(pushes);
+    expect(target.catalogSyncedAt()).toBe(catalogTime);
+    expect(target.sync().lastSuccessAt).toBe(fullTime);
+  });
+
   it('待拉数涨了（个人分区私有频道的通知）：不等定时立即同步一轮，推送购物车、拉取个人分区；待拉数回落不触发', async () => {
     // 定时换成假的、从不推进：这一轮只能由通知触发
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
@@ -1008,7 +1024,7 @@ describe('只改了购物车时这一轮只同步购物车（ADMIN-US-288）', (
     const { store: target } = await signedInWithLamp();
     const [user] = opened;
     visitor.syncManager.pullRepository.mockResolvedValueOnce({ failures: [{ error: new Error('fetch failed') }] });
-    user.versionManager.pullableCount$.next(1);
+    window.dispatchEvent(new Event('online'));
     await vi.waitFor(() => expect(target.sync().unreachable).toBe(true));
     await settled(target);
     const syncedAt = target.catalogSyncedAt()!;
@@ -1106,15 +1122,16 @@ describe('只改了购物车时这一轮只同步购物车（ADMIN-US-288）', (
     });
     const before = calls(user);
     user.versionManager.pullableCount$.next(1);
-    await vi.waitFor(() => expect(calls(user).catalog).toBe(before.catalog + 1));
+    await vi.waitFor(() => expect(calls(user).fullPulls).toBe(before.fullPulls + 1));
     session.snapshot.online = false;
     user.versionManager.pullableCount$.next(2);
     window.dispatchEvent(new Event('online'));
     release();
-    await vi.waitFor(() => expect(calls(user).fullPulls).toBe(before.fullPulls + 2));
+    await vi.waitFor(() => expect(calls(user).catalog).toBe(before.catalog + 1));
     await settled(target);
     expect(session.reconnect).toHaveBeenCalledTimes(1);
-    expect(calls(user).catalog).toBe(before.catalog + 2);
+    expect(calls(user).fullPulls).toBeGreaterThanOrEqual(before.fullPulls + 2);
+    expect(calls(user).catalog).toBe(before.catalog + 1);
   });
 
   it('加入一件商品、紧接着在线结算：结算那一轮完整同步、先推上购物车再提交；去抖到点时没有可推的改动，这一轮不发同步请求（AC#6）', async () => {
