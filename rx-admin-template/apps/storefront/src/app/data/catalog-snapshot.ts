@@ -17,7 +17,10 @@ export type CatalogFetch = (url: string) => Promise<Pick<Response, 'ok' | 'statu
  * @remarks
  * 形状由平台适配器按批读的规则校验；服务答不上来时照样报错，那一轮同步按暂时连不上处理，不换成别的读法。
  */
-export function catalogSnapshotSource(path: string, fetcher: CatalogFetch = defaultFetch): SupabasePublicSnapshotSource {
+export function catalogSnapshotSource(
+  path: string,
+  fetcher: CatalogFetch = defaultFetch
+): SupabasePublicSnapshotSource {
   const read = async (url: string): Promise<unknown> => {
     const response = await fetcher(url);
     if (!response.ok) throw new Error(`Public catalog ${url} answered ${response.status}`);
