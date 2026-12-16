@@ -21,7 +21,11 @@ test('main 推送请求增量，手动运行保留全量，gate 按实际模式�
   assert.match(ci, /run_mode: \$\{\{ steps.plan.outputs.run_mode \}\}/);
   assert.match(ci, /echo "run_mode=\$RUN_MODE"/);
   assert.match(ci, /if \[ "\$\{\{ needs.setup.outputs.run_mode \}\}" = "run-many" \]/);
-  assert.match(ci, /ADMIN_E2E_WORKERS: \$\{\{ startsWith\(matrix\.playwrightProject, 'fullflow-'\)/);
+  // fullflow 与 storefront 会接管部署工作台，只能单 worker；其余 admin 项目按文件并行
+  assert.match(
+    ci,
+    /ADMIN_E2E_WORKERS: \$\{\{ \(startsWith\(matrix\.playwrightProject, 'fullflow-'\) \|\| startsWith\(matrix\.playwrightProject, 'storefront'\)\) && '1' \|\| '2' \}\}/
+  );
 });
 
 test('只有可验证的成功祖先才能收窄 main，基线与 HEAD 之间的每次改动都计入', t => {
