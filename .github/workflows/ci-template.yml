@@ -1141,8 +1141,7 @@ jobs:
           PLAYWRIGHT_PROJECT: ${{ matrix.playwrightProject }}
           SHARD: ${{ matrix.shard }}
           ADMIN_E2E_REPORT: ${{ runner.temp }}/admin-e2e/${{ matrix.key }}.json
-          # fullflow 与 storefront 会接管部署工作台，必须串行；其余项目按文件并行。
-          ADMIN_E2E_WORKERS: ${{ (startsWith(matrix.playwrightProject, 'fullflow-') || startsWith(matrix.playwrightProject, 'storefront')) && '1' || '2' }}
+          ADMIN_E2E_WORKERS: ${{ matrix.workers }}
         run: |
           mkdir -p "$(dirname "$ADMIN_E2E_REPORT")"
           pnpm exec nx run "$PROJECT:e2e" --output-style=stream -- --project="$PLAYWRIGHT_PROJECT" --shard="$SHARD"
