@@ -48,6 +48,7 @@ npm install @aiao/rx @aiao/rx-adapter-supabase @supabase/supabase-js
 所以远端还有一个身份值：单行表 `rx_backend` 的 `id`，经 `rx_backend_id()` 读出（适配器的 `backendId()`）。
 库重建时这张表跟着重建、生成新值，`TRUNCATE rx_change` 时触发器 `rx_change_rotate_backend_id` 换新值。
 同步插件 `@aiao/rx-plugin-sync` 把它和游标存在一起，对不上就停止同步并报 `RemoteBackendMismatchError`，见[同步策略](../collaboration/sync.md#远端重置)。
+批读（`rx_sync_exchange`）与推送（`rx_mutations` 的 `p_backend_id`）在请求里带上本地绑定的身份比对：服务端在 `rx_server_protocol()` 里声明了 `bucketExchange` 与 `pushBackendCheck` 时，按仓库拉取、不带仓库过滤的 `pull()` 与按仓库推送进门不再单独调 `rx_backend_id()`。
 
 ### QueryCache 模式
 
@@ -755,6 +756,7 @@ const { data } = await client.rpc('rx_mutations', {
 | `p_changes`          | `json[]`  | 变更记录（写入 AiaoRxChange 表）                                                                    |
 | `p_skip_sync`        | `boolean` | 显式变更是否使用 `p_changes`；触发器捕获实际删除，RPC 在源日志后统一写入隐式 DELETE                 |
 | `p_deferred_columns` | `json[]`  | 可选。外键成环时先写空、再补写的外键列 `{schema, table, column}`，见[外键成环](#外键成环的三遍执行) |
+| `p_backend_id`       | `uuid`    | 可选。调用方认定的远端身份，见[写入核对远端身份](#写入在同一个事务里核对远端身份)                   |
 
 实体表按 `p_upserts` → `p_updates` → `p_deletes` 的顺序执行。返回对象的 `upserted` 数组包含新增行，直写事务（`p_skip_sync = false`）另包含修改的服务器行；推送不返回修改行。`updated` / `deleted` 为计数；推送还返回变更 ID 映射，启用推送回执时另含逐实体结果。
 
@@ -790,6 +792,12 @@ const { data } = await client.rpc('rx_mutations', {
 同批显式删除的子行保留客户端日志与 ID 映射，触发器只捕获 `OLD`，避免重复日志；显式删除与实际删除按 id 列类型的等值关系配对（与 DELETE 同一判据，uuid 大小写、`numeric` 的 `1` 与 `1.00` 认成同一行），并按分区根表归并，经分区根表或叶分区删除同样只记一条。若它先被行级策略拒绝、随后被允许的父删除级联，最终回执以实际删除为准，记为 `applied`；最后一条显式 DELETE 的快照一律取实际删除的 `OLD`，客户端 DELETE 的 `inversePatch` 不含 `id`，不能替代。成功批次重试会跳过实体副作用，隐式日志不会重复产生。
 
 外键动作可删除调用方按业务表 RLS 看不到的子行。补出的日志沿用现有触发器模式的完整快照与可读范围，可能包含该子行的全部列。业务表 RLS 不会自动给日志提供逐行授权隔离，日志的读取策略必须按应用的数据边界单独设计。
+
+#### 写入在同一个事务里核对远端身份
+
+给了 `p_backend_id` 时，`rx_mutations` 先在入口与 `rx_backend_id()` 比一次，远端已换身份时一行不写就拒绝；写完日志之后再比一次。这时本事务持有 `rx_change` 上的锁，换身份的唯一途径 `TRUNCATE rx_change` 要等它结束。对不上抛 `RX005`，`DETAIL` 是远端当前的身份，整个事务回滚：业务行、日志、变更历史与实时通知一条不留。对上了，响应多一个 `backend_id`。不给时与从前逐字相同。
+
+服务端在 `rx_server_protocol()` 里声明 `pushBackendCheck: 1`。适配器连接时探到它，`supportsExpectedBackendId` 为 `true`；同步插件给每一批推送带上本地同步记录绑定的身份，回执落库之前不再单独问。适配器把 `RX005` 交回成 `{ results: [], backendId }`，同步插件据此报 `RemoteBackendMismatchError`。
 
 #### 外键成环的三遍执行
 
@@ -1093,6 +1101,10 @@ REVOKE ALL ON FUNCTION public.rx_caller_can_edit(text, text, jsonb) FROM PUBLIC,
 ### 装上外键成环的推送
 
 已有部署在同一个事务里执行新版 `docker/sql/04-rx-utils-functions.sql` 与生产权限脚本：`psql --single-transaction -f docker/sql/04-rx-utils-functions.sql -f docker/sql/production/rx-change-grants.sql`。新版 04 删掉旧的六参数 `rx_mutations`、换成带 `p_deferred_columns` 的七参数版本，权限脚本按新签名重新授权。04 会把 `rx_caller_can_edit` 恢复成平台默认，覆盖过它的部署要重新加载自己的覆盖，再执行一次生产权限脚本。旧客户端不传这个参数，照常推送。环上的表要给行的创建者开 UPDATE 策略。完整步骤见[迁移说明](../migration/supabase-fk-cycle-push.md)。
+
+### 装上写入核对远端身份
+
+已有部署在同一个事务里执行新版 `docker/sql/04-rx-utils-functions.sql` 与生产权限脚本：`psql --single-transaction -f docker/sql/04-rx-utils-functions.sql -f docker/sql/production/rx-change-grants.sql`。新版 04 删掉七参数的 `rx_mutations`、换成带 `p_backend_id` 的八参数版本，`rx_server_protocol()` 声明 `pushBackendCheck`，权限脚本按新签名重新授权。04 会把 `rx_caller_can_edit` 恢复成平台默认，覆盖过它的部署要在生产权限脚本之前重新加载自己的覆盖。旧客户端不传这个参数，照常推送，响应形状不变；新客户端连旧服务端时照旧单独核对。完整说明见[迁移说明](../migration/supabase-remote-backend.md#批读与写入在请求里核对)。
 
 ### 装上成员权限
 

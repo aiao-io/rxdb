@@ -41,6 +41,7 @@ const doubles = vi.hoisted(() => ({
   remoteBackend: {
     bindScopedIdentity: vi.fn<(manager: unknown) => Promise<void>>(),
     bind: vi.fn<(manager: unknown) => Promise<string>>(),
+    bound: vi.fn<(manager: unknown) => Promise<string | undefined>>(),
     rebind: vi.fn<(manager: unknown) => Promise<unknown>>()
   }
 }));
@@ -63,9 +64,11 @@ vi.mock('../push-repository.js', () => ({ pushRepository: doubles.delegates.push
 vi.mock('../push.js', () => ({ push: doubles.delegates.push }));
 vi.mock('../sync-branches.js', () => ({ syncBranches: doubles.delegates.syncBranches }));
 vi.mock('../sync-repository.js', () => ({ syncRepository: doubles.delegates.syncRepository }));
-vi.mock('../remote-backend.js', () => ({
+vi.mock('../remote-backend.js', async importOriginal => ({
+  ...(await importOriginal<typeof import('../remote-backend.js')>()),
   bindScopedIdentity: doubles.remoteBackend.bindScopedIdentity,
   bindRemoteBackend: doubles.remoteBackend.bind,
+  boundRemoteBackend: doubles.remoteBackend.bound,
   rebindRemoteBackend: doubles.remoteBackend.rebind
 }));
 
@@ -1061,6 +1064,136 @@ describe('远端身份', () => {
 
     expect(doubles.remoteBackend.rebind).toHaveBeenCalledWith(harness.manager);
     expect(harness.manager.remoteBackendId).toBe('backend-b');
+  });
+
+  describe('第一次远端往返在请求里核对时，入口不问远端（US-245）', () => {
+    const EXCHANGE = { bucketExchangeScope: 'user', readBucketPages: vi.fn(), syncIdentity: vi.fn() };
+    const CHECKED_WRITE = { supportsExpectedBackendId: true };
+    const DEFERRED: ReadonlyArray<{
+      operation: string;
+      delegate: Delegate;
+      capability: object;
+      call: (manager: SyncManager) => Promise<unknown>;
+    }> = [
+      {
+        operation: 'pullRepository',
+        delegate: 'pullRepository',
+        capability: EXCHANGE,
+        call: manager => manager.pullRepository('public', 'Todo')
+      },
+      { operation: 'pull', delegate: 'pull', capability: EXCHANGE, call: manager => manager.pull() },
+      {
+        operation: 'pushRepository',
+        delegate: 'pushRepository',
+        capability: CHECKED_WRITE,
+        call: manager => manager.pushRepository('public', 'Todo')
+      }
+    ];
+
+    /** 下游开跑时看到的入口状态；看完就停 */
+    const captureEntry = (harness: Harness, delegate: Delegate) => {
+      const seen: { pending?: boolean; backendId?: string | null } = {};
+      doubles.delegates[delegate].mockImplementation(async () => {
+        seen.pending = harness.manager.remoteBackendPending;
+        seen.backendId = harness.manager.remoteBackendId;
+        throw new Error('stop after delegate');
+      });
+      return seen;
+    };
+
+    it.each(DEFERRED)(
+      '$operation：本地同步记录都绑在同一个身份上时不问远端，以它为预期；本地身份照旧核对，入口结束就清掉',
+      async ({ delegate, capability, call }) => {
+        const harness = createHarness();
+        Object.assign(harness.remoteAdapter, capability);
+        doubles.remoteBackend.bound.mockResolvedValue('backend-a');
+        const seen = captureEntry(harness, delegate);
+
+        await call(harness.manager).catch(() => undefined);
+
+        expect(doubles.remoteBackend.bind).not.toHaveBeenCalled();
+        expect(doubles.remoteBackend.bindScopedIdentity).toHaveBeenCalledWith(harness.manager);
+        expect(seen).toEqual({ pending: true, backendId: 'backend-a' });
+        expect(harness.manager.remoteBackendPending).toBe(false);
+        expect(harness.rx.grants.refresh).toHaveBeenCalledOnce();
+      }
+    );
+
+    it.each(DEFERRED)('$operation：本地还没有一致绑定的身份时照旧进门就问', async ({ delegate, capability, call }) => {
+      const harness = createHarness();
+      Object.assign(harness.remoteAdapter, capability);
+      doubles.remoteBackend.bound.mockResolvedValue(undefined);
+      doubles.remoteBackend.bind.mockResolvedValue('backend-a');
+      const seen = captureEntry(harness, delegate);
+
+      await call(harness.manager).catch(() => undefined);
+
+      expect(doubles.remoteBackend.bind).toHaveBeenCalledWith(harness.manager);
+      expect(seen).toEqual({ pending: false, backendId: 'backend-a' });
+    });
+
+    it.each(DEFERRED)('$operation：适配器不能在请求里核对时照旧进门就问，不读本地绑定', async ({ delegate, call }) => {
+      const harness = createHarness();
+      doubles.remoteBackend.bind.mockResolvedValue('backend-a');
+      captureEntry(harness, delegate);
+
+      await call(harness.manager).catch(() => undefined);
+
+      expect(doubles.remoteBackend.bound).not.toHaveBeenCalled();
+      expect(doubles.remoteBackend.bind).toHaveBeenCalledWith(harness.manager);
+    });
+
+    it.each([
+      {
+        operation: 'pull 带仓库过滤',
+        delegate: 'pull' as Delegate,
+        call: (m: SyncManager) => m.pull({ repositoryFilter: ['Todo'] })
+      },
+      { operation: 'push', delegate: 'push' as Delegate, call: (m: SyncManager) => m.push() },
+      { operation: 'sync', delegate: 'pull' as Delegate, call: (m: SyncManager) => m.sync() },
+      {
+        operation: 'syncRepository',
+        delegate: 'syncRepository' as Delegate,
+        call: (m: SyncManager) => m.syncRepository('public', 'Todo')
+      }
+    ])('$operation：第一次远端往返不在请求里核对，照旧进门就问', async ({ delegate, call }) => {
+      const harness = createHarness();
+      Object.assign(harness.remoteAdapter, EXCHANGE, CHECKED_WRITE);
+      doubles.remoteBackend.bound.mockResolvedValue('backend-a');
+      doubles.remoteBackend.bind.mockResolvedValue('backend-a');
+      captureEntry(harness, delegate);
+
+      await call(harness.manager).catch(() => undefined);
+
+      expect(doubles.remoteBackend.bind).toHaveBeenCalledWith(harness.manager);
+    });
+
+    it('confirmRemoteBackend 只认预期的身份：认了就算这一次入口核对过', async () => {
+      const harness = createHarness();
+      Object.assign(harness.remoteAdapter, CHECKED_WRITE);
+      doubles.remoteBackend.bound.mockResolvedValue('backend-a');
+      const outcomes: unknown[] = [];
+      const attempt = (backendId: string): unknown => {
+        try {
+          harness.manager.confirmRemoteBackend(backendId);
+          return 'accepted';
+        } catch (error) {
+          return error;
+        }
+      };
+      doubles.delegates.pushRepository.mockImplementation(async () => {
+        outcomes.push(attempt('backend-b'));
+        outcomes.push(harness.manager.remoteBackendPending);
+        harness.manager.confirmRemoteBackend('backend-a');
+        outcomes.push(harness.manager.remoteBackendPending);
+        return createPushResult(0);
+      });
+
+      await harness.manager.pushRepository('public', 'Todo');
+
+      expect(outcomes[0]).toBeInstanceOf(AiaoRxError);
+      expect(outcomes.slice(1)).toEqual([true, false]);
+    });
   });
 
   it('rebindRemoteBackend 在可写检出位上一进门就拒绝', async () => {

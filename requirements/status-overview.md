@@ -8,12 +8,12 @@
 
 | 状态           | 数量 |
 | :------------- | :--- |
-| ✅ Done        | 132  |
+| ✅ Done        | 133  |
 | 🚧 In Progress | 13   |
 | 👀 In Review   | 4    |
 | 📝 Backlog     | 37   |
 | 🚫 Blocked     | 0    |
-| **合计**       | 186  |
+| **合计**       | 187  |
 
 统计只包含带 story frontmatter 的文件。辅助证据和无故事文件的候选不计数；同编号的辅助文件不算另一条故事。
 Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关闭而自动通过。当前可开工条件见 roadmap 与各故事的阶段表。
@@ -267,6 +267,7 @@ US-237 / US-039 / US-238 是 2026-11-28 owner 定方向「连 Supabase 走平台
 - ⬜ [US-242 按库读取本机存储占用：「此设备上的数据」能列出每个库各占多少](stories/adapter/US-242-per-database-storage-usage.md)
 - ⬜ [US-243 不建库判断本机库是否存在、有无内容](stories/adapter/US-243-local-database-exists-without-creating.md)
 - ⬜ [US-244 合并 Supabase 日志同步重复的元数据往返：先在客户端去掉多余的问询，再让拉取与写入带回远端标识](stories/adapter/US-244-supabase-sync-metadata-round-trips.md)
+- ✅ [US-245 Supabase 日志同步的远端身份核对并进请求：批读与写入在请求里核对，入口与回执落库前不再单独问 rx_backend_id](stories/adapter/US-245-supabase-backend-check-in-request.md)
 
 ### [本机修改工作台：推送、拉取、撤销与历史的统一交互](epics/epic-016-local-change-workbench.md)
 

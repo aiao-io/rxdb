@@ -1339,6 +1339,7 @@ $$;
  * rx_mutations - 事务性批量修改函数（US-218 阶段 B：逐实体回执）
  *
  * 在单个数据库事务中执行：
+ * 给了 p_backend_id 时先比一次远端身份（US-245），不是 rx_backend_id() 就抛 RX005，什么都没写
  * 0. 校验日志与业务写一一配对（rx_assert_push_integrity），不配对抛 RX002，什么都没写
  * 1. 固化每条 change 的前后完整快照
  * 2. 按 clientId 排序逐个加咨询锁；本批每个实体若其全部 main 源 (clientId, localId) 已在
@@ -1349,7 +1350,8 @@ $$;
  *    p_receipts = false 时不开子事务，第一个错误原样上抛（全有或全无，等于阶段 A）
  * 4. 经 rx_insert_changes（SECURITY DEFINER）写 rx_change：按 p_changes 原顺序，只写 applied 实体的 main 日志与全部非 main 日志；
  *    main 上落库的每条日志同时记一条变更历史（rx_change_history，US-229），被级联删除的子行记为服务端级联
- * 5. 返回；entity_results 只在 p_receipts = true 时出现，按载荷顺序排列
+ * 5. 给了 p_backend_id 时比对远端身份（US-245）：不是 rx_backend_id() 就抛 RX005，整个事务回滚，DETAIL 是远端当前身份
+ * 6. 返回；entity_results 只在 p_receipts = true 时出现，按载荷顺序排列；给了 p_backend_id 时带 backend_id
  *
  * @param p_upserts JSONB 数组，每个元素: {table, schema?, data: [...]}
  * @param p_deletes JSONB 数组，每个元素: {table, schema?, ids: [...]}
@@ -1359,14 +1361,17 @@ $$;
  * @param p_receipts 是否返回逐实体回执 entity_results（默认 false，向后兼容）
  * @param p_deferred_columns JSONB 数组，每个元素: {schema, table, column}——外键成环（US-038）时先写空、
  *        在 DELETE 之前补写的外键列；必须可空、属于某个外键、不是 id、所在复合外键不是 MATCH FULL，否则 RX003
- * @returns 操作结果，p_receipts = true 时额外带 entity_results
+ * @param p_backend_id 调用方认定的远端身份（US-245）；给了就在写完日志之后与 rx_backend_id() 比对，不给时不比对
+ * @returns 操作结果，p_receipts = true 时额外带 entity_results，给了 p_backend_id 时额外带 backend_id
  */
 DROP FUNCTION IF EXISTS public.rx_mutations(jsonb, jsonb);
 DROP FUNCTION IF EXISTS public.rx_mutations(jsonb, jsonb, boolean);
 DROP FUNCTION IF EXISTS public.rx_mutations(jsonb, jsonb, jsonb, boolean);
 DROP FUNCTION IF EXISTS public.rx_mutations(jsonb, jsonb, jsonb, boolean, jsonb);
--- US-038 加了第七个参数：旧的 6 参数签名必须删掉，否则两个重载并存，PostgREST 按命名参数选不出唯一的一个
+-- US-038 加第七个参数、US-245 加第八个参数：旧签名必须删掉，否则两个重载并存，PostgREST 按命名参数选不出唯一的一个。
+-- 不带新参数的调用照旧解析到新签名（参数都有默认值）
 DROP FUNCTION IF EXISTS public.rx_mutations(jsonb, jsonb, jsonb, boolean, jsonb, boolean);
+DROP FUNCTION IF EXISTS public.rx_mutations(jsonb, jsonb, jsonb, boolean, jsonb, boolean, jsonb);
 
 CREATE OR REPLACE FUNCTION public.rx_mutations(
   p_upserts jsonb DEFAULT '[]'::jsonb,
@@ -1375,7 +1380,8 @@ CREATE OR REPLACE FUNCTION public.rx_mutations(
   p_skip_sync boolean DEFAULT false,
   p_updates jsonb DEFAULT '[]'::jsonb,
   p_receipts boolean DEFAULT false,
-  p_deferred_columns jsonb DEFAULT '[]'::jsonb
+  p_deferred_columns jsonb DEFAULT '[]'::jsonb,
+  p_backend_id uuid DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -1418,6 +1424,7 @@ DECLARE
   v_explicit_deletes jsonb := '{}'::jsonb;
   v_delete_context jsonb;
   v_root_captures jsonb;
+  v_backend_id uuid;
   v_group_matches jsonb;
   v_group_keys text[];
   v_matched_keys text[] := '{}'::text[];
@@ -1430,6 +1437,18 @@ DECLARE
   v_excluded jsonb := '{}'::jsonb;
   v_retry_outcome jsonb;
 BEGIN
+  -- 预期的远端身份先比一次（US-245）：远端已换身份时一行业务都不写、不碰日志锁就拒绝，停在身份不匹配的客户端反复推送
+  -- 也不会在服务端留下死元组、序列空洞或业务触发器的非事务副作用。写完日志之后的第 5 步还会再比一次
+  IF p_backend_id IS NOT NULL THEN
+    v_backend_id := public.rx_backend_id();
+    IF v_backend_id IS DISTINCT FROM p_backend_id THEN
+      RAISE EXCEPTION USING
+        ERRCODE = 'RX005',
+        MESSAGE = 'rx: the remote backend is not the expected one',
+        DETAIL = COALESCE(v_backend_id::text, '');
+    END IF;
+  END IF;
+
   -- 0. 只读载荷校验配对与延迟外键列，失败时快照、日志与业务表都还没动
   PERFORM public.rx_assert_push_integrity(p_upserts, p_deletes, p_changes, p_skip_sync, p_updates);
   v_deferred := public.rx_mutations_deferred_columns(p_deferred_columns);
@@ -1749,7 +1768,23 @@ BEGIN
     change_id_mapping := v_log_result->'change_id_mapping';
   END IF;
 
-  -- 5. 返回；entity_results 只在 p_receipts = true 时出现，按载荷顺序排列
+  -- 5. 预期的远端身份（US-245）：写完日志才比，这时本事务持有 rx_change 上的锁，换身份的唯一途径
+  --    TRUNCATE rx_change 要等本事务结束；在此之前提交的轮换，这条语句读得到。对不上整个事务回滚：
+  --    业务行、日志、变更历史与实时通知一条不留，客户端按 DETAIL 里的当前身份报远端已重建。
+  --    两个前提：一是 READ COMMITTED（PostgREST 的默认），每条语句取新快照，读得到入口比过之后才提交的轮换；
+  --    二是这批写了日志。全部被拒时没有写日志、也没有业务写入，这次比较不与 TRUNCATE 互斥，
+  --    由客户端兜底：有被拒的行时它要读远端当前行，回执落库之前照旧单独核对远端身份
+  IF p_backend_id IS NOT NULL THEN
+    v_backend_id := public.rx_backend_id();
+    IF v_backend_id IS DISTINCT FROM p_backend_id THEN
+      RAISE EXCEPTION USING
+        ERRCODE = 'RX005',
+        MESSAGE = 'rx: the remote backend is not the expected one',
+        DETAIL = COALESCE(v_backend_id::text, '');
+    END IF;
+  END IF;
+
+  -- 6. 返回；entity_results 只在 p_receipts = true 时出现，按载荷顺序排列
   IF p_receipts THEN
     SELECT COALESCE(pg_catalog.jsonb_agg(v_entities->key ORDER BY ord), '[]'::jsonb)
     INTO v_entity_results
@@ -1766,7 +1801,8 @@ BEGIN
     'changes', changes_count,
     'max_change_id', max_change_id,
     'change_id_mapping', change_id_mapping
-  ) || CASE WHEN p_receipts THEN pg_catalog.jsonb_build_object('entity_results', v_entity_results) ELSE '{}'::jsonb END;
+  ) || CASE WHEN p_receipts THEN pg_catalog.jsonb_build_object('entity_results', v_entity_results) ELSE '{}'::jsonb END
+    || CASE WHEN p_backend_id IS NULL THEN '{}'::jsonb ELSE pg_catalog.jsonb_build_object('backend_id', v_backend_id) END;
 END;
 $$;
 
@@ -2000,7 +2036,7 @@ GRANT EXECUTE ON FUNCTION public.rx_insert_changes(jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.rx_mutations_deferred_columns(jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.rx_mutations_apply_groups(jsonb, jsonb, text[], boolean, boolean, jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.rx_mutations_fill_deferred(jsonb, jsonb, boolean) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.rx_mutations(jsonb, jsonb, jsonb, boolean, jsonb, boolean, jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.rx_mutations(jsonb, jsonb, jsonb, boolean, jsonb, boolean, jsonb, uuid) TO authenticated;
 -- 变更历史（US-229）：读取 RPC 只对已登录身份开放；判定、脱敏与写入是内部函数，不授给客户端角色
 GRANT EXECUTE ON FUNCTION public.rx_entity_history(text, text, text, bigint, integer) TO authenticated;
 REVOKE ALL ON FUNCTION public.rx_caller_can_edit(text, text, jsonb) FROM PUBLIC, anon, authenticated;
@@ -2088,7 +2124,9 @@ GRANT EXECUTE ON FUNCTION public.rx_sync_exchange(uuid, jsonb, integer) TO anon,
 -- 参考 SQL 的协议版本（0.0.30 落盘名改名）。rx_server_version() 只回 PostgreSQL 的版本串，当不了握手。
 -- 客户端 connect() 先问本函数：它不在、而改名前的 rxdb_server_version() 还在，说明参考 SQL 停在 0.0.29 及更早，
 -- 客户端报「先执行 production/rx-rename-upgrade.sql」，服务端不留旧名别名。protocol 在参考 SQL 与已发布的客户端
--- 不再兼容时加一；release 是带来这一版参考 SQL 的发布，只作诊断。与 rx_server_version() 同口径授给 anon 与 authenticated
+-- 不再兼容时加一；release 是带来这一版参考 SQL 的发布，只作诊断。其余键是可选能力，客户端连接时探一次、按它选协议：
+-- bucketExchange 是 rx_sync_exchange 批读，pushBackendCheck 是 rx_mutations 的 p_backend_id（US-245）。
+-- 与 rx_server_version() 同口径授给 anon 与 authenticated
 CREATE OR REPLACE FUNCTION public.rx_server_protocol()
 RETURNS jsonb
 LANGUAGE sql
@@ -2096,7 +2134,7 @@ IMMUTABLE
 SECURITY INVOKER
 SET search_path = pg_catalog, pg_temp
 AS $$
-  SELECT pg_catalog.jsonb_build_object('protocol', 1, 'release', '0.0.30', 'bucketExchange', 1)
+  SELECT pg_catalog.jsonb_build_object('protocol', 1, 'release', '0.0.30', 'bucketExchange', 1, 'pushBackendCheck', 1)
 $$;
 
 GRANT EXECUTE ON FUNCTION public.rx_server_protocol() TO anon, authenticated;

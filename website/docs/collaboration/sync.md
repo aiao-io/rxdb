@@ -188,6 +188,10 @@ const result = await rx.syncManager.syncRepository('public', 'Todo', {
 - 同步途中被重建也会停下：拉回的每一轮、推送的回执在落库之前再比对一次，对不上就停，游标与推送水位都不推进，
   已经发到新库的那一批下次照原水位重推。前面已经落库的轮次照常算进度，这时抛的是 `AiaoRxPartialSyncError`，
   `cause` 才是 `RemoteBackendMismatchError`；
+- 远端能在请求里核对时（Supabase 协商出批读与写入核对），`pullRepository()`、不带仓库过滤的 `pull()` 与
+  `pushRepository()` 进门不单独问远端：本地同步记录都绑在同一个身份上，就以它为预期，第一次远端往返（批读、推送）
+  在请求里比对，推送对不上时远端整批回滚、一行未写。第一次往返不是它们时，往返之前补问；本地还没有绑定、或绑在不同身份上时，
+  照旧进门就问。一次远端往返都没有的入口（没有待推变更的推送）不问远端身份；
 - 切到只有元数据的远端分支时，物化把远端身份和截止 id 一起冻结，续拉之前、每一页之后都比对。对不上时切换以
   `BranchNotMaterializedError`（`reason` 为 `source_failed`，`cause` 为 `RemoteBackendMismatchError`）失败，改绑之后重试会按新远端重新冻结；
 - 不会自动改绑：远端地址被改到另一个项目时报的也是这个错。确认新远端就是要同步的那一个之后，应用调

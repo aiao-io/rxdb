@@ -1,4 +1,5 @@
 import { junctionEntityId, type SyncRejection, type UUID } from '@aiao/rx';
+import { RemoteBackendMismatchError } from '@aiao/rx-plugin-sync';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
@@ -606,7 +607,8 @@ describe('购物车已到行数上限，一轮拉取购物车的途中又加入�
 /**
  * ADMIN-US-288 的请求预算：用户端只改了购物车时，那一轮只同步购物车（`apps/storefront/src/app/storefront.ts` 的 `#cartRound`），
  * 先拉取购物车、再推送、再拉一次购物车对账。这里照这个次序在平台真实的日志同步上数经网关调用的函数，固定为回归基线。
- * - 购物车只在本人分区中，空查次数不随工作台个数变化。三个入口各核对一次身份，写回执前再复核一次。
+ * - 购物车只在本人分区中，空查次数不随工作台个数变化。
+ * - 远端身份在请求里核对（US-245）：批读带着本地绑定的身份比对，写入在同一个事务里比对，三个入口与回执落库前都不再单独问。
  */
 describe('只改了购物车的一轮：平台请求预算（ADMIN-US-288 AC#8）', () => {
   const devices: StorefrontDevice[] = [];
@@ -711,12 +713,74 @@ describe('只改了购物车的一轮：平台请求预算（ADMIN-US-288 AC#8�
     ).toEqual([{ response: { backendId: backend } }]);
   });
 
-  it.each([0, 1, 3])('有 %i 个可读工作台的账号只拉本人分区，共 7 次，只有一次写入', async workbenches => {
-    expect(await addOneAfterSynced(workbenches)).toEqual({
-      rx_backend_id: 4,
-      rx_sync_exchange: 2,
-      rx_mutations: 1
-    });
+  it.each([0, 1, 3])(
+    '有 %i 个可读工作台的账号只拉本人分区，共 3 次，只有一次写入（US-245 AC#1）',
+    async workbenches => {
+      expect(await addOneAfterSynced(workbenches)).toEqual({
+        rx_sync_exchange: 2,
+        rx_mutations: 1
+      });
+    }
+  );
+
+  it('远端在批读之前换了身份：拉取只发一次批读就报远端身份不匹配，本机购物车不动（US-245 AC#3）', async () => {
+    const shopper = person('backend-rotated-pull');
+    await registerUsers(db, [shopper]);
+    const key = await keyOf(shopper);
+    const calls: string[] = [];
+    const device = await openStorefrontDevice({ id: shopper.id, pool: db.pool, calls });
+    devices.push(device);
+    await device.rx.connect('supabase');
+    await edit(device, shopper, cartRowId(key, products.lamp), products.lamp, 1);
+    await cartRound(device, calls);
+    const local = await quantities(device);
+    const original = String((await db.pool.query('SELECT id FROM public.rx_backend WHERE singleton')).rows[0]['id']);
+    await db.pool.query('UPDATE public.rx_backend SET id = gen_random_uuid() WHERE singleton');
+    try {
+      calls.length = 0;
+      const failure = await device.rx.syncManager
+        .pullRepository('public', 'CartItem', { fetchAll: true })
+        .catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(RemoteBackendMismatchError);
+      expect(calls).toEqual(['rx_sync_exchange']);
+      expect(await quantities(device)).toEqual(local);
+      expect(device.rx.syncState.snapshot.lastError).toBe(failure);
+    } finally {
+      await db.pool.query('UPDATE public.rx_backend SET id = $1 WHERE singleton', [original]);
+    }
+  });
+
+  it('远端在写入之前换了身份：推送一行未写，报远端身份不匹配，本机回执与水位不动（US-245 AC#2）', async () => {
+    const shopper = person('backend-rotated');
+    await registerUsers(db, [shopper]);
+    const key = await keyOf(shopper);
+    const calls: string[] = [];
+    const device = await openStorefrontDevice({ id: shopper.id, pool: db.pool, calls });
+    devices.push(device);
+    await device.rx.connect('supabase');
+    await edit(device, shopper, cartRowId(key, products.lamp), products.lamp, 1);
+    await cartRound(device, calls);
+    const before = await cartOf(shopper);
+    const original = String((await db.pool.query('SELECT id FROM public.rx_backend WHERE singleton')).rows[0]['id']);
+    await edit(device, shopper, cartRowId(key, products.bulb), products.bulb, 1);
+    await db.pool.query('UPDATE public.rx_backend SET id = gen_random_uuid() WHERE singleton');
+    try {
+      calls.length = 0;
+      const failure = await device.rx.syncManager.pushRepository('public', 'CartItem').catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(RemoteBackendMismatchError);
+      expect(calls).toEqual(['rx_mutations']);
+      expect(await cartOf(shopper)).toEqual(before);
+      expect(device.rx.syncState.snapshot.lastError).toBe(failure);
+    } finally {
+      await db.pool.query('UPDATE public.rx_backend SET id = $1 WHERE singleton', [original]);
+    }
+    // 回执与水位没动：远端换回原来的身份之后，这一处修改仍在待推清单里，原样推上去
+    expect(await device.rx.syncManager.pushRepository('public', 'CartItem')).toMatchObject({ pushed: 1, failures: [] });
+    expect(sortedCart(await cartOf(shopper))).toEqual(
+      sortedCart([...before, { productId: products.bulb, quantity: 1 }])
+    );
   });
 });
 

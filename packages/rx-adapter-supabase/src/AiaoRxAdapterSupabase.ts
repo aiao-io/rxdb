@@ -68,6 +68,7 @@ import { normalizeSupabaseScope } from './supabase-scope.js';
 import {
   ADAPTER_NAME,
   assertSnapshotFilterSupported,
+  backendMismatchOf,
   canReceiveChangeNotifications,
   getUnsupportedProperty,
   identityOfAccessToken,
@@ -198,6 +199,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   /** 服务端协议探针已得到确定答复（新服务端，或新旧函数都不在）；探针失败时保持 `false`，下一次连接再问 */
   #serverProtocolChecked = false;
   #bucketExchange = false;
+  #pushBackendCheck = false;
   #rlsCheckDone = false;
   #databaseVersion: string | null = null;
   #supabaseScope: string | null = null;
@@ -218,6 +220,17 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   /** 当前连接已协商的单分区批读范围。 */
   get bucketExchangeScope(): 'public' | 'user' | undefined {
     return this.#bucketExchange ? this.options.bucketExchange : undefined;
+  }
+
+  /**
+   * 写入能否在同一个事务里核对远端身份（US-245）
+   *
+   * @remarks
+   * 服务端 `rx_server_protocol()` 声明了 `pushBackendCheck` 时为 `true`：`rx_mutations` 收 `p_backend_id`，写完日志之后比对，
+   * 对不上整个事务回滚。连接时随协议探针协商；探针没答上来（离线）时为 `false`，下一次连接再问。
+   */
+  override get supportsExpectedBackendId(): boolean {
+    return this.#pushBackendCheck;
   }
 
   constructor(
@@ -1012,8 +1025,11 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    * @param branchId - 分支 ID
    * @param changes - 完整的原始变更记录（可选，用于保留完整历史）
    *
-   * @param options - 外键成环时先写空、再补写的外键（US-038），换成 `p_deferred_columns` 发给 `rx_mutations`
-   * @throws {SupabaseConfigError} 带了延迟外键、服务端的 `rx_mutations` 却还没有 `p_deferred_columns`（PGRST202）
+   * @param options - 外键成环时先写空、再补写的外键（US-038），换成 `p_deferred_columns` 发给 `rx_mutations`；
+   *   预期的远端身份（US-245），换成 `p_backend_id`
+   * @returns 回执；带了预期身份时多一个 `backendId`：服务端比对不上（`RX005`）时是远端当前的身份，`results` 为空、一行未写
+   * @throws {SupabaseConfigError} 带了延迟外键、服务端的 `rx_mutations` 却还没有 `p_deferred_columns`（PGRST202）；
+   *   带了预期身份、连接时却没协商出 `pushBackendCheck`，或服务端之后退回了没有 `p_backend_id` 的 SQL
    *
    * @remarks
    * 载荷一律以 `id` 键定位行，不读实体主键的 columnName：同步协议的两端（变更日志触发器记 `NEW.id`、
@@ -1062,30 +1078,40 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     };
 
     const p_deferred_columns = (branchId ?? 'main') === 'main' ? this.#deferredColumns(options) : [];
+    const expectedBackendId = options?.expectedBackendId;
+    if (expectedBackendId !== undefined && !this.#pushBackendCheck) {
+      throw new SupabaseConfigError(
+        'mergeChanges() got an expectedBackendId, but the server did not declare pushBackendCheck in ' +
+          'rx_server_protocol() when this adapter connected; check supportsExpectedBackendId before passing it.'
+      );
+    }
 
     // 调用 RPC（单一事务，跳过触发器；p_receipts 开启逐实体回执，一条被拒不拖垮整批；瞬时网络错误自动重试）
-    return this.executeRetryableWrite(
-      'merge changes',
-      async () => {
-        const { data, error, status } = await this.#client.rpc('rx_mutations', {
-          p_upserts,
-          p_updates,
-          p_deletes,
-          p_changes,
-          p_skip_sync: true,
-          p_receipts: true,
-          ...(p_deferred_columns.length > 0 ? { p_deferred_columns } : {})
-        });
-        if (p_deferred_columns.length > 0 && error?.code === 'PGRST202') {
-          throw new SupabaseConfigError(
-            'The server rx_mutations does not accept p_deferred_columns, so rows whose foreign keys form a cycle ' +
-              'cannot be pushed. Upgrade the reference SQL first: website/docs/migration/supabase-fk-cycle-push.md'
-          );
-        }
-        return { data, error, status };
-      },
-      data => validateMergeResponse(data, changes, resolveDependsOnEntity)
-    );
+    try {
+      return await this.executeRetryableWrite(
+        'merge changes',
+        async () => {
+          const { data, error, status } = await this.#client.rpc('rx_mutations', {
+            p_upserts,
+            p_updates,
+            p_deletes,
+            p_changes,
+            p_skip_sync: true,
+            p_receipts: true,
+            ...(p_deferred_columns.length > 0 ? { p_deferred_columns } : {}),
+            ...(expectedBackendId === undefined ? {} : { p_backend_id: expectedBackendId })
+          });
+          if (error?.code === 'PGRST202') this.#assertMergeSignature(p_deferred_columns.length > 0, expectedBackendId);
+          return { data, error, status };
+        },
+        data => validateMergeResponse(data, changes, resolveDependsOnEntity, expectedBackendId)
+      );
+    } catch (error) {
+      // 远端换了身份（US-245）：服务端整个事务回滚，这批一行未写，交回远端当前的身份由同步插件报远端已重建
+      const current = expectedBackendId === undefined ? undefined : backendMismatchOf(error);
+      if (current === undefined) throw error;
+      return { results: [], backendId: current };
+    }
   }
 
   /**
@@ -1430,6 +1456,29 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     return results;
   }
 
+  /**
+   * `rx_mutations` 回 `PGRST202`（找不到带这些参数的函数）时，按这次带了哪个新参数报服务端 SQL 太旧
+   *
+   * @param deferredColumns - 这次带了延迟外键（US-038）
+   * @param expectedBackendId - 这次带了预期的远端身份（US-245）
+   * @throws {SupabaseConfigError} 带了新参数；都没带时什么都不做，交给通用的错误处理
+   */
+  #assertMergeSignature(deferredColumns: boolean, expectedBackendId: string | undefined): void {
+    if (deferredColumns) {
+      throw new SupabaseConfigError(
+        'The server rx_mutations does not accept p_deferred_columns, so rows whose foreign keys form a cycle ' +
+          'cannot be pushed. Upgrade the reference SQL first: website/docs/migration/supabase-fk-cycle-push.md'
+      );
+    }
+    if (expectedBackendId !== undefined) {
+      throw new SupabaseConfigError(
+        'The server rx_mutations does not accept p_backend_id although rx_server_protocol() declared pushBackendCheck ' +
+          'when this adapter connected: the reference SQL was rolled back. Reconnect, or upgrade the reference SQL: ' +
+          'website/docs/migration/supabase-remote-backend.md'
+      );
+    }
+  }
+
   /** 延迟外键换成 `rx_mutations` 的 `p_deferred_columns`：表取实体的表名，列即属性名 */
   #deferredColumns(options: RemoteMergeOptions | undefined): { schema: string; table: string; column: string }[] {
     return (options?.deferredForeignKeys ?? []).map(key => {
@@ -1554,18 +1603,25 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     }
     if (!response) return 'unreachable';
     if (!response.error) {
-      const info = response.data;
-      this.#bucketExchange =
-        name === 'rx_server_protocol' &&
-        typeof info === 'object' &&
-        info !== null &&
-        'protocol' in info &&
-        info.protocol === 1 &&
-        'bucketExchange' in info &&
-        info.bucketExchange === 1;
+      if (name === 'rx_server_protocol') this.#adoptServerProtocol(response.data);
       return 'present';
     }
     return response.error.code === 'PGRST202' ? 'missing' : 'unreachable';
+  }
+
+  /**
+   * 按 `rx_server_protocol()` 的答复记下可选能力：批读（`bucketExchange`）与写入核对远端身份（`pushBackendCheck`，US-245）
+   *
+   * @param info - 服务端的答复；协议版本不是 1 时一律不用
+   */
+  #adoptServerProtocol(info: unknown): void {
+    const declared = (capability: string): boolean =>
+      typeof info === 'object' &&
+      info !== null &&
+      (info as Record<string, unknown>)['protocol'] === 1 &&
+      (info as Record<string, unknown>)[capability] === 1;
+    this.#bucketExchange = declared('bucketExchange');
+    this.#pushBackendCheck = declared('pushBackendCheck');
   }
 
   async #verifyRlsConfiguration(): Promise<void> {

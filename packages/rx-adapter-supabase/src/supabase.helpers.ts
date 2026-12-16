@@ -528,13 +528,19 @@ function assertRejectedLocalId(
  * （US-218 FR-016，`git show 8cc005bb:specs/007-us218-rls-push-integrity/contracts/remote-merge-result.md` §3）。
  * 回执里本批之外的、重复的 localId，以及与源变更实体不符的拒绝，在建 Map 之前就判掉
  * （见 {@link assertResponseMatchesBatch}）。
+ *
+ * 带了 `expectedBackendId` 时（US-245），回执的 `backend_id` 必须就是它：服务端比对不上会抛 `RX005`、不会走到这里，
+ * 缺了或不同说明服务端没按协商的协议比对，当作响应形状错误。
  */
 export function validateMergeResponse(
   data: unknown,
   changes: IAiaoRxChange[] | undefined,
-  resolveDependsOnEntity: (ref: DependsOnTableRef) => RemoteEntityRef
+  resolveDependsOnEntity: (ref: DependsOnTableRef) => RemoteEntityRef,
+  expectedBackendId?: string
 ): RemoteMergeResult {
   if (!isRecord(data) || !Array.isArray(data['change_id_mapping'])) invalidWriteResponse('merge changes');
+  if (expectedBackendId !== undefined && data['backend_id'] !== expectedBackendId)
+    invalidWriteResponse('merge changes');
 
   const maxChangeId = data['max_change_id'];
   if (maxChangeId !== null && (!Number.isSafeInteger(maxChangeId) || (maxChangeId as number) < 0)) {
@@ -591,8 +597,25 @@ export function validateMergeResponse(
 
   return {
     maxChangeId: maxChangeId === null ? undefined : (maxChangeId as number),
-    results
+    results,
+    ...(expectedBackendId === undefined ? {} : { backendId: expectedBackendId })
   };
+}
+
+/**
+ * 写入时远端身份对不上（`rx_mutations` 的 `RX005`，US-245）：交回远端当前的身份
+ *
+ * @param error - `rx_mutations` 失败时抛出的错误
+ * @returns 是 `RX005` 时为错误 `DETAIL` 里的远端当前身份；别的错误为 `undefined`
+ * @throws {SupabaseDataError} 是 `RX005` 却没给出当前身份
+ *
+ * @remarks
+ * 服务端在写完日志之后比对、对不上整个事务回滚，所以这批一行未写；调用方据此报远端已重建，而不是当作写入失败重试。
+ */
+export function backendMismatchOf(error: unknown): string | undefined {
+  if (!(error instanceof SupabaseDataError) || error.code !== 'RX005') return undefined;
+  if (!error.details) throw new SupabaseDataError('Failed to merge changes: RX005 without the current backend id');
+  return error.details;
 }
 
 export function validatePushBranchesResponse(data: unknown): { synced: number; skipped: string[] } {

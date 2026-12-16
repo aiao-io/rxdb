@@ -141,11 +141,13 @@ for (const [role, delay] of [
       'storefront:start:action:full'
     ]);
     expect(opening.filter(name => name === 'rx_sync_exchange')).toHaveLength(2);
-    expect([14, 17]).toContain(opening.length);
+    // 访客库登录之前就同步过，重载后进门不再单独问远端身份（US-245）；用户库是新库，照旧先问一次
+    expect([13, 16]).toContain(opening.length);
     expect(unexpected).toEqual([]);
+    // 远端身份在请求里核对（US-245）：加购一轮是批读、写入、批读；结算一轮是访客库批读、下单、用户库批读
     expect(adding.filter(name => name === 'rx_mutations')).toHaveLength(1);
-    expect(adding).toHaveLength(7);
-    expect(submitted).toHaveLength(5);
+    expect(adding).toEqual(['rx_sync_exchange', 'rx_mutations', 'rx_sync_exchange']);
+    expect(submitted).toHaveLength(3);
     expect(submitted.filter(name => name === 'rx_sync_exchange')).toHaveLength(2);
     expect(submitted.filter(name => name === 'storefront_place_order')).toHaveLength(1);
     expect(submitted).not.toContain('rx_mutations');

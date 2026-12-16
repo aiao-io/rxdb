@@ -1,5 +1,6 @@
 import {
   AiaoRx,
+  AiaoRxError,
   AiaoRxPartialSyncError,
   getCurrentBranch,
   getEntityMetadata,
@@ -11,10 +12,12 @@ import {
   PushResult,
   SWITCH_BRANCH_BEGIN,
   SWITCH_BRANCH_COMMIT,
-  SyncResult
+  SyncResult,
+  type AiaoRxAdapterRemoteBase
 } from '@aiao/rx';
 import type { PushInFlightRegistry, SyncHistoryBridge } from '@aiao/rx-plugin-history';
 import { ReplaySubject, Subscription } from 'rxjs';
+import { exchangesBuckets } from './bucket-exchange.js';
 import { bulkSync, type BulkSyncOptions, type BulkSyncResult } from './bulk-sync.js';
 import { checkRepositoryUpdates, type CheckRepositoryUpdatesResult } from './check-repository-updates.js';
 import { cleanupExpired, type CleanupExpiredOptions, type CleanupExpiredResult } from './cleanup-expired.js';
@@ -28,6 +31,7 @@ import { push } from './push.js';
 import {
   bindRemoteBackend,
   bindScopedIdentity,
+  boundRemoteBackend,
   rebindRemoteBackend,
   type RebindRemoteBackendResult
 } from './remote-backend.js';
@@ -72,6 +76,8 @@ export class SyncManager {
   #subscriptions: Subscription[] = [];
   #branch_switch_generation = 0;
   #remote_backend_id: string | null = null;
+  /** 本次入口推迟了远端身份核对，还没有哪次远端往返核对过（US-245） */
+  #remote_backend_pending = false;
   /** 本纪元结束的信号，见 {@link SyncManager.destroy}；重放，结束之后才开始等的调用同样立刻收到 */
   readonly #ended$ = new ReplaySubject<void>(1);
 
@@ -116,11 +122,26 @@ export class SyncManager {
    *
    * @remarks
    * 新建的同步记录盖上它，游标从诞生起就带着所属的远端，见 `instantiateSyncRecord`。
+   * 入口推迟核对时（{@link SyncManager.remoteBackendPending}）它是本地同步记录一致绑定的身份，本次入口的请求带它去核对。
    *
    * @internal
    */
   get remoteBackendId(): string | null {
     return this.#remote_backend_id;
+  }
+
+  /**
+   * 本次入口把远端身份核对推迟到了第一次远端往返，还没有哪次往返核对过（US-245）
+   *
+   * @remarks
+   * 推迟时 {@link SyncManager.remoteBackendId} 取自本地同步记录一致绑定的身份。第一次远端往返要么在请求里带上它核对
+   * （批读、带预期身份的写入，成功后调 {@link SyncManager.confirmRemoteBackend}），要么在往返之前经 `settleRemoteBackend`
+   * 补上 {@link SyncManager.verifyRemoteBackend}。入口结束时清掉。
+   *
+   * @internal
+   */
+  get remoteBackendPending(): boolean {
+    return this.#remote_backend_pending;
   }
 
   /**
@@ -234,7 +255,8 @@ export class SyncManager {
   async pull(options?: PullOptions): Promise<PullResult> {
     return this.#exclusive(async () => {
       assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'pull');
-      await this.#enter();
+      // 不带仓库过滤时第一次远端往返是批读（远端协商出批读时），远端身份在请求里核对（US-245）
+      await this.#enter(remote => !options?.repositoryFilter?.length && exchangesBuckets(remote));
       const clearSyncedHistory = await this.#captureSyncedHistory('pull');
       let result: PullResult;
       try {
@@ -394,7 +416,7 @@ export class SyncManager {
   ): Promise<PullRepositoryResult> {
     return this.#exclusive(async () => {
       assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'pullRepository');
-      await this.#enter();
+      await this.#enter(exchangesBuckets);
       const clearSyncedHistory = await this.#captureSyncedHistory('pullRepository');
       let result: PullRepositoryResult;
       try {
@@ -450,7 +472,8 @@ export class SyncManager {
   ): Promise<PushRepositoryResult> {
     return this.#exclusive(async () => {
       assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'pushRepository');
-      await this.#enter();
+      // 第一次远端往返是写入，适配器支持时远端身份在写入事务里核对（US-245）
+      await this.#enter(remote => remote.supportsExpectedBackendId);
       const clearSyncedHistory = await this.#captureSyncedHistory('pushRepository');
       let result: PushRepositoryResult;
       try {
@@ -765,6 +788,24 @@ export class SyncManager {
     if (!this.rx.config.sync?.remote?.adapter) return;
     await bindScopedIdentity(this);
     this.#remote_backend_id = await bindRemoteBackend(this);
+    this.#remote_backend_pending = false;
+  }
+
+  /**
+   * 一次远端往返在请求里核对过远端身份（US-245）：推迟的入口核对就此完成
+   *
+   * @param backendId - 远端在请求里报出的身份，必须就是 {@link SyncManager.remoteBackendId}
+   * @throws AiaoRxError 不是预期的身份：调用方该先按身份不匹配停下，走到这里是内部错误
+   *
+   * @internal
+   */
+  confirmRemoteBackend(backendId: string): void {
+    if (backendId !== this.#remote_backend_id) {
+      throw new AiaoRxError(
+        `Internal error: confirmed remote backend ${backendId} is not the expected ${String(this.#remote_backend_id)}`
+      );
+    }
+    this.#remote_backend_pending = false;
   }
 
   /**
@@ -862,14 +903,40 @@ export class SyncManager {
   /**
    * 与远端交换数据的公开入口进门：核对远端身份，再按远端刷新授权快照（US-029）
    *
+   * @param deferrable - 这个入口的第一次远端往返能否在请求里核对远端身份（US-245）；不给就是不能
+   *
    * @remarks
    * 授权快照每一轮同步刷新一次：管理员刚调整的成员权限，在下一轮同步之后的本机写上就生效。只在入口刷新，
    * 不随 {@link SyncManager.verifyRemoteBackend} 在一轮中途反复问。没有实体声明作用域、或远端不报告授权时，
    * `rx.grants.refresh()` 什么都不做。
+   *
+   * 能在请求里核对、且本地同步记录都绑在同一个身份上时，进门不问远端，见 {@link SyncManager.remoteBackendPending}。
    */
-  async #enter(): Promise<void> {
-    await this.verifyRemoteBackend();
+  async #enter(deferrable?: (remote: AiaoRxAdapterRemoteBase) => boolean): Promise<void> {
+    if (!deferrable || !(await this.#deferRemoteBackend(deferrable))) await this.verifyRemoteBackend();
     await this.rx.grants.refresh();
+  }
+
+  /**
+   * 把入口的远端身份核对推迟到第一次远端往返（US-245）
+   *
+   * @param deferrable - 远端适配器上这个入口的第一次往返能否在请求里核对远端身份
+   * @returns 推迟了为 `true`；没配远端、适配器不能在请求里核对、或本地同步记录没有一致绑定的身份时为 `false`
+   *
+   * @remarks
+   * 本地库的调用者身份照旧在这里核对（{@link bindScopedIdentity} 只读本地会话，不问远端）。推迟之后以记录绑定的身份为预期：
+   * 远端身份不复用，请求里报出同一个身份，就说明从绑定那一刻起一直是这个库。
+   */
+  async #deferRemoteBackend(deferrable: (remote: AiaoRxAdapterRemoteBase) => boolean): Promise<boolean> {
+    if (!this.rx.config.sync?.remote?.adapter) return false;
+    const { adapter } = await this.getRemoteRepositories();
+    if (!deferrable(adapter)) return false;
+    const bound = await boundRemoteBackend(this);
+    if (bound === undefined) return false;
+    await bindScopedIdentity(this);
+    this.#remote_backend_id = bound;
+    this.#remote_backend_pending = true;
+    return true;
   }
 
   /**
@@ -890,6 +957,7 @@ export class SyncManager {
   #exclusive<T>(operation: () => Promise<T>, settlesPull = false): Promise<T> {
     const result = this.#exclusiveTail.then(operation).finally(() => {
       this.#buckets = undefined;
+      this.#remote_backend_pending = false;
     });
     const finished = result.then(
       () => undefined,

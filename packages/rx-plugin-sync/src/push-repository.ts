@@ -27,6 +27,7 @@ import {
   type RemoteChangeRejection,
   type RemoteChangeResult,
   type RemoteMergeOptions,
+  type RemoteMergeResult,
   repositoryKey,
   RepositorySyncBeginEvent,
   RepositorySyncCompleteEvent,
@@ -52,7 +53,7 @@ import {
 } from './dependency-graph.js';
 import { AiaoRxForeignKeyCycleError } from './foreign-key-cycle-error.js';
 import { planCycleBatches } from './push-cycle.js';
-import { instantiateSyncRecord } from './remote-backend.js';
+import { instantiateSyncRecord, settleRemoteBackend, stopOnRemoteBackendMismatch } from './remote-backend.js';
 import { assertSyncOnMainCheckout } from './sync-manager.utils.js';
 import type { SyncManager } from './SyncManager.js';
 import { dependencyEdgeForAction, type SortActionKind, topologicalSortForAction } from './topological-sort.js';
@@ -730,7 +731,7 @@ async function pushCyclePlans(
     try {
       assertSyncOnMainCheckout(sm.rx.worktreeTableSet, 'pushRepository');
       const options = batch.deferredForeignKeys.length > 0 ? { deferredForeignKeys: batch.deferredForeignKeys } : {};
-      const classified = await mergePushBatch(remoteAdapter, batch.branchId, entries, options);
+      const classified = await mergePushBatch(sm, remoteAdapter, batch.branchId, entries, options);
       distributeCycleReceipts(entries, owners, classified);
     } catch (error) {
       const normalized = error instanceof Error ? error : new Error(String(error));
@@ -757,6 +758,7 @@ function distributeCycleReceipts(
   for (const entry of entries) {
     const plan = owners.get(entry)!;
     if (!rejectedEntries.has(entry)) plan.pushed += 1;
+    plan.backendUnverified ||= !classified.backendVerified;
     touched.add(plan);
   }
   for (const plan of touched) {
@@ -1032,6 +1034,8 @@ interface RejectedPushEntry {
 interface ClassifiedPushBatch {
   readonly applied: Array<{ change: AiaoRxChange; remoteId: number }>;
   readonly rejected: RejectedPushEntry[];
+  /** 这一批在写入事务里核对过远端身份（US-245）：回执本身就是它属于这个远端的证明 */
+  readonly backendVerified: boolean;
 }
 
 /**
@@ -1064,23 +1068,48 @@ function entryRejection(
   return rejected.rejection;
 }
 
+/**
+ * 写入回执里的远端身份（US-245）：与预期不同说明远端已换身份、这一批一行未写，停下；相同就是回执属于这个远端的证明
+ *
+ * @throws {@link RemoteBackendMismatchError} 远端报出的身份不是预期的那个；同时写进 `SyncState.lastError`
+ * @throws AiaoRxError 带了预期身份，回执里却没有身份：适配器违约
+ */
+function assertMergedOnBackend(sm: SyncManager, result: RemoteMergeResult, expected: string): void {
+  if (result.backendId === undefined) {
+    throw new AiaoRxError('Remote merge result has no backend id although expectedBackendId was passed');
+  }
+  if (result.backendId !== expected) stopOnRemoteBackendMismatch(sm, result.backendId, expected);
+  sm.confirmRemoteBackend(expected);
+}
+
 async function mergePushBatch(
+  sm: SyncManager,
   remoteAdapter: AiaoRxAdapterRemoteBase,
   branchId: string,
   entries: CompactedPushEntry[],
   options?: RemoteMergeOptions
 ): Promise<ClassifiedPushBatch> {
   const batch = createCompactedPushBatch(entries);
-  // 只有环内的批才带第四个参数（US-038），其余调用与从前逐字相同
+  // 适配器能在写入事务里核对远端身份时（US-245），每一批都带上本地同步记录绑定的那个
+  const expectedBackendId = remoteAdapter.supportsExpectedBackendId ? (sm.remoteBackendId ?? undefined) : undefined;
+  // 这一批不在请求里核对（适配器此刻不支持）：入口推迟的核对在写入之前补上
+  if (expectedBackendId === undefined) await settleRemoteBackend(sm);
+  const mergeOptions = expectedBackendId === undefined ? options : { ...options, expectedBackendId };
+  // 只有环内的批与写入核对才带第四个参数（US-038、US-245），其余调用与从前逐字相同
   const mergeResult =
-    options ?
-      await remoteAdapter.mergeChanges(batch.actions, branchId, batch.sourceChanges, options)
+    mergeOptions ?
+      await remoteAdapter.mergeChanges(batch.actions, branchId, batch.sourceChanges, mergeOptions)
     : await remoteAdapter.mergeChanges(batch.actions, branchId, batch.sourceChanges);
+  if (expectedBackendId !== undefined) assertMergedOnBackend(sm, mergeResult, expectedBackendId);
   assertMergeResultCoversBatch(mergeResult.results, batch.sourceChanges);
 
   const resultByLocalId = new Map(mergeResult.results.map(result => [result.localId, result]));
   const changeByLocalId = new Map(batch.sourceChanges.map(change => [change.id, change]));
-  const classified: ClassifiedPushBatch = { applied: [], rejected: [] };
+  const classified: ClassifiedPushBatch = {
+    applied: [],
+    rejected: [],
+    backendVerified: expectedBackendId !== undefined
+  };
   for (const entry of entries) {
     const rejection = entryRejection(entry, resultByLocalId);
     if (rejection) classified.rejected.push({ entry, rejection });
@@ -1126,6 +1155,8 @@ interface RepositoryPushPlan {
   readonly remoteIdsByChange: Map<AiaoRxChange, number>;
   /** 各相位累积被远端拒绝的条目，最终与远端 id 同一个事务落库。 */
   readonly rejectedEntries: RejectedPushEntry[];
+  /** 有一批写入没在请求里核对远端身份（US-245）：回执落库之前要单独问 */
+  backendUnverified: boolean;
   error?: Error;
 }
 
@@ -1279,7 +1310,8 @@ async function planRepositoryPush(
     compacted,
     pushed: 0,
     remoteIdsByChange: new Map<AiaoRxChange, number>(),
-    rejectedEntries: []
+    rejectedEntries: [],
+    backendUnverified: false
   };
 }
 
@@ -1309,7 +1341,8 @@ async function pushPlanEntries(
   for (const { branchId, entries: batchEntries } of splitPushBatches(entries, batchSize)) {
     try {
       assertSyncOnMainCheckout(sm.rx.worktreeTableSet, 'pushRepository');
-      const classified = await mergePushBatch(plan.remoteAdapter, branchId, batchEntries);
+      const classified = await mergePushBatch(sm, plan.remoteAdapter, branchId, batchEntries);
+      plan.backendUnverified ||= !classified.backendVerified;
       for (const { change, remoteId } of classified.applied) {
         plan.remoteIdsByChange.set(change, remoteId);
       }
@@ -1462,7 +1495,9 @@ async function persistPushReceipts(sm: SyncManager, plans: readonly RepositoryPu
   // 回执与水位记的是「这些变更已经在这个远端上」。入口那次核对之后可能隔着整趟拉取与前面的批次，
   // 远端在这期间被重建，这一批就写进了新库：此时记账，这些变更就再也不会推给用户最终认定的那个远端。
   // 远端往返全部结束之后再核对一次，对不上就整轮不落，水位不动，下一次同步按同一水位重推。
-  await sm.verifyRemoteBackend();
+  // 每一批都在写入事务里核对过远端身份（US-245）、也没为被拒的行读远端当前行时，回执本身就是证明，不再单独问
+  const fetchedRemoteRows = plans.some(plan => plan.rejectedEntries.length > 0);
+  if (fetchedRemoteRows || plans.some(plan => plan.backendUnverified)) await sm.verifyRemoteBackend();
 
   const pushedAt = new Date();
   const restorers = plans.map(snapshotPushState);

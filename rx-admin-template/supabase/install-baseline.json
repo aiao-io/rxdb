@@ -185,7 +185,7 @@
       "executableBy": ["admin_collaboration", "anon", "authenticated"],
       "securityDefiner": true
     },
-    "rx_mutations(p_upserts jsonb, p_deletes jsonb, p_changes jsonb, p_skip_sync boolean, p_updates jsonb, p_receipts boolean, p_deferred_columns jsonb)": {
+    "rx_mutations(p_upserts jsonb, p_deletes jsonb, p_changes jsonb, p_skip_sync boolean, p_updates jsonb, p_receipts boolean, p_deferred_columns jsonb, p_backend_id uuid)": {
       "executableBy": ["authenticated"],
       "securityDefiner": false
     },

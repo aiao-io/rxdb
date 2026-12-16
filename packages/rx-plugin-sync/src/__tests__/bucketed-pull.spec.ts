@@ -343,7 +343,8 @@ describe('bucketed pull', () => {
     });
     Object.assign(harness.sm, {
       getCurrentBranch: async () => ({ id: 'main' }),
-      getRemoteRepositories: async () => ({ adapter: {} })
+      getRemoteRepositories: async () => ({ adapter: {} }),
+      confirmRemoteBackend: vi.fn()
     });
     const respond = (page: BucketReadPage) =>
       read.mockResolvedValueOnce({ mismatch: false, backendId: 'backend-test', buckets: ['public'], pages: [page] });
@@ -1027,5 +1028,99 @@ describe('bucketed pull', () => {
       expect(harness.entities.map(item => item['id']).sort()).toEqual(['one', 'two']);
       expect(harness.progress.map(item => item.filterFingerprint)).toEqual([filterFingerprint(anyValue)]);
     });
+  });
+});
+
+describe('入口推迟的远端身份核对（US-245）', () => {
+  /** 入口推迟了核对：补问之后清掉标记，与 `SyncManager.verifyRemoteBackend` 同口径 */
+  function deferEntryCheck(harness: BucketHarness) {
+    const sm = harness.sm as unknown as {
+      remoteBackendPending: boolean;
+      verifyRemoteBackend: ReturnType<typeof vi.fn>;
+    };
+    sm.remoteBackendPending = true;
+    sm.verifyRemoteBackend.mockImplementation(async () => {
+      sm.remoteBackendPending = false;
+    });
+    return sm.verifyRemoteBackend;
+  }
+
+  function exchanging() {
+    const harness = createHarness({ buckets: ['public'], snapshotRows: { public: [row('one')] }, changes: {} });
+    const read = vi.fn();
+    const confirmRemoteBackend = vi.fn();
+    Object.assign(harness.adapter, {
+      bucketExchangeScope: 'public',
+      syncIdentity: async () => ({ subject: 'anon' }),
+      readBucketPages: read
+    });
+    Object.assign(harness.sm, {
+      getCurrentBranch: async () => ({ id: 'main' }),
+      getRemoteRepositories: async () => ({ adapter: {} }),
+      confirmRemoteBackend
+    });
+    return { harness, read, confirmRemoteBackend };
+  }
+
+  it('批读首页在请求里核对过：确认这一次入口核对完成，落库之前不再单独问', async () => {
+    const { harness, read, confirmRemoteBackend } = exchanging();
+    const verify = deferEntryCheck(harness);
+    read.mockResolvedValueOnce({
+      mismatch: false,
+      backendId: 'backend-test',
+      buckets: ['public'],
+      pages: [{ kind: 'snapshot', rows: [row('one')], point: 4, hasMore: false }]
+    });
+
+    await expect(pull(harness)).resolves.toMatchObject({ pulled: 1, hasMore: false });
+
+    expect(read.mock.calls[0][0]).toBe('backend-test');
+    expect(confirmRemoteBackend).toHaveBeenCalledWith('backend-test');
+    expect(verify).not.toHaveBeenCalled();
+  });
+
+  it('批读条件不满足（一页超过 1000 行）：不批读，问登记信息之前先补问远端身份', async () => {
+    const { harness, read } = exchanging();
+    const verify = deferEntryCheck(harness);
+
+    await pull(harness, undefined, 1001);
+
+    expect(read).not.toHaveBeenCalled();
+    expect(verify.mock.invocationCallOrder[0]).toBeLessThan(
+      harness.adapter.getEntitySyncInfo.mock.invocationCallOrder[0]
+    );
+  });
+
+  it('带过滤条件不走批读：问登记信息之前先补问远端身份', async () => {
+    const { harness, read } = exchanging();
+    const verify = deferEntryCheck(harness);
+
+    await pull(harness, activeFilter);
+
+    expect(read).not.toHaveBeenCalled();
+    expect(verify.mock.invocationCallOrder[0]).toBeLessThan(
+      harness.adapter.getEntitySyncInfo.mock.invocationCallOrder[0]
+    );
+  });
+
+  it('适配器不分区：交回通用日志拉取之前先补问远端身份', async () => {
+    const harness = createHarness({ buckets: ['public'], snapshotRows: {}, changes: {} });
+    const verify = deferEntryCheck(harness);
+
+    const result = await pullBucketedRepositoryIfSupported(
+      harness.sm,
+      { pullChanges: vi.fn() } as never,
+      harness.localAdapter as never,
+      BucketPullItem,
+      harness.repoSync,
+      'public',
+      'BucketPullItem',
+      'main',
+      { limit: 2, fetchAll: true, includeRelated: false },
+      undefined
+    );
+
+    expect(result).toBeNull();
+    expect(verify).toHaveBeenCalledOnce();
   });
 });
