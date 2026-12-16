@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { distinctUntilChanged, firstValueFrom, map, skip } from 'rxjs';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { teamAccessScope, type Command, type Identity } from '../model.js';
 import { rolePresets } from '../roles.js';
 import { assetSchema } from '../schema.testing.js';
@@ -606,7 +606,7 @@ describe('购物车已到行数上限，一轮拉取购物车的途中又加入�
 /**
  * ADMIN-US-288 的请求预算：用户端只改了购物车时，那一轮只同步购物车（`apps/storefront/src/app/storefront.ts` 的 `#cartRound`），
  * 先拉取购物车、再推送、再拉一次购物车对账。这里照这个次序在平台真实的日志同步上数经网关调用的函数，固定为回归基线。
- * - 购物车只在本人分区中，空查次数不随工作台个数变化。三个入口各核对一次身份，写回执与增量落库前各复核一次。
+ * - 购物车只在本人分区中，空查次数不随工作台个数变化。三个入口各核对一次身份，写回执前再复核一次。
  */
 describe('只改了购物车的一轮：平台请求预算（ADMIN-US-288 AC#8）', () => {
   const devices: StorefrontDevice[] = [];
@@ -643,9 +643,13 @@ describe('只改了购物车的一轮：平台请求预算（ADMIN-US-288 AC#8�
     const calls: string[] = [];
     const device = await openStorefrontDevice({ id: shopper.id, pool: db.pool, calls });
     devices.push(device);
+    const refresh = vi.spyOn(device.rx.syncManager, 'refreshPullableCount');
     await device.rx.connect('supabase');
     await edit(device, shopper, cartRowId(key, products.lamp), products.lamp, 1);
     await cartRound(device, calls);
+    // 首次订阅的所有频道只触发一次重算，等它结束再计量下一轮。
+    await Promise.all(refresh.mock.results.map(result => result.value));
+    expect(refresh).toHaveBeenCalledOnce();
     await edit(device, shopper, cartRowId(key, products.bulb), products.bulb, 1);
     return cartRound(device, calls);
   }

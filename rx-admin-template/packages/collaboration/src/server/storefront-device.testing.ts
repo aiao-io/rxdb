@@ -219,14 +219,6 @@ const accessToken = (subject: string): string => {
  * @param supabaseUrl - 项目地址（身份的 `scope`）
  */
 export function postgrestGateway(caller: GatewayCaller, supabaseUrl: string): SupabaseClient {
-  const channel = {
-    on: () => channel,
-    subscribe: (callback?: (status: string) => void) => {
-      callback?.('SUBSCRIBED');
-      return channel;
-    },
-    unsubscribe: async () => 'ok'
-  };
   return {
     supabaseUrl,
     rpc: (name: string, args?: Row) => rpc(caller, name, args),
@@ -241,7 +233,16 @@ export function postgrestGateway(caller: GatewayCaller, supabaseUrl: string): Su
     from: (table: string) => {
       throw new Error(`unexpected table access: ${table}`);
     },
-    channel: () => channel,
+    channel: () => ({
+      on() {
+        return this;
+      },
+      subscribe(callback?: (status: string) => void) {
+        callback?.('SUBSCRIBED');
+        return this;
+      },
+      unsubscribe: async () => 'ok'
+    }),
     removeChannel: async () => 'ok',
     realtime: { setAuth: async () => undefined, accessTokenValue: accessToken(caller.id) }
   } as unknown as SupabaseClient;
