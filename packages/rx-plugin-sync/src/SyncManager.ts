@@ -50,6 +50,14 @@ import { topologicalSort, type SortDirection } from './topological-sort.js';
 const PULLABLE_REFRESH_ATTEMPTS = 3;
 
 /**
+ * 订阅之后的待拉校验最多等多久（毫秒），等那次会覆盖它的整库拉取开始（见 {@link SyncManager.settleSubscriptionCheck}）
+ *
+ * @remarks
+ * 应用连上远端之后通常紧接着拉一轮，订阅往往在这一轮发出批读之前就有了结局。等不到就照常统计，只是晚一点。
+ */
+const SUBSCRIPTION_CHECK_GRACE_MS = 2_000;
+
+/**
  * 同步管理器
  *
  * 负责整库与单仓库两个粒度的推拉同步：
@@ -85,6 +93,15 @@ export class SyncManager {
   #exclusiveTail: Promise<unknown> = Promise.resolve();
   #buckets?: Promise<string[]>;
   #pullFinished?: Promise<unknown>;
+  /** 本纪元的先后刻度：订阅之后的待拉校验请求与整库批读各取一刻，比先后（US-246） */
+  #moment = 0;
+  /** 这一轮整库拉取发出批读的那一刻；没走整库批读时为 `undefined` */
+  #coverReadAt?: number;
+  /** 最近一次完整结束的整库批读拉取发出批读的那一刻；还没有时为 0 */
+  #coveredAt = 0;
+  /** 等下一次拉取开始的订阅校验，见 {@link SyncManager.settleSubscriptionCheck} */
+  readonly #pullWaiters = new Set<(finished?: Promise<unknown>) => void>();
+  #destroyed = false;
 
   /**
    * 「哪些变更此刻正在飞往远端」的登记处。
@@ -184,6 +201,8 @@ export class SyncManager {
       sub.unsubscribe();
     }
     this.#subscriptions.length = 0;
+    this.#destroyed = true;
+    for (const done of [...this.#pullWaiters]) done();
     this.#ended$.next();
     this.#ended$.complete();
   }
@@ -688,6 +707,40 @@ export class SyncManager {
   }
 
   /**
+   * 整库拉取的批读即将发出：记下这一刻（US-246）
+   *
+   * @remarks
+   * 只由 `pull()` 一次问齐全部能拉取仓库的那次批读调用。这一轮完整结束（没有失败、没有下一页）时，这一刻就是
+   * 「读到了哪一刻为止」，{@link SyncManager.settleSubscriptionCheck} 据此判断订阅之后还要不要统计。
+   *
+   * @internal
+   */
+  markCoveringRead(): void {
+    this.#coverReadAt = ++this.#moment;
+  }
+
+  /**
+   * 实时订阅这一批有了结局之后的待拉校验（US-246）
+   *
+   * @remarks
+   * 远端适配器在订阅有了结局之后经 `syncState.requestPullableRefresh()` 请求，插件接住调这里。订阅之前与断线期间攒下的变更
+   * 通知听不见，要按各仓库的游标补数一遍（{@link SyncManager.refreshPullableCount}）。
+   *
+   * 远端能批读时先等正在跑的、或 2 秒内开始的那次拉取：整库批读发在这次请求之后、这一轮又完整结束，读到的就覆盖了
+   * 那些变更，之后的由通知计数，不再统计。批读发在请求之前、拉取没拉完、2 秒内没有拉取，或远端不能批读时，照常统计；
+   * 等的期间断开就不再统计。适配器让批读等订阅有了结局再发（Supabase 的 `realtimeSettled()`），所以连上之后紧接着的那一轮
+   * 总能覆盖。
+   *
+   * @internal
+   */
+  async settleSubscriptionCheck(): Promise<void> {
+    const requested = ++this.#moment;
+    if (await this.#coveredAfter(requested)) return;
+    if (this.#destroyed) return;
+    await this.refreshPullableCount();
+  }
+
+  /**
    * 批量同步多个 Repository
    *
    * 在单次操作中同步多个 Repository，支持顺序或并发执行。
@@ -969,8 +1022,37 @@ export class SyncManager {
       void finished.then(() => {
         if (this.#pullFinished === finished) this.#pullFinished = undefined;
       });
+      for (const done of [...this.#pullWaiters]) done(finished);
     }
     return result;
+  }
+
+  /** 等正在跑或随后开始的那次拉取结束，看整库批读有没有覆盖到 `requested` 之后 */
+  async #coveredAfter(requested: number): Promise<boolean> {
+    if (!this.rx.config.sync?.remote?.adapter) return false;
+    const { adapter } = await this.getRemoteRepositories();
+    if (!exchangesBuckets(adapter)) return false;
+    const finished = this.#pullFinished ?? (await this.#nextPull(SUBSCRIPTION_CHECK_GRACE_MS));
+    await finished;
+    return this.#coveredAt > requested;
+  }
+
+  /**
+   * 等下一次拉取开始，最多等 `ms` 毫秒
+   *
+   * @returns 那次拉取结束的信号；等满、或期间断开时为 `undefined`
+   */
+  #nextPull(ms: number): Promise<Promise<unknown> | undefined> {
+    if (this.#destroyed) return Promise.resolve(undefined);
+    return new Promise(resolve => {
+      const done = (finished?: Promise<unknown>): void => {
+        clearTimeout(timer);
+        this.#pullWaiters.delete(done);
+        resolve(finished);
+      };
+      const timer = setTimeout(done, ms);
+      this.#pullWaiters.add(done);
+    });
   }
 
   async #captureSyncedHistory(operation: string): Promise<() => void> {
@@ -995,6 +1077,7 @@ export class SyncManager {
    */
   async #pullAndSettle(options?: PullOptions): Promise<PullResult> {
     const token = this.history.beginPullableSettlement();
+    this.#coverReadAt = undefined;
     let result: PullResult;
 
     try {
@@ -1008,6 +1091,10 @@ export class SyncManager {
     }
 
     this.history.settlePull(token, options, result);
+    // 整库批读完整结束：订阅之后的待拉校验以它发出的那一刻为准（US-246）
+    if (this.#coverReadAt !== undefined && !result.hasMore && result.failures.length === 0) {
+      this.#coveredAt = Math.max(this.#coveredAt, this.#coverReadAt);
+    }
 
     return result;
   }

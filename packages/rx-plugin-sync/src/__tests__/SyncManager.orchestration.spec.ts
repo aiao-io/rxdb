@@ -9,7 +9,15 @@
  * 本包要守的是**传过去的是不是原件**：选项与结果原样交出，两边的口径才不会漂。
  */
 
-import { AiaoRx, AiaoRxBranch, AiaoRxChange, AiaoRxError, AiaoRxPartialSyncError, WorktreeTableSet } from '@aiao/rx';
+import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
+  AiaoRxPartialSyncError,
+  type PullResult,
+  WorktreeTableSet
+} from '@aiao/rx';
 import { NEVER, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SyncManager } from '../SyncManager.js';
@@ -936,6 +944,167 @@ describe('同步入口一次只跑一个（评审 #5）', () => {
 
     pulling.resolve(createPullResult(0));
     await pull;
+  });
+});
+
+// US-246：实时订阅这一批有了结局之后，断线或订阅之前攒下的变更要补数一遍（待拉统计，Supabase 上 4 次请求）。
+// 订阅之后才发出的整库批读完整结束时，它读到的已覆盖那些变更，之后的由通知计数，不必再统计
+describe('订阅有了结局之后的待拉校验（US-246）', () => {
+  const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  /** 远端能批读：适配器带批读范围、批读与同步身份 */
+  function exchanging(harness: Harness): Harness {
+    Object.assign(harness.remoteAdapter, {
+      bucketExchangeScope: 'user',
+      readBucketPages: vi.fn(),
+      syncIdentity: vi.fn()
+    });
+    doubles.delegates.getAllRepositorySyncStatus.mockResolvedValue([{ enabled: true, pullableCount: 0 }]);
+    return harness;
+  }
+
+  /**
+   * 一次停在门口的整库拉取
+   *
+   * @param readFirst - 批读在停下之前就发出（订阅校验请求之前）
+   * @param result - 拉取交回的结果
+   */
+  function gatedPull(manager: SyncManager, readFirst: boolean, result: PullResult = createPullResult(0)) {
+    const entered = Promise.withResolvers<void>();
+    const gate = Promise.withResolvers<void>();
+    doubles.delegates.pull.mockImplementationOnce(async () => {
+      if (readFirst) manager.markCoveringRead();
+      entered.resolve();
+      await gate.promise;
+      if (!readFirst) manager.markCoveringRead();
+      return result;
+    });
+    const pulling = manager.pull({ fetchAll: true });
+    return { entered: entered.promise, release: () => gate.resolve(), pulling };
+  }
+
+  it('整库拉取的批读发在校验请求之后、完整结束：不再统计', async () => {
+    const { manager } = exchanging(createHarness());
+    const { entered, release, pulling } = gatedPull(manager, false);
+    await entered;
+
+    const check = manager.settleSubscriptionCheck();
+    release();
+    await Promise.all([pulling, check]);
+
+    expect(doubles.delegates.getAllRepositorySyncStatus).not.toHaveBeenCalled();
+  });
+
+  it('批读发在校验请求之前：等这次拉取结束，再照常统计一次', async () => {
+    const { manager, history } = exchanging(createHarness());
+    const { entered, release, pulling } = gatedPull(manager, true);
+    await entered;
+
+    const check = manager.settleSubscriptionCheck();
+    await flush();
+    expect(doubles.delegates.getAllRepositorySyncStatus).not.toHaveBeenCalled();
+    release();
+    await Promise.all([pulling, check]);
+
+    expect(doubles.delegates.getAllRepositorySyncStatus).toHaveBeenCalledOnce();
+    expect(history.reconcilePullableCount).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    { title: '还有下一页', result: { ...createPullResult(1), hasMore: true } },
+    {
+      title: '有仓库失败',
+      result: {
+        ...createPullResult(0),
+        failures: [{ repository: { namespace: 'public', entity: 'Todo' }, error: new Error('offline') }]
+      }
+    }
+  ])('订阅之后的整库拉取没拉完（$title）：照常统计', async ({ result }) => {
+    const { manager } = exchanging(createHarness());
+    const { entered, release, pulling } = gatedPull(manager, false, result);
+    await entered;
+
+    const check = manager.settleSubscriptionCheck();
+    release();
+    await Promise.all([pulling, check]);
+
+    expect(doubles.delegates.getAllRepositorySyncStatus).toHaveBeenCalledOnce();
+  });
+
+  it('校验请求时还没有拉取：等两秒内开始的那次整库拉取，它的批读完整结束就不再统计', async () => {
+    const { manager } = exchanging(createHarness());
+    const check = manager.settleSubscriptionCheck();
+    await flush();
+
+    doubles.delegates.pull.mockImplementationOnce(async () => {
+      manager.markCoveringRead();
+      return createPullResult(0);
+    });
+    await manager.pull({ fetchAll: true });
+    await check;
+
+    expect(doubles.delegates.getAllRepositorySyncStatus).not.toHaveBeenCalled();
+  });
+
+  it('两秒内没有整库拉取：照常统计', async () => {
+    const { manager } = exchanging(createHarness());
+    vi.useFakeTimers();
+    try {
+      const check = manager.settleSubscriptionCheck();
+      await vi.advanceTimersByTimeAsync(1_999);
+      expect(doubles.delegates.getAllRepositorySyncStatus).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1);
+      await check;
+      expect(doubles.delegates.getAllRepositorySyncStatus).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('远端不能批读：立即统计，不等拉取', async () => {
+    const { manager } = createHarness();
+    doubles.delegates.getAllRepositorySyncStatus.mockResolvedValue([{ enabled: true, pullableCount: 2 }]);
+    vi.useFakeTimers();
+    try {
+      const check = manager.settleSubscriptionCheck();
+      await vi.advanceTimersByTimeAsync(0);
+      await check;
+      expect(doubles.delegates.getAllRepositorySyncStatus).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('只覆盖到上一次订阅：重新订阅之后的校验照常统计', async () => {
+    const { manager } = exchanging(createHarness());
+    const { entered, release, pulling } = gatedPull(manager, false);
+    await entered;
+    const first = manager.settleSubscriptionCheck();
+    release();
+    await Promise.all([pulling, first]);
+
+    vi.useFakeTimers();
+    try {
+      const again = manager.settleSubscriptionCheck();
+      await vi.advanceTimersByTimeAsync(2_000);
+      await again;
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(doubles.delegates.getAllRepositorySyncStatus).toHaveBeenCalledOnce();
+  });
+
+  it('等拉取期间断开：不再统计', async () => {
+    const { manager } = exchanging(createHarness());
+    const check = manager.settleSubscriptionCheck();
+    await flush();
+
+    manager.destroy();
+    await check;
+
+    expect(doubles.delegates.getAllRepositorySyncStatus).not.toHaveBeenCalled();
   });
 });
 

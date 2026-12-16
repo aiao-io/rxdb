@@ -187,7 +187,8 @@ async function remoteSyncInfos(sm: SyncManager, limit: number): Promise<Readonly
   const scopedAdapter = remoteAdapter as unknown as Partial<ScopedSyncAdapter>;
   const scoped = typeof scopedAdapter.getEntitySyncInfo === 'function';
   if (scoped && consumers.every(meta => getSyncType(meta, sm.rx.entitySync) === 'full')) {
-    const pages = await prefetchBuckets(sm, remoteAdapter, candidates, limit);
+    // 一次批读问齐了全部能拉取的仓库：发出的时刻交给订阅之后的待拉校验（US-246）
+    const pages = await prefetchBuckets(sm, remoteAdapter, candidates, limit, () => sm.markCoveringRead());
     if (pages) return pages;
   }
   // 批读在请求里核对过远端身份；没走批读时，入口推迟的核对在这一轮第一次别的远端往返之前补上（US-245）

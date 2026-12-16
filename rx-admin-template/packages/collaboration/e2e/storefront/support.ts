@@ -56,6 +56,22 @@ async function fixtureGet(request: APIRequestContext, path: string, query: Recor
 }
 
 /**
+ * 把一个账号的邮箱改成未验证或已验证（夹具 `/__email-confirmed`，只改本轮建的账号）：会话仍然有效，个人分区的读取授权随之收回或恢复
+ * （授权函数只给邮箱已验证的账号读写个人分区）。
+ *
+ * @param request - 请求上下文
+ * @param account - 账号
+ * @param confirmed - 改成已验证
+ */
+export async function setEmailConfirmed(
+  request: APIRequestContext,
+  account: Account,
+  confirmed: boolean
+): Promise<void> {
+  await fixtureGet(request, '/__email-confirmed', { userId: account.id, confirmed: confirmed ? '1' : '0' });
+}
+
+/**
  * 在部署的工作台主干上放一件商品（缺省公开）。
  *
  * @param request - 请求上下文

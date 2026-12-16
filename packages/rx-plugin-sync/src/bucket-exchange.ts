@@ -17,6 +17,14 @@ import type { SyncManager } from './SyncManager.js';
 interface BatchReader extends ScopedSyncIdentitySource {
   readonly bucketExchangeScope: 'public' | 'user';
   readBucketPages(backendId: string, requests: readonly BucketReadRequest[], limit: number): Promise<BucketReadResult>;
+  /**
+   * 实时订阅这一批有了结局（订阅上或失败）时完成，不会失败（US-246）
+   *
+   * @remarks
+   * 批读等它再发：订阅就绪之后的读取覆盖了订阅之前的全部变更。等哪一批、最多等多久由适配器决定；
+   * 适配器不订阅变更时可以不实现。
+   */
+  realtimeSettled?(): Promise<void>;
 }
 
 export interface PrefetchedBucket {
@@ -56,14 +64,21 @@ export function exchangesBuckets(adapter: AiaoRxAdapterRemoteBase): boolean {
  * @remarks
  * 批读在请求里带着 {@link SyncManager.remoteBackendId} 核对远端身份，读到了就算这一次入口核对过（US-245）；
  * 条件不满足、没有批读时，入口推迟的核对在返回之前补上，调用方接着走的别的远端往返已在核对之后。
+ *
+ * 批读先等适配器的实时订阅这一批有了结局（{@link BatchReader.realtimeSettled}，有上限），再读本机进度、发出请求（US-246）：
+ * 订阅就绪之后的读取覆盖了订阅之前的全部变更。`onRead` 在请求发出之前调用，整库拉取借它把这一刻交给
+ * {@link SyncManager.markCoveringRead}。
+ *
+ * @param onRead - 批读即将发出时调用；条件不满足、不批读时不调
  */
 export async function prefetchBuckets(
   sm: SyncManager,
   adapter: AiaoRxAdapterRemoteBase,
   repos: readonly RepositoryIdentifier[],
-  limit: number
+  limit: number,
+  onRead?: () => void
 ): Promise<Map<string, PullSyncInfo> | undefined> {
-  const pages = await exchangeFirstPages(sm, adapter, repos, limit);
+  const pages = await exchangeFirstPages(sm, adapter, repos, limit, onRead);
   if (!pages) await settleRemoteBackend(sm);
   return pages;
 }
@@ -72,7 +87,8 @@ async function exchangeFirstPages(
   sm: SyncManager,
   adapter: AiaoRxAdapterRemoteBase,
   repos: readonly RepositoryIdentifier[],
-  limit: number
+  limit: number,
+  onRead: (() => void) | undefined
 ): Promise<Map<string, PullSyncInfo> | undefined> {
   const reader = adapter as unknown as Partial<BatchReader>;
   const bucketScope = reader.bucketExchangeScope;
@@ -80,6 +96,8 @@ async function exchangeFirstPages(
   if (!bucketScope || !reader.readBucketPages || !reader.syncIdentity || !backend || limit > 1000 || repos.length > 16)
     return;
   if ((await sm.getCurrentBranch()).id !== MAIN_BRANCH_ID) return;
+  // 先等订阅，再读本机进度：等的期间别的标签页可能推进了进度
+  await reader.realtimeSettled?.();
   const bucket = bucketScope === 'public' ? 'public' : `user:${(await reader.syncIdentity()).subject}`;
   const { adapter: local } = await sm.getLocalRepositories();
   const repository = local.getRepository(AiaoRxSyncBucketProgress);
@@ -97,6 +115,7 @@ async function exchangeFirstPages(
     if (progress && (!progress.snapshotComplete || progress.remoteBackendId !== backend)) return;
     requests.push({ ...repo, bucket, cursor: progress?.cursor ?? null });
   }
+  onRead?.();
   const result = await reader.readBucketPages(backend, requests, limit);
   await bindScopedIdentity(sm);
   if (result.mismatch || result.backendId !== backend) {

@@ -56,6 +56,14 @@ export const DEFAULT_RLS_CHECK_RPC_NAME = 'rx_check_rls';
 export const REALTIME_RECONNECT_BASE_DELAY_MS = 500;
 export const REALTIME_RECONNECT_MAX_DELAY_MS = 5_000;
 export const REALTIME_RECONNECTABLE_STATUSES = new Set(['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED']);
+/**
+ * 批读等实时订阅这一批有结局最多等多久（毫秒，US-246）
+ *
+ * @remarks
+ * 频道正常时几十毫秒就有结局；Realtime 连不上（代理拦了 WebSocket）时频道要等客户端自己的加入超时，
+ * 不能让拉取陪着等满。过了上限批读照常发出，订阅之后的那次待拉统计照旧补上。
+ */
+export const REALTIME_SETTLE_WAIT_MS = 2_000;
 
 export type RealtimeState = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'closed';
 
@@ -72,15 +80,25 @@ export type RealtimeState = 'idle' | 'connecting' | 'connected' | 'reconnecting'
  *
  * 这一批都有了结局之后，某个频道再报 SUBSCRIBED 是它自己重新加入（Realtime 客户端的 rejoin）：断开的那一段
  * 没听见，单独请求一次。
+ *
+ * 这一批都有了结局时 {@link RealtimeSubscriptionBatch.settled} 完成（US-246），先请求重算、再完成：等着它的批读
+ * 发出的时刻排在重算请求之后，同步插件才认得出「这次读取在订阅之后」。
  */
 export class RealtimeSubscriptionBatch<T> {
   readonly #awaiting = new Set<T>();
   #subscribed = false;
+  #finish!: () => void;
+  /** 这一批每个频道都报过一次状态（订阅上或失败），或这一批已被拆掉时完成；不会失败 */
+  readonly settled: Promise<void>;
 
   /**
    * @param request - 请求重算待拉数；即发即忘
    */
-  constructor(private readonly request: () => void) {}
+  constructor(private readonly request: () => void) {
+    this.settled = new Promise(resolve => {
+      this.#finish = resolve;
+    });
+  }
 
   /**
    * 登记这一批里的一个频道，在订阅它之前调用
@@ -101,8 +119,32 @@ export class RealtimeSubscriptionBatch<T> {
     const settledNow = this.#awaiting.delete(channel);
     const subscribed = status === 'SUBSCRIBED';
     this.#subscribed ||= subscribed;
-    const batchSettled = settledNow && this.#awaiting.size === 0 && this.#subscribed;
-    if (batchSettled || (!settledNow && subscribed)) this.request();
+    const batchSettled = settledNow && this.#awaiting.size === 0;
+    if ((batchSettled && this.#subscribed) || (!settledNow && subscribed)) this.request();
+    if (batchSettled) this.#finish();
+  }
+
+  /** 这一批的频道被拆掉了（断开、换身份、重连）：等着的批读不再等它 */
+  abandon(): void {
+    this.#finish();
+  }
+}
+
+/**
+ * 等一个不会失败的 Promise 完成，最多等 `ms` 毫秒
+ *
+ * @param promise - 要等的 Promise
+ * @param ms - 上限（毫秒）
+ */
+export async function settleWithin(promise: Promise<void>, ms: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<void>(resolve => {
+    timer = setTimeout(resolve, ms);
+  });
+  try {
+    await Promise.race([promise, deadline]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 

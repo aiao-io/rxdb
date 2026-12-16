@@ -49,6 +49,13 @@ function withLocalAdapter(rx: AiaoRx): AiaoRx {
   return rx.adapter(LOCAL_ADAPTER, db => new AiaoRxAdapterSqlite(db, { vfs: 'idb', wasmUrl: wasmUrl() }));
 }
 
+/**
+ * 远端适配器：主干批读（`public` 或本人分区），不做连接时的 RLS 自检。
+ *
+ * @remarks
+ * 自检每次连接各花一次请求，只确认表开着行级安全、不看策略内容；部署由安装步骤保证并核对：`install` 装完自动跑
+ * `verify-install`，逐表比对行级安全开关与策略（ADMIN-US-281）。管理端的订单库同样不做自检。
+ */
 function withRemoteAdapter(
   rx: AiaoRx,
   client: () => Promise<SessionClient>,
@@ -56,7 +63,7 @@ function withRemoteAdapter(
 ): AiaoRx {
   return rx.adapter(
     REMOTE_ADAPTER,
-    async db => new AiaoRxAdapterSupabase(db, { client: await client(), bucketExchange })
+    async db => new AiaoRxAdapterSupabase(db, { client: await client(), bucketExchange, rlsCheck: false })
   );
 }
 

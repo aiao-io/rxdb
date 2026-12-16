@@ -64,6 +64,12 @@ const order = (page: Page, number: string) =>
 const queued = (page: Page) =>
   orders(page).filter({ has: page.getByTestId('order-number').getByText(label('orders.numberPending')) });
 
+/**
+ * 订阅之后的待拉校验最多等 2 秒，等那次会覆盖它的整库拉取（US-246）。打开之后多等一会儿再收这一段的请求：
+ * 覆盖失效时迟到的统计也记在打开这一段里，不会混进下一段。
+ */
+const subscriptionCheckWindow = 2_500;
+
 for (const [role, delay] of [
   ['shopper', 0],
   ['editor', 0],
@@ -102,7 +108,7 @@ for (const [role, delay] of [
     await signIn(page, request, account);
     await filterCatalog(page, shop);
     await expect.poll(completed, period).toBe(1);
-    await expect.poll(() => calls.includes('rx_pending_change_counts'), period).toBe(true);
+    await page.waitForTimeout(subscriptionCheckWindow);
     await page.waitForLoadState('networkidle');
     const opening = calls.splice(0);
     await cartWith(page, shop, account, [product]);
@@ -128,7 +134,7 @@ for (const [role, delay] of [
     await page.reload();
     await expect(page.getByTestId('account-email')).toContainText(account.email, period);
     await expect.poll(completed, period).toBe(1);
-    await expect.poll(() => calls.includes('rx_pending_change_counts'), period).toBe(true);
+    await page.waitForTimeout(subscriptionCheckWindow);
     await page.waitForLoadState('networkidle');
     await expect(orders(page).getByTestId('order-status')).toHaveText(label('orders.status.pending'), period);
     await testInfo.attach('rpc', {
@@ -140,9 +146,18 @@ for (const [role, delay] of [
       'storefront:start:local:cart',
       'storefront:start:action:full'
     ]);
-    expect(opening.filter(name => name === 'rx_sync_exchange')).toHaveLength(2);
-    // 访客库登录之前就同步过，重载后进门不再单独问远端身份（US-245）；用户库是新库，照旧先问一次
-    expect([13, 16]).toContain(opening.length);
+    // 访客库：协议探测、批读（登录之前就同步过，重载后进门不再单独问远端身份，US-245）。
+    // 用户库：协议探测、订阅前查分区、取购物车密钥、新库先问一次远端身份、批读。两个库都不做连接时的 RLS 自检；
+    // 批读等订阅有了结局再发，覆盖了订阅之前的变更，订阅之后不再统计待拉数（US-246）
+    expect(opening).toEqual([
+      'rx_server_protocol',
+      'rx_sync_exchange',
+      'rx_server_protocol',
+      'rx_caller_buckets',
+      'storefront_cart_key',
+      'rx_backend_id',
+      'rx_sync_exchange'
+    ]);
     expect(unexpected).toEqual([]);
     // 远端身份在请求里核对（US-245）：加购一轮是批读、写入、批读；结算一轮是访客库批读、下单、用户库批读
     expect(adding.filter(name => name === 'rx_mutations')).toHaveLength(1);
@@ -151,9 +166,14 @@ for (const [role, delay] of [
     expect(submitted.filter(name => name === 'rx_sync_exchange')).toHaveLength(2);
     expect(submitted.filter(name => name === 'storefront_place_order')).toHaveLength(1);
     expect(submitted).not.toContain('rx_mutations');
-    expect(calls).not.toContain('rx_pull_bucket_snapshot');
-    expect(calls).not.toContain('storefront_place_order');
-    expect(calls).not.toContain('storefront_cart_key');
+    // 回访：两个库都已同步过、购物车密钥已在本机，进门不问远端身份、不取密钥，订阅之后也不统计（US-246）
+    expect(calls).toEqual([
+      'rx_server_protocol',
+      'rx_sync_exchange',
+      'rx_server_protocol',
+      'rx_caller_buckets',
+      'rx_sync_exchange'
+    ]);
   });
 }
 

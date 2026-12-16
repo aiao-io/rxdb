@@ -77,9 +77,11 @@ import {
   REALTIME_RECONNECT_BASE_DELAY_MS,
   REALTIME_RECONNECT_MAX_DELAY_MS,
   REALTIME_RECONNECTABLE_STATUSES,
+  REALTIME_SETTLE_WAIT_MS,
   RealtimeSubscriptionBatch,
   RETRYABLE_SUPABASE_WRITE_MAX_ATTEMPTS,
   RETRYABLE_SUPABASE_WRITE_RETRY_DELAY_MS,
+  settleWithin,
   SUPABASE_SDK_VERSION,
   supabaseSyncedEntities,
   validateArrayResponse,
@@ -195,6 +197,11 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    * `getCallerBuckets()` 拿读到的分区与它对账，见 `#followRealtimeBuckets()`。
    */
   #subscribedBuckets: ReadonlySet<string> = new Set();
+  /**
+   * 批读要等的那一批订阅（US-246）：`connect()` 或换身份建出的现有频道；没有频道、或现有频道是断线重连建出的时为 `undefined`，
+   * 见 {@link AiaoRxAdapterSupabase.realtimeSettled}
+   */
+  #realtimeBatch: RealtimeSubscriptionBatch<RealtimeChannel> | undefined;
   #authStateSubscription: { unsubscribe: () => void } | null = null;
   /** 服务端协议探针已得到确定答复（新服务端，或新旧函数都不在）；探针失败时保持 `false`，下一次连接再问 */
   #serverProtocolChecked = false;
@@ -276,7 +283,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
       }
 
       this.#realtimeState = 'connecting';
-      this.#channels = (await this.#createRealtimeChannels()) ?? [];
+      this.#channels = (await this.#createRealtimeChannels(true)) ?? [];
       // 没登录、或实例里没有实体经这个远端同步（US-238）时不订阅：保持 idle，下一次 connect() 会按新的令牌重新判断
       if (this.#channels.length === 0) this.#realtimeState = 'idle';
     });
@@ -614,6 +621,24 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     const result = parseBucketExchange(data, backendId, subject, requests, limit);
     if (!result.mismatch) this.#followRealtimeBuckets(result.buckets);
     return result;
+  }
+
+  /**
+   * 等最近一次订阅的那一批变更频道都有了结局（订阅上或失败），最多等 2 秒（US-246）
+   *
+   * @returns 有了结局、频道被拆掉或等满上限时完成；没在订阅（连接之前、访客、断开之后、这一批早已有了结局）时立即完成；不会失败
+   *
+   * @remarks
+   * 同步插件在批读之前等它：订阅就绪之后发出的读取覆盖了订阅之前的全部变更，之后的变更由通知计数，
+   * 订阅之后的那次待拉统计就不必再发。这一批有了结局时先请求待拉校验、再让等着的读取继续，
+   * 读取发出的时刻因此排在校验请求之后。只是等待：不发请求，也不改变订阅本身。
+   *
+   * 等的是 `connect()` 与换身份建出的那一批；断线重连建出的那一批不等：Realtime 连不上时重连一批接一批，
+   * 每批都要等到加入超时，拉取不陪着等。
+   */
+  async realtimeSettled(): Promise<void> {
+    const batch = this.#realtimeBatch;
+    if (batch) await settleWithin(batch.settled, REALTIME_SETTLE_WAIT_MS);
   }
 
   /**
@@ -1712,9 +1737,11 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    * `#channels` 一定是空的（`connect()`、轮换、重连都先清空频道再调用本方法），那一次问分区不会触发对账，
    * 重建不会递归；改动这几处调用顺序时要守住这一点。
    *
+   * @param readsWait - 批读要不要等这一批有了结局（{@link AiaoRxAdapterSupabase.realtimeSettled}，US-246）。`connect()` 与换身份
+   *   的轮换要等：那是这个身份的第一批订阅。断线重连不等：Realtime 连不上时重连一批接一批，每批都要等到加入超时，拉取不该陪着等
    * @returns 订阅中的频道；未登录或实例里没有实体经这个远端同步时为 `null`
    */
-  async #createRealtimeChannels(): Promise<RealtimeChannel[] | null> {
+  async #createRealtimeChannels(readsWait: boolean): Promise<RealtimeChannel[] | null> {
     // 只接身份与授权的实例没有要听的变更（US-238）：连接、登录事件与令牌换人触发的轮换都到此为止，一个请求都不发
     if (!this.#syncsEntities()) return null;
     await this.#client.realtime.setAuth();
@@ -1751,8 +1778,9 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     this.#subscribedBuckets = new Set(buckets);
 
     const generation = this.#realtimeGeneration;
-    // 这一批都有了结局才请求一次重算，见 RealtimeSubscriptionBatch（US-236）
+    // 这一批都有了结局才请求一次重算，见 RealtimeSubscriptionBatch（US-236）；批读等它有结局再发（US-246）
     const batch = new RealtimeSubscriptionBatch<RealtimeChannel>(() => this.#refreshPullableCount());
+    if (readsWait) this.#realtimeBatch = batch;
     return [...new Set(topics)].map(topic => {
       const channel = this.#client
         .channel(topic, { config: { private: true } })
@@ -1843,7 +1871,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     await this.#removeRealtimeChannels();
 
     this.#realtimeState = 'connecting';
-    this.#channels = (await this.#createRealtimeChannels()) ?? [];
+    this.#channels = (await this.#createRealtimeChannels(false)) ?? [];
     // 重连途中退出了登录：不再订阅，也就不再重试
     if (this.#channels.length === 0) this.#realtimeState = 'idle';
   }
@@ -1967,13 +1995,16 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     if (this.#realtimeState === 'closed') return;
     this.#reconnectAttempt = 0;
     this.#realtimeState = 'connecting';
-    this.#channels = (await this.#createRealtimeChannels()) ?? [];
+    this.#channels = (await this.#createRealtimeChannels(true)) ?? [];
     if (this.#channels.length === 0) this.#realtimeState = 'idle';
   }
 
   async #removeRealtimeChannels(): Promise<void> {
     const channels = this.#channels;
     this.#channels = [];
+    // 这一批不会再有结局：等着它的批读不再等
+    this.#realtimeBatch?.abandon();
+    this.#realtimeBatch = undefined;
     for (const channel of channels) {
       try {
         await this.#client.removeChannel(channel);

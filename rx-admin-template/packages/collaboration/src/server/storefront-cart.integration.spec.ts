@@ -645,16 +645,39 @@ describe('只改了购物车的一轮：平台请求预算（ADMIN-US-288 AC#8�
     const calls: string[] = [];
     const device = await openStorefrontDevice({ id: shopper.id, pool: db.pool, calls });
     devices.push(device);
-    const refresh = vi.spyOn(device.rx.syncManager, 'refreshPullableCount');
+    const check = vi.spyOn(device.rx.syncManager, 'settleSubscriptionCheck');
     await device.rx.connect('supabase');
     await edit(device, shopper, cartRowId(key, products.lamp), products.lamp, 1);
     await cartRound(device, calls);
-    // 首次订阅的所有频道只触发一次重算，等它结束再计量下一轮。
-    await Promise.all(refresh.mock.results.map(result => result.value));
-    expect(refresh).toHaveBeenCalledOnce();
+    // 首次订阅的所有频道只触发一次待拉校验，等它结束再计量下一轮：这一轮只拉了购物车、没有整库拉取覆盖它，
+    // 校验等满 2 秒照常统计（US-246）。
+    await Promise.all(check.mock.results.map(result => result.value));
+    expect(check).toHaveBeenCalledOnce();
     await edit(device, shopper, cartRowId(key, products.bulb), products.bulb, 1);
     return cartRound(device, calls);
   }
+
+  it('连上之后整库拉取一轮：批读等订阅有了结局再发，覆盖了订阅之前的变更，订阅之后不再统计（US-246）', async () => {
+    const shopper = person('exchange-covers-subscription');
+    await registerUsers(db, [shopper]);
+    const key = await keyOf(shopper);
+    await push(shopper, { inserts: [{ id: cartRowId(key, products.lamp), productId: products.lamp, quantity: 2 }] });
+    const calls: string[] = [];
+    const device = await openStorefrontDevice({ id: shopper.id, pool: db.pool, calls });
+    devices.push(device);
+    const check = vi.spyOn(device.rx.syncManager, 'settleSubscriptionCheck');
+    const count = vi.spyOn(device.rx.syncManager, 'refreshPullableCount');
+    await device.rx.connect('supabase');
+
+    expect((await device.rx.syncManager.pull({ fetchAll: true })).failures).toEqual([]);
+    await Promise.all(check.mock.results.map(result => result.value));
+
+    expect(check).toHaveBeenCalledOnce();
+    expect(count).not.toHaveBeenCalled();
+    expect(await quantities(device)).toEqual({ [products.lamp]: 2 });
+    expect(calls.filter(name => name === 'rx_sync_exchange')).toHaveLength(1);
+    expect(calls).not.toContain('rx_pending_change_counts');
+  });
 
   it('游标不变时仍按读取授权清理，恢复后从快照重建', async () => {
     const shopper = person('exchange-permissions');
@@ -670,6 +693,40 @@ describe('只改了购物车的一轮：平台请求预算（ADMIN-US-288 AC#8�
       expect(result.failures).toEqual([]);
       expect(await quantities(device)).toEqual(verified ? { [products.lamp]: 3 } : {});
     }
+  });
+
+  it('撤权时本机还有没推上去的改动：只由同步带来的行清掉，没推的改动留在本机；恢复授权之后推上去，两边一致', async () => {
+    const shopper = person('exchange-revoke-pending');
+    await registerUsers(db, [shopper]);
+    const key = await keyOf(shopper);
+    const [lamp, bulb, fan] = [products.lamp, products.bulb, products.fan].map(productId => cartRowId(key, productId));
+    await push(shopper, {
+      inserts: [
+        { id: lamp, productId: products.lamp, quantity: 3 },
+        { id: bulb, productId: products.bulb, quantity: 1 }
+      ]
+    });
+    const device = await openStorefrontDevice({ id: shopper.id, pool: db.pool });
+    devices.push(device);
+    await device.rx.connect('supabase');
+    expect((await device.rx.syncManager.pull({ fetchAll: true })).failures).toEqual([]);
+    // 本机改了台灯、加了风扇，都还没推；灯泡只是同步来的
+    await edit(device, shopper, lamp, products.lamp, 5);
+    await edit(device, shopper, fan, products.fan, 2);
+
+    await registerUsers(db, [{ ...shopper, verified: false }]);
+    const revoked = await device.rx.syncManager.pull({ fetchAll: true });
+    expect(revoked.failures).toEqual([]);
+    expect(await quantities(device)).toEqual({ [products.lamp]: 5, [products.fan]: 2 });
+
+    await registerUsers(db, [{ ...shopper, verified: true }]);
+    const { syncManager } = device.rx;
+    expect((await syncManager.pullRepository('public', 'CartItem', { fetchAll: true })).failures).toEqual([]);
+    expect(await syncManager.pushRepository('public', 'CartItem')).toMatchObject({ rejected: 0, failures: [] });
+    expect((await syncManager.pull({ fetchAll: true })).failures).toEqual([]);
+    const expected = { [products.lamp]: 5, [products.bulb]: 1, [products.fan]: 2 };
+    expect(await quantities(device)).toEqual(expected);
+    expect(Object.fromEntries((await cartOf(shopper)).map(row => [row.productId, row.quantity]))).toEqual(expected);
   });
 
   it('批读首页保留快照与增量的分页进度，续页不会跨过并发写入', async () => {

@@ -21,6 +21,8 @@ AiaoRX Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。
 
 服务端按顺序安装 `docker/sql/02-rx-sync-functions.sql`、`04-rx-utils-functions.sql` 和 `production/rx-change-grants.sql`。部署方须在同一事务恢复自定义授权函数。连接时 `rx_server_protocol()` 返回 `bucketExchange: 1` 后，主干无过滤的整仓读取可用 `rx_sync_exchange` 合并首批数据和远端标识。服务端未声明此能力时沿用原有读取。写入、离线冲突裁决和推后对账保持原有顺序。
 
+批读等实时订阅这一批有了结局再发：`realtimeSettled()` 在 `connect()`（或换身份）订阅的那一批频道都订阅上或失败、频道被拆掉，或等满 2 秒时完成，没在订阅时立即完成；断线重连建出的那一批不等。订阅之后发出的整库批读覆盖了订阅之前的变更，同步插件据此不再为这一批重算待拉数（US-246）。
+
 ## 何时使用
 
 - 需要多端数据同步（Web / 移动端 / 桌面端）

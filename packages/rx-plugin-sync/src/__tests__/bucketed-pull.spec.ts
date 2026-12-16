@@ -17,6 +17,7 @@ import {
 } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { AiaoRxBucketCleanupBlockedError } from '../bucket-cleanup-blocked-error.js';
+import { prefetchBuckets } from '../bucket-exchange.js';
 import { pullBucketedRepositoryIfSupported } from '../bucketed-pull.js';
 import { RemoteBackendMismatchError } from '../remote-backend.js';
 import { AiaoRxSyncBucketProgress, AiaoRxSyncBucketRow } from '../scoped-sync.entity.js';
@@ -1122,5 +1123,76 @@ describe('入口推迟的远端身份核对（US-245）', () => {
 
     expect(result).toBeNull();
     expect(verify).toHaveBeenCalledOnce();
+  });
+});
+
+// US-246：批读在实时订阅这一批有了结局之后才发出，读到的就覆盖了订阅之前的变更；
+// 整库拉取再把发出的时刻交给 SyncManager，订阅之后的待拉校验据此判断要不要再统计
+describe('批读等订阅有了结局再发（US-246）', () => {
+  function settling(log: string[]) {
+    const harness = createHarness({ buckets: ['public'], snapshotRows: { public: [row('one')] }, changes: {} });
+    const settled = Promise.withResolvers<void>();
+    const read = vi.fn(async () => {
+      log.push('read');
+      return {
+        mismatch: false,
+        backendId: 'backend-test',
+        buckets: ['public'],
+        pages: [{ kind: 'snapshot', rows: [row('one')], point: 4, hasMore: false }]
+      };
+    });
+    Object.assign(harness.adapter, {
+      bucketExchangeScope: 'public',
+      syncIdentity: async () => ({ subject: 'anon' }),
+      readBucketPages: read,
+      realtimeSettled: async () => {
+        await settled.promise;
+        log.push('settled');
+      }
+    });
+    Object.assign(harness.sm, {
+      getCurrentBranch: async () => ({ id: 'main' }),
+      getRemoteRepositories: async () => ({ adapter: {} }),
+      confirmRemoteBackend: vi.fn()
+    });
+    return { harness, read, settle: () => settled.resolve() };
+  }
+
+  it('订阅还没有结局时批读不发，有了结局才发', async () => {
+    const log: string[] = [];
+    const { harness, read, settle } = settling(log);
+
+    const pulling = pull(harness);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(read).not.toHaveBeenCalled();
+
+    settle();
+    await expect(pulling).resolves.toMatchObject({ pulled: 1, hasMore: false });
+    expect(log).toEqual(['settled', 'read']);
+  });
+
+  it('读取时刻在订阅有了结局之后、批读发出之前交出', async () => {
+    const log: string[] = [];
+    const { harness, settle } = settling(log);
+    settle();
+
+    await prefetchBuckets(
+      harness.sm,
+      harness.adapter as never,
+      [{ namespace: 'public', entity: 'BucketPullItem' }],
+      2,
+      () => log.push('mark')
+    );
+
+    expect(log).toEqual(['settled', 'mark', 'read']);
+  });
+
+  it('适配器没有订阅可等（没实现 realtimeSettled）：照常批读', async () => {
+    const log: string[] = [];
+    const { harness } = settling(log);
+    Reflect.deleteProperty(harness.adapter, 'realtimeSettled');
+
+    await expect(pull(harness)).resolves.toMatchObject({ pulled: 1 });
+    expect(log).toEqual(['read']);
   });
 });

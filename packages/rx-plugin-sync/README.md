@@ -77,6 +77,8 @@ QueryCache 的实体标识 `queryCacheEntityIdentifier(namespace, entity)` 由�
 
 `syncState` 面板上的待拉数由本包维护：远端适配器在实时订阅恢复后发 `syncState.requestPullableRefresh()`，本包接住它并调 `refreshPullableCount()`。没装本包，那个读数就是无人维护——这正是实情，不是零。
 
+远端协商出批读（Supabase 的 `bucketExchange`）时，批读先等适配器的实时订阅这一批有了结局（`realtimeSettled()`，最多 2 秒）再发出；订阅之后发出的整库批读完整结束，读到的就覆盖了订阅之前攒下的变更，本包不再为这一批重算待拉数。批读发在订阅之前、拉取没拉完，或 2 秒内没有整库拉取时，照常调 `refreshPullableCount()`（US-246）。
+
 ## 连接纪元
 
 插件声明 `lifecycle: 'scoped'`，三处宿主改动全部登记在 `install(scope)` 收到的作用域上，`disconnectAll()` 时逆序释放，宿主不调用 `destroy()`：`SyncManager` 实例本身（`destroy()` 随它撤掉 `connected$` 自动回推订阅与远端事件监听）、`rx.syncManager` 槽位、`syncState.bindPullableRefresh()` 跳板。释放走逆拓扑序，本包先于历史插件撤销。
