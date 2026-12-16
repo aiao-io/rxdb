@@ -11,7 +11,7 @@
  * 更新分支的结果提示 `branch-update-result`（ADMIN-US-256）同样不是一轮：比上一轮的结果新，显示时遮住它。
  */
 import { branchUpdateResult, type BranchUpdateResult, type UpdateProblem } from './branch-update.js';
-import { button, element, workbenchToasts, withUserContent } from './elements.js';
+import { button, element, withUserContent, workbenchToasts } from './elements.js';
 import { timeElement, versionTitle } from './format.js';
 import type { IconName } from './icons.js';
 import { updatesPath } from './pull-summary.js';

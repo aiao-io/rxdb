@@ -39,7 +39,9 @@ const bilingualE2eSpec = (file, base, head) => {
  */
 const englishRelevant = (file, base, head) =>
   /^rx-admin-template\/apps\/(react|angular|vue|storefront)\/(?:src\/|app\.config\.json$|index\.html$)/.test(file) ||
-  /^rx-admin-template\/packages\/collaboration\/(?:src\/client\/|src\/messages\.ts$|e2e\/(?:support|storefront)\/)/.test(file) ||
+  /^rx-admin-template\/packages\/collaboration\/(?:src\/client\/|src\/messages\.ts$|e2e\/(?:support|storefront)\/)/.test(
+    file
+  ) ||
   bilingualE2eSpec(file, base, head) ||
   /(^|\/)(i18n|locales?|translations?)(\/|\.)/i.test(file) ||
   /^packages\/(?:rx-admin(?:-(?:angular|react|vue))?|rx-model(?:-(?:angular|react|vue))?|rx-i18n)(\/|$)/.test(file);
