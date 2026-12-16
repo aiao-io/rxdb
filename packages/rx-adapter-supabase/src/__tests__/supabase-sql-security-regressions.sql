@@ -4166,6 +4166,19 @@ BEGIN
   EXCEPTION
     WHEN insufficient_privilege THEN denied := denied || 'rx_mutations branch'::text;
   END;
+  -- 写入带回读取与条件写入（US-247）：同样只给已登录身份
+  BEGIN
+    PERFORM public.rx_mutations_reconcile(
+      p_backend_id => public.rx_backend_id(),
+      p_requests => '[]'::jsonb,
+      p_limit => 1,
+      p_conditional => true,
+      p_upserts => '[{"schema":"rx_sql_regression","table":"push_open_ids","data":[{"id":"anon-protocol-reconcile","value":"pushed"}]}]'::jsonb,
+      p_changes => pg_catalog.jsonb_build_array(rx_sql_regression.push_log('anon-protocol-reconcile', 'INSERT', 890003))
+    );
+  EXCEPTION
+    WHEN insufficient_privilege THEN denied := denied || 'rx_mutations_reconcile'::text;
+  END;
   BEGIN
     PERFORM public.rx_existing_ids('push_open_ids', 'rx_sql_regression', ARRAY['open-1']);
   EXCEPTION
@@ -4180,7 +4193,7 @@ BEGIN
   PERFORM rx_sql_regression.assert_true(
     denied = ARRAY[
       'select rx_branch', 'rx_pull_changes', 'rx_mutations main',
-      'rx_mutations branch', 'rx_existing_ids', 'rx_enable_sync_for_branch'
+      'rx_mutations branch', 'rx_mutations_reconcile', 'rx_existing_ids', 'rx_enable_sync_for_branch'
     ],
     pg_catalog.format('anon-sync-protocol: every sync protocol entry must be denied to anon, denied: %s', denied)
   );
@@ -4235,10 +4248,12 @@ AS $$
 BEGIN
   PERFORM rx_sql_regression.assert_true(
     NOT EXISTS (
-      SELECT 1 FROM rx_sql_regression.push_open_ids WHERE id IN ('anon-protocol-main', 'anon-protocol-branch')
+      SELECT 1 FROM rx_sql_regression.push_open_ids
+      WHERE id IN ('anon-protocol-main', 'anon-protocol-branch', 'anon-protocol-reconcile')
     )
       AND NOT EXISTS (
-        SELECT 1 FROM public.rx_change WHERE "entityId" IN ('anon-protocol-main', 'anon-protocol-branch')
+        SELECT 1 FROM public.rx_change
+        WHERE "entityId" IN ('anon-protocol-main', 'anon-protocol-branch', 'anon-protocol-reconcile')
       )
       AND NOT EXISTS (SELECT 1 FROM public.rx_branch WHERE id = 'sql-anon-branch')
       AND NOT EXISTS (SELECT 1 FROM public.rx_branch_owner WHERE "branchId" = 'sql-anon-branch'),

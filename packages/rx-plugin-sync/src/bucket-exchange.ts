@@ -58,6 +58,64 @@ export function exchangesBuckets(adapter: AiaoRxAdapterRemoteBase): boolean {
   return !!reader.bucketExchangeScope && typeof reader.readBucketPages === 'function' && !!reader.syncIdentity;
 }
 
+/** 批读的前提：远端协商出了单分区批读、已核对过远端身份、一次请求装得下 */
+function exchangeable(sm: SyncManager, reader: Partial<BatchReader>, repoCount: number, limit: number): boolean {
+  return (
+    !!reader.bucketExchangeScope &&
+    typeof reader.readBucketPages === 'function' &&
+    !!reader.syncIdentity &&
+    !!sm.remoteBackendId &&
+    limit <= 1000 &&
+    repoCount <= 16
+  );
+}
+
+/** 一次批读的范围：远端身份与每个仓库从本机进度起读的请求 */
+export interface ExchangeScope {
+  readonly backend: string;
+  readonly requests: BucketReadRequest[];
+}
+
+/**
+ * 按本机进度给每个仓库一个批读的范围（主干、单分区、无过滤）
+ *
+ * @returns 能批读时的范围；远端没协商出批读、不在主干、某个仓库的快照没拉完或进度属于别的远端时为 `undefined`
+ *
+ * @remarks
+ * 拉取的首页（{@link prefetchBuckets}）与条件推送（US-247）共用：两处读的是同一份进度，请求才对得上，
+ * 推送时带回的那一段才能交给紧接着的拉取。
+ */
+export async function exchangeScope(
+  sm: SyncManager,
+  adapter: AiaoRxAdapterRemoteBase,
+  repos: readonly RepositoryIdentifier[],
+  limit: number
+): Promise<ExchangeScope | undefined> {
+  const reader = adapter as unknown as Partial<BatchReader>;
+  const bucketScope = reader.bucketExchangeScope;
+  const backend = sm.remoteBackendId;
+  if (!exchangeable(sm, reader, repos.length, limit) || !bucketScope || !reader.syncIdentity || !backend) return;
+  if ((await sm.getCurrentBranch()).id !== MAIN_BRANCH_ID) return;
+  const bucket = bucketScope === 'public' ? 'public' : `user:${(await reader.syncIdentity()).subject}`;
+  const { adapter: local } = await sm.getLocalRepositories();
+  const repository = local.getRepository(AiaoRxSyncBucketProgress);
+  const requests: BucketReadRequest[] = [];
+  for (const repo of repos) {
+    const id = progressId({
+      ...repo,
+      branchId: MAIN_BRANCH_ID,
+      bucket,
+      filterFingerprint: filterFingerprint(undefined, bucketScope)
+    });
+    const [progress] = await repository.find({
+      where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] }
+    });
+    if (progress && (!progress.snapshotComplete || progress.remoteBackendId !== backend)) return;
+    requests.push({ ...repo, bucket, cursor: progress?.cursor ?? null });
+  }
+  return { backend, requests };
+}
+
 /**
  * 同一认证上下文、同一主干下预取各仓首页。只有协商通过的整仓单分区库启用。
  *
@@ -92,31 +150,17 @@ async function exchangeFirstPages(
 ): Promise<Map<string, PullSyncInfo> | undefined> {
   const reader = adapter as unknown as Partial<BatchReader>;
   const bucketScope = reader.bucketExchangeScope;
-  const backend = sm.remoteBackendId;
-  if (!bucketScope || !reader.readBucketPages || !reader.syncIdentity || !backend || limit > 1000 || repos.length > 16)
-    return;
+  if (!exchangeable(sm, reader, repos.length, limit)) return;
   if ((await sm.getCurrentBranch()).id !== MAIN_BRANCH_ID) return;
   // 先等订阅，再读本机进度：等的期间别的标签页可能推进了进度
   await reader.realtimeSettled?.();
-  const bucket = bucketScope === 'public' ? 'public' : `user:${(await reader.syncIdentity()).subject}`;
-  const { adapter: local } = await sm.getLocalRepositories();
-  const repository = local.getRepository(AiaoRxSyncBucketProgress);
-  const requests: BucketReadRequest[] = [];
-  for (const repo of repos) {
-    const id = progressId({
-      ...repo,
-      branchId: MAIN_BRANCH_ID,
-      bucket,
-      filterFingerprint: filterFingerprint(undefined, bucketScope)
-    });
-    const [progress] = await repository.find({
-      where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] }
-    });
-    if (progress && (!progress.snapshotComplete || progress.remoteBackendId !== backend)) return;
-    requests.push({ ...repo, bucket, cursor: progress?.cursor ?? null });
-  }
-  onRead?.();
-  const result = await reader.readBucketPages(backend, requests, limit);
+  const scope = await exchangeScope(sm, adapter, repos, limit);
+  if (!scope || !bucketScope || !reader.readBucketPages) return;
+  const { backend, requests } = scope;
+  // 推送的请求里刚带回的同一段（US-044）：直接用，不再请求
+  const stashed = sm.takeStashedRead(requests);
+  if (!stashed) onRead?.();
+  const result = stashed ?? (await reader.readBucketPages(backend, requests, limit));
   await bindScopedIdentity(sm);
   if (result.mismatch || result.backendId !== backend) {
     const error = new RemoteBackendMismatchError(result.backendId, [backend]);

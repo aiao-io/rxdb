@@ -13,7 +13,9 @@ import {
   SWITCH_BRANCH_BEGIN,
   SWITCH_BRANCH_COMMIT,
   SyncResult,
-  type AiaoRxAdapterRemoteBase
+  type AiaoRxAdapterRemoteBase,
+  type BucketReadRequest,
+  type BucketReadResult
 } from '@aiao/rx';
 import type { PushInFlightRegistry, SyncHistoryBridge } from '@aiao/rx-plugin-history';
 import { ReplaySubject, Subscription } from 'rxjs';
@@ -56,6 +58,29 @@ const PULLABLE_REFRESH_ATTEMPTS = 3;
  * 应用连上远端之后通常紧接着拉一轮，订阅往往在这一轮发出批读之前就有了结局。等不到就照常统计，只是晚一点。
  */
 const SUBSCRIPTION_CHECK_GRACE_MS = 2_000;
+
+/**
+ * 推送请求里带回的读取留给紧接着的拉取用多久（毫秒，US-044）
+ *
+ * @remarks
+ * 那一段是写入当时的远端：拿它落库的拉取等于在那一刻拉过，之后的变更由下一次拉取补上，不会漏。放太久只是让那次拉取晚一些，
+ * 不影响对错；超过就不用，照常请求。
+ */
+const STASHED_READ_TTL_MS = 30_000;
+
+/** 条件推送最多因为远端的新改动重来几次；再撞上就照原来的先拉后推推送（US-247） */
+const CONDITIONAL_PUSH_ATTEMPTS = 2;
+
+/** 两组批读请求是不是同一段：同样的仓库、分区与起始游标，顺序也相同 */
+const sameReads = (left: readonly BucketReadRequest[], right: readonly BucketReadRequest[]): boolean =>
+  left.length === right.length &&
+  left.every(
+    (request, index) =>
+      request.namespace === right[index].namespace &&
+      request.entity === right[index].entity &&
+      request.bucket === right[index].bucket &&
+      request.cursor === right[index].cursor
+  );
 
 /**
  * 同步管理器
@@ -102,6 +127,12 @@ export class SyncManager {
   /** 等下一次拉取开始的订阅校验，见 {@link SyncManager.settleSubscriptionCheck} */
   readonly #pullWaiters = new Set<(finished?: Promise<unknown>) => void>();
   #destroyed = false;
+  /** 推送请求里带回、还没被拉取用掉的读取（US-044），见 {@link SyncManager.takeStashedRead} */
+  #stashedRead?: {
+    readonly requests: readonly BucketReadRequest[];
+    readonly result: BucketReadResult;
+    readonly at: number;
+  };
 
   /**
    * 「哪些变更此刻正在飞往远端」的登记处。
@@ -202,6 +233,7 @@ export class SyncManager {
     }
     this.#subscriptions.length = 0;
     this.#destroyed = true;
+    this.#stashedRead = undefined;
     for (const done of [...this.#pullWaiters]) done();
     this.#ended$.next();
     this.#ended$.complete();
@@ -495,15 +527,21 @@ export class SyncManager {
       await this.#enter(remote => remote.supportsExpectedBackendId);
       const clearSyncedHistory = await this.#captureSyncedHistory('pushRepository');
       let result: PushRepositoryResult;
+      let pulledInvalidated = false;
       try {
-        result = await this.history.syncing(() => pushRepository(this, namespace, entity, options));
+        result = await this.history.syncing(async () => {
+          if (!options?.conditional) return pushRepository(this, namespace, entity, options);
+          const conditional = await this.#conditionalPush(namespace, entity, options);
+          pulledInvalidated = conditional.pulledInvalidated;
+          return conditional.result;
+        });
       } catch (error) {
-        if (partialSyncInvalidatesHistory(error)) clearSyncedHistory();
+        if (pulledInvalidated || partialSyncInvalidatesHistory(error)) clearSyncedHistory();
         throw error;
       }
 
-      // 有数据变更时清空 undo/redo 历史
-      if (result.pushed > 0) {
+      // 有数据变更时清空 undo/redo 历史（条件推送途中先拉下来的远端改动也算）
+      if (result.pushed > 0 || pulledInvalidated) {
         clearSyncedHistory();
       }
 
@@ -717,6 +755,33 @@ export class SyncManager {
    */
   markCoveringRead(): void {
     this.#coverReadAt = ++this.#moment;
+  }
+
+  /**
+   * 收下推送请求里带回的读取（US-044）：同一段由紧接着的拉取取走，不再请求
+   *
+   * @param requests - 那次读取的范围与起始游标
+   * @param result - 读到的页
+   *
+   * @internal
+   */
+  stashRead(requests: readonly BucketReadRequest[], result: BucketReadResult): void {
+    this.#stashedRead = { requests, result, at: Date.now() };
+  }
+
+  /**
+   * 取走推送请求里带回的那一段（US-044）
+   *
+   * @param requests - 拉取这一次要读的范围与起始游标
+   * @returns 范围与起始游标都相同、还没过期时交回并清掉；否则 `undefined`（也清掉：游标已经变了，那一段用不上了）
+   *
+   * @internal
+   */
+  takeStashedRead(requests: readonly BucketReadRequest[]): BucketReadResult | undefined {
+    const stashed = this.#stashedRead;
+    this.#stashedRead = undefined;
+    if (!stashed || Date.now() - stashed.at > STASHED_READ_TTL_MS) return undefined;
+    return sameReads(stashed.requests, requests) ? stashed.result : undefined;
   }
 
   /**
@@ -1025,6 +1090,33 @@ export class SyncManager {
       for (const done of [...this.#pullWaiters]) done(finished);
     }
     return result;
+  }
+
+  /**
+   * 条件推送（US-247）：远端在本机游标之后有别的客户端的改动时先拉下来、在本机裁决，再推
+   *
+   * @remarks
+   * 远端没写（`remote`）时交回的那一段已经暂存，这里的拉取直接用它，不再请求；此刻做不了条件写入（`ineligible`）时
+   * 照原来的先拉后推：拉一次再照常推送。连着 {@link CONDITIONAL_PUSH_ATTEMPTS} 次没写成也照常推送，那时已经拉过。
+   * 拉取有失败就停下：没经过裁决的改动不推。
+   */
+  async #conditionalPush(
+    namespace: string,
+    entity: string,
+    options: PushRepositoryOptions
+  ): Promise<{ result: PushRepositoryResult; pulledInvalidated: boolean }> {
+    let pulledInvalidated = false;
+    for (let attempt = 0; attempt < CONDITIONAL_PUSH_ATTEMPTS; attempt++) {
+      const outcome = await pushRepository(this, namespace, entity, options);
+      if (!outcome.conflict) return { result: outcome, pulledInvalidated };
+      const pulled = await pullRepository(this, namespace, entity, { fetchAll: true, includeRelated: false });
+      pulledInvalidated ||= pulled.historyInvalidated;
+      const [failure] = pulled.failures;
+      if (failure) throw failure.error;
+      if (outcome.conflict === 'ineligible') break;
+    }
+    const result = await pushRepository(this, namespace, entity, { ...options, conditional: false });
+    return { result, pulledInvalidated };
   }
 
   /** 等正在跑或随后开始的那次拉取结束，看整库批读有没有覆盖到 `requested` 之后 */

@@ -94,6 +94,11 @@ for (const [role, delay] of [
       if (frame === page.mainFrame()) calls.length = 0;
     });
     page.on('request', req => {
+      // 公开目录的版本清单与共享快照（US-248）也记下：它们经协作服务读，不是浏览器发给 Supabase 的 RPC
+      if (req.url().includes('/collaboration-api/catalog/')) {
+        calls.push(`catalog:${new URL(req.url()).pathname.split('/').at(-1)!}`);
+        return;
+      }
       if (req.method() !== 'POST' || !req.url().includes('/rest/v1/rpc/')) return;
       const name = new URL(req.url()).pathname.split('/').at(-1)!;
       calls.push(name);
@@ -146,12 +151,12 @@ for (const [role, delay] of [
       'storefront:start:local:cart',
       'storefront:start:action:full'
     ]);
-    // 访客库：协议探测、批读（登录之前就同步过，重载后进门不再单独问远端身份，US-245）。
+    // 访客库：协议探测；登录之前就同步过，公开目录的版本清单说本机已是最新，不发批读（US-248）。
     // 用户库：协议探测、订阅前查分区、取购物车密钥、新库先问一次远端身份、批读。两个库都不做连接时的 RLS 自检；
     // 批读等订阅有了结局再发，覆盖了订阅之前的变更，订阅之后不再统计待拉数（US-246）
     expect(opening).toEqual([
       'rx_server_protocol',
-      'rx_sync_exchange',
+      'catalog:manifest',
       'rx_server_protocol',
       'rx_caller_buckets',
       'storefront_cart_key',
@@ -159,17 +164,17 @@ for (const [role, delay] of [
       'rx_sync_exchange'
     ]);
     expect(unexpected).toEqual([]);
-    // 远端身份在请求里核对（US-245）：加购一轮是批读、写入、批读；结算一轮是访客库批读、下单、用户库批读
-    expect(adding.filter(name => name === 'rx_mutations')).toHaveLength(1);
-    expect(adding).toEqual(['rx_sync_exchange', 'rx_mutations', 'rx_sync_exchange']);
-    expect(submitted).toHaveLength(3);
-    expect(submitted.filter(name => name === 'rx_sync_exchange')).toHaveLength(2);
-    expect(submitted.filter(name => name === 'storefront_place_order')).toHaveLength(1);
+    // 加购一轮是一次条件写入（US-247）：推前拉取并进写入的条件，推后对账的读取在同一个事务里带回，紧接着的拉取不再请求。
+    // 结算一轮：访客库看版本清单（公开目录没变，不发批读，US-248）、下单、用户库批读（远端身份在请求里核对，US-245）
+    expect(adding).toEqual(['rx_mutations_reconcile']);
+    expect(submitted).toEqual(['catalog:manifest', 'storefront_place_order', 'rx_sync_exchange']);
     expect(submitted).not.toContain('rx_mutations');
-    // 回访：两个库都已同步过、购物车密钥已在本机，进门不问远端身份、不取密钥，订阅之后也不统计（US-246）
+    expect(submitted).not.toContain('rx_mutations_reconcile');
+    // 回访：两个库都已同步过、购物车密钥已在本机，进门不问远端身份、不取密钥，订阅之后也不统计（US-246）；
+    // 访客库看版本清单就知道已是最新，不发批读（US-248）
     expect(calls).toEqual([
       'rx_server_protocol',
-      'rx_sync_exchange',
+      'catalog:manifest',
       'rx_server_protocol',
       'rx_caller_buckets',
       'rx_sync_exchange'

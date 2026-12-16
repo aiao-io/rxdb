@@ -286,7 +286,9 @@ const createHarness = (options: HarnessOptions): BucketHarness => {
     remoteBackendId: 'backend-test',
     readableBuckets: () => adapter.getCallerBuckets(),
     getLocalRepositories: vi.fn(async () => ({ adapter: localAdapter })),
-    verifyRemoteBackend: vi.fn(async () => undefined)
+    verifyRemoteBackend: vi.fn(async () => undefined),
+    // 推送请求里带回的读取（US-044）：默认没有暂存，批读照常请求
+    takeStashedRead: vi.fn(() => undefined)
   } as unknown as SyncManager;
 
   return { sm, adapter, repoSync, progress, mappings, entities, children, changes, localAdapter };
@@ -1185,6 +1187,36 @@ describe('批读等订阅有了结局再发（US-246）', () => {
     );
 
     expect(log).toEqual(['settled', 'mark', 'read']);
+  });
+
+  // US-044：条件推送的写入请求带回了从同一游标起读的那一段，暂存在 SyncManager 上
+  it('推送请求里刚带回同一段：直接用它落库，不再请求，也不记整库读取的时刻', async () => {
+    const log: string[] = [];
+    const { harness, read, settle } = settling(log);
+    settle();
+    const stashed = {
+      mismatch: false,
+      backendId: 'backend-test',
+      buckets: ['public'],
+      pages: [{ kind: 'snapshot', rows: [row('one')], point: 4, hasMore: false }]
+    };
+    const take = vi.mocked((harness.sm as unknown as { takeStashedRead: () => unknown }).takeStashedRead);
+    take.mockReturnValueOnce(stashed);
+
+    const pages = await prefetchBuckets(
+      harness.sm,
+      harness.adapter as never,
+      [{ namespace: 'public', entity: 'BucketPullItem' }],
+      2,
+      () => log.push('mark')
+    );
+
+    expect(read).not.toHaveBeenCalled();
+    expect(take).toHaveBeenCalledWith([
+      { namespace: 'public', entity: 'BucketPullItem', bucket: 'public', cursor: null }
+    ]);
+    expect(pages?.get('public:BucketPullItem')?.first?.page).toEqual(stashed.pages[0]);
+    expect(log).toEqual(['settled']);
   });
 
   it('适配器没有订阅可等（没实现 realtimeSettled）：照常批读', async () => {

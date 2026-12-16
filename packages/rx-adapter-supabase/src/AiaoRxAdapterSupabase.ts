@@ -30,7 +30,14 @@ import type {
   RuleGroup,
   SwitchVersionActions
 } from '@aiao/rx';
-import { AiaoRxAdapterRemoteBase, getEntityMetadata, getSyncConfig, needsPull, tryGetEntityStatus } from '@aiao/rx';
+import {
+  AiaoRxAdapterRemoteBase,
+  getEntityMetadata,
+  getSyncConfig,
+  needsPull,
+  RX_ANONYMOUS_SUBJECT,
+  tryGetEntityStatus
+} from '@aiao/rx';
 import {
   createClient,
   RealtimeChannel,
@@ -45,7 +52,7 @@ import {
   build_upsert_params,
   group_by_type
 } from './AiaoRxAdapterSupabase.utils.js';
-import { parseBucketExchange } from './bucket-exchange.js';
+import { parseBucketExchange, parseMergeAndRead } from './bucket-exchange.js';
 import { resolveEntityScope, type EntityScope } from './entity_scope.js';
 import { SupabaseConfigError, SupabaseDataError, SupabaseUnsupportedPropertyTypeError } from './errors.js';
 import {
@@ -99,6 +106,7 @@ import {
   type SupabaseEntityHistoryOptions,
   type SupabaseEntitySyncInfo,
   type SupabasePendingChangeProbe,
+  type SupabasePublicSnapshotManifest,
   type SupabaseRlsCheckTable,
   type SupabaseScopedSyncIdentity
 } from './supabase.interface.js';
@@ -137,6 +145,20 @@ const isEntitySyncInfo = (value: unknown): value is SupabaseEntitySyncInfo => {
     (typeof tableName === 'string' || tableName === null) &&
     typeof bucketed === 'boolean' &&
     (bucketScope === undefined || (bucketed && (bucketScope === 'public' || bucketScope === 'user')))
+  );
+};
+
+/**
+ * 公开分区的版本清单（US-248）：非空字符串的远端身份与对象形状的版本表（每一项的版本在用到时再逐项校验）
+ */
+const validManifest = (value: unknown): value is SupabasePublicSnapshotManifest => {
+  const { backendId, versions } = (value ?? {}) as Partial<Record<keyof SupabasePublicSnapshotManifest, unknown>>;
+  return (
+    typeof backendId === 'string' &&
+    backendId.length > 0 &&
+    typeof versions === 'object' &&
+    versions !== null &&
+    !Array.isArray(versions)
   );
 };
 
@@ -207,6 +229,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   #serverProtocolChecked = false;
   #bucketExchange = false;
   #pushBackendCheck = false;
+  #mutationsReconcile = false;
   #rlsCheckDone = false;
   #databaseVersion: string | null = null;
   #supabaseScope: string | null = null;
@@ -238,6 +261,18 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
    */
   override get supportsExpectedBackendId(): boolean {
     return this.#pushBackendCheck;
+  }
+
+  /**
+   * 写入能否在同一个事务里带回读取（US-044）、做条件写入（US-247）
+   *
+   * @remarks
+   * 服务端 `rx_server_protocol()` 声明了 `mutationsReconcile` 时为 `true`：带 `reconcile` 的 `mergeChanges()` 换成
+   * `rx_mutations_reconcile`，写入（条件写入时先核对游标之后没有别的客户端的改动）与按请求读一页在同一个事务里。
+   * 连接时随协议探针协商；探针没答上来（离线）时为 `false`，下一次连接再问。
+   */
+  override get supportsMergeReconcile(): boolean {
+    return this.#mutationsReconcile;
   }
 
   constructor(
@@ -611,6 +646,8 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   ): Promise<BucketReadResult> {
     this.#assertSyncsEntities('readBucketPages');
     if (!this.bucketExchangeScope) throw new SupabaseConfigError('Bucket exchange not enabled');
+    const shared = await this.#readPublicSnapshot(backendId, requests, limit);
+    if (shared) return shared;
     const { data, error, status } = await this.#client.rpc('rx_sync_exchange', {
       p_backend_id: backendId,
       p_requests: requests,
@@ -1103,6 +1140,10 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
     };
 
     const p_deferred_columns = (branchId ?? 'main') === 'main' ? this.#deferredColumns(options) : [];
+    if (options?.reconcile) {
+      const payload = { p_upserts, p_updates, p_deletes, p_changes, p_deferred_columns };
+      return this.#mergeAndRead(payload, changes, resolveDependsOnEntity, options, options.reconcile);
+    }
     const expectedBackendId = options?.expectedBackendId;
     if (expectedBackendId !== undefined && !this.#pushBackendCheck) {
       throw new SupabaseConfigError(
@@ -1482,6 +1523,127 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
   }
 
   /**
+   * 写入与读取同一个事务（`rx_mutations_reconcile`，US-044、US-247）：条件写入时远端先核对游标之后没有别的客户端的改动
+   *
+   * @returns 写成：回执、远端身份与读到的那一页；条件不满足：空回执、`conflict` 与从游标起读的那一页；远端换了身份：空回执与远端当前身份
+   * @throws {@link SupabaseConfigError} 没协商出 `mutationsReconcile`，或没带预期身份（读到的页要按身份校验）
+   * @throws {@link SupabaseDataError} 应答形状不对：读回的页缺项、越界、重复，或既没写也没说冲突
+   */
+  async #mergeAndRead(
+    payload: {
+      readonly p_upserts: unknown;
+      readonly p_updates: unknown;
+      readonly p_deletes: unknown;
+      readonly p_changes: unknown;
+      readonly p_deferred_columns: readonly unknown[];
+    },
+    changes: IAiaoRxChange[] | undefined,
+    resolveDependsOnEntity: (ref: { schema: string; table: string; entityId: string }) => RemoteEntityRef,
+    options: RemoteMergeOptions,
+    reconcile: NonNullable<RemoteMergeOptions['reconcile']>
+  ): Promise<RemoteMergeResult> {
+    const expectedBackendId = options.expectedBackendId;
+    if (!this.#mutationsReconcile || expectedBackendId === undefined) {
+      throw new SupabaseConfigError(
+        'mergeChanges() got a reconcile read, but the server did not declare mutationsReconcile in rx_server_protocol() ' +
+          'when this adapter connected, or no expectedBackendId came with it; check supportsMergeReconcile first.'
+      );
+    }
+    const { subject } = await this.callerIdentity();
+    const { p_upserts, p_updates, p_deletes, p_changes, p_deferred_columns } = payload;
+    try {
+      const result = await this.executeRetryableWrite(
+        'merge changes',
+        async () => {
+          const { data, error, status } = await this.#client.rpc('rx_mutations_reconcile', {
+            p_backend_id: expectedBackendId,
+            p_requests: reconcile.requests,
+            p_limit: reconcile.limit,
+            p_conditional: reconcile.conditional === true,
+            p_upserts,
+            p_updates,
+            p_deletes,
+            p_changes,
+            ...(p_deferred_columns.length > 0 ? { p_deferred_columns } : {})
+          });
+          return { data, error, status };
+        },
+        data =>
+          parseMergeAndRead(
+            data,
+            expectedBackendId,
+            read => parseBucketExchange(read, expectedBackendId, subject, reconcile.requests, reconcile.limit),
+            mutations => validateMergeResponse(mutations, changes, resolveDependsOnEntity, expectedBackendId)
+          )
+      );
+      if (result.reconcile && !result.reconcile.mismatch) this.#followRealtimeBuckets(result.reconcile.buckets);
+      return result;
+    } catch (error) {
+      // 写入事务里远端换了身份（RX005）：整个事务回滚，这批一行未写
+      const current = backendMismatchOf(error);
+      if (current === undefined) throw error;
+      return { results: [], backendId: current };
+    }
+  }
+
+  /**
+   * 公开分区先看共享的版本清单与快照（US-248）
+   *
+   * @returns 本机已读到清单的水位：空页；本机还没有快照：清单版本的共享快照；本机落后于清单、清单没有这个实体、清单的远端身份
+   *   不是本机绑定的那一个、调用者已登录或没配置共享快照时为 `undefined`（照常批读）
+   * @throws {@link SupabaseDataError} 清单的形状不对（没有远端身份或版本表、版本不是非负整数），快照的远端身份不符或形状不合
+   *   批读的规则；清单与快照取不到时原样抛出
+   */
+  async #readPublicSnapshot(
+    backendId: string,
+    requests: readonly BucketReadRequest[],
+    limit: number
+  ): Promise<BucketReadResult | undefined> {
+    const source = this.options.publicSnapshot;
+    if (!source || this.bucketExchangeScope !== 'public') return undefined;
+    // 共享快照是匿名调用者看到的那一份：登录的调用者按自己的身份读（行级安全与列权限可能不同）
+    const { subject } = await this.callerIdentity();
+    if (subject !== RX_ANONYMOUS_SUBJECT) return undefined;
+    const manifest: unknown = await source.manifest();
+    if (!validManifest(manifest)) throw new SupabaseDataError('Invalid public snapshot manifest');
+    // 清单是缓存过的提示，远端身份以批读为准：对不上就去问远端
+    if (manifest.backendId !== backendId) return undefined;
+    const pages: Record<string, unknown>[] = [];
+    for (const request of requests) {
+      const version = manifest.versions[`${request.namespace}:${request.entity}`];
+      if (version === undefined) return undefined;
+      // 负数或小数会让「本机游标不小于清单的版本」恒成立，一直当成没有变化：不收
+      if (typeof version !== 'number' || !Number.isSafeInteger(version) || version < 0) {
+        throw new SupabaseDataError('Invalid public snapshot manifest');
+      }
+      const scope = { namespace: request.namespace, entity: request.entity, bucket: request.bucket };
+      if (request.cursor !== null && request.cursor >= version) {
+        pages.push({ ...scope, kind: 'changes', rows: [], hasMore: false });
+        continue;
+      }
+      if (request.cursor !== null) return undefined;
+      const snapshot = await source.snapshot({
+        namespace: request.namespace,
+        entity: request.entity,
+        version,
+        backendId,
+        limit
+      });
+      if (snapshot.backendId !== backendId || typeof snapshot.page !== 'object' || snapshot.page === null) {
+        throw new SupabaseDataError('Invalid public snapshot');
+      }
+      pages.push({ ...scope, ...(snapshot.page as Record<string, unknown>) });
+    }
+    return parseBucketExchange(
+      { backendId, subject: null, buckets: ['public'], pages },
+      backendId,
+      subject,
+      requests,
+      limit
+    );
+  }
+
+  /**
    * `rx_mutations` 回 `PGRST202`（找不到带这些参数的函数）时，按这次带了哪个新参数报服务端 SQL 太旧
    *
    * @param deferredColumns - 这次带了延迟外键（US-038）
@@ -1647,6 +1809,7 @@ export class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase implements IA
       (info as Record<string, unknown>)[capability] === 1;
     this.#bucketExchange = declared('bucketExchange');
     this.#pushBackendCheck = declared('pushBackendCheck');
+    this.#mutationsReconcile = declared('mutationsReconcile');
   }
 
   async #verifyRlsConfiguration(): Promise<void> {

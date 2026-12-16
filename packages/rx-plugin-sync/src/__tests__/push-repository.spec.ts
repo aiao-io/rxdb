@@ -39,6 +39,7 @@ import { AiaoRxForeignKeyCycleError } from '../foreign-key-cycle-error.js';
 import { pushRepository, type PushRepositoryResult } from '../push-repository.js';
 import { push } from '../push.js';
 import { RemoteBackendMismatchError } from '../remote-backend.js';
+import { AiaoRxSyncBucketProgress } from '../scoped-sync.entity.js';
 import { syncRepository, type SyncRepositoryResult } from '../sync-repository.js';
 import type { SyncManager } from '../SyncManager.js';
 import { Post, User } from './fixtures/test-entities.js';
@@ -972,6 +973,153 @@ describe('pushRepository', () => {
       expect(harness.mergeChanges.mock.calls[0]).toHaveLength(3);
       expect(harness.verifyRemoteBackend).toHaveBeenCalledOnce();
       expect(harness.confirmRemoteBackend).not.toHaveBeenCalled();
+    });
+  });
+
+  // US-247：条件推送带着本机的拉取游标写，远端在游标之后有别的客户端的改动就一行不写；写成或没写成，同一个请求都带回
+  // 从游标起读的那一段，暂存给紧接着的拉取（US-044）
+  describe('条件推送（US-247）', () => {
+    const read = { namespace: 'public', entity: 'User', bucket: 'user:u-1', cursor: 5 };
+    const page = { kind: 'changes' as const, rows: [], hasMore: false };
+    const reconcile = { backendId: 'backend-a', mismatch: false as const, buckets: ['user:u-1'], pages: [page] };
+
+    /** 能条件写入的远端：批读、写入核对、带回读取都协商出了，本机这个仓库的快照已拉完 */
+    async function conditionalHarness(
+      changes: AiaoRxChange[],
+      progress: { cursor: number; snapshotComplete: boolean } | null = { cursor: 5, snapshotComplete: true },
+      mergeChanges?: MergeChanges
+    ) {
+      const harness = createHarness({ changes, currentWatermark: 4, boundBackendId: 'backend-a', mergeChanges });
+      const { adapter: remote } = await harness.vm.getRemoteRepositories();
+      Object.assign(remote, {
+        supportsMergeReconcile: true,
+        bucketExchangeScope: 'user',
+        readBucketPages: vi.fn(),
+        syncIdentity: async () => ({ subject: 'u-1' })
+      });
+      const { adapter: local } = await harness.vm.getLocalRepositories();
+      const getRepository = vi.mocked(local.getRepository);
+      const fallback = getRepository.getMockImplementation();
+      const progressRows = progress ? [{ ...progress, remoteBackendId: 'backend-a' }] : [];
+      getRepository.mockImplementation(((EntityClass: EntityType) =>
+        EntityClass === AiaoRxSyncBucketProgress ?
+          { find: async () => progressRows }
+        : fallback?.(EntityClass)) as never);
+      const stashRead = vi.fn();
+      Object.assign(harness.vm, { stashRead });
+      return { ...harness, stashRead };
+    }
+
+    it('写入带着本机游标与条件；回执照常落库，带回的那一段暂存给紧接着的拉取', async () => {
+      const change = createChange({ id: 9 });
+      const harness = await conditionalHarness(
+        [change],
+        undefined,
+        async (_actions, _branchId, sourceChanges, options) => ({
+          ...defaultMergeResult(sourceChanges),
+          backendId: options?.expectedBackendId,
+          reconcile
+        })
+      );
+
+      const result = await pushRepository(harness.vm, 'public', 'User', { includeRelated: false, conditional: true });
+
+      expect(result).toMatchObject({ success: true, pushed: 1 });
+      expect(result).not.toHaveProperty('conflict');
+      expect(harness.mergeChanges.mock.calls[0][3]).toEqual({
+        expectedBackendId: 'backend-a',
+        reconcile: { requests: [read], limit: 100, conditional: true }
+      });
+      expect(harness.stashRead).toHaveBeenCalledWith([read], reconcile);
+      expect(change.remoteId).toBe(109);
+      expect(harness.currentSync.lastPushedChangeId).toBe(9);
+    });
+
+    it('远端在游标之后有别的客户端的改动：一行没写、回执与水位不动，交回 remote，读回的那一段暂存', async () => {
+      const change = createChange({ id: 9 });
+      const harness = await conditionalHarness([change], undefined, async () => ({
+        results: [],
+        backendId: 'backend-a',
+        conflict: true,
+        reconcile
+      }));
+
+      const result = await pushRepository(harness.vm, 'public', 'User', { includeRelated: false, conditional: true });
+
+      expect(result).toMatchObject({ pushed: 0, failures: [], conflict: 'remote' });
+      expect(harness.stashRead).toHaveBeenCalledWith([read], reconcile);
+      expect(change.remoteId).toBeNull();
+      expect(harness.currentSync.lastPushedChangeId).toBe(4);
+      expect(harness.transaction).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { title: '快照没拉完', progress: { cursor: 5, snapshotComplete: false }, remote: {} },
+      { title: '本机还没有进度', progress: null, remote: {} },
+      { title: '远端不能带回读取', progress: undefined, remote: { supportsMergeReconcile: false } },
+      { title: '不能批读', progress: undefined, remote: { bucketExchangeScope: undefined } }
+    ])('做不了条件写入（$title）：一行不写，交回 ineligible', async ({ progress, remote }) => {
+      const harness = await conditionalHarness([createChange({ id: 9 })], progress);
+      Object.assign((await harness.vm.getRemoteRepositories()).adapter, remote);
+
+      const result = await pushRepository(harness.vm, 'public', 'User', { includeRelated: false, conditional: true });
+
+      expect(result).toMatchObject({ pushed: 0, conflict: 'ineligible' });
+      expect(harness.mergeChanges).not.toHaveBeenCalled();
+    });
+
+    it('要级联推送：条件推送只推这一个仓库，交回 ineligible', async () => {
+      const harness = await conditionalHarness([createChange({ id: 9 })]);
+
+      const result = await pushRepository(harness.vm, 'public', 'User', { conditional: true });
+
+      expect(result).toMatchObject({ pushed: 0, conflict: 'ineligible' });
+      expect(harness.mergeChanges).not.toHaveBeenCalled();
+    });
+
+    it('判定能做条件写入之后、写入之前本地绑定的远端身份没了：报内部错误，不改成普通推送', async () => {
+      const change = createChange({ id: 9 });
+      const harness = await conditionalHarness([change]);
+      // 读取范围按绑定的身份算出来（读过本机进度）之后，另一处（例如改绑）把绑定清掉了
+      let bound: string | null = 'backend-a';
+      Object.defineProperty(harness.vm, 'remoteBackendId', { configurable: true, get: () => bound });
+      const { adapter: local } = await harness.vm.getLocalRepositories();
+      const getRepository = vi.mocked(local.getRepository);
+      const progressOf = getRepository.getMockImplementation();
+      getRepository.mockImplementation(((EntityClass: EntityType) => {
+        const repository = progressOf?.(EntityClass) as { find?: () => Promise<unknown[]> } | undefined;
+        if (EntityClass !== AiaoRxSyncBucketProgress || !repository?.find) return repository;
+        const find = repository.find;
+        return {
+          find: async () => {
+            const rows = await find();
+            bound = null;
+            return rows;
+          }
+        };
+      }) as never);
+
+      await expect(
+        pushRepository(harness.vm, 'public', 'User', { includeRelated: false, conditional: true })
+      ).rejects.toThrow(/conditional push lost its expected remote backend/);
+      expect(harness.mergeChanges).not.toHaveBeenCalled();
+    });
+
+    it('分成多批：只有第一批带条件，每一批都带回读取', async () => {
+      const harness = await conditionalHarness(
+        [createChange({ id: 9 }), createChange({ id: 10 })],
+        undefined,
+        async (_actions, _branchId, sourceChanges, options) => ({
+          ...defaultMergeResult(sourceChanges),
+          backendId: options?.expectedBackendId,
+          reconcile
+        })
+      );
+
+      await pushRepository(harness.vm, 'public', 'User', { includeRelated: false, conditional: true, batchSize: 1 });
+
+      expect(harness.mergeChanges.mock.calls.map(call => call[3]?.reconcile?.conditional)).toEqual([true, false]);
+      expect(harness.stashRead).toHaveBeenCalledTimes(2);
     });
   });
 

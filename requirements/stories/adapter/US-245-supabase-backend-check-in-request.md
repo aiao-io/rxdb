@@ -47,7 +47,7 @@ IF backend IS DISTINCT FROM p_backend_id THEN
 
 于是 Admin 用户端只改购物车的一轮（拉、推、拉）是 7 次请求，其中 4 次是 `rx_backend_id`：三个入口各一次，回执落库前一次。[购物车集成用例](../../../rx-admin-template/packages/collaboration/src/server/storefront-cart.integration.spec.ts)「有 %i 个可读工作台的账号只拉本人分区」钉着这组数；结算一轮（访客库批读、下单、用户库批读）5 次，其中 2 次是入口核对。写入是这一轮的第 4 个请求，另一台设备要等它提交才收到通知。
 
-P6（写入回执带回对账增量）评估之后暂缓：它只省推后那次读取，写入仍是第 4 个请求，还要把读取放进全库日志锁的持有时间里（[Storefront 同步与缓存优化计划](../../../rx-admin-template/requirements/plans/storefront-sync-optimization.md#5-p6--写入回执带回对账增量实验完成未实现)）。把身份核对并进请求省得更多，也不碰那把锁。
+P6（写入回执带回对账增量）评估之后暂缓：它只省推后那次读取，写入仍是第 4 个请求，还要把读取放进全库日志锁的持有时间里（[Storefront 同步与缓存优化计划](../../../rx-admin-template/requirements/plans/storefront-sync-optimization.md#5-p6--写入回执带回对账增量已交付根-us-044)）。把身份核对并进请求省得更多，也不碰那把锁。P6 之后由 [US-044](../core/US-044-skip-reconcile-pull-after-push.md) 与条件写入（[US-247](US-247-conditional-push-replaces-pre-pull.md)）一起交付。
 
 ## 做法
 

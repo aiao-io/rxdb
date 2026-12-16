@@ -82,6 +82,21 @@ export interface RemoteMergeResult {
    * 回执属于它。与预期不同：远端已换了身份，这批一行未写，`results` 为空，不受覆盖检查约束。
    */
   backendId?: string;
+  /**
+   * 写入同一个请求里带回的读取（US-044）：按 {@link RemoteMergeOptions.reconcile} 的范围与游标读的一页，与批读同形
+   *
+   * @remarks
+   * 只在调用时带了 `reconcile` 时出现。写入了：读的是写完之后、同一个事务里的远端，包含这批写入本身的日志。
+   * 条件写入没有写（{@link RemoteMergeResult.conflict}）：读的是从请求的游标开始、本该先拉的那一段。
+   */
+  reconcile?: BucketReadResult;
+  /**
+   * 条件写入没有写（US-247）：远端在请求的游标之后有别的客户端的改动，`results` 为空、不受覆盖检查约束
+   *
+   * @remarks
+   * 调用方先把 {@link RemoteMergeResult.reconcile} 那一段按拉取落库（冲突在本机按规则裁决），再重新推送。
+   */
+  conflict?: boolean;
 }
 
 /**
@@ -1026,6 +1041,20 @@ export interface RemoteMergeOptions {
    * {@link RemoteMergeResult.backendId} 交回：相同即回执属于这个远端，调用方落库之前不必再单独问远端身份。
    */
   readonly expectedBackendId?: string;
+  /**
+   * 写入同一个请求里带回一页读取（US-044），可选做条件写入（US-247）
+   *
+   * @remarks
+   * 只发给 {@link AiaoRxAdapterRemoteBase.supportsMergeReconcile} 为 `true` 的适配器，且要同时带
+   * {@link RemoteMergeOptions.expectedBackendId}。`requests` 与批读同形：每个范围从各自的 `cursor` 之后读，`limit` 是每个范围这一页
+   * 最多几行。`conditional` 为 `true` 时，远端在这些游标之后有别的客户端的改动就一行不写，只交回读取
+   * （{@link RemoteMergeResult.conflict}）。
+   */
+  readonly reconcile?: {
+    readonly requests: readonly BucketReadRequest[];
+    readonly limit: number;
+    readonly conditional?: boolean;
+  };
 }
 
 export abstract class AiaoRxAdapterRemoteBase extends AiaoRxAdapterBase {
@@ -1048,6 +1077,17 @@ export abstract class AiaoRxAdapterRemoteBase extends AiaoRxAdapterBase {
    * {@link AiaoRxAdapterRemoteBase.backendId}；忽略这个选项的实现不能回答 `true`。
    */
   get supportsExpectedBackendId(): boolean {
+    return false;
+  }
+
+  /**
+   * 写入能否在同一个请求里带回读取、做条件写入（{@link RemoteMergeOptions.reconcile}，US-044、US-247）
+   *
+   * @remarks
+   * 默认 `false`。与 {@link AiaoRxAdapterRemoteBase.supportsExpectedBackendId} 一样随连接协商，是读取器。
+   * 为 `true` 时同步插件可以把推后对账的那次读取、推前拉取的那次核对并进写入；忽略这个选项的实现不能回答 `true`。
+   */
+  get supportsMergeReconcile(): boolean {
     return false;
   }
 

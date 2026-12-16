@@ -2121,11 +2121,101 @@ $$;
 REVOKE ALL ON FUNCTION public.rx_sync_exchange(uuid, jsonb, integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.rx_sync_exchange(uuid, jsonb, integer) TO anon, authenticated;
 
+-- 写入与对账读取同一个事务（US-044，Storefront 计划 P6），可选按游标做条件写入（US-247，P7）。
+-- 先比远端身份：对不上只回身份、一行不写（与 rx_sync_exchange 同口径）。
+-- 拿锁与写入之前先核对请求：读取发生在日志追加锁持有期间，所以最多 4 个范围、每页最多 100 行，游标必须是非负整数
+-- （快照没拉完的客户端先拉取，不走这里）；分区按服务端登记推出来（与 rx_sync_exchange 同一个规则），对不上就报错。
+-- p_conditional：按推出来的分区取事务级咨询锁（键是 hashtext('rx_bucket') 与分区名，按分区名排序取，产品里清空同一分区的
+-- 命令取同一把锁，例如 Admin 的结算），再看每个范围在游标之后有没有别的客户端写的日志：有就一行不写，交回从游标开始的读取
+-- （conflict）；没有才写。别的客户端按日志的 clientId 认，本客户端（p_changes 第一条的 clientId，必须有）早先推上去的不算。
+-- 判定只在读已提交下成立：拿到锁之后的语句才看得到等锁期间别人提交的改动。
+-- 写入照常走 rx_mutations（逐项回执，写入事务里核对远端身份），写完在同一事务里按请求读一页（rx_sync_exchange）：
+-- 读得到本事务刚写的日志与别人在这条语句之前提交的。
+-- 只给已登录身份：写入本来就要求登录，读取的范围与 rx_sync_exchange 相同、以调用者身份受 RLS 约束。
+CREATE OR REPLACE FUNCTION public.rx_mutations_reconcile(
+  p_backend_id uuid,
+  p_requests jsonb,
+  p_limit integer,
+  p_conditional boolean DEFAULT false,
+  p_upserts jsonb DEFAULT '[]'::jsonb,
+  p_deletes jsonb DEFAULT '[]'::jsonb,
+  p_changes jsonb DEFAULT '[]'::jsonb,
+  p_updates jsonb DEFAULT '[]'::jsonb,
+  p_deferred_columns jsonb DEFAULT '[]'::jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql VOLATILE SECURITY INVOKER
+SET search_path = pg_catalog, pg_temp
+AS $$
+DECLARE
+  backend uuid := public.rx_backend_id();
+  caller uuid := auth.uid();
+  client text := p_changes -> 0 ->> 'clientId';
+  request jsonb;
+  info jsonb;
+  bucket text;
+  buckets text[] := '{}';
+  conflicted boolean;
+  mutations jsonb;
+BEGIN
+  IF backend IS DISTINCT FROM p_backend_id THEN
+    RETURN pg_catalog.jsonb_build_object('backendId', backend);
+  END IF;
+  IF p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 100 OR pg_catalog.jsonb_typeof(p_requests) IS DISTINCT FROM 'array'
+     OR pg_catalog.jsonb_array_length(p_requests) NOT BETWEEN 1 AND 4 THEN
+    RAISE EXCEPTION 'invalid sync exchange request' USING ERRCODE = '22023';
+  END IF;
+  FOR request IN SELECT value FROM pg_catalog.jsonb_array_elements(p_requests) LOOP
+    info := public.rx_entity_sync_info(request ->> 'namespace', request ->> 'entity');
+    bucket := CASE info ->> 'bucketScope' WHEN 'public' THEN 'public' WHEN 'user' THEN 'user:' || caller::text END;
+    IF bucket IS NULL OR bucket IS DISTINCT FROM request ->> 'bucket' OR (info ->> 'bucketed')::boolean IS NOT TRUE
+       -- 括起来：PL/pgSQL 的 IF 读到第一个不在括号里的 THEN 为止，CASE 里的 THEN 要包在括号里
+       OR (CASE WHEN (request ->> 'cursor') ~ '^(0|[1-9][0-9]{0,9})$' THEN (request ->> 'cursor')::bigint > 2147483647
+                ELSE true END) THEN
+      RAISE EXCEPTION 'invalid sync exchange scope' USING ERRCODE = '22023';
+    END IF;
+    buckets := buckets || bucket;
+  END LOOP;
+  IF p_conditional THEN
+    IF pg_catalog.current_setting('transaction_isolation') <> 'read committed' THEN
+      RAISE EXCEPTION 'a conditional write needs read committed isolation' USING ERRCODE = '0A000';
+    END IF;
+    IF client IS NULL THEN
+      RAISE EXCEPTION 'a conditional write needs the client id of its changes' USING ERRCODE = '22023';
+    END IF;
+    FOR bucket IN SELECT DISTINCT b FROM pg_catalog.unnest(buckets) AS b ORDER BY 1 LOOP
+      PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('rx_bucket'), pg_catalog.hashtext(bucket));
+    END LOOP;
+    SELECT EXISTS (
+      SELECT 1 FROM pg_catalog.jsonb_array_elements(p_requests) AS r
+      WHERE EXISTS (
+        SELECT 1 FROM public.rx_change AS c
+        WHERE c.namespace = r ->> 'namespace' AND c.entity = r ->> 'entity' AND c.bucket = r ->> 'bucket'
+          AND c."branchId" = 'main' AND c.id > (r ->> 'cursor')::integer
+          AND c."clientId" IS DISTINCT FROM client
+      )
+    ) INTO conflicted;
+    IF conflicted THEN
+      RETURN pg_catalog.jsonb_build_object(
+        'conflict', true, 'exchange', public.rx_sync_exchange(p_backend_id, p_requests, p_limit)
+      );
+    END IF;
+  END IF;
+  mutations := public.rx_mutations(p_upserts, p_deletes, p_changes, true, p_updates, true, p_deferred_columns, p_backend_id);
+  RETURN pg_catalog.jsonb_build_object(
+    'mutations', mutations, 'exchange', public.rx_sync_exchange(p_backend_id, p_requests, p_limit)
+  );
+END
+$$;
+REVOKE ALL ON FUNCTION public.rx_mutations_reconcile(uuid, jsonb, integer, boolean, jsonb, jsonb, jsonb, jsonb, jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.rx_mutations_reconcile(uuid, jsonb, integer, boolean, jsonb, jsonb, jsonb, jsonb, jsonb) TO authenticated;
+
 -- 参考 SQL 的协议版本（0.0.30 落盘名改名）。rx_server_version() 只回 PostgreSQL 的版本串，当不了握手。
 -- 客户端 connect() 先问本函数：它不在、而改名前的 rxdb_server_version() 还在，说明参考 SQL 停在 0.0.29 及更早，
 -- 客户端报「先执行 production/rx-rename-upgrade.sql」，服务端不留旧名别名。protocol 在参考 SQL 与已发布的客户端
 -- 不再兼容时加一；release 是带来这一版参考 SQL 的发布，只作诊断。其余键是可选能力，客户端连接时探一次、按它选协议：
--- bucketExchange 是 rx_sync_exchange 批读，pushBackendCheck 是 rx_mutations 的 p_backend_id（US-245）。
+-- bucketExchange 是 rx_sync_exchange 批读，pushBackendCheck 是 rx_mutations 的 p_backend_id（US-245），
+-- mutationsReconcile 是 rx_mutations_reconcile：写入带回对账读取（US-044）与条件写入（US-247）。
 -- 与 rx_server_version() 同口径授给 anon 与 authenticated
 CREATE OR REPLACE FUNCTION public.rx_server_protocol()
 RETURNS jsonb
@@ -2134,7 +2224,9 @@ IMMUTABLE
 SECURITY INVOKER
 SET search_path = pg_catalog, pg_temp
 AS $$
-  SELECT pg_catalog.jsonb_build_object('protocol', 1, 'release', '0.0.30', 'bucketExchange', 1, 'pushBackendCheck', 1)
+  SELECT pg_catalog.jsonb_build_object(
+    'protocol', 1, 'release', '0.0.30', 'bucketExchange', 1, 'pushBackendCheck', 1, 'mutationsReconcile', 1
+  )
 $$;
 
 GRANT EXECUTE ON FUNCTION public.rx_server_protocol() TO anon, authenticated;
