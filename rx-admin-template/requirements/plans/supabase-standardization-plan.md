@@ -1,6 +1,6 @@
 # Supabase 第二轮标准化计划
 
-2026-12-14 · 讨论稿 · 尚未立项。平台需求以 [requirements](requirements/) 为准，产品行为以 [Admin 需求](rx-admin-template/requirements/) 为准。本计划不改变已有故事的状态。
+2026-12-14 · 讨论稿 · 尚未立项。平台需求以 [../../../requirements](../../../requirements/) 为准，产品行为以 [Admin 需求](../README.md) 为准。本计划不改变已有故事的状态。
 
 **目标是让应用在每个认证上下文里只配置一次 Supabase，按实体声明写入模式，按业务提供服务端规则。** 新应用应能直接使用离线读写、团队权限、分支、数据 PR 和审核，无须复制 `@rx-admin-template/collaboration`。统一接入不要求所有实现都进入 `rx-adapter-supabase`，也不免除服务端部署。
 
@@ -8,24 +8,24 @@
 
 ## 1. 已有决策与实现
 
-| 决策                                                                                                                                                                               | 已交付的边界                                                                                                                                                          |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [D-09](rx-admin-template/requirements/decisions.md#d-09协作后端收敛方向)                                                                                                           | 用 Supabase RLS 分页读取、Realtime 广播和在线状态。TypeScript 协作引擎由 Edge Function 和 Node 共用。只部署 Supabase 时可以用 Edge Function，无须单独维护 Node 服务。 |
-| [D-11](rx-admin-template/requirements/decisions.md#d-11supabase-接入走平台标准层)                                                                                                  | 连接层复用适配器和 AiaoRX 核心。Admin 不再维护第二套会话、身份分库和授权快照。                                                                                        |
-| [D-14](rx-admin-template/requirements/decisions.md#d-14单一数据通道)、[D-36](rx-admin-template/requirements/decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) | 写入方式从全产品统一改为按实体决定。同一个实体只有一条写入路径。商品合并后发布的公开投影是独立的只读下游。                                                            |
-| [D-37](rx-admin-template/requirements/decisions.md#d-37本地优先订单服务端优先本机可离线)                                                                                           | 订单改为服务端命令写入，本机可离线发起。仅购物车保留直写。该决策取代 D-36 最初的订单直写方案。                                                                        |
+| 决策                                                                                                                       | 已交付的边界                                                                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [D-09](../decisions.md#d-09协作后端收敛方向)                                                                               | 用 Supabase RLS 分页读取、Realtime 广播和在线状态。TypeScript 协作引擎由 Edge Function 和 Node 共用。只部署 Supabase 时可以用 Edge Function，无须单独维护 Node 服务。 |
+| [D-11](../decisions.md#d-11supabase-接入走平台标准层)                                                                      | 连接层复用适配器和 AiaoRX 核心。Admin 不再维护第二套会话、身份分库和授权快照。                                                                                        |
+| [D-14](../decisions.md#d-14单一数据通道)、[D-36](../decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) | 写入方式从全产品统一改为按实体决定。同一个实体只有一条写入路径。商品合并后发布的公开投影是独立的只读下游。                                                            |
+| [D-37](../decisions.md#d-37本地优先订单服务端优先本机可离线)                                                               | 订单改为服务端命令写入，本机可离线发起。仅购物车保留直写。该决策取代 D-36 最初的订单直写方案。                                                                        |
 
-[第一轮评估](rx-admin-template/requirements/plans/supabase-standardization-tasks.md) 和 [ADMIN-EPIC-005](rx-admin-template/requirements/epics/ADMIN-EPIC-005.md) 已交付以下能力。
+[第一轮评估](supabase-standardization-tasks.md) 和 [ADMIN-EPIC-005](../epics/ADMIN-EPIC-005.md) 已交付以下能力。
 
-- [US-237](requirements/stories/adapter/US-237-supabase-session-layer.md) 提供 OTP 登录、会话恢复、离线身份和跨标签页退出。[Admin 会话](rx-admin-template/packages/collaboration/src/client/session.ts) 负责公开配置、登录提示和产品事件。
-- [US-035](requirements/stories/core/US-035-identity-bound-local-database.md)、[US-039](requirements/stories/core/US-039-instance-access-scope.md) 和 [US-238](requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md) 支持按身份绑定库、整库作用域和只接身份与授权。[工作台副本](rx-admin-template/packages/collaboration/src/client/team-database.ts) 复用会话客户端，授权经 `rx_caller_grants()` 进入 `rx.grants`。服务端仍须裁决每次写入。
-- [epic-014](requirements/epics/epic-014-commit-graph-remote-exchange.md) 已提供本地提交导入导出、多父提交、丢弃与恢复。远端交换、审核、合并、成员邀请和协作实时协议仍由 Admin 实现。
+- [US-237](../../../requirements/stories/adapter/US-237-supabase-session-layer.md) 提供 OTP 登录、会话恢复、离线身份和跨标签页退出。[Admin 会话](../../packages/collaboration/src/client/session.ts) 负责公开配置、登录提示和产品事件。
+- [US-035](../../../requirements/stories/core/US-035-identity-bound-local-database.md)、[US-039](../../../requirements/stories/core/US-039-instance-access-scope.md) 和 [US-238](../../../requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md) 支持按身份绑定库、整库作用域和只接身份与授权。[工作台副本](../../packages/collaboration/src/client/team-database.ts) 复用会话客户端，授权经 `rx_caller_grants()` 进入 `rx.grants`。服务端仍须裁决每次写入。
+- [epic-014](../../../requirements/epics/epic-014-commit-graph-remote-exchange.md) 已提供本地提交导入导出、多父提交、丢弃与恢复。远端交换、审核、合并、成员邀请和协作实时协议仍由 Admin 实现。
 
-[ADMIN-EPIC-011](rx-admin-template/requirements/epics/ADMIN-EPIC-011.md) 已在产品中验证四种模式。第二轮建议提取其中可复用的协议，保留应用的业务裁决。
+[ADMIN-EPIC-011](../epics/ADMIN-EPIC-011.md) 已在产品中验证四种模式。第二轮建议提取其中可复用的协议，保留应用的业务裁决。
 
 ## 2. 应用接入方式
 
-下表对应 [协作契约 C14](rx-admin-template/requirements/collaboration-contract.md#c14写入模式直写实体与公开投影)。英文模式名、`writeMode` 和适配器的 `workspace` 选项均为 API 草案。
+下表对应 [协作契约 C14](../collaboration-contract.md#c14写入模式直写实体与公开投影)。英文模式名、`writeMode` 和适配器的 `workspace` 选项均为 API 草案。
 
 | 模式           | 验证实体                          | 读写与限制                                                                                           |
 | -------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -68,15 +68,15 @@ rx.adapter(
 
 ## 3. 建议的职责划分
 
-| 位置                                              | 职责                                                                                                                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `packages/rx`                                     | 写入模式、元数据、权限与身份契约、配置校验和通用错误语义。核心不依赖 Supabase。                                                                                          |
-| `packages/rx-adapter-supabase`                    | 统一 Supabase 配置、认证客户端复用、远端能力检查、PostgREST、RPC 和 Realtime 传输。                                                                                      |
-| `packages/rx-plugin-sync`                         | 日志同步、分区游标、冲突处理、回执与按实体调度。评估通用离线命令队列放在此处还是独立模块。                                                                               |
-| `packages/rx-plugin-working-tree`                 | 本地分支、提交图、导入导出、恢复。评估提取可在客户端和服务端复用的三方字段合并算法。                                                                                     |
-| `rx-plugin-collaboration`（候选）                 | 提交交换、数据 PR、审核与冲突裁决协议、成员邀请和协作实时接口。按需加载，普通 CRUD 使用方无需安装。                                                                      |
-| `rx-supabase-server`（候选）                      | 参考 SQL、RLS、命令入口、事务、幂等、审计与部署核对。与 [epic-018](requirements/epics/epic-018-server-public-packages.md) 的 JWT、SQL 模板和开发配套分工，避免重复抽包。 |
-| `rx-admin-template/packages/collaboration` 与应用 | 保留三端 UI、登录提示、工作台编排、角色与审核策略、商品发布规则、定价和订单状态机。按已验证的复用范围删除重复实现。                                                      |
+| 位置                                       | 职责                                                                                                                                                                              |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `../../../packages/rx`                     | 写入模式、元数据、权限与身份契约、配置校验和通用错误语义。核心不依赖 Supabase。                                                                                                   |
+| `../../../packages/rx-adapter-supabase`    | 统一 Supabase 配置、认证客户端复用、远端能力检查、PostgREST、RPC 和 Realtime 传输。                                                                                               |
+| `../../../packages/rx-plugin-sync`         | 日志同步、分区游标、冲突处理、回执与按实体调度。评估通用离线命令队列放在此处还是独立模块。                                                                                        |
+| `../../../packages/rx-plugin-working-tree` | 本地分支、提交图、导入导出、恢复。评估提取可在客户端和服务端复用的三方字段合并算法。                                                                                              |
+| `rx-plugin-collaboration`（候选）          | 提交交换、数据 PR、审核与冲突裁决协议、成员邀请和协作实时接口。按需加载，普通 CRUD 使用方无需安装。                                                                               |
+| `rx-supabase-server`（候选）               | 参考 SQL、RLS、命令入口、事务、幂等、审计与部署核对。与 [epic-018](../../../requirements/epics/epic-018-server-public-packages.md) 的 JWT、SQL 模板和开发配套分工，避免重复抽包。 |
+| `../../packages/collaboration` 与应用      | 保留三端 UI、登录提示、工作台编排、角色与审核策略、商品发布规则、定价和订单状态机。按已验证的复用范围删除重复实现。                                                               |
 
 ### 立项前需要确定的事项
 
@@ -88,27 +88,27 @@ rx.adapter(
 
 ### 阶段一 · 实体写入契约
 
-- [ ] 对照 [epic-015](requirements/epics/epic-015-identity-scoped-sync.md) 与 C14，为四种模式补齐平台故事，定义声明位置、默认行为、作用域、能力检查与不同步实体的处理方式。
+- [ ] 对照 [epic-015](../../../requirements/epics/epic-015-identity-scoped-sync.md) 与 C14，为四种模式补齐平台故事，定义声明位置、默认行为、作用域、能力检查与不同步实体的处理方式。
 - [ ] 先写矩阵测试，覆盖本地保存、撤销重做、同步推送、离线重放、REST、RPC、服务端命令和三端入口。
 - [ ] 验收旧配置行为不变，非法组合在写入前失败。同一个实体无法同时进入提交交换与日志写入。只读投影不会把内部商品、成本价或他人订单带给访客。
 
 ### 阶段二 · 通用离线命令队列
 
-- [ ] 从 [管理端订单](rx-admin-template/packages/collaboration/src/client/order-book.ts) 与 [用户端结算和取消](rx-admin-template/apps/storefront/src/app/storefront.ts) 提取共同协议，另立平台故事。支持管理端显式推送与用户端自动提交两种调度。
+- [ ] 从 [管理端订单](../../packages/collaboration/src/client/order-book.ts) 与 [用户端结算和取消](../../apps/storefront/src/app/storefront.ts) 提取共同协议，另立平台故事。支持管理端显式推送与用户端自动提交两种调度。
 - [ ] 持久化操作、发起人、作用域、顺序、幂等键与结果。结果未知时核对原回执，重试使用原键。拒绝后保留原因和重新编辑入口。应用负责价格、上下架、限额及订单状态校验。
 - [ ] 验收离线重启、先加购后结算、同键不同参数、服务端已提交但响应丢失、换号、撤权和多标签页并发。一次操作只能生效一次，不能由新账号重放旧操作。
 
 ### 阶段三 · 提交交换与协作协议
 
-[epic-017](requirements/epics/epic-017-pr-only-team-data.md) 的三条故事仍为 Backlog，价值待证。第二个应用出现相应需求，或负责人明确决定迁移 Admin 服务端与领域引擎，可按各自条件提请解锁 US-321、US-322。US-239 需单独核对邀请、在线成员或即时撤权的复用需求。Admin 迁移另立产品故事。
+[epic-017](../../../requirements/epics/epic-017-pr-only-team-data.md) 的三条故事仍为 Backlog，价值待证。第二个应用出现相应需求，或负责人明确决定迁移 Admin 服务端与领域引擎，可按各自条件提请解锁 US-321、US-322。US-239 需单独核对邀请、在线成员或即时撤权的复用需求。Admin 迁移另立产品故事。
 
-- [ ] 先评审 [US-321](requirements/stories/collaboration/US-321-supabase-commit-exchange.md)。分页交换保留提交 ID、父链、原作者和指纹，校验预期分支头。两台设备并发推进时拒绝过时上传，允许另存分支，不能覆盖对方的提交。行日志无法还原这些信息。
-- [ ] 再评审 [US-322](requirements/stories/collaboration/US-322-pr-only-write-mode.md)。实现数据 PR、schema 检查、三方字段合并、冲突选择、候选绑定的审核和压缩合并。候选变化或批准人失权时按现行契约重验。主干、提交、审计和回执必须一起提交或回滚。
-- [ ] 分开评审 [US-239](requirements/stories/adapter/US-239-supabase-team-membership-realtime.md)。成员授权、邀请绑定已验证邮箱、撤权、私有通知和在线状态按同一权限模型验收。未抽包时由 Admin 提供授权来源。
+- [ ] 先评审 [US-321](../../../requirements/stories/collaboration/US-321-supabase-commit-exchange.md)。分页交换保留提交 ID、父链、原作者和指纹，校验预期分支头。两台设备并发推进时拒绝过时上传，允许另存分支，不能覆盖对方的提交。行日志无法还原这些信息。
+- [ ] 再评审 [US-322](../../../requirements/stories/collaboration/US-322-pr-only-write-mode.md)。实现数据 PR、schema 检查、三方字段合并、冲突选择、候选绑定的审核和压缩合并。候选变化或批准人失权时按现行契约重验。主干、提交、审计和回执必须一起提交或回滚。
+- [ ] 分开评审 [US-239](../../../requirements/stories/adapter/US-239-supabase-team-membership-realtime.md)。成员授权、邀请绑定已验证邮箱、撤权、私有通知和在线状态按同一权限模型验收。未抽包时由 Admin 提供授权来源。
 
 ### 阶段四 · 安装与部署
 
-- [ ] 从[部署手册](rx-admin-template/deploy/README.md)提取可版本化的安装清单。先装平台日志同步 SQL 和生产权限，再装产品迁移、核对授权及分区函数、部署命令入口，最后发布前端。排除测试夹具和 demo SQL。
+- [ ] 从[部署手册](../../deploy/README.md)提取可版本化的安装清单。先装平台日志同步 SQL 和生产权限，再装产品迁移、核对授权及分区函数、部署命令入口，最后发布前端。排除测试夹具和 demo SQL。
 - [ ] 在本地一次性 Supabase 栈验收首次部署、重复安装、升级和回滚。核对 RLS、角色最小权限、函数版本和健康检查。前端只拿公开配置，不能持有服务端密钥。只填 URL 和公开 key 无法提供审核与订单裁决。
 
 ### 阶段五 · Admin 迁移与独立复用验证
@@ -121,7 +121,7 @@ rx.adapter(
 
 ## 5. 首个性能案例 · 一次加购产生 28 个 RPC
 
-> 历史基线。[ADMIN-US-288](rx-admin-template/requirements/stories/collaboration/ADMIN-US-288-storefront-scoped-auto-sync.md) 已交付本节建议 1。只改购物车时，该阶段普通用户为 16 次，单工作台成员为 18 次。
+> 历史基线。[ADMIN-US-288](../stories/collaboration/ADMIN-US-288-storefront-scoped-auto-sync.md) 已交付本节建议 1。只改购物车时，该阶段普通用户为 16 次，单工作台成员为 18 次。
 
 ### 复现与计数
 
@@ -136,9 +136,9 @@ rx.adapter(
 | `rx_mutations`                                 |        1 |            1 | 批量提交购物车变更                                             |
 | 合计                                           |       25 |           28 | 单页增量，无并发通知、重试或定时同步插入                       |
 
-[加购](rx-admin-template/apps/storefront/src/app/storefront.ts#L271)先写本机。[自动同步](rx-admin-template/apps/storefront/src/app/sync/auto-sync.ts#L130)已有 800 ms 去抖，普通用户快速连点三次实测合成一轮、一次写入。[触发器接线](rx-admin-template/apps/storefront/src/app/storefront.ts#L249)只区分是否恢复联网，导致本机改购物车也执行[完整同步](rx-admin-template/apps/storefront/src/app/storefront.ts#L584)。成员这一轮分为公开商品拉取 5 次、购物车推前拉取 7 次、推送 3 次、购物车和个人订单一起拉取 13 次。
+[加购](../../apps/storefront/src/app/storefront.ts#L271)先写本机。[自动同步](../../apps/storefront/src/app/sync/auto-sync.ts#L130)已有 800 ms 去抖，普通用户快速连点三次实测合成一轮、一次写入。[触发器接线](../../apps/storefront/src/app/storefront.ts#L249)只区分是否恢复联网，导致本机改购物车也执行[完整同步](../../apps/storefront/src/app/storefront.ts#L584)。成员这一轮分为公开商品拉取 5 次、购物车推前拉取 7 次、推送 3 次、购物车和个人订单一起拉取 13 次。
 
-[分区函数](rx-admin-template/supabase/migrations/202612130281_caller_buckets.sql#L20)给登录用户返回公开区、个人区和有读取权限的工作台区。[分区拉取](packages/rx-plugin-sync/src/bucketed-pull.ts#L166)逐个遍历。购物车与个人订单只存在于个人区，每多一个可读工作台，当前单页场景就多出三次空查。访客库的公开商品只有公开区。
+[分区函数](../../supabase/migrations/202612130281_caller_buckets.sql#L20)给登录用户返回公开区、个人区和有读取权限的工作台区。[分区拉取](../../../packages/rx-plugin-sync/src/bucketed-pull.ts#L166)逐个遍历。购物车与个人订单只存在于个人区，每多一个可读工作台，当前单页场景就多出三次空查。访客库的公开商品只有公开区。
 
 ### 对照实验与建议顺序
 
@@ -152,10 +152,10 @@ rx.adapter(
 
 1. **先在用户端按触发原因选择同步范围。** 只有本机购物车修改、没有待处理订单时，跳过访客库与 `MyOrder`，保留购物车的先拉后推和推后对账。打开、恢复联网、回到前台、定时、结算及取消仍走完整流程。实时通知无法确定实体时也走完整流程。合并排队请求时保留全部触发原因，完整同步优先，购物车成功不能覆盖商品或订单的失败状态、更新时间。
 2. **再让平台按实体限定分区。** 公开商品仅拉公开区，`CartItem`、`MyOrder` 仅拉本人区。实际拉取范围取实体声明与服务端授权的交集。保持 RLS、撤权清理和换号隔离，不能改全局分区函数让其他应用丢失工作台权限。
-3. **合并重复的元数据往返。** 评估把实体配置、授权分区与远端标识随批量拉取返回，写入 RPC 在事务内校验预期远端并返回绑定的回执。保留[远端重建保护](packages/rx-plugin-sync/src/remote-backend.ts#L1)，避免仅靠缓存跳过身份核对。账号、权限或后端变更时旧结果不得继续使用。
-4. **最后评估按需推后拉取。** 只在回执足以确认服务端结果且不会跳过并发变更时省去立即回拉。拒绝、结果不确定、并发更新、结算清空购物车和实时通知仍需对账。保留[推前拉取](rx-admin-template/apps/storefront/src/app/storefront.ts#L717)，确保两台设备离线改同一行时按编辑时间裁决，拉取失败时不得推送。
+3. **合并重复的元数据往返。** 评估把实体配置、授权分区与远端标识随批量拉取返回，写入 RPC 在事务内校验预期远端并返回绑定的回执。保留[远端重建保护](../../../packages/rx-plugin-sync/src/remote-backend.ts#L1)，避免仅靠缓存跳过身份核对。账号、权限或后端变更时旧结果不得继续使用。
+4. **最后评估按需推后拉取。** 只在回执足以确认服务端结果且不会跳过并发变更时省去立即回拉。拒绝、结果不确定、并发更新、结算清空购物车和实时通知仍需对账。保留[推前拉取](../../apps/storefront/src/app/storefront.ts#L717)，确保两台设备离线改同一行时按编辑时间裁决，拉取失败时不得推送。
 
-验收先固定普通用户与工作台成员两组请求预算，核对 800 ms 内连点、首购取密钥、跨设备离线冲突、撤权、换号、拒绝回退、加购后立即结算、推送途中收到订单通知及远端重建。分别记录本机显示耗时、同步完成耗时、POST 和预检数。对照 [购物车用例](rx-admin-template/packages/collaboration/e2e/storefront/cart.spec.ts) 与 [结算用例](rx-admin-template/packages/collaboration/e2e/storefront/checkout.spec.ts) 核对最终状态。
+验收先固定普通用户与工作台成员两组请求预算，核对 800 ms 内连点、首购取密钥、跨设备离线冲突、撤权、换号、拒绝回退、加购后立即结算、推送途中收到订单通知及远端重建。分别记录本机显示耗时、同步完成耗时、POST 和预检数。对照 [购物车用例](../../packages/collaboration/e2e/storefront/cart.spec.ts) 与 [结算用例](../../packages/collaboration/e2e/storefront/checkout.spec.ts) 核对最终状态。
 
 ## 6. Storefront 同步请求优化计划
 
@@ -176,7 +176,7 @@ rx.adapter(
 补测每次 RPC 人为增加 60 ms 延迟，工作台成员首次打开、加购、结算分别为 30、12、12 次，三轮耗时分别为 1,868、1,043、1,082 ms。同账号再次打开时，普通用户、工作台成员和增加延迟的成员都发出 18 次请求，无快照读取、密钥请求或重复下单。0、1、3 个可读工作台的数据库集成用例均验证加购请求为 12 次。
 
 - P0 已在用户端按序号确认实时提示。去掉空推送后，订阅重算一度赶上了首次快照，导致额外 9 次请求。同步插件现在等整库拉取结算再统计，实际变更通知照常累计。
-- P1 已随平台 SQL 和产品迁移登记 `bucketScope`。升级按 [Admin 部署步骤](rx-admin-template/deploy/README.md)依次安装平台 SQL、产品迁移并核对安装集，随后发布客户端。只更新客户端时，旧服务端仍返回原有范围。无需删除本机库。新范围快照完成后才退役旧进度，撤权按完整授权集合处理。
+- P1 已随平台 SQL 和产品迁移登记 `bucketScope`。升级按 [Admin 部署步骤](../../deploy/README.md)依次安装平台 SQL、产品迁移并核对安装集，随后发布客户端。只更新客户端时，旧服务端仍返回原有范围。无需删除本机库。新范围快照完成后才退役旧进度，撤权按完整授权集合处理。
 - P2 已合并单次入口的授权查询，省去逐仓开头的重复身份核对。落库和撤权清理前仍核对远端。P3 已省去确定无待推改动时的推前拉取和空推送。真实写入后仍需拉回行映射与并发变更。修改回执格式和跳过对账留待协议评审。
 - 同一令牌的并发身份确认共享一次请求。离线外壳只补齐当前版本的缓存缺项。相关单测覆盖换号、刷新、缓存失败和旧版本保留。
 
@@ -193,7 +193,7 @@ rx.adapter(
 | 结算后补跑 |       25 |   619 ms |        0 |       0 |            0 |
 | **合计**   |  **154** | 4,103 ms |    **3** | **104** |       **72** |
 
-跨度从每轮首个 RPC 发出算到最后一个响应结束，包含请求间的本机处理，不含轮间停顿。两次补跑合计 1,230 ms。[结算入口](rx-admin-template/apps/storefront/src/app/sections/cart-section.ts#L115)在同步期间停用，实际可交互时间需在浏览器中另测。
+跨度从每轮首个 RPC 发出算到最后一个响应结束，包含请求间的本机处理，不含轮间停顿。两次补跑合计 1,230 ms。[结算入口](../../apps/storefront/src/app/sections/cart-section.ts#L115)在同步期间停用，实际可交互时间需在浏览器中另测。
 
 - **业务提交**仅有一次 `rx_mutations` 和一次 `storefront_place_order`。加购的 18 次由推前拉取 7 次、推送 3 次和推后对账 8 次组成。
 - **元数据**占 89 次，其中 `rx_backend_id` 54 次、`rx_caller_buckets` 20 次、`rx_entity_sync_info(s)` 15 次。46 次增量拉取中 43 次为空，6 次快照拉取全部为空。空响应本身不足以证明可以跳过请求。
@@ -201,16 +201,16 @@ rx.adapter(
 
 ### 6.2 P0 · 消化本轮已覆盖的实时提示
 
-[用户端](rx-admin-template/apps/storefront/src/app/storefront.ts#L661)把待拉数增长转成 `realtime` 触发。[AutoSync](rx-admin-template/apps/storefront/src/app/sync/auto-sync.ts#L174)把进行中收到的触发合成一次补跑，当前没有记录哪些提示已被[本轮最后一次用户库拉取](rx-admin-template/apps/storefront/src/app/storefront.ts#L755)覆盖。
+[用户端](../../apps/storefront/src/app/storefront.ts#L661)把待拉数增长转成 `realtime` 触发。[AutoSync](../../apps/storefront/src/app/sync/auto-sync.ts#L174)把进行中收到的触发合成一次补跑，当前没有记录哪些提示已被[本轮最后一次用户库拉取](../../apps/storefront/src/app/storefront.ts#L755)覆盖。
 
-| 时机     | 抓包证据与待验证的触发原因                                                                                                                                                                                                    |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 首次订阅 | 2.034 秒时四个频道已回执。订阅完成会重算待拉数，[未完成快照的分区各计 1](packages/rx-plugin-sync/src/pending-counts.ts#L175)。当时两个实体共六个分区尚未初始化，推测待拉数上升排入补跑。3.306 秒开始的补跑中，10 次增量全空。 |
-| 结算     | 10.547 秒收到 `MyOrder` 新增和 `CartItem` 删除通知。本轮随后已拉回购物车变更 10 和订单变更 9。11.079 秒开始的补跑中，10 次增量全空。                                                                                          |
+| 时机     | 抓包证据与待验证的触发原因                                                                                                                                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 首次订阅 | 2.034 秒时四个频道已回执。订阅完成会重算待拉数，[未完成快照的分区各计 1](../../../packages/rx-plugin-sync/src/pending-counts.ts#L175)。当时两个实体共六个分区尚未初始化，推测待拉数上升排入补跑。3.306 秒开始的补跑中，10 次增量全空。 |
+| 结算     | 10.547 秒收到 `MyOrder` 新增和 `CartItem` 删除通知。本轮随后已拉回购物车变更 10 和订单变更 9。11.079 秒开始的补跑中，10 次增量全空。                                                                                                   |
 
 HAR 没有调度器内部日志。按事件顺序离线模拟已复现五轮调度，仍需用真实浏览器确认每轮的触发集合。P0 只改用户端，保留公开商品刷新、购物车先拉后推和推后对账。
 
-- [x] 在产品需求中补充[契约 C14](rx-admin-template/requirements/collaboration-contract.md#用户端)与 ADMIN-US-288 AC#5 的覆盖条件。先在 [auto-sync.spec.ts](rx-admin-template/apps/storefront/src/app/sync/auto-sync.spec.ts) 和 [storefront.spec.ts](rx-admin-template/apps/storefront/src/app/storefront.spec.ts) 写失败用例，区分最终拉取之前、期间、之后收到的通知。
+- [x] 在产品需求中补充[契约 C14](../collaboration-contract.md#用户端)与 ADMIN-US-288 AC#5 的覆盖条件。先在 [auto-sync.spec.ts](../../apps/storefront/src/app/sync/auto-sync.spec.ts) 和 [storefront.spec.ts](../../apps/storefront/src/app/storefront.spec.ts) 写失败用例，区分最终拉取之前、期间、之后收到的通知。
 - [x] 在测试环境记录轮次、触发集合、同步范围、通知序号、最终拉取边界与结果。复现两次补跑，排查同时到达的 `visible`、`online`、`local`、`action` 或定时触发。
 - [x] 按当前用户库维护递增通知序号。开始最终的完整用户库拉取前记录序号 N。本轮成功、无遗漏分页且用户库未切换时，仅消化序号不大于 N 的 `realtime`。仅当队列没有其他触发时才取消补跑，并正常结束等待这一轮的调用。
 - [x] 拉取期间及之后的新通知仍合并补跑。失败、部分拉取、仅购物车对账均不得确认全库提示。保留其他触发及原有重连、离线恢复和内容时间语义。换号或销毁后旧轮结果不能确认新用户的提示。
@@ -220,14 +220,14 @@ HAR 没有调度器内部日志。按事件顺序离线模拟已复现五轮调�
 
 以下平台故事仍为 Backlog。按各自解锁条件补齐多工作台和弱网实测，或由负责人明确把 Supabase 请求数纳入平台指标。产品接入和对应公共包改动在同一 PR 评审、验证、合入。
 
-- [x] **P1 · [US-043 按实体限定分区](requirements/stories/core/US-043-entity-scoped-bucket-pull.md)**。公开商品只拉 `public`，`CartItem` 和 `MyOrder` 只拉本人区。快照、增量与待拉统计都取实体声明和授权的交集。保留完整授权集合判断撤权，登记变化按同步规则变更迁移旧进度。验证加购在普通用户、单工作台和多工作台成员下均只拉本人区两次，只限定范围的单页预算为 14 次 RPC，合并身份查询后实测 12 次。管理端工作台权限保持不变。
-- [x] **P2 · [US-244 合并元数据往返](requirements/stories/adapter/US-244-supabase-sync-metadata-round-trips.md)**。先在单次同步入口内共享可读分区、批量读取实体配置。逐条证明远端重建、换号和撤权清理仍受保护后再删除重复身份核对。若收益仍不足，核对现有 `rx_server_protocol` 的协商能力，再评审同一事务返回数据和远端标识的协议变更。禁止跨轮缓存身份替代核对。
-- [x] **P3 · 按需同步购物车**。先验证完整一轮中能否在确认本机无待推修改时省去空推送及其前置拉取。覆盖多标签页并发写入、待推清单读取失败和加购后立即结算。有修改时保留推前冲突裁决。再按 [US-044](requirements/stories/core/US-044-skip-reconcile-pull-after-push.md) 评估推后对账，先解决行映射、撤权清理和并发变更，不能仅凭没有收到通知就跳过对账。
+- [x] **P1 · [US-043 按实体限定分区](../../../requirements/stories/core/US-043-entity-scoped-bucket-pull.md)**。公开商品只拉 `public`，`CartItem` 和 `MyOrder` 只拉本人区。快照、增量与待拉统计都取实体声明和授权的交集。保留完整授权集合判断撤权，登记变化按同步规则变更迁移旧进度。验证加购在普通用户、单工作台和多工作台成员下均只拉本人区两次，只限定范围的单页预算为 14 次 RPC，合并身份查询后实测 12 次。管理端工作台权限保持不变。
+- [x] **P2 · [US-244 合并元数据往返](../../../requirements/stories/adapter/US-244-supabase-sync-metadata-round-trips.md)**。先在单次同步入口内共享可读分区、批量读取实体配置。逐条证明远端重建、换号和撤权清理仍受保护后再删除重复身份核对。若收益仍不足，核对现有 `rx_server_protocol` 的协商能力，再评审同一事务返回数据和远端标识的协议变更。禁止跨轮缓存身份替代核对。
+- [x] **P3 · 按需同步购物车**。先验证完整一轮中能否在确认本机无待推修改时省去空推送及其前置拉取。覆盖多标签页并发写入、待推清单读取失败和加购后立即结算。有修改时保留推前冲突裁决。再按 [US-044](../../../requirements/stories/core/US-044-skip-reconcile-pull-after-push.md) 评估推后对账，先解决行映射、撤权清理和并发变更，不能仅凭没有收到通知就跳过对账。
 
 ### 6.4 独立优化与复测
 
-- [x] [离线外壳](rx-admin-template/apps/storefront/public/storefront-sw.js#L68)在网络优先加载后又执行 `cache.addAll()`。开发版 `main.js` 有两笔约 7.5 MB 的传输。按版本补齐缓存缺项，检验同版本重开、升级失败和离线重开。用生产构建另测传输量。
-- [x] [会话初始化与认证事件](packages/rx-adapter-supabase/src/session/supabase-session.ts#L319)相隔约 1 ms 各发起一次用户确认。仅复用同一会话、同一令牌正在进行的请求，验证令牌刷新、退出及换号不会接受迟到结果。以上两项单独计量，不计入 RPC 预算。
+- [x] [离线外壳](../../apps/storefront/public/storefront-sw.js#L68)在网络优先加载后又执行 `cache.addAll()`。开发版 `main.js` 有两笔约 7.5 MB 的传输。按版本补齐缓存缺项，检验同版本重开、升级失败和离线重开。用生产构建另测传输量。
+- [x] [会话初始化与认证事件](../../../packages/rx-adapter-supabase/src/session/supabase-session.ts#L319)相隔约 1 ms 各发起一次用户确认。仅复用同一会话、同一令牌正在进行的请求，验证令牌刷新、退出及换号不会接受迟到结果。以上两项单独计量，不计入 RPC 预算。
 - [x] 重跑普通用户、单工作台及多工作台成员的首次和再次打开。保持前台可见，分别测单次加购、800 ms 内连点、等同步结束再结算和立即结算。在本地与固定延迟网络下记录每轮 RPC、预检、空拉次数、同步耗时和结算入口停用时间。
-- [x] 在[请求预算集成用例](rx-admin-template/packages/collaboration/src/server/storefront-cart.integration.spec.ts)、[购物车全栈用例](rx-admin-template/packages/collaboration/e2e/storefront/cart.spec.ts)和[结算全栈用例](rx-admin-template/packages/collaboration/e2e/storefront/checkout.spec.ts)分别验证请求与最终状态。覆盖拒绝回退、离线冲突、重连、回执丢失和订单幂等。正常路径仅提交一次加购和一次下单，另一设备也能看到订单与清空后的购物车。
+- [x] 在[请求预算集成用例](../../packages/collaboration/src/server/storefront-cart.integration.spec.ts)、[购物车全栈用例](../../packages/collaboration/e2e/storefront/cart.spec.ts)和[结算全栈用例](../../packages/collaboration/e2e/storefront/checkout.spec.ts)分别验证请求与最终状态。覆盖拒绝回退、离线冲突、重连、回执丢失和订单幂等。正常路径仅提交一次加购和一次下单，另一设备也能看到订单与清空后的购物车。
 - [ ] 各阶段通过 Nx 运行用户端单测、协作包集成测试和 `storefront`、`storefront-en` 全栈用例。涉及公共包时补齐对应包的覆盖率和管理端三框架回归。按第 4 节执行合入门禁，复测数据写回对应故事。

@@ -1,0 +1,45 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - link "Skip to content" [ref=e4] [cursor=pointer]:
+      - /url: "#start-of-content"
+    - banner [ref=e9]:
+      - heading "Navigation Menu" [level=2] [ref=e10]
+      - generic [ref=e11]:
+        - link "Homepage" [ref=e14] [cursor=pointer]:
+          - /url: /
+        - generic [ref=e17]:
+          - navigation "Global" [ref=e18]:
+            - list [ref=e19]
+          - generic [ref=e42]:
+            - button "Search or jump to, type / to search" [ref=e44] [cursor=pointer]
+            - generic [ref=e50]
+  - main [ref=e65]:
+    - generic [ref=e66]:
+      - generic "Global navigation menu" [ref=e69]:
+        - navigation "Breadcrumbs" [ref=e72]:
+          - list [ref=e73]:
+            - listitem [ref=e74]
+            - listitem [ref=e77]
+        - heading "Repository navigation" [level=2] [ref=e81]
+        - navigation "Repository" [ref=e82]:
+          - list [ref=e83]:
+            - listitem [ref=e84]
+            - listitem [ref=e90]
+            - listitem [ref=e97]
+            - listitem [ref=e103]
+            - listitem [ref=e109]
+            - listitem [ref=e115]
+            - listitem [ref=e121]
+      - generic [ref=e131]:
+        - generic [ref=e134]:
+          - 'link "Back to pull request #305" [ref=e137] [cursor=pointer]':
+            - /url: /aiao-io/rxdb/pull/305
+          - generic [ref=e141]:
+            - generic [ref=e142]
+            - link "Sign in to view logs" [ref=e152] [cursor=pointer]:
+              - /url: /login?return_to=https%3A%2F%2Fgithub.com%2Faiao-io%2Frxdb%2Factions%2Fruns%2F49698488572%2Fjob%2F153090312141%3Fpr%3D305
+        - generic [ref=e153]:
+          - navigation "Workflow run" [ref=e172]:
+            - list [ref=e173]
+          - region "Check run summary" [ref=e156]:
+            - generic [ref=e158]

@@ -1,12 +1,12 @@
 # Supabase 增量同步与缓存策略 · P4～P8
 
-2026-12-16 · P4 实时用户库范围和 P5 批读已接入 Storefront，P6～P8 已完成可行性验证。承接 [PLAN.md 第 6 节](PLAN.md#6-storefront-同步请求优化计划) 的 P0～P3，平台契约以 [requirements](requirements/) 为准，产品行为以 [Admin 协作契约 C14](rx-admin-template/requirements/collaboration-contract.md#用户端) 为准。
+2026-12-16 · P4 实时用户库范围和 P5 批读已接入 Storefront，P6～P8 已完成可行性验证。承接 [标准化计划第 6 节](supabase-standardization-plan.md#6-storefront-同步请求优化计划) 的 P0～P3，平台契约以 [../../../requirements](../../../requirements/) 为准，产品行为以 [Admin 协作契约 C14](../collaboration-contract.md#用户端) 为准。
 
 **P5 合并读取，保留原有写入和 Realtime 协议。** 两套本地库分别以匿名和登录身份调用 `rx_sync_exchange`。购物车仍然先拉后推，再拉一次对账。通知的覆盖边界取同步插件发出 `SyncBeginEvent` 的时刻，入口校验期间收到的提示由本次读取覆盖，拉取开始后新到的提示仍然补跑。
 
 ## 1. 复核结果与请求预算
 
-[12 月 16 日全栈记录](PLAN.md#2026-12-16-实施记录)中的普通用户和单工作台编辑者都只运行了 `open`、`local`、`action` 三轮。首次订阅统计与拉取重叠时可能多查三次元数据。P0～P3 再次打开实测 18 次，未重复读取快照、获取购物车密钥或提交订单。
+[12 月 16 日全栈记录](supabase-standardization-plan.md#2026-12-16-实施记录)中的普通用户和单工作台编辑者都只运行了 `open`、`local`、`action` 三轮。首次订阅统计与拉取重叠时可能多查三次元数据。P0～P3 再次打开实测 18 次，未重复读取快照、获取购物车密钥或提交订单。
 
 | 单页正常流程                        | 登录后重载 | 加购 | 同步完成后结算 | 合计 RPC POST |
 | ----------------------------------- | ---------: | ---: | -------------: | ------------: |
@@ -17,16 +17,16 @@
 **P5 读取预算。** 以下算式保留每个同步入口的远端身份查询，读取结果与 `backendId` 来自同一快照，落库前本地比对。首次快照与水位能在同一次响应内完整返回。沿用现有连接、订阅重算和购物车密钥流程，首次登录的访客库已完成过商品同步。
 
 - 启动包含两个客户端各一次协议探测和 RLS 检查，共 4 次。订阅前查分区 1 次、取购物车密钥 1 次、两库各 2 次读、订阅后待拉统计 4 次，共 14 次。沿用已观察到的统计重算时序时另加 3 次。三组样本回访均为 13 次。
-- [单次加购](rx-admin-template/packages/collaboration/src/server/storefront-cart.integration.spec.ts)从推前读 4、写入 3、推后读 5，调整为 `2 + 3 + 2 = 7`。每次读包括入口核对和批量读取。原样保留写入前后两次核对和一次 `rx_mutations`。
-- [结算](rx-admin-template/apps/storefront/src/app/storefront.ts#L714)仍按访客库商品刷新、下单命令、用户库购物车与订单合并拉取的顺序执行，共 `2 + 1 + 2 = 5`。公开与私有读取分开。立即结算有待推修改时另计。
+- [单次加购](../../packages/collaboration/src/server/storefront-cart.integration.spec.ts)从推前读 4、写入 3、推后读 5，调整为 `2 + 3 + 2 = 7`。每次读包括入口核对和批量读取。原样保留写入前后两次核对和一次 `rx_mutations`。
+- [结算](../../apps/storefront/src/app/storefront.ts#L714)仍按访客库商品刷新、下单命令、用户库购物车与订单合并拉取的顺序执行，共 `2 + 1 + 2 = 5`。公开与私有读取分开。立即结算有待推修改时另计。
 
-2026-12-16 在一次性 Supabase 栈跑过中英文 Storefront 全栈用例，74 个通过。普通用户实测 `17 + 7 + 5`，单工作台编辑者实测 `14 + 7 + 5`。[延迟用例](rx-admin-template/packages/collaboration/e2e/storefront/checkout.spec.ts#L68)给编辑者每次 RPC 加 60 ms 后，实测 `17 + 7 + 5`，三轮调度分别用时 1,412、768、798 ms。加购前 800 ms 去抖单独计算。以上为单次样本，不能代替用户可交互耗时或分位数。
+2026-12-16 在一次性 Supabase 栈跑过中英文 Storefront 全栈用例，74 个通过。普通用户实测 `17 + 7 + 5`，单工作台编辑者实测 `14 + 7 + 5`。[延迟用例](../../packages/collaboration/e2e/storefront/checkout.spec.ts#L68)给编辑者每次 RPC 加 60 ms 后，实测 `17 + 7 + 5`，三轮调度分别用时 1,412、768、798 ms。加购前 800 ms 去抖单独计算。以上为单次样本，不能代替用户可交互耗时或分位数。
 
 ### P5 已验证的边界
 
 - P5 采用显式配置 `bucketExchange`，只用于单分区、无过滤的主干整仓拉取。每个请求最多 16 个仓库，每仓最多 1,000 行，响应页集合限制在 8 MiB。服务端检查登记、调用者、分区和读取权限。`changes` 空页表示无需更新，`revoked` 明确触发撤权清理，`error` 只报告对应仓库失败。远端标识不同时整个批次停止。
 - 同一轮先预取首页。未完成的快照与后续分页沿用已有续页逻辑。多页快照从首次水位补齐并发写入。首次快照在同一 SQL 快照内全部返回时，可以省去快照后的空拉。
-- 服务端未声明能力时，老协议继续工作。新版协议的错误直接报告，不能以切换路径掩盖。平台按 02、04、生产授权脚本升级，Admin 使用[安装清单](rx-admin-template/packages/collaboration/src/server/install.ts)连同产品覆盖一起升级。
+- 服务端未声明能力时，老协议继续工作。新版协议的错误直接报告，不能以切换路径掩盖。平台按 02、04、生产授权脚本升级，Admin 使用[安装清单](../../packages/collaboration/src/server/install.ts)连同产品覆盖一起升级。
 
 ## 2. 服务端和客户端分别保存什么
 
@@ -46,7 +46,7 @@
 
 ## 3. P5 · 第一阶段只合并读取
 
-[US-244 阶段 B](requirements/stories/adapter/US-244-supabase-sync-metadata-round-trips.md#阶段-b服务端合约的约束)只提议随数据返回远端标识，并保留入口核对。批量读取由单独的只读接口处理。接口 `rx_sync_exchange` 首版限定为 `SECURITY INVOKER` 只读函数，仅支持服务端登记的分区实体、`main` 分支和无过滤的 Storefront 读路径。保留通用同步路径处理其他能力。服务端不维护逐设备缓存。
+[US-244 阶段 B](../../../requirements/stories/adapter/US-244-supabase-sync-metadata-round-trips.md#阶段-b服务端合约的约束)只提议随数据返回远端标识，并保留入口核对。批量读取由单独的只读接口处理。接口 `rx_sync_exchange` 首版限定为 `SECURITY INVOKER` 只读函数，仅支持服务端登记的分区实体、`main` 分支和无过滤的 Storefront 读路径。保留通用同步路径处理其他能力。服务端不维护逐设备缓存。
 
 ### 3.1 可行性实验和权限边界
 
@@ -58,18 +58,18 @@
 | 同一账号已验证 → 取消邮箱验证 → 恢复验证，全程没有购物车写入                  | 本人区始终存在，水位不变，可见行数 `1 → 0 → 1`，从原水位拉增量均为空 | 每次先判定有效读取权限，恢复后补快照 |
 | 购物车连续写三次，分页上限为二                                                | 第一页末条 ID 小于范围水位，从末条 ID 续拉可拿到第三条               | 不得用水位替代分页进度               |
 
-[分区函数](rx-admin-template/supabase/migrations/202612130281_caller_buckets.sql#L20)对已登录账号返回本人区，[购物车 RLS](rx-admin-template/supabase/migrations/202612130285_storefront_cart.sql#L193)和[订单 RLS](rx-admin-template/supabase/migrations/202612130286_storefront_checkout.sql#L41)还依赖[邮箱验证与读取授权](rx-admin-template/supabase/migrations/202611290001_rx_caller_grants.sql#L16)。因此 `bucket` 仍在且 `head === cursor` 不能单独证明缓存有效。
+[分区函数](../../supabase/migrations/202612130281_caller_buckets.sql#L20)对已登录账号返回本人区，[购物车 RLS](../../supabase/migrations/202612130285_storefront_cart.sql#L193)和[订单 RLS](../../supabase/migrations/202612130286_storefront_checkout.sql#L41)还依赖[邮箱验证与读取授权](../../supabase/migrations/202611290001_rx_caller_grants.sql#L16)。因此 `bucket` 仍在且 `head === cursor` 不能单独证明缓存有效。
 
-- [x] 平台负责调用方身份、分区与可读列检查。由产品的服务端规则明确给出每个实体当前的可读范围，购物车和订单与 `rx_caller_scopes('read')` 对齐。公开投影遵循 [anon 读取策略](rx-admin-template/supabase/migrations/202612130282_public_catalog.sql#L77)。未证明可见性稳定的自定义 RLS 不启用此优化。
+- [x] 平台负责调用方身份、分区与可读列检查。由产品的服务端规则明确给出每个实体当前的可读范围，购物车和订单与 `rx_caller_scopes('read')` 对齐。公开投影遵循 [anon 读取策略](../../supabase/migrations/202612130282_public_catalog.sql#L77)。未证明可见性稳定的自定义 RLS 不启用此优化。
 - [ ] 确认撤权后立即停止展示相关副本，复用现有清理流程，保留必要的待推记录与清理失败状态。恢复授权时即使水位未变也重建快照。授权查询失败、响应缺项和空数据都不能直接触发删除。跨标签页、换号、权限收缩以及授权恢复分别验证。
 
 ### 3.2 批量读取协议
 
-- [x] 通过 [rx_server_protocol](docker/sql/04-rx-utils-functions.sql#L2092) 明示版本和支持的能力。[协议探测](packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1490)读取 `protocol: 1` 和 `bucketExchange: 1`。连接时按协商结果选择协议。超时、响应缺字段或身份不匹配时明确报错，不在失败后切换写入通道。
+- [x] 通过 [rx_server_protocol](../../../docker/sql/04-rx-utils-functions.sql#L2092) 明示版本和支持的能力。[协议探测](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1490)读取 `protocol: 1` 和 `bucketExchange: 1`。连接时按协商结果选择协议。超时、响应缺字段或身份不匹配时明确报错，不在失败后切换写入通道。
 - [x] 客户端带上入口刚核对的 `backendId`、仓库列表、服务端必须核对的分区、各自的游标和分页预算。服务端从会话取调用者，在同一读取快照内核对远端身份、完整分区集合、有效读取权限与实体登记。请求只能缩小范围。客户端应用前再次比对身份、适用范围和本地起始游标，过期响应不得覆盖另一标签页的新进度。
-- [x] 增量直接按[分区游标索引](docker/sql/01-rx-system-tables.sql#L73)读取 `limit + 1` 条，最多应用 `limit` 条，额外一条用于计算 `hasMore`。返回每个范围的已覆盖进度。无变化时直接返回空 `changes` 页，省去先查计数或水位的独立请求。首版复用[增量读取](docker/sql/02-rx-sync-functions.sql#L883)。数据库执行计划、内部重复授权查询和 CPU 成本另测。
-- [x] 初始化时同一读取快照返回[分区水位](docker/sql/02-rx-sync-functions.sql#L525)与[快照首页](docker/sql/02-rx-sync-functions.sql#L996)。单页完整时可以提交该起点。跨页保存首次起点与主键续页位置，完成后补齐从首次起点开始的增量。多次 HTTP 请求不共享数据库快照。覆盖翻页期间的插入、删除、更新及规则变化。
-- [x] 限制仓库数、每页条数与总响应大小。每项明确关联请求范围，缺项、重复项、越界行或 `hasMore` 却无进展均视为协议错误。保留[单仓失败不阻断其他仓库](packages/rx-plugin-sync/src/pull.ts#L264)的语义。可归类的单仓错误分项返回，成功仓库按原依赖顺序落库。传输错误、整包身份不符或无法校验的响应不得结清提示。
+- [x] 增量直接按[分区游标索引](../../../docker/sql/01-rx-system-tables.sql#L73)读取 `limit + 1` 条，最多应用 `limit` 条，额外一条用于计算 `hasMore`。返回每个范围的已覆盖进度。无变化时直接返回空 `changes` 页，省去先查计数或水位的独立请求。首版复用[增量读取](../../../docker/sql/02-rx-sync-functions.sql#L883)。数据库执行计划、内部重复授权查询和 CPU 成本另测。
+- [x] 初始化时同一读取快照返回[分区水位](../../../docker/sql/02-rx-sync-functions.sql#L525)与[快照首页](../../../docker/sql/02-rx-sync-functions.sql#L996)。单页完整时可以提交该起点。跨页保存首次起点与主键续页位置，完成后补齐从首次起点开始的增量。多次 HTTP 请求不共享数据库快照。覆盖翻页期间的插入、删除、更新及规则变化。
+- [x] 限制仓库数、每页条数与总响应大小。每项明确关联请求范围，缺项、重复项、越界行或 `hasMore` 却无进展均视为协议错误。保留[单仓失败不阻断其他仓库](../../../packages/rx-plugin-sync/src/pull.ts#L264)的语义。可归类的单仓错误分项返回，成功仓库按原依赖顺序落库。传输错误、整包身份不符或无法校验的响应不得结清提示。
 
 | 服务端结果         | 判定与本机处理                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------------- |
@@ -77,15 +77,15 @@
 | `changes` 非空页   | 依序应用缺失变更及删除。每页只提交已完整覆盖的进度，剩余分页继续拉取                                          |
 | `snapshot`         | 初次拉取、规则变化或历史不足。按快照起点完成分页，再补齐其后的增量。新范围完整覆盖后才退役旧规则              |
 | `revoked`          | 服务端确认失去授权。按现有撤权流程处理本地行、引用和待推记录。空数据或缺少一项响应不能解释为撤权              |
-| `backendId` 不一致 | 整次交换停止，保留本地数据、游标和待提交操作，走[远端重建保护](packages/rx-plugin-sync/src/remote-backend.ts) |
+| `backendId` 不一致 | 整次交换停止，保留本地数据、游标和待提交操作，走[远端重建保护](../../../packages/rx-plugin-sync/src/remote-backend.ts) |
 
 ### 3.3 启动与重连的后续优化
 
-[适配器完成频道订阅](packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1659)会触发待拉统计。先分别记录订阅完成、首次读取开始、本机提交和统计结束时间。若已订阅后才发起覆盖所有相关范围的读取，并确认所有分页成功，可以让此次读取结清同代订阅校验。读取先于订阅时保留一次补查，避免漏掉中间提交。重连、换号、统计失败和跨标签页写入时重验。不要等待频道就绪才展示本地内容。
+[适配器完成频道订阅](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts#L1659)会触发待拉统计。先分别记录订阅完成、首次读取开始、本机提交和统计结束时间。若已订阅后才发起覆盖所有相关范围的读取，并确认所有分页成功，可以让此次读取结清同代订阅校验。读取先于订阅时保留一次补查，避免漏掉中间提交。重连、换号、统计失败和跨标签页写入时重验。不要等待频道就绪才展示本地内容。
 
 ## 4. P4 · 复用现有 WebSocket 通知（已验证）
 
-[现有广播](docker/sql/02-rx-sync-functions.sql#L322)已经包含实体、分区、分支和来源客户端。[适配器](packages/rx-adapter-supabase/src/handle_supabase_change.ts)过滤本机和未配置实体后，[用户端](rx-admin-template/apps/storefront/src/app/storefront.ts#L663)按待拉总数增长触发同步，调度时丢失了变化范围。
+[现有广播](../../../docker/sql/02-rx-sync-functions.sql#L322)已经包含实体、分区、分支和来源客户端。[适配器](../../../packages/rx-adapter-supabase/src/handle_supabase_change.ts)过滤本机和未配置实体后，[用户端](../../apps/storefront/src/app/storefront.ts#L663)按待拉总数增长触发同步，调度时丢失了变化范围。
 
 - [x] 第一版保留现有广播。按认证上下文和实体合并待刷新集合，用户库通知只拉个人分区。用本地通知序号结清拉取前已覆盖的提示。拉取期间的新提示保留补跑。通知范围无法映射时执行完整同步。
 - [x] 待拉数继续作为唯一触发入口，避免同一事件重复调度。单独的实时通知进入 `user` 范围，待推修改或其他触发会升级为 `full`。
@@ -98,9 +98,9 @@
 
 ## 5. P6 · 写入回执带回对账增量（实验完成，未实现）
 
-对应 [US-044](requirements/stories/core/US-044-skip-reconcile-pull-after-push.md) 的行映射与撤权问题。沿用每个入口的身份核对，若写入回执也能代替落库前的远程复核，正常加购预计需要 4 次 RPC，推前读与写入各 2 次。降至 2 次还需另行证明请求内的预期身份校验能取代入口查询。
+对应 [US-044](../../../requirements/stories/core/US-044-skip-reconcile-pull-after-push.md) 的行映射与撤权问题。沿用每个入口的身份核对，若写入回执也能代替落库前的远程复核，正常加购预计需要 4 次 RPC，推前读与写入各 2 次。降至 2 次还需另行证明请求内的预期身份校验能取代入口查询。
 
-**验证结论。** 先测全库写入成本。 [日志追加锁](docker/sql/02-rx-sync-functions.sql#L294)持有到事务提交。推送后在同一事务内生成大批增量会延长其他写入的排队时间。建议先对已完成快照的小购物车返回限定行数的第一页，超出单页时按游标续读。若其他用户写入的 P95 或锁等待明显恶化，保留 P5 独立推后读取。
+**验证结论。** 先测全库写入成本。 [日志追加锁](../../../docker/sql/02-rx-sync-functions.sql#L294)持有到事务提交。推送后在同一事务内生成大批增量会延长其他写入的排队时间。建议先对已完成快照的小购物车返回限定行数的第一页，超出单页时按游标续读。若其他用户写入的 P95 或锁等待明显恶化，保留 P5 独立推后读取。
 
 - [ ] 保留推前拉取与本机按编辑时间处理冲突的逻辑。实验确认现有 `rx_mutations` 只有逐项回执、幂等映射和 `max_change_id`，没有对账正文。新增响应字段或独立只读 RPC 时，必须在调用者权限下返回逐项回执、本地与远端 ID 映射、分区、服务端最终值，以及从该游标之后开始的可见增量页。禁止把增量读取放在可绕开行级或列级权限的上下文里。
 - [ ] 复用正常增量应用路径。回执、行映射、拒绝回退与游标在本机一致落库。仅在已覆盖所需范围且没有剩余分页时结束对账。结果不确定时按原幂等键查证或重试，保留未确认操作。
@@ -124,7 +124,7 @@
 
 P6 通过后，若弱网下推前等待仍然明显，再评估条件写入。保留独立入口核对时预计 2 次 RPC。单次 RPC 仅作为需要改动身份契约的实验。首批只覆盖已完成快照、无待结算命令的本人购物车。保持同一实体只有一条写入路径。
 
-**并发风险待验证。** [购物车行触发器](rx-admin-template/supabase/migrations/202612130285_storefront_cart.sql#L134)在业务行写入后取账号锁，[推送](docker/sql/04-rx-utils-functions.sql#L1565)按客户端加锁并在业务写入后追加日志。[结算](rx-admin-template/supabase/migrations/202612130286_storefront_checkout.sql#L328)先写订单日志再删除购物车行。两台设备的客户端锁不同，购物车与结算还可能按相反顺序等待行锁和日志锁。提交版本条件写入前，要用双连接交错执行验证锁顺序和冲突重试，覆盖旧客户端、直接写表和订单命令。无法证明所有写入都参与同一并发约束时，保留推前读取。
+**并发风险待验证。** [购物车行触发器](../../supabase/migrations/202612130285_storefront_cart.sql#L134)在业务行写入后取账号锁，[推送](../../../docker/sql/04-rx-utils-functions.sql#L1565)按客户端加锁并在业务写入后追加日志。[结算](../../supabase/migrations/202612130286_storefront_checkout.sql#L328)先写订单日志再删除购物车行。两台设备的客户端锁不同，购物车与结算还可能按相反顺序等待行锁和日志锁。提交版本条件写入前，要用双连接交错执行验证锁顺序和冲突重试，覆盖旧客户端、直接写表和订单命令。无法证明所有写入都参与同一并发约束时，保留推前读取。
 
 - [ ] 客户端带上预期远端身份、同步规则版本、已应用的购物车游标和幂等键。服务端核对当前身份与权限，先识别已经生效的重试，再判断新提交的版本条件。复用现有 `(clientId, localId)` 映射，验证同键不同载荷、部分生效后重放和身份切换。P6 实验只证明当前锁顺序可用，不能证明加入条件版本后的写入与结算锁顺序安全。
 - [ ] 版本一致时，在同一事务内原子地比较版本、写入并返回 P6 的对账结果。为所有购物车写入路径验证相同的并发控制，包括结算清空。单独先查 `MAX(id)` 再写存在竞争窗口。
@@ -144,9 +144,9 @@ P6 通过后，若弱网下推前等待仍然明显，再评估条件写入。�
 
 ## 7. P8 · 公开商品按发布版本共享缓存（等待基线）
 
-[公开商品投影](rx-admin-template/supabase/migrations/202612130282_public_catalog.sql)已有独立发布边界。P5 已覆盖公开目录的版本和增量读取。当前没有访客流量、目录大小和数据库耗时的基准，暂不证明共享快照有收益。先记录首次全量下载量、空拉比例、数据库耗时和目录更新频率，达到容量阈值后再试共享首屏快照。个人数据、工作台数据、授权和会话信息始终留在各自的认证上下文。
+[公开商品投影](../../supabase/migrations/202612130282_public_catalog.sql)已有独立发布边界。P5 已覆盖公开目录的版本和增量读取。当前没有访客流量、目录大小和数据库耗时的基准，暂不证明共享快照有收益。先记录首次全量下载量、空拉比例、数据库耗时和目录更新频率，达到容量阈值后再试共享首屏快照。个人数据、工作台数据、授权和会话信息始终留在各自的认证上下文。
 
-- [ ] 发布事务记录目录版本。事务提交后异步生成只含公开字段的不可变快照，并校验版本、内容摘要与删除结果。现有[日志追加锁](docker/sql/02-rx-sync-functions.sql#L294)持有至事务结束，快照生成和网络上传放在锁外。
+- [ ] 发布事务记录目录版本。事务提交后异步生成只含公开字段的不可变快照，并校验版本、内容摘要与删除结果。现有[日志追加锁](../../../docker/sql/02-rx-sync-functions.sql#L294)持有至事务结束，快照生成和网络上传放在锁外。
 - [ ] 按项目、远端身份、投影规则和发布版本隔离缓存。快照可读后再原子更新版本清单，防止较晚完成的旧任务覆盖较新版本。版本清单可重新验证。先确认商品下架后旧文件的可访问期限与清除机制，再设缓存时长。文件带与内容一致的快照起点，客户端导入后从该点增量追赶，不能把文件生成的时间当作日志游标。
 - [ ] 访客先读本地库。新版本校验通过后按快照和增量协议更新本机。生成失败、文件损坏或下载中断时保留上一份完整内容，明确显示未刷新，不能把过期内容标为最新。结算时仍由服务端裁决定价和可售状态。
 
@@ -169,8 +169,8 @@ P6 通过后，若弱网下推前等待仍然明显，再评估条件写入。�
 ## 8. 实施与验证
 
 1. P0～P3 收尾后，在相同构建与数据集上重测基线。P4 已通过双浏览器实时通知用例，P5 已通过批读预算和权限回归。P6 先做响应协议实验，P7 保留推前读取，P8 等公开目录容量数据。涉及 C14 自动同步范围、先拉后推等行为的变化，同步评审产品契约和平台故事。
-2. 每阶段先写失败用例。按 [请求预算集成测试](rx-admin-template/packages/collaboration/src/server/storefront-cart.integration.spec.ts)、[公开目录](rx-admin-template/packages/collaboration/e2e/storefront/catalog.spec.ts)、[购物车](rx-admin-template/packages/collaboration/e2e/storefront/cart.spec.ts)和[结算](rx-admin-template/packages/collaboration/e2e/storefront/checkout.spec.ts)核对请求与最终数据。运行 `storefront`、`storefront-en` 及受影响的管理端三框架回归。
+2. 每阶段先写失败用例。按 [请求预算集成测试](../../packages/collaboration/src/server/storefront-cart.integration.spec.ts)、[公开目录](../../packages/collaboration/e2e/storefront/catalog.spec.ts)、[购物车](../../packages/collaboration/e2e/storefront/cart.spec.ts)和[结算](../../packages/collaboration/e2e/storefront/checkout.spec.ts)核对请求与最终数据。运行 `storefront`、`storefront-en` 及受影响的管理端三框架回归。
 3. 分普通用户、单工作台、多工作台记录冷启动、回访、800 ms 内连点、同步后结算、立即结算、闲置与重连。分别在本地和固定延迟网络记录 RPC、预检、空拉、传输量、数据库耗时、锁等待、结算入口停用时间和跨设备可见时间。比较同环境下的中位数与 P95，并披露样本数。保留脱敏统计。
 4. 全栈用例当前等待 `rx_entity_sync_infos` 和 `rx_pending_change_counts` 出现。新增协议用例以调度器完成、订阅校验结束与最终数据为准，分别断言两版请求预算，避免用旧 RPC 名称等待新协议。
-5. 协议变更覆盖新旧客户端与服务端组合，在临时 Supabase 栈验证全新安装、重复安装、升级和回滚。核对 [生产授权脚本](docker/sql/production/rx-change-grants.sql)、Admin 覆盖函数与[安装集基线](rx-admin-template/supabase/install-baseline.json)。写入和授权变更单独做安全评审。
-6. 公共包与产品接入在同一 PR 评审、验证和合入。通过 Nx 执行受影响测试、类型检查、Lint、构建与覆盖率门禁，按 [PLAN.md 第 4 节](PLAN.md#4-分阶段实施与验收)运行 `pnpm test-all`。将实测结果和剩余风险写入对应故事。
+5. 协议变更覆盖新旧客户端与服务端组合，在临时 Supabase 栈验证全新安装、重复安装、升级和回滚。核对 [生产授权脚本](../../../docker/sql/production/rx-change-grants.sql)、Admin 覆盖函数与[安装集基线](../../supabase/install-baseline.json)。写入和授权变更单独做安全评审。
+6. 公共包与产品接入在同一 PR 评审、验证和合入。通过 Nx 执行受影响测试、类型检查、Lint、构建与覆盖率门禁，按 [标准化计划第 4 节](supabase-standardization-plan.md#4-分阶段实施与验收)运行 `pnpm test-all`。将实测结果和剩余风险写入对应故事。
