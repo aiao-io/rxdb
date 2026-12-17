@@ -36,7 +36,7 @@ candidate_acs: [6]
 | 推送       | 2    | 入口一次；`persistPushReceipts` 落回执之前一次                                            |
 | 再拉购物车 | 3    | 入口一次；`pullBucketedRepository` 开头一次；取回刚推上去的那条变更、落库之前一次         |
 
-`pullBucketedRepository` 开头的那次比对紧跟在入口那次之后（[bucketed-pull.ts#L163](../../../packages/rx-plugin-sync/src/bucketed-pull.ts#L163)），两次之间只有本地读和一次 `getEntitySyncInfo()`：
+`pullBucketedRepository` 开头的那次比对紧跟在入口那次之后（[bucketed-pull.ts](../../../packages/rx-plugin-sync/src/bucketed-pull.ts)），两次之间只有本地读和一次 `getEntitySyncInfo()`：
 
 ```ts
 await sm.verifyRemoteBackend();
