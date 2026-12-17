@@ -1,7 +1,7 @@
 ---
 id: US-604
 title: 站点全文按包分片
-status: In Review
+status: Done
 priority: Medium
 epic: epic-007-public-api-gates
 created: 2026-12-17
@@ -64,16 +64,21 @@ INVEST 检查清单:
 | 2   | 同上，站点带 `baseUrl`                                          | 读索引与全文                                                                     | 索引文末逐个列出分片地址，前缀是站点 `url` + `baseUrl`；全文开头说明 API 页的去向；没有 API 页时不出这一节                            | ✅   |
 | 3   | fixtures                                                        | 把索引、全文、分片的上限分别压到 10 字节                                         | 各自构建失败，报出文件名与字节数，不截断                                                                                              | ✅   |
 | 4   | fixtures 写进临时仓库                                           | `generateLlms`                                                                   | 写出 `llms.txt`、`llms-full.txt` 与 `llms-api/<包目录>.txt`                                                                           | ✅   |
-| 5   | 真实语料，即 CI 现生成的 API 树                                 | `pnpm nx run website:build`（PR 的 website-build）                               | 构建通过，Pages 产物检查通过；日志里全文与最大分片都在上限内。待 PR #307 的 website-build 跑完                                        | ⬜   |
-| 6   | 站点已部署（PR 预览或正式站）                                   | 请求 `/llms.txt`、`/llms-full.txt` 与索引里列出的一个分片，如 `/llms-api/rx.txt` | 都是 HTTP 200、零重定向、`Content-Type: text/plain; charset=utf-8`；分片正文是 Markdown 而不是 HTML fallback，带版本标识。待预览部署  | ⬜   |
+| 5   | 真实语料，即 CI 现生成的 API 树                                 | `pnpm nx run website:build`（PR 的 website-build）                               | 构建通过，Pages 产物检查通过；日志里全文与最大分片都在上限内                                                                          | ✅   |
+| 6   | 站点已部署（PR 预览或正式站）                                   | 请求 `/llms.txt`、`/llms-full.txt` 与索引里列出的一个分片，如 `/llms-api/rx.txt` | 都是 HTTP 200、零重定向、`Content-Type: text/plain; charset=utf-8`；分片正文是 Markdown 而不是 HTML fallback，带版本标识              | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
 验收证据：
 
 - AC#1～#4：[`generate-llms.test.mjs`](../../../website/scripts/generate-llms.test.mjs)，`pnpm nx run website:test`
-- AC#5：PR #307 的 `website-build / build` 日志，「✅ LLM 文档生成」一行列出全文字节数、分片数与最大分片
-- AC#6：`curl -sS -o /dev/null -w '%{http_code} %{content_type} %{num_redirects}\n' <站点>/llms-api/rx.txt`
+- AC#5：PR #307 的 [run 49941338644 第 3 轮 `website-build / build`](https://github.com/aiao-io/rxdb/actions/runs/49941338644/job/154025539294)。
+  中文站「✅ LLM 文档生成：llms.txt 27668 B，llms-full.txt 1303631 B，64 个 API 分片（最大 1936613 B），4929 个 Markdown 文件」；
+  英文站 28022 B、1303985 B、64 个分片（最大 1936616 B）；「Pages 产物检查通过：12178 个文件，最大文件 11159331 字节」。
+- AC#6：请求同一轮发布的 PR 预览 `https://pr-307.rx-bzp.pages.dev`（部署 `6a6a6b52`），
+  命令 `curl -sS -o /dev/null -w '%{http_code} %{content_type} %{num_redirects}\n' <站点>/llms-api/rx.txt`。
+  `/llms.txt`、`/llms-full.txt`、`/llms-api/rx.txt` 与 `/en/` 下的同名地址都是 200、`text/plain; charset=utf-8`、零重定向，字节数与构建日志一致。
+  索引列出的 64 个分片换到预览站逐个请求，全部 200、纯文本，正文以 `# AiaoRX API 全文：` 开头；`rx` 分片带 `发布版本：v0.0.28` 与事实摘要。
 
 ## 技术笔记
 

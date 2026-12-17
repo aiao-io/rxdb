@@ -7,14 +7,14 @@
 
 | 状态           | 数量   |
 | :------------- | :----- |
-| ✅ Done        | 137    |
+| ✅ Done        | 138    |
 | 🚧 In Progress | 13     |
-| 👀 In Review   | 5      |
+| 👀 In Review   | 4      |
 | 📝 Backlog     | 36     |
 | 🚫 Blocked     | 0      |
-| **未完成合计** | **54** |
+| **未完成合计** | **53** |
 
-仓库还剩 **54 条**未关闭故事（13 In Progress + 5 In Review + 36 Backlog + 0 Blocked）。
+仓库还剩 **53 条**未关闭故事（13 In Progress + 4 In Review + 36 Backlog + 0 Blocked）。
 数字由 story YAML 推导；Backlog 包括已授权任务与价值待证候选，不能把全部未关闭故事当成可开工项。
 
 ## 未完成需求全景
@@ -43,7 +43,6 @@
 | [US-713](stories/future/US-713-p2p-admin-console.md)                                                                                                                    | 👀 In Review   | 管理接口、信令踢下线与管理页已在真栈上验收 AC#1～#10；AC#11 待首次 CI 运行确认                         | 批次 7   |
 | [epic-012 P2P 会话与局域网协作](epics/epic-012-p2p-lan-collaboration.md)（US-709 / US-710 / US-711 / US-712）                                                           | 📝 Backlog     | 价值待证；以 US-708 为前置，owner 已定先做 US-709 整库克隆                                             | 立项池   |
 | [US-603](stories/tooling/US-603-manual-release-preflight.md)                                                                                                            | 🚧 In Progress | 两个手工发布入口已接入共享 preflight；待受控 registry 替身验收                                         | 本轮执行 |
-| [US-604](stories/tooling/US-604-llms-api-shards.md)                                                                                                                     | 👀 In Review   | 已实现；待 PR #307 的 website-build 跑通与部署后的分片响应验收                                         | 批次 21  |
 
 ## 即办清单
 
@@ -242,9 +241,9 @@ owner 2026-12-16 定下 Storefront 计划的 P6～P8 一起实现，推到批次
 
 owner 2026-12-17 选定按模块分片、不调高上限：PR #307 加的文档让 `llms-full.txt` 超出 12 MiB，website-build 失败。随 #307 同一个 PR。
 
-| 顺序 | 范围   | 前置     | 关闭条件                                                                                          |
-| ---- | ------ | -------- | ------------------------------------------------------------------------------------------------- |
-| 1    | US-604 | US-602 B | API 页按包拆进 `llms-api/`，全文只收手册；PR #307 的 website-build 通过，部署后分片地址返回纯文本 |
+| 顺序 | 范围   | 前置     | 关闭条件                                                                                                                                           |
+| ---- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | US-604 | US-602 B | 已交付：API 页按包拆进 `llms-api/`，全文只收手册；PR #307 的 website-build 通过（全文 1.3 MB，64 个分片，最大 1.9 MB），预览站的分片地址返回纯文本 |
 
 ### 线 A：桥接版本发布（owner 门控）
 
