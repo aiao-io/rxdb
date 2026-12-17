@@ -70,7 +70,7 @@ INVEST 检查清单:
 | 3   | 写提示锁在连接空闲时迟于等待上限批下                    | 之后再写一笔                                                                       | 照常提交，不卡住；空闲之后不留锁                                                           | ✅   |
 | 4   | 同一个库的另一条连接一直占着写事务                      | 写入                                                                               | 等过上限以 `lock_timeout` 失败；放开之后照常写入，空闲之后不留锁（US-241 AC#3 的语义不变） | ✅   |
 | 5   | 锁协议单元用例，真实 `navigator.locks` 与迟到批下的替身 | 三种策略各级升降、提交时等读者、热日志回滚、查保留锁、文件关闭、`LockManager` 报错 | 每一步占着的锁与 wa-sqlite 相同；等过上限交回 `SQLITE_BUSY` 且不留锁；迟到的锁当场放开     | ✅   |
-| 6   | PR #307 的 CI                                           | Admin 全栈 e2e 各片                                                                | 不再出现开库撞锁（`database is locked` / `disk I/O error`）导致的 `branch-chip` 超时       | ⬜   |
+| 6   | PR #308 的 CI                                           | Admin 全栈 e2e 各片                                                                | 不再出现开库撞锁（`database is locked` / `disk I/O error`）导致的 `branch-chip` 超时       | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
